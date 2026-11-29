@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using AnimalGame.Animals.UI;
 using AnimalGame.Interaction;
+using AnimalGame.MainUI;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
 using AnimalGame.World.Map;
@@ -19,6 +20,8 @@ namespace AnimalGame.World
     {
         private const float SyncHoldDuration = .65f;
         private const float SyncDuration = .2f;
+        private const float LogReadDwellDuration = 1f;
+        private const string DamagedTitle = "Archive damaged";
         private static StationLogUI active;
         private static int closedFrame = -1;
         public static bool BlocksGameplay => active != null || closedFrame == Time.frameCount;
@@ -31,9 +34,11 @@ namespace AnimalGame.World
         private Button sync;
         private ArchiveHoldCircleElement syncHold;
         private Label syncStatus, syncLabel;
+        private VisualElement selectedUnreadStar;
         private int selectedIndex, heldDirection;
         private int syncPointerId = -1;
         private float nextStep, syncHoldElapsed, syncElapsed, previousTimeScale;
+        private float selectedReadElapsed;
         private bool syncHoldArmed, syncing, previousCursorVisible;
         private CursorLockMode previousCursorLock;
 
@@ -84,6 +89,7 @@ namespace AnimalGame.World
             body = root.Q<ScrollView>("log-body");
             sync = root.Q<Button>("sync");
             syncHold = sync.Q<ArchiveHoldCircleElement>("sync-hold");
+            sync.generateVisualContent += DrawSyncWaves;
             syncProgress = root.Q("sync-progress");
             syncStatus = root.Q<Label>("sync-status");
             syncLabel = root.Q<Label>("sync-label");
@@ -94,6 +100,7 @@ namespace AnimalGame.World
             sync.RegisterCallback<PointerCaptureOutEvent>(OnSyncPointerCaptureOut);
             root.Q<Button>("close").clicked += Close;
             BuildList();
+            if (selectedIndex >= station.Entries.Count) selectedIndex = 0;
             ShowSelection();
             ShowSyncState(SaveSystem.IsStationSynced(station.StationId));
             // Gamepad/keyboard navigation is handled below. Pointer clicks still use Toolkit.
@@ -113,13 +120,27 @@ namespace AnimalGame.World
 
         private void BuildList()
         {
-            int count = station.Entries.Count;
-            root.Q<Label>("record-count").text = count == 1 ? "1 record" : $"{count} records";
-            for (int i = 0; i < count; i++)
+            int readableCount = 0;
+            for (int i = 0; i < station.Entries.Count; i++)
             {
-                int index = i;
                 StationLogEntry entry = station.Entries[i];
+                int index = i;
                 var row = new Button(() => SelectRecord(index));
+                list.Add(row);
+                if (entry.IsDamagedRange)
+                {
+                    row.AddToClassList("damaged-range");
+                    var heading = new VisualElement { pickingMode = PickingMode.Ignore };
+                    heading.AddToClassList("damaged-heading");
+                    heading.Add(Text("!", "damaged-mark"));
+                    heading.Add(Text(DamagedTitle, "damaged-title"));
+                    row.Add(heading);
+                    row.Add(Text(entry.DamagedRangeLabel, "damaged-dates"));
+                    row.Add(Text("Log entries found. Contents unreadable.", "damaged-note"));
+                    continue;
+                }
+
+                readableCount++;
                 row.AddToClassList("record");
                 row.Add(Text(entry.id, "record-number"));
                 var copy = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -127,8 +148,9 @@ namespace AnimalGame.World
                 copy.Add(Text(entry.title, "record-title"));
                 copy.Add(Text(entry.timestamp, "record-date"));
                 row.Add(copy);
-                list.Add(row);
+                if (!SaveSystem.HasReadStationLog(station.StationId, entry.id)) row.Add(Text("*", "record-unread"));
             }
+            root.Q<Label>("record-count").text = readableCount == 1 ? "1 readable record" : $"{readableCount} readable records";
         }
 
         private static Label Text(string text, string styleClass)
@@ -147,23 +169,57 @@ namespace AnimalGame.World
 
         private void ShowSelection()
         {
+            selectedUnreadStar = null;
+            selectedReadElapsed = 0f;
+            var section = root.Q<Label>(className: "station-section-title");
             if (station.Entries.Count == 0)
             {
                 root.Q<Label>("detail-title").text = "No stored logs";
+                root.Q(className: "station-detail-meta").style.display = DisplayStyle.None;
+                section.style.display = DisplayStyle.None;
                 return;
             }
             var entry = station.Entries[selectedIndex];
-            root.Q<Label>("record-id").text = $"RECORD {entry.id}";
-            root.Q<Label>("detail-title").text = entry.title;
-            root.Q<Label>("detail-date").text = entry.timestamp;
+            bool damaged = entry.IsDamagedRange;
+            root.Q<Label>("record-id").text = damaged ? "ARCHIVE RANGE" : $"RECORD {entry.id}";
+            root.Q<Label>("detail-title").text = damaged ? DamagedTitle : entry.title;
+            root.Q<Label>("detail-date").text = damaged ? entry.DamagedRangeLabel : entry.timestamp;
+            section.text = damaged ? "ARCHIVE STATUS" : "LOG ENTRY";
             for (int i = 0; i < list.childCount; i++)
                 list[i].EnableInClassList("record-selected", i == selectedIndex);
             var row = list[selectedIndex];
+            selectedUnreadStar = row.Q(className: "record-unread");
             list.schedule.Execute(() => list.ScrollTo(row));
             body.Clear();
-            foreach (string paragraph in entry.body.Split(new[] { "\n\n" }, StringSplitOptions.None))
+            string contents = damaged ? "Log entries from this period were found, but their contents could not be recovered." : entry.body;
+            foreach (string paragraph in contents.Split(new[] { "\n\n" }, StringSplitOptions.None))
                 body.Add(Text(paragraph, "log-paragraph"));
             body.scrollOffset = Vector2.zero;
+        }
+
+        private void UpdateReadDwell(float deltaTime)
+        {
+            if (selectedUnreadStar == null || !Application.isFocused) return;
+            selectedReadElapsed += deltaTime;
+            if (selectedReadElapsed < LogReadDwellDuration) return;
+
+            var star = selectedUnreadStar;
+            selectedUnreadStar = null;
+            try
+            {
+                SaveSystem.MarkStationLogRead(station.StationId, station.Entries[selectedIndex].id);
+                star.RemoveFromHierarchy();
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogException(error, this);
+            }
+        }
+
+        private void DrawSyncWaves(MeshGenerationContext context)
+        {
+            if (sync.enabledInHierarchy)
+                HudDrawing.DrawControlReminderWaves(context.painter2D, syncHold.parent.layout, .64f);
         }
 
         private void SyncStation()
@@ -173,6 +229,7 @@ namespace AnimalGame.World
             syncing = true;
             syncElapsed = 0f;
             sync.SetEnabled(false);
+            sync.MarkDirtyRepaint();
             sync.AddToClassList("sync-busy");
             syncLabel.text = "Syncing…";
             syncStatus.text = "Syncing station data…";
@@ -253,6 +310,8 @@ namespace AnimalGame.World
                 if (map != null && map.OpenMap(this))
                 {
                     ShowSyncState(true);
+                    GameHud hud = GameHud.Active;
+                    if (hud != null && hud.gameObject.scene == gameObject.scene) hud.QueueNavigationTelemetryReveal();
                     return;
                 }
                 ShowSyncState(SaveSystem.IsStationSynced(station.StationId));
@@ -269,14 +328,8 @@ namespace AnimalGame.World
         internal void ReturnFromMap()
         {
             heldDirection = 0;
+            selectedReadElapsed = 0f;
             root.style.display = DisplayStyle.Flex;
-        }
-
-        internal void FinishSurvey()
-        {
-            GameHud hud = GameHud.Active;
-            if (hud != null && hud.gameObject.scene == gameObject.scene) hud.QueueNavigationTelemetryReveal();
-            Close();
         }
 
         private void ShowSyncState(bool complete)
@@ -285,6 +338,7 @@ namespace AnimalGame.World
             sync.RemoveFromClassList("sync-busy");
             sync.EnableInClassList("sync-complete", complete);
             sync.SetEnabled(!complete);
+            sync.MarkDirtyRepaint();
             ResetSyncHold();
             syncProgress.style.width = Length.Percent(0);
             syncLabel.text = complete ? "Station Synced" : "Hold to Sync";
@@ -306,6 +360,7 @@ namespace AnimalGame.World
                 if (syncElapsed >= SyncDuration) OpenSurveyMap();
                 return;
             }
+            if (sync.enabledInHierarchy) sync.MarkDirtyRepaint();
             Keyboard keyboard = Keyboard.current;
             if ((keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
                 || AdaptiveLegacyGamepadInput.WasEastFaceButtonPressedThisFrame())
@@ -313,6 +368,7 @@ namespace AnimalGame.World
                 Close();
                 return;
             }
+            UpdateReadDwell(Time.unscaledDeltaTime);
             if (Application.isFocused)
                 UpdateSyncHold((keyboard != null && keyboard.sKey.isPressed)
                     || AdaptiveLegacyGamepadInput.IsSouthFaceButtonHeld(), Time.unscaledDeltaTime);
@@ -350,6 +406,7 @@ namespace AnimalGame.World
         private void OnApplicationFocus(bool focused)
         {
             if (focused || active != this) return;
+            selectedReadElapsed = 0f;
             syncHoldArmed = false;
             ReleaseSyncPointer();
             if (!syncing) ResetSyncHold();
@@ -358,6 +415,7 @@ namespace AnimalGame.World
         private void OnDisable()
         {
             if (active != this) return;
+            sync.generateVisualContent -= DrawSyncWaves;
             syncHoldArmed = false;
             ReleaseSyncPointer();
             ResetSyncHold();

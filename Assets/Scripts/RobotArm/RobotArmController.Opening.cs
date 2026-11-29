@@ -11,6 +11,7 @@ namespace AnimalGame.RobotArm
         // Keep deployment state, the collision plan and held objects out of the presentation.
         public void SetOpeningPresentation(float leftExtension, float rightExtension, float jam)
         {
+            CancelCaseSearch();
             EnsureVisuals();
             openingArmPresentation = true;
 

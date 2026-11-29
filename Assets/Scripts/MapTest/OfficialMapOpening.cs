@@ -24,6 +24,9 @@ namespace AnimalGame.MapTest
         [Header("Map tutorial signal source")]
         [SerializeField] private Transform signalTower;
 
+        [Header("Goal Module tutorial area (map meters)")]
+        [SerializeField] private Rect goalHintArea;
+
         [Header("Traversal tutorial line (map meters)")]
         [SerializeField] private Vector2 traversalHintLineSouth;
         [SerializeField] private Vector2 traversalHintLineNorth;
@@ -218,6 +221,7 @@ namespace AnimalGame.MapTest
             marker.SetOpeningPresentation(0f, 0f, 0f, 0f);
             arms.SetOpeningPresentation(0f, 0f, 0f);
             robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
+            hud.ShowOpeningRepairHint(signalTower.GetComponentInChildren<CheckpointRefitTerminal>(true));
             hud.BeginOpeningPresentation(PlayTypingSound);
         }
 
@@ -322,14 +326,15 @@ namespace AnimalGame.MapTest
             enabled = false;
             robot.SetOpeningDriveFaultTrigger(map.MapPositionToWorld(damageLineSouth),
                 map.MapPositionToWorld(damageLineNorth));
-            hud.EnableRobotGoalModule();
             hud.ShowOpeningControlHints(robot, map.MapPositionToWorld(drivingHintLineSouth),
                 map.MapPositionToWorld(drivingHintLineNorth), map.MapPositionToWorld(traversalHintLineSouth),
                 map.MapPositionToWorld(traversalHintLineNorth));
+            Vector2 goalAreaMin = map.MapPositionToWorld(goalHintArea.min);
+            Vector2 goalAreaMax = map.MapPositionToWorld(goalHintArea.max);
+            hud.EnableRobotGoalModule(Rect.MinMaxRect(goalAreaMin.x, goalAreaMin.y, goalAreaMax.x, goalAreaMax.y));
             hud.ShowOpeningArmHints(arms, marker, map.MapPositionToWorld(armHintLineSouth),
                 map.MapPositionToWorld(armHintLineNorth),
                 map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters));
-            hud.ShowOpeningRepairHint(signalTower.GetComponentInChildren<CheckpointRefitTerminal>(true));
             CommunicationsStation.SignalReceived += OnCommunicationsSignalReceived;
             var firstTower = signalTower.GetComponent<WeatherTower>();
             var scanInput = GetComponent<HeightMapPlayerSceneBootstrap>().scanChargeUi;

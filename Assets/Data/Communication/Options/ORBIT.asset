@@ -1,0 +1,244 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f92a3e122b8926b4c8e9684460c0278c, type: 3}
+  m_Name: ORBIT
+  m_EditorClassIdentifier: 
+  nodes:
+  - sender: 0
+    message: Tower WX-04 is now operational. All monitoring equipment has been installed
+      and tested. We expect to upload our first complete set of environmental data
+      tomorrow.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 02000000
+    position: {x: 353, y: 155}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: 'Received, WX-04. Please proceed with daily data uploads as scheduled.
+      Thank you for your work on the ground. '
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 03000000
+    position: {x: 573, y: 151}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: By the way, what's your name?
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 04000000
+    position: {x: 796, y: 152}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: Mike. I am the communication operator at Tower WX-04.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 05000000
+    position: {x: 1010, y: 153}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: "Nice to meet you, Mike. I\u2019m Catherine, calling from ORBIT. Wherever
+      we live, we\u2019re still one people."
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 06000000
+    position: {x: 1217, y: 147}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: Thank you Catherine. Yeah, let's work together.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 09000000
+    position: {x: 1421, y: 150}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: 'Hey Catherine, the environment data of these months have been uploaded. '
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 08000000
+    position: {x: 351.90002, y: 340.45}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: Data received. Thank you Mike.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 0a000000
+    position: {x: 572, y: 339}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: 
+    archiveGap: 1
+    gapStartTicks: 830062080000000000
+    gapEndTicks: 831071232000000000
+    children: 07000000
+    position: {x: 833, y: 238}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: "Sorry, this is a little off topic, but I\u2019m curious. What does
+      Earth look like from up there on the ORBIT Station?"
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 0b000000
+    position: {x: 782, y: 363}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: Still quite beautiful, actually. Blue oceans, white clouds... much like
+      the Earth in the old photographs.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 0c000000
+    position: {x: 980, y: 362}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: It's hard to reconcile what we see from up here with the reports we
+      receive from stations like yours.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 0d000000
+    position: {x: 1190, y: 369}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: 'Guess you cannot see the terrible dust storm and garbages mountains
+      up there right? '
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 0e000000
+    position: {x: 1364, y: 373}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: No, I'm sorry Mike.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 0f000000
+    position: {x: 1580, y: 367}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: Oh, it's fine, hope earth will be better soon.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 11000000
+    position: {x: 1824, y: 349}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: 'WX-04, we have not received your scheduled report.
+
+      Please confirm
+      the current operational status of your station.'
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 12000000
+    position: {x: 298, y: 555}
+    size: {x: 0, y: 0}
+  - sender: 0
+    message: 
+    archiveGap: 1
+    gapStartTicks: 844795872000000000
+    gapEndTicks: 844795872000000000
+    children: 10000000
+    position: {x: 621, y: 459}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: WX-04, please confirm reception.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 13000000
+    position: {x: 541, y: 578}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: WX-04, please confirm reception.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 14000000
+    position: {x: 778, y: 567}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: Are you there? Anyone?
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 15000000
+    position: {x: 984, y: 598}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: 'To any remaining personnel at WX-04: If you are receiving this message,
+      please respond.'
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 16000000
+    position: {x: 1181, y: 569}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: Please! Mike? Bobby? Aden?
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 17000000
+    position: {x: 1394, y: 567}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: Please respond! Anyone...
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 18000000
+    position: {x: 1600, y: 571}
+    size: {x: 0, y: 0}
+  - sender: 1
+    message: Please.
+    archiveGap: 0
+    gapStartTicks: 0
+    gapEndTicks: 0
+    children: 
+    position: {x: 1823, y: 579}
+    size: {x: 0, y: 0}
+  entryNodeId: 24
+  historyEntryNodeId: 1
+  historyDates:
+  - gameTimeTicks: 830061216000000000
+  - gameTimeTicks: 830061216000000000
+  - gameTimeTicks: 830061216000000000
+  - gameTimeTicks: 830061216000000000
+  - gameTimeTicks: 830061216000000000
+  - gameTimeTicks: 830061216000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 831072096000000000
+  - gameTimeTicks: 844795872000000000
+  - gameTimeTicks: 844818336000000000
+  - gameTimeTicks: 844818336000000000
+  - gameTimeTicks: 844818336000000000
+  - gameTimeTicks: 844870176000000000
+  - gameTimeTicks: 844870176000000000
+  - gameTimeTicks: 844870176000000000
+  - gameTimeTicks: 844870176000000000

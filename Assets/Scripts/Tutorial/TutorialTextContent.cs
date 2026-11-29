@@ -28,9 +28,8 @@ namespace AnimalGame.Tutorial
         public string Header = "TUTORIAL";
         public string CurrentLesson = "CURRENT LESSON";
         public string CurrentAction = "CURRENT ACTION";
-        public string CollapseHint = "Tap D-pad →  Hide";
+        public string CollapseHint = "Hide";
         public string ExpandHint = "Show";
-        public string ExpandArrows = "→";
         [TextArea(2, 6)] public string GuideLabel = "G\nU\nI\nD\nE";
         public string CollapseTooltip = "Tap D-pad Right to hide";
         public string ExpandTooltip = "Tap D-pad Right to show";
@@ -356,7 +355,7 @@ namespace AnimalGame.Tutorial
             "Waste recycled.\nPress L3 to retract\nyour mechanical arms\nand resume driving.",
             "Press once, then release.");
         public TutorialStepText OpenInventory = new TutorialStepText("{inventoryRight}", "Open inventory",
-            "Recovered materials\nare stored in inventory.\nHold D-pad {inventoryRight}\nto open it.",
+            "Recovered materials\nare stored in inventory.\nHold {inventoryRight}\nto open it.",
             "Hold {inventoryRight} to open.");
         public TutorialStepText ViewMaterials = new TutorialStepText("{inventoryLeft}", "Close inventory",
             "Recovered raw materials\nare stored here.\nProcessing sites turn them\ninto useful materials.",
@@ -424,7 +423,7 @@ namespace AnimalGame.Tutorial
             "Choose a new lens.");
         public TutorialStepText EquipLens = new TutorialStepText("{confirm}", "Install better lens",
             "At the assembly station,\nchoose CAMERA and\ninstall Zoom Lens 300.\nClose the station with {cancel}.",
-            "↑ / ↓ · CAMERA\n← / → · Lens · {confirm} equip");
+            "Up/Down · CAMERA\nLeft/Right · Lens · {confirm} Equip");
         [HideInInspector] public TutorialStepText CloseRefit = new TutorialStepText("{cancel}", "Return to driving",
             "New lens installed.\nPress {cancel} to close\nthe assembly station\nand resume driving.",
             "{cancel} · Back");

@@ -16,9 +16,6 @@ namespace AnimalGame.Demos.CheckpointRefit
     public sealed class CheckpointRefitView : MonoBehaviour
     {
         private static readonly string[] SlotNames = { "LEGS", "CAMERA", "BACK", "EXPANSION" };
-        private const float RepairWavePeriod = 2.1f;
-        private const float RepairWaveOuterRadius = 96f;
-        private const int RepairWaveCount = 3;
         private readonly Button[] slotButtons = new Button[4];
         private readonly Button[] moduleButtons = new Button[3];
         private readonly PhotoCameraDefinition[] cameraModules = new PhotoCameraDefinition[3];
@@ -266,27 +263,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private void DrawRepairWaves(MeshGenerationContext context)
         {
             if (!IsVisible || !IsRepairPage || !repairTutorialPending) return;
-            Rect badge = repairHold.layout;
-            if (!(badge.width > 0f)) return;
-
-            var painter = context.painter2D;
-            float cycle = Time.unscaledTime / RepairWavePeriod;
-            float startRadius = badge.width * .5f + 3f;
-            float strength = repairConfirm.enabledSelf ? .64f : .28f;
-            for (int i = 0; i < RepairWaveCount; i++)
-            {
-                float progress = Mathf.Repeat(cycle + (float)i / RepairWaveCount, 1f);
-                float remaining = 1f - progress;
-                Color color = HudDrawing.Yellow;
-                color.a = strength * remaining * remaining;
-                painter.strokeColor = color;
-                painter.lineWidth = Mathf.Lerp(2.5f, 1f, progress);
-                painter.BeginPath();
-                painter.Arc(badge.center, Mathf.Lerp(startRadius, RepairWaveOuterRadius, progress),
-                    Angle.Degrees(0f), Angle.Degrees(360f));
-                painter.ClosePath();
-                painter.Stroke();
-            }
+            HudDrawing.DrawControlReminderWaves(context.painter2D, repairHold.layout, repairConfirm.enabledSelf ? .64f : .28f);
         }
 
         private static string FormatPercent(float value) =>

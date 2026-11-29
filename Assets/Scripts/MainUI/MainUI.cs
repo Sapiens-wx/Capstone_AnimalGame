@@ -107,7 +107,8 @@ namespace AnimalGame.MainUI
             || AnimalGame.Animals.UI.AnimalArchiveUI.BlocksGameplay
             || AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay
             || AnimalGame.World.StationLogUI.BlocksGameplay
-            || AnimalGame.World.WarehouseUI.BlocksGameplay;
+            || AnimalGame.World.WarehouseUI.BlocksGameplay
+            || FieldSampleCaseInteractor.BlocksGameplay;
         public static bool BlocksGameplay => OfficialMapOpening.IsPlaying || WorldPanelOpen
             || (Active != null && Active.isActiveAndEnabled && Active.pauseOwned);
         public bool IsInventoryOpen => inventoryOpen;
@@ -219,6 +220,9 @@ namespace AnimalGame.MainUI
             openingRepairHint = root.Q("OpeningRepairHint");
             openingCargoHint = root.Q("OpeningCargoHint");
             timeOrbit = root.Q<TimeOrbitElement>("TimeOrbit");
+            syncClockTime = root.Q<Label>("SyncClockTime");
+            clockSyncNotice = root.Q<Label>("ClockSyncNotice");
+            coordinateSyncNotice = root.Q<Label>("CoordinateSyncNotice");
             coordinates = root.Q("Coordinates");
             powerRing = root.Q<CircularProgressElement>("PowerRing");
             ResetPowerRingFlicker();
@@ -235,6 +239,7 @@ namespace AnimalGame.MainUI
             unstuckFailure = root.Q<Label>("UnstuckFailure");
             if (stage == null || view == null || innerRing == null || grid == null) return;
 
+            BindOpeningGoalHint();
             root.pickingMode = PickingMode.Ignore;
             foreach (VisualElement element in root.Query<VisualElement>().ToList())
                 element.pickingMode = PickingMode.Ignore;
@@ -678,7 +683,11 @@ namespace AnimalGame.MainUI
             DateTime time = CurrentGameTime;
             if (force || time.Date != previous.Date) SetDate(time);
             if (force || time.Ticks / TimeSpan.TicksPerMinute != previous.Ticks / TimeSpan.TicksPerMinute)
+            {
                 SetDayProgress((float)((time.TimeOfDay.Ticks / TimeSpan.TicksPerMinute) / 1440d));
+                if (initialNavigationReveal && navigationRevealAge >= 0f)
+                    syncClockTime.text = time.ToString("HH:mm", CultureInfo.InvariantCulture);
+            }
         }
 
         private void AdvanceGameClock(float deltaTime)
@@ -742,12 +751,14 @@ namespace AnimalGame.MainUI
 
         private void OnDisable()
         {
+            if (navigationRevealAge > 0f) HideNavigationReveal();
             EndOpeningPresentation();
             HideDriveDamageWarning();
             TrackOpeningRecycle(null);
             TrackOpeningHeavyGarbage(null);
             robotNotebookOpen = false;
-            robotNotebookView?.Tick(false, false, 0f);
+            robotNotebookView?.Tick(false, false, 0f, showControls: false, tabDamaged: false);
+            RefreshOpeningGoalHint(false, 0f);
             if (animalDebugInstance != null) animalDebugInstance.SetActive(false);
             inventoryController?.Suspend();
             if (powerRing != null) powerRing.visible = true;

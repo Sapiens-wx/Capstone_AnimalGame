@@ -11,13 +11,21 @@ using UnityEngine.InputSystem;
 
 namespace AnimalGame.World
 {
+    public enum StationLogEntryKind { Log = 0, DamagedRange = 1 }
+
     [Serializable]
     public sealed class StationLogEntry
     {
+        public StationLogEntryKind kind;
         public string id;
         public string title;
         public string timestamp;
         [TextArea(3, 12)] public string body;
+        public string startDate;
+        public string endDate;
+
+        public bool IsDamagedRange => kind == StationLogEntryKind.DamagedRange;
+        public string DamagedRangeLabel => $"{startDate} – {endDate}";
     }
 
     [DefaultExecutionOrder(115)]
@@ -106,6 +114,15 @@ namespace AnimalGame.World
 
         internal static bool CanUseControls(RobotMover player, bool allowStationPlug = false)
         {
+            if (!CanUsePlayerInput(player)) return false;
+            RobotArmController arm = player.GetComponent<RobotArmController>();
+            bool usePlug = allowStationPlug && arm != null && (arm.CanStartStationPlug || arm.StationPlugSeated);
+            return (!player.IsArmInputCaptured || usePlug)
+                && (arm == null || arm.State == RobotArmState.Retracted || usePlug);
+        }
+
+        internal static bool CanUsePlayerInput(RobotMover player)
+        {
             if (Time.timeScale <= 0f || GameMainUI.Active == null || GameMainUI.BlocksGameplay
                 || GameMainUI.Active.InventoryProgress > .001f || GameMainUI.Active.IsInventoryOpen
                 || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels
@@ -114,14 +131,10 @@ namespace AnimalGame.World
                 || player.IsPhotoModeInputLocked)
                 return false;
 
-            RobotArmController arm = player.GetComponent<RobotArmController>();
-            bool usePlug = allowStationPlug && arm != null && (arm.CanStartStationPlug || arm.StationPlugSeated);
             PhotoModeController photo = player.GetComponent<PhotoModeController>();
             RobotHeightMotionDetector height = player.GetComponent<RobotHeightMotionDetector>();
             PlayerCombatReceiver combat = player.GetComponent<PlayerCombatReceiver>();
-            return (!player.IsArmInputCaptured || usePlug)
-                && (arm == null || arm.State == RobotArmState.Retracted || usePlug)
-                && (photo == null || (!photo.IsActive && !photo.IsInputLocked))
+            return (photo == null || (!photo.IsActive && !photo.IsInputLocked))
                 && (height == null || !height.IsAirborne)
                 && (combat == null || !combat.IsDisplaced);
         }

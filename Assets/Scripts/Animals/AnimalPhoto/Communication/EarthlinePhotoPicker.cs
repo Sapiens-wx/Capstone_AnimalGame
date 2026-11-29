@@ -11,6 +11,7 @@ namespace AnimalGame.Animals.Communication
     {
         public const int Columns = 4, VisibleRows = 3;
         private readonly VisualElement root, grid;
+        private readonly Action<VisualElement> pulseTile;
         private readonly ScrollView scroll;
         private readonly List<int> available = new();
         private readonly HashSet<int> selected = new();
@@ -24,9 +25,10 @@ namespace AnimalGame.Animals.Communication
         public int SelectedCount => selected.Count;
         public int[] SelectedIndices => available.Where(selected.Contains).ToArray();
 
-        public EarthlinePhotoPicker(VisualElement root)
+        public EarthlinePhotoPicker(VisualElement root, Action<VisualElement> pulseTile)
         {
             this.root = root;
+            this.pulseTile = pulseTile;
             scroll = root.Q<ScrollView>("picker-scroll"); grid = root.Q("picker-tiles");
             scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => Resize());
         }
@@ -43,6 +45,7 @@ namespace AnimalGame.Animals.Communication
         public void Move(int x, int y)
         {
             if (available.Count == 0) return;
+            int previous = highlighted;
             int row = highlighted / Columns, column = highlighted % Columns;
             int targetRow = Mathf.Clamp(row - y, 0, (available.Count - 1) / Columns);
             int targetColumn = Mathf.Clamp(column + x, 0, Columns - 1);
@@ -51,6 +54,7 @@ namespace AnimalGame.Animals.Communication
             if (targetRow < topRow) topRow = targetRow;
             else if (targetRow >= topRow + VisibleRows) topRow = targetRow - VisibleRows + 1;
             if (oldTop != topRow) Render(); else UpdateSelection();
+            if (highlighted != previous) PulseHighlighted();
         }
 
         public void ToggleHighlighted()
@@ -59,6 +63,7 @@ namespace AnimalGame.Animals.Communication
             int index = available[highlighted];
             if (!selected.Add(index)) selected.Remove(index);
             UpdateSelection();
+            PulseHighlighted();
         }
 
         public void ToggleAll()
@@ -66,6 +71,12 @@ namespace AnimalGame.Animals.Communication
             if (selected.Count == available.Count) selected.Clear();
             else { selected.Clear(); foreach (int index in available) selected.Add(index); }
             UpdateSelection();
+        }
+
+        private void PulseHighlighted()
+        {
+            int visibleIndex = highlighted - topRow * Columns;
+            pulseTile(tiles[visibleIndex].Q(className: "picker-number"));
         }
 
         private void Render()

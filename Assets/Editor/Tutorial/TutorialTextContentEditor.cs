@@ -111,7 +111,6 @@ namespace AnimalGame.Editor
                 Field(panel, "CollapseHint", "展开时的操作提示", "固定显示在任务栏底部，独立于当前教学状态。");
                 Field(panel, "CollapseTooltip", "收起按钮悬停说明");
                 Field(panel, "ExpandHint", "收起时的操作提示");
-                Field(panel, "ExpandArrows", "收起时的方向符号");
                 Field(panel, "GuideLabel", "收起标签纵排标题", "可按 Enter 换行，例如每个字母各占一行。");
                 Field(panel, "ExpandTooltip", "展开按钮悬停说明");
                 Field(panel, "ContinuePrompt", "步骤完成后的继续提示", "完成当前操作后显示；按 A 才进入下一条教学。");

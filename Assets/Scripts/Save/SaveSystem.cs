@@ -22,7 +22,9 @@ namespace AnimalGame.Save
         private const int StationCommunicationsVersion = 11;
         private const int StoryCalendarRevision = 12;
         private const int PhotoMessageSecondsVersion = 13;
-        private const int FileVersion = PhotoMessageSecondsVersion;
+        private const int StationLogReadVersion = 14;
+        private const int PhotoMessageDateVersion = 15;
+        private const int FileVersion = PhotoMessageDateVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -149,12 +151,17 @@ namespace AnimalGame.Save
                         }
 
                         message.fromPlayer = reader.ReadBoolean();
-                        message.hour = reader.ReadInt32();
-                        message.minute = reader.ReadInt32();
-                        if (hasPhotoSeconds)
+                        if (version >= PhotoMessageDateVersion && reader.ReadBoolean())
+                            SetPhotoSentAt(message, new DateTime(reader.ReadInt64()));
+                        else
                         {
-                            message.second = reader.ReadInt32();
-                            if (message.second is < 0 or > 59) throw new InvalidDataException("Invalid photo message second.");
+                            message.hour = reader.ReadInt32();
+                            message.minute = reader.ReadInt32();
+                            if (hasPhotoSeconds)
+                            {
+                                message.second = reader.ReadInt32();
+                                if (message.second is < 0 or > 59) throw new InvalidDataException("Invalid photo message second.");
+                            }
                         }
                         if (version < NodeMessageVersion)
                         {
@@ -194,6 +201,9 @@ namespace AnimalGame.Save
             if (version >= StationCommunicationsVersion) ReadIds(reader, save.viewedStationCommunicationsIds);
             // The v10 flyover could only start after viewing the WX-04 terminal.
             else if (save.playedFirstTowerRavenFlyover) save.viewedStationCommunicationsIds.Add("WX-04");
+            if (version >= StationLogReadVersion)
+                for (int count = ReadCount(reader); count > 0; count--)
+                    save.readStationLogs.Add((reader.ReadString(), reader.ReadString()));
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -252,8 +262,15 @@ namespace AnimalGame.Save
                             }
                             else if (message.kind == MessageKind.Photos)
                             {
-                                writer.Write(message.fromPlayer); writer.Write(message.hour); writer.Write(message.minute);
-                                writer.Write(message.second);
+                                writer.Write(message.fromPlayer);
+                                writer.Write(message.sentAt != default);
+                                if (message.sentAt != default) writer.Write(message.sentAt.Ticks);
+                                else
+                                {
+                                    writer.Write(message.hour);
+                                    writer.Write(message.minute);
+                                    writer.Write(message.second);
+                                }
                                 writer.Write(message.photoIndices.Length);
                                 foreach (int index in message.photoIndices) writer.Write(index);
                             }
@@ -267,6 +284,12 @@ namespace AnimalGame.Save
                     WriteIds(writer, data.completedRepairTutorialIds);
                     writer.Write(data.playedFirstTowerRavenFlyover);
                     WriteIds(writer, data.viewedStationCommunicationsIds);
+                    writer.Write(data.readStationLogs.Count);
+                    foreach (var (stationId, recordId) in data.readStationLogs)
+                    {
+                        writer.Write(stationId);
+                        writer.Write(recordId);
+                    }
                     writer.Flush();
                     stream.Flush(true);
                 }
@@ -329,6 +352,18 @@ namespace AnimalGame.Save
             return RecordId(Current.completedRepairTutorialIds, stationId, SavePath);
         }
 
+        internal static bool HasReadStationLog(string stationId, string recordId)
+        {
+            Initialize();
+            return Current.readStationLogs.Contains((stationId, recordId));
+        }
+
+        internal static bool MarkStationLogRead(string stationId, string recordId)
+        {
+            Initialize();
+            return RecordId(Current.readStationLogs, (stationId, recordId), SavePath);
+        }
+
         internal static bool HasViewedStationCommunications(string stationId)
         {
             Initialize();
@@ -370,7 +405,7 @@ namespace AnimalGame.Save
             return true;
         }
 
-        private static bool RecordId(List<string> ids, string id, string path)
+        private static bool RecordId<T>(List<T> ids, T id, string path)
         {
             if (ids.Contains(id)) return false;
             ids.Add(id);
@@ -444,8 +479,18 @@ namespace AnimalGame.Save
             Initialize();
             var conversation = Current.conversations.Find(c => c.contact == contact.contact);
             int current = options.GetCurrentNodeId(conversation);
-            int first = FirstIncomingNode(options, current);
+            int first = options.FirstIncomingNode(current);
             return first != 0 && first != current && !CurrentIncomingTurn(options, conversation).Contains(first);
+        }
+
+        internal static bool OpenConversation(ContactDefinition contact, DateTime time, out bool firstVisit)
+        {
+            Initialize();
+            firstVisit = !Current.HasOpenedConversation(contact.contact);
+            if (AdvanceConversation(contact, time)) return true;
+            // An empty thread records opening a channel whose only messages are authored history.
+            if (firstVisit) AppendMessages(contact.contact, Array.Empty<ChatMessage>());
+            return false;
         }
 
         public static bool AdvanceConversation(ContactDefinition contact, DateTime time, int replyId = 0)
@@ -463,13 +508,19 @@ namespace AnimalGame.Save
             {
                 if (!options.GetReplyNodeIds(currentId).Contains(replyId)) return false;
                 currentId = replyId;
+                while (options.GetNode(currentId).IsArchiveGap)
+                {
+                    visited.Add(currentId);
+                    AddText(currentId);
+                    currentId = options.GetNode(currentId).Children[0];
+                }
                 AddText(currentId);
             }
             else visited.UnionWith(CurrentIncomingTurn(options, conversation));
 
             visited.Add(currentId);
-            for (int nextId = FirstIncomingNode(options, currentId); nextId != 0 && visited.Add(nextId);
-                nextId = FirstIncomingNode(options, nextId))
+            for (int nextId = options.FirstIncomingNode(currentId); nextId != 0 && visited.Add(nextId);
+                nextId = options.FirstIncomingNode(nextId))
                 AddText(nextId);
 
             if (pending.Count == 0) return false;
@@ -480,13 +531,6 @@ namespace AnimalGame.Save
             void AddText(int id) => pending.Add(new ChatMessage { kind = MessageKind.Text, nodeId = id, sentAt = sentAt });
         }
 
-        private static int FirstIncomingNode(ContactOptions options, int currentId)
-        {
-            if (currentId == 0) return 0;
-            var children = options.GetNode(currentId).Children;
-            return children.Count > 0 && options.GetNode(children[0]).Sender == Sender.Npc ? children[0] : 0;
-        }
-
         private static IEnumerable<int> CurrentIncomingTurn(ContactOptions options, ContactConversation conversation)
         {
             if (conversation == null) yield break;
@@ -495,7 +539,8 @@ namespace AnimalGame.Save
             {
                 var message = conversation.messages[i];
                 if (message.kind != MessageKind.Text || !options.ContainsNode(message.nodeId)) continue;
-                if (options.GetNode(message.nodeId).Sender == Sender.Player) yield break;
+                var node = options.GetNode(message.nodeId);
+                if (!node.IsArchiveGap && node.Sender == Sender.Player) yield break;
                 yield return message.nodeId;
             }
             yield return options.GetCurrentNodeId(null);
@@ -520,8 +565,9 @@ namespace AnimalGame.Save
             }
             try
             {
-                AppendMessages(contact, new[] { new ChatMessage { fromPlayer = true, hour = time.Hour, minute = time.Minute, second = time.Second,
-                    kind = MessageKind.Photos, photoIndices = (int[])indices.Clone() } });
+                var message = new ChatMessage { fromPlayer = true, kind = MessageKind.Photos, photoIndices = (int[])indices.Clone() };
+                SetPhotoSentAt(message, time);
+                AppendMessages(contact, new[] { message });
             }
             catch
             {
@@ -530,6 +576,14 @@ namespace AnimalGame.Save
                 throw;
             }
             Changed?.Invoke();
+        }
+
+        private static void SetPhotoSentAt(ChatMessage message, DateTime time)
+        {
+            message.sentAt = new DateTime(time.Ticks - time.Ticks % TimeSpan.TicksPerSecond);
+            message.hour = time.Hour;
+            message.minute = time.Minute;
+            message.second = time.Second;
         }
 
         private static void AppendMessages(ContactId contact, IReadOnlyList<ChatMessage> messages)

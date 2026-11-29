@@ -36,7 +36,7 @@ MonoBehaviour:
   - sender: 0
     message: return to hello
     children: 03000000
-    position: {x: 654.27747, y: -143.13068}
+    position: {x: 667, y: -195}
     size: {x: 0, y: 0}
   - sender: 0
     message: next response

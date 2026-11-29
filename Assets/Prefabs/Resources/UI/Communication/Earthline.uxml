@@ -25,6 +25,11 @@
                             <ui:Label name="conversation-name" />
                             <ui:Label name="conversation-profession" />
                             <ui:Label name="conversation-date" />
+                            <ui:Button name="dates-button" class="earthline-action action-frame" style="display: none;">
+                                <ui:Label text="X" class="earthline-key" picking-mode="Ignore" />
+                                <ui:Label text="Dates" picking-mode="Ignore" />
+                                <ui:VisualElement class="dates-chevron" picking-mode="Ignore" />
+                            </ui:Button>
                         </ui:VisualElement>
                         <ui:ScrollView name="chat-scroll" mode="Vertical" vertical-scroller-visibility="AlwaysVisible" horizontal-scroller-visibility="Hidden">
                             <ui:VisualElement name="chat-messages" />
@@ -42,6 +47,12 @@
                                     <ui:Label text="Y" class="earthline-key" picking-mode="Ignore" />
                                     <ui:Label text="Share a photo" class="share-caption" picking-mode="Ignore" />
                                 </ui:Button>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="dates-menu" style="display: none;">
+                            <ui:VisualElement name="dates-popup">
+                                <ui:Button name="date-option-latest" text="Latest message" class="date-option" />
+                                <ui:ScrollView name="dates-list" mode="Vertical" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden" />
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>

@@ -67,6 +67,11 @@ namespace AnimalGame.Editor
                 byte[] withoutCommunications = File.ReadAllBytes(path);
                 data.viewedStationCommunicationsIds.Add("WX-04");
                 SaveSystem.WriteTo(path, data);
+                var legacyReadFlags = File.ReadAllBytes(path);
+                Array.Resize(ref legacyReadFlags, legacyReadFlags.Length - sizeof(int)); // No empty read-log count in v13.
+                legacyReadFlags[4] = 13;
+                data.readStationLogs.Add(("WX-04", "001"));
+                SaveSystem.WriteTo(path, data);
                 var loaded = SaveSystem.LoadOrCreate(path);
                 Require(loaded.photos.Count == 3 && loaded.Progress(AnimalSpecies.AmericanBison).Tier == 2, "Disk load restores photos and progress.");
                 Require(loaded.gameTime == data.gameTime, "Disk load restores the exact game time.");
@@ -78,6 +83,8 @@ namespace AnimalGame.Editor
                 Require(loaded.playedFirstTowerRavenFlyover, "The first tower raven flyover stays played on reload.");
                 Require(loaded.viewedStationCommunicationsIds.SequenceEqual(new[] { "WX-04" }),
                     "Only the visited station stops broadcasting after reload.");
+                Require(loaded.readStationLogs.SequenceEqual(new[] { ("WX-04", "001") }),
+                    "Read log flags retain both the station and record ID.");
                 for (int i = 0; i < snapshots.Length; i++)
                 {
                     var record = loaded.photos[i]; var original = data.photos[i];
@@ -102,7 +109,13 @@ namespace AnimalGame.Editor
                 }
                 byte[] binary = File.ReadAllBytes(path);
                 Require(binary[0] != (byte)'{', "Save file contains binary data.");
-                var previousCalendar = (byte[])binary.Clone();
+                File.WriteAllBytes(path, legacyReadFlags);
+                var migratedReadFlags = SaveSystem.LoadOrCreate(path);
+                Require(migratedReadFlags.readStationLogs.Count == 0
+                    && migratedReadFlags.syncedStationIds.SequenceEqual(data.syncedStationIds)
+                    && migratedReadFlags.gameTime == data.gameTime && File.ReadAllBytes(path)[4] == binary[4],
+                    "Version 13 migrates with unrecorded logs unread and the existing progress intact.");
+                var previousCalendar = (byte[])legacyReadFlags.Clone();
                 previousCalendar[4] = 11;
                 File.WriteAllBytes(path, previousCalendar);
                 var calendarUpdate = SaveSystem.LoadOrCreate(path);
@@ -113,7 +126,7 @@ namespace AnimalGame.Editor
                     && calendarUpdate.viewedStationCommunicationsIds.SequenceEqual(data.viewedStationCommunicationsIds)
                     && SaveSystem.LoadOrCreate(path).gameTime == updatedTime,
                     "Version 11 advances the story calendar once while preserving save progress and timestamp precision.");
-                var legacyBroadcast = withoutCommunications.Take(withoutCommunications.Length - sizeof(int)).ToArray();
+                var legacyBroadcast = withoutCommunications.Take(withoutCommunications.Length - 2 * sizeof(int)).ToArray();
                 legacyBroadcast[4] = 10;
                 File.WriteAllBytes(path, legacyBroadcast);
                 var beforeCommunications = SaveSystem.LoadOrCreate(path);

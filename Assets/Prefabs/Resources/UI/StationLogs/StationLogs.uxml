@@ -21,14 +21,14 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="station-detail">
                     <ui:VisualElement class="station-detail-heading">
-                        <ui:VisualElement class="station-detail-meta">
-                            <ui:Label name="record-id" class="station-display" />
-                            <ui:Label name="detail-date" class="station-display" />
-                        </ui:VisualElement>
+                        <ui:Label name="record-id" class="station-display" />
                         <ui:Label name="detail-title" />
-                        <ui:VisualElement class="station-maintainer" picking-mode="Ignore">
-                            <ui:Label text="LOG MAINTAINER:" class="station-display station-maintainer-label" />
-                            <ui:Label name="log-maintainer-name" class="station-display" enable-rich-text="false" />
+                        <ui:VisualElement class="station-detail-meta">
+                            <ui:Label name="detail-date" class="station-display" />
+                            <ui:VisualElement class="station-maintainer" picking-mode="Ignore">
+                                <ui:Label text="LOG MAINTAINER:" class="station-display station-maintainer-label" />
+                                <ui:Label name="log-maintainer-name" class="station-display" enable-rich-text="false" />
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:Label text="LOG ENTRY" class="station-section-title station-display" />
@@ -53,6 +53,7 @@
             <ui:VisualElement class="station-footer">
                 <ui:VisualElement class="station-browse-hint" picking-mode="Ignore">
                     <ui:Label class="station-browse-keys" text="↑ ↓" picking-mode="Ignore" />
+                    <AnimalGame.MainUI.DpadGlyphElement direction="0,1" opposite-directions="true" class="station-browse-dpad" />
                     <ui:Label text="Browse logs" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Button name="close" class="station-close" tooltip="Close (Esc or B)">

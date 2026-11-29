@@ -643,6 +643,7 @@ GameObject:
   - component: {fileID: 775533119844220012}
   - component: {fileID: 775533119844220013}
   - component: {fileID: 4520809767759875930}
+  - component: {fileID: 4495757603237855037}
   m_Layer: 0
   m_Name: RobotMarker
   m_TagString: Untagged
@@ -650,6 +651,18 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4495757603237855037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4839072109466370475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b43c365d6224b659bade88cf3d64662, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!4 &1075418996823516578
 Transform:
   m_ObjectHideFlags: 0

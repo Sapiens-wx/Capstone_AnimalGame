@@ -18,7 +18,9 @@ namespace AnimalGame.Save
         public List<string> completedRepairTutorialIds = new();
         public bool playedFirstTowerRavenFlyover;
         public List<string> viewedStationCommunicationsIds = new();
+        public List<(string stationId, string recordId)> readStationLogs = new();
         public SpeciesProgress Progress(AnimalSpecies species) => speciesProgress.Find(p => p.species == species);
+        internal bool HasOpenedConversation(ContactId contact) => conversations.Exists(thread => thread.contact == contact);
     }
 
     [Serializable]

@@ -9,8 +9,10 @@ namespace AnimalGame.Editor
 {
     internal sealed class ContactOptionsHistoryView : VisualElement
     {
-        private const string DateFormat = "yyyy-MM-dd HH:mm:ss";
-        private static readonly string[] InputFormats = { DateFormat, "yyyy-MM-dd HH:mm" };
+        private const string DateFormat = "yyyy-MM-dd";
+        private const string ClockFormat = "H:mm";
+        internal const string FormatHint = "Enter HH:mm to keep the current date, or yyyy-MM-dd with an optional HH:mm.";
+        private static readonly string[] DateFormats = { DateFormat, DateFormat + " " + ClockFormat };
 
         private readonly Label contactName = new();
         private readonly Button update;
@@ -46,11 +48,20 @@ namespace AnimalGame.Editor
             int index = 0;
             foreach (int nodeId in options.GetHistoryNodeIds())
             {
-                if (index >= options.HistoryDates.Count) break;
-                AddDateRow(options, index, nodeId);
+                var node = options.GetNode(nodeId);
+                if (node.IsArchiveGap)
+                {
+                    rows.Add(new Label($"#{nodeId}  Archive Gap\n{FormatGapDates(node)}")
+                        { style = { whiteSpace = WhiteSpace.Normal, marginBottom = 6 } });
+                    continue;
+                }
+                if (index < options.HistoryDates.Count) AddDateRow(options, index, nodeId);
                 index++;
             }
         }
+
+        internal static string FormatGapDates(ContactMessageNode node) =>
+            $"{FormatTimestamp(node.GapStartDate)} – {FormatTimestamp(node.GapEndDate)}";
 
         private void AddDateRow(ContactOptions asset, int index, int nodeId)
         {
@@ -72,27 +83,26 @@ namespace AnimalGame.Editor
             title.style.marginRight = 3;
             dateLine.Add(title);
 
-            var field = new TextField { isDelayed = true, tooltip = DateFormat };
+            var field = new TextField { isDelayed = true, tooltip = FormatHint };
             field.style.flexGrow = 1;
             field.style.minWidth = 0;
-            field.SetValueWithoutNotify(Format(date.GameTime));
+            field.SetValueWithoutNotify(FormatTimestamp(date.GameTime));
             dateLine.Add(field);
 
-            var error = new Label($"Use {DateFormat}.");
+            var error = new Label(FormatHint);
             error.style.whiteSpace = WhiteSpace.Normal;
             error.style.display = DisplayStyle.None;
             row.Add(error);
             field.RegisterValueChangedCallback(evt =>
             {
-                if (!DateTime.TryParseExact(evt.newValue, InputFormats, CultureInfo.InvariantCulture,
-                        DateTimeStyles.None, out var time))
+                if (!TryParseTimestamp(evt.newValue, date.GameTime, out var time))
                 {
-                    field.SetValueWithoutNotify(Format(date.GameTime));
+                    field.SetValueWithoutNotify(FormatTimestamp(date.GameTime));
                     error.style.display = DisplayStyle.Flex;
                     return;
                 }
                 error.style.display = DisplayStyle.None;
-                field.SetValueWithoutNotify(Format(time));
+                field.SetValueWithoutNotify(FormatTimestamp(time));
                 if (time == date.GameTime) return;
                 Undo.RecordObject(asset, "Edit Contact History Date");
                 asset.SetHistoryDate(index, time);
@@ -109,7 +119,19 @@ namespace AnimalGame.Editor
             Refresh();
         }
 
-        private static string Format(DateTime time) => time.ToString(DateFormat, CultureInfo.InvariantCulture);
+        internal static bool TryParseTimestamp(string input, DateTime current, out DateTime value)
+        {
+            if (DateTime.TryParseExact(input, ClockFormat, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.NoCurrentDateDefault, out var clock))
+            {
+                value = current.Date + clock.TimeOfDay;
+                return true;
+            }
+            return DateTime.TryParseExact(input, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out value);
+        }
+
+        internal static string FormatTimestamp(DateTime time) =>
+            time.ToString(time.TimeOfDay == TimeSpan.Zero ? DateFormat : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
         private static void Save(ContactOptions asset)
         {

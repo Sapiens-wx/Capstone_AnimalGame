@@ -167,7 +167,7 @@ namespace AnimalGame.Editor
         }
         private static TutorialTextTokens Tokens() => new TutorialTextTokens().Add("confirm", "A").Add("grab", "A")
             .Add("cancel", "B").Add("rt", "RT").Add("lt", "LT").Add("lb", "LB").Add("rb", "RB")
-            .Add("inventoryRight", "→").Add("inventoryLeft", "←").Add("materials", "Metal Scrap × 1")
+            .Add("inventoryRight", "D-pad right").Add("inventoryLeft", "D-pad left").Add("materials", "Metal Scrap × 1")
             .Add("distance", 2f).Add("value", .5f).Add("target", 1f).Add("pull", 55f).Add("l3", "L3").Add("stick", "L");
         private static void Settle(TutorialDialoguePanel panel, Vector2 size) => Driving("Settle", panel, size);
         private static void CheckText(VisualElement root, string context)

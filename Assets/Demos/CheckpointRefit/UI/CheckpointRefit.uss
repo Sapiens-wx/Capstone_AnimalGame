@@ -224,7 +224,9 @@
 .refit-screen .refit-footer-note { color: rgb(217, 217, 210); -unity-font-style: bold; font-size: 16px; letter-spacing: 1px; }
 .refit-screen .refit-controls,
 .refit-screen .refit-footer-actions { flex-direction: row; align-items: center; }
-.refit-screen .refit-control-hint { color: rgb(232, 232, 225); -unity-font-style: bold; font-size: 16px; margin-left: 27px; }
+.refit-screen .refit-control-axis { flex-direction: row; align-items: center; margin-left: 27px; }
+.refit-screen .refit-control-dpad { width: 31px; height: 29px; margin-right: 5px; flex-shrink: 0; }
+.refit-screen .refit-control-hint { color: rgb(232, 232, 225); -unity-font-style: bold; font-size: 16px; }
 .refit-screen .refit-footer-button { height: 39px; margin-left: 27px; color: rgb(212, 184, 84); -unity-font-style: bold; font-size: 17px; padding-left: 9px; padding-right: 9px; }
 
 .refit-screen .refit-inspection-modal { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(5, 5, 5); padding-left: 380px; padding-right: 380px; padding-top: 110px; padding-bottom: 90px; }

@@ -7,13 +7,16 @@ namespace AnimalGame.MainUI
     [UxmlElement]
     public partial class DpadHoldHintElement : VisualElement
     {
-        private Vector2 direction;
+        private readonly DpadGlyphElement glyph;
         private readonly ArchiveHoldCircleElement progress;
         private readonly Label caption;
 
         public DpadHoldHintElement()
         {
             pickingMode = PickingMode.Ignore;
+            glyph = new DpadGlyphElement();
+            SideHudCard.FillParent(glyph);
+            Add(glyph);
             progress = new ArchiveHoldCircleElement { pickingMode = PickingMode.Ignore };
             progress.style.position = Position.Absolute;
             progress.style.left = progress.style.top = 0;
@@ -24,36 +27,95 @@ namespace AnimalGame.MainUI
             caption = new Label { pickingMode = PickingMode.Ignore };
             caption.AddToClassList("dpad-hold-caption");
             Add(caption);
-            generateVisualContent += Draw;
         }
 
         public void SetState(Vector2 held, float holdProgress, string text)
         {
-            if (direction != held) { direction = held; MarkDirtyRepaint(); }
+            glyph.Direction = held;
             progress.Progress = holdProgress;
             if (text != null) caption.text = text;
+        }
+    }
+
+    [UxmlElement]
+    public partial class DpadGlyphElement : VisualElement
+    {
+        private Vector2 direction;
+        private bool oppositeDirections;
+        private bool damaged;
+
+        internal bool Damaged
+        {
+            get => damaged;
+            set
+            {
+                if (damaged == value) return;
+                damaged = value;
+                MarkDirtyRepaint();
+            }
+        }
+
+        [UxmlAttribute]
+        public Vector2 Direction
+        {
+            get => direction;
+            set
+            {
+                if (direction == value) return;
+                direction = value;
+                MarkDirtyRepaint();
+            }
+        }
+
+        [UxmlAttribute]
+        public bool OppositeDirections
+        {
+            get => oppositeDirections;
+            set
+            {
+                if (oppositeDirections == value) return;
+                oppositeDirections = value;
+                MarkDirtyRepaint();
+            }
+        }
+
+        public DpadGlyphElement()
+        {
+            pickingMode = PickingMode.Ignore;
+            generateVisualContent += Draw;
         }
 
         private void Draw(MeshGenerationContext context)
         {
             var painter = context.painter2D;
-            painter.lineWidth = 2f;
-            Vector2 centre = contentRect.center;
+            float scale = Mathf.Min(contentRect.width, contentRect.height) / 140f;
+            painter.lineWidth = 6f * scale;
             for (int i = 0; i < 4; i++)
             {
                 float angle = i * Mathf.PI * .5f;
-                Vector2 x = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) / 3f;
-                Vector2 y = new Vector2(-Mathf.Sin(angle), Mathf.Cos(angle)) / 3f;
-                bool pressed = i == 0 ? direction.y > .1f : i == 1 ? direction.x > .1f
-                    : i == 2 ? direction.y < -.1f : direction.x < -.1f;
-                painter.strokeColor = pressed ? (Color)new Color32(212, 184, 84, 255) : new Color(1, 1, 1, .3f);
+                Vector2 x = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * scale;
+                Vector2 y = new Vector2(-Mathf.Sin(angle), Mathf.Cos(angle)) * scale;
+                float input = i switch
+                {
+                    0 => direction.y,
+                    1 => direction.x,
+                    2 => -direction.y,
+                    _ => -direction.x
+                };
+                bool pressed = (oppositeDirections ? Mathf.Abs(input) : input) > .1f;
+                bool brokenRim = damaged && i % 2 == 0;
+                Vector2 centre = contentRect.center;
+                if (damaged) centre += x * (i % 2 == 0 ? 13f : -5f) + y * (pressed ? -5f : 7f);
+                painter.strokeColor = pressed ? HudDrawing.Yellow : new Color(1, 1, 1, .3f);
                 painter.BeginPath();
                 painter.MoveTo(centre - x * 12 - y * 52);
-                painter.LineTo(centre + x * 12 - y * 52);
+                if (brokenRim) painter.MoveTo(centre + x * 12 - y * 52);
+                else painter.LineTo(centre + x * 12 - y * 52);
                 painter.LineTo(centre + x * 12 - y * 26);
                 painter.LineTo(centre - y * 14);
                 painter.LineTo(centre - x * 12 - y * 26);
-                painter.ClosePath();
+                if (brokenRim) painter.LineTo(centre - x * 12 - y * 52);
+                else painter.ClosePath();
                 painter.Stroke();
             }
         }

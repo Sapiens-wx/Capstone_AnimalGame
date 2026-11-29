@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace AnimalGame.Animals.Communication
 {
-    public enum ContactId { Lin, Mara, CrewLounge }
+    public enum ContactId { Lin, Mara, CrewLounge, Orbit, Elyn }
     public enum MessageKind { Text, Photos }
 
     [Serializable]
@@ -15,7 +15,12 @@ namespace AnimalGame.Animals.Communication
         public Sprite portrait;
         public ContactOptions options;
         public string Name => ContactName(contact);
-        public static string ContactName(ContactId id) => id == ContactId.CrewLounge ? "Crew lounge" : id.ToString();
+        public static string ContactName(ContactId id) => id switch
+        {
+            ContactId.CrewLounge => "Crew lounge",
+            ContactId.Orbit => "ORBIT",
+            _ => id.ToString()
+        };
     }
 
     [CreateAssetMenu(menuName = "Animal Game/Communication/Contacts")]

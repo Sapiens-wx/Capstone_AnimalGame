@@ -715,6 +715,7 @@ namespace AnimalGame.World.Map
             transitionProgress = 0f;
             ApplyTransitionPose(viewportSize);
             mapDataNotice.EnableInClassList("survey-notice", terminal != null);
+            controls.Q<Label>("map-close-caption").text = terminal != null ? "Back to Logs" : "Close";
             RebuildSyncedLocations(terminal == null ? null : terminal.Station.StationId);
             if (terminal != null)
             {
@@ -788,7 +789,7 @@ namespace AnimalGame.World.Map
             float duration = closing ? CloseTransitionDuration : OpenTransitionDuration;
             transitionProgress = Mathf.MoveTowards(transitionProgress, closing ? 0f : 1f, deltaTime / duration);
             ApplyTransitionPose(viewportSize);
-            if (closing && transitionProgress == 0f) FinishClose(returnToGameplay: true);
+            if (closing && transitionProgress == 0f) FinishClose();
             else if (transitionProgress == 1f) hoverIdleSince = Time.unscaledTime;
         }
 
@@ -1006,14 +1007,14 @@ namespace AnimalGame.World.Map
         public void Close()
         {
             if (!IsOpen || closing) return;
-            if (transitionProgress == 0f) { FinishClose(returnToGameplay: true); return; }
+            if (transitionProgress == 0f) { FinishClose(); return; }
             HideHoverCoordinates(true);
             centeringMapView = false;
             closing = true;
             cursor.style.visibility = Visibility.Hidden;
         }
 
-        private void FinishClose(bool returnToGameplay = false)
+        private void FinishClose()
         {
             if (!IsOpen) return;
             IsOpen = false;
@@ -1036,11 +1037,7 @@ namespace AnimalGame.World.Map
             UnityEngine.Cursor.visible = savedCursorVisible;
             StationLogUI terminal = surveyTerminal;
             surveyTerminal = null;
-            if (terminal != null && terminal.isActiveAndEnabled)
-            {
-                if (returnToGameplay) terminal.FinishSurvey();
-                else terminal.ReturnFromMap();
-            }
+            if (terminal != null && terminal.isActiveAndEnabled) terminal.ReturnFromMap();
         }
 
         private void OnDisable()

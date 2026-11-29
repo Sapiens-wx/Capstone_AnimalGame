@@ -1,0 +1,29 @@
+.case-panel {
+    position: absolute;
+    width: 570px;
+    height: 810px;
+    transform-origin: 100% 50%;
+}
+.case-shell { position: relative; height: 746px; }
+.case-shell > .fill { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
+.case-grid { position: absolute; left: 32px; top: 55px; width: 484px; height: 660px; }
+.case-side {
+    position: absolute; left: 514px; top: 82px; width: 52px; height: 254px;
+    border-right-width: 2px; border-right-color: #D4B854;
+}
+.case-side-mark { left: 22px; top: 15px; width: 20px; height: 18px; }
+.case-title {
+    left: -34px; top: 86px; width: 134px; height: 29px; rotate: 90deg;
+    -unity-font-definition: resource('UI/Font/Orbitron-Regular'); -unity-font-style: bold; font-size: 26px;
+}
+.case-controls {
+    flex-direction: row; align-items: center; margin-left: 18px; margin-right: 25px;
+    height: 48px; background-color: rgba(0, 0, 0, 0.94);
+}
+.case-status { flex-grow: 1; padding-left: 12px; color: #D4B854; font-size: 17px; }
+.case-action {
+    padding: 6px 12px; margin: 0 0 0 8px; border-width: 1px; border-color: #888;
+    border-radius: 0; background-color: black; color: white;
+    -unity-font-definition: resource('UI/Font/Orbitron-Medium'); font-size: 17px;
+}
+.case-action:hover { border-color: #D4B854; }

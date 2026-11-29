@@ -254,9 +254,11 @@ namespace AnimalGame.RobotArm
             deferredStationGrab = false;
             bool armButtonHeld = Input.GetKey(keyboardArmKey) || AdaptiveLegacyGamepadInput.IsLeftStickButtonHeld();
             bool gamepadGrabHeld = AdaptiveLegacyGamepadInput.IsSouthFaceButtonHeld();
+            bool keyboardGrabHeld = Input.GetKey(keyboardGrabKey);
             // A held through the plug interaction belongs to the station until it is released.
             stationGrabRequiresRelease = gamepadGrabHeld && (StationPlugActive || stationGrabRequiresRelease);
-            if (StationPlugActive)
+            caseGrabRequiresRelease = (keyboardGrabHeld || gamepadGrabHeld) && (CaseSearchActive || caseGrabRequiresRelease);
+            if (StationPlugActive || CaseSearchActive)
             {
                 previousArmButtonHeld = armButtonHeld;
                 armRequiresFreshPress = armButtonHeld;
@@ -285,8 +287,8 @@ namespace AnimalGame.RobotArm
             }
             EnsureVisuals();
             if (!initialized) return;
-            bool grab = (Input.GetKey(keyboardGrabKey) || (gamepadGrabHeld && !stationGrabRequiresRelease))
-                && !AnimalGame.Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene);
+            bool grab = (keyboardGrabHeld || (gamepadGrabHeld && !stationGrabRequiresRelease))
+                && !caseGrabRequiresRelease && !AnimalGame.Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene);
             // Tower devices claim a fresh A press before it can pick up nearby garbage.
             deferredStationGrab = grab && HandsReady && heldObject == null
                 && AdaptiveLegacyGamepadInput.WasSouthFaceButtonPressedThisFrame()
@@ -430,6 +432,11 @@ namespace AnimalGame.RobotArm
             bool tryDeferredGrab = deferredStationGrab;
             deferredStationGrab = false;
             if (!initialized || openingArmPresentation) return;
+            if (CaseSearchActive)
+            {
+                StepCaseSearch(Time.deltaTime);
+                return;
+            }
             if (StationPlugActive)
             {
                 // RobotMover and marker bobbing have now applied the frame's world pose.
@@ -1306,6 +1313,7 @@ namespace AnimalGame.RobotArm
         }
         public void CancelArmControl()
         {
+            CancelCaseSearch();
             CancelStationPlug();
             EndOpeningPresentation();
             inventoryPresentationActive = inventoryPresentationOpen = false;

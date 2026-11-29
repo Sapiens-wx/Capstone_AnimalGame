@@ -2,8 +2,11 @@ using System;
 using System.Collections;
 using System.Reflection;
 using AnimalGame.MapTest;
+using AnimalGame.World;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace AnimalGame.Editor
 {
@@ -85,7 +88,8 @@ namespace AnimalGame.Editor
             CheckSamplingDensity();
             CheckSelection();
             CheckFrameScheduling();
-            Debug.Log("Terrain scan regression checks passed: ordered peaks, configurable sampling, rectangular bounds, spatial buckets, OR selection, and frame deadlines.");
+            CheckGarbageBerm();
+            Debug.Log("Terrain scan regression checks passed: ordered peaks, configurable sampling, rectangular bounds, spatial buckets, OR selection, frame deadlines, and garbage berm footprints.");
         }
 
         public static void RunBatch()
@@ -241,6 +245,69 @@ namespace AnimalGame.Editor
                 }
             }
             finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
+        private static void CheckGarbageBerm()
+        {
+            var scene = EditorSceneManager.NewPreviewScene();
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            source.SetPixels(new[] { Color.black, Color.black, Color.black, Color.black });
+            source.Apply();
+            try
+            {
+                var root = new GameObject("Terrain scan obstacle checks");
+                SceneManager.MoveGameObjectToScene(root, scene);
+                var map = root.AddComponent<MapTestSceneController>();
+                using var fixture = new TiledMapTestFixture(map, source, 100f, .27306667f);
+                var evaluator = root.AddComponent<HeightMapTraversalEvaluator>();
+                evaluator.Initialize(map);
+                var overlay = root.AddComponent<TraversalScanOverlayUI>();
+                overlay.enabled = false;
+                Set(overlay, "map", map);
+                Set(overlay, "evaluator", evaluator);
+
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Prefabs/Environment/Garbage/Boundary_Garbage_Berm.prefab");
+                var berm = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                berm.transform.SetPositionAndRotation(map.MapPositionToWorld(new Vector2(50, 50)),
+                    Quaternion.Euler(0, 0, 27));
+                berm.transform.localScale = new Vector3(1.2f, 1.5f, 1.2f);
+                WorldInteraction.MarkHierarchySpatialDirty(berm.transform);
+                var shapes = berm.GetComponentsInChildren<WorldInteraction>();
+                Require(shapes.Length == 3, "Garbage berm must include the body and both cap footprints.");
+
+                var at = typeof(TraversalScanOverlayUI).GetMethod("EvaluateAt", Private);
+                var path = typeof(TraversalScanOverlayUI).GetMethod("EvaluateScanPath", Private);
+                foreach (WorldInteraction shape in shapes)
+                {
+                    Require(shape.Kind == (WorldInteractionKind.Collision | WorldInteractionKind.TerrainScanBlocker),
+                        "Every authored berm shape must retain collision and opt into scan display.");
+                    Vector2 point = shape.GetShape(map).Center;
+                    Require(((SlopeTraversalResult)at.Invoke(overlay, new object[] { point, Vector2.up })).BlockReason
+                        == TraversalBlockReason.Obstacle, "A berm on flat terrain must seed blocked markers.");
+                    Require(((SlopeTraversalResult)path.Invoke(overlay, new object[] { point, point })).BlockReason
+                        == TraversalBlockReason.Obstacle, "Initial and refreshed signs must keep berm targets blocked.");
+                }
+
+                InteractionShape core = shapes[0].GetShape(map);
+                Vector2 axis = (core.B - core.A).normalized;
+                Vector2 outside = core.Center + new Vector2(-axis.y, axis.x) * (core.Radius + .1f);
+                var debris = new GameObject("Ordinary recyclable debris");
+                SceneManager.MoveGameObjectToScene(debris, scene);
+                debris.transform.position = map.MapPositionToWorld(outside);
+                debris.AddComponent<WorldInteraction>().SetKind(WorldInteractionKind.Collision | WorldInteractionKind.Grabbable);
+                Require(((SlopeTraversalResult)at.Invoke(overlay, new object[] { outside, Vector2.up })).IsPassable,
+                    "Unflagged debris outside the exact berm footprint must not seed blocked markers.");
+
+                berm.SetActive(false);
+                Require(((SlopeTraversalResult)path.Invoke(overlay, new object[] { core.Center, core.Center })).IsPassable,
+                    "Disabled berms must stop contributing terrain-scan obstruction.");
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+                UnityEngine.Object.DestroyImmediate(source);
+            }
         }
 
         private static void Add(IList list, Type type, Vector2 position, bool danger, bool contour)

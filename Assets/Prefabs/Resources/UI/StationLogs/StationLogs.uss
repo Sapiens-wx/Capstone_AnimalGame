@@ -136,7 +136,7 @@
 .station-logs .record {
     position: relative;
     min-height: 96px;
-    padding: 14px 22px 14px 97px;
+    padding: 14px 27px 14px 97px;
     flex-shrink: 0;
     justify-content: center;
     align-items: stretch;
@@ -163,8 +163,51 @@
 .station-logs .record-copy { justify-content: center; min-width: 0; }
 .station-logs .record-title { font-size: 24px; white-space: normal; }
 .station-logs .record-date { margin-top: 3px; color: #B3B3A8; font-size: 18px; }
+.station-logs .record-unread {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 7px;
+    width: 18px;
+    color: #D4B854;
+    -unity-font-definition: resource('UI/Font/Orbitron-Bold');
+    -unity-text-align: middle-center;
+    font-size: 25px;
+}
 .station-logs .record-selected .record-number { border-left-color: #D4B854; }
 .station-logs .record-selected .record-title { color: #D4B854; }
+
+.station-logs .damaged-range {
+    height: auto;
+    padding: 12px 23px 12px 21px;
+    flex-shrink: 0;
+    align-items: stretch;
+    border-top-width: 1px;
+    border-left-width: 2px;
+    border-color: #373737;
+    border-left-color: transparent;
+    background-color: #101010;
+    white-space: normal;
+}
+.station-logs .damaged-range:hover { background-color: #181818; }
+.station-logs .damaged-range.record-selected { border-left-color: #D4B854; }
+.station-logs .record-selected .damaged-title { color: #D4B854; }
+.station-logs .damaged-heading { flex-direction: row; align-items: center; }
+.station-logs .damaged-mark {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-width: 1px;
+    border-radius: 2px;
+    border-color: #D4B854;
+    color: #D4B854;
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+.station-logs .damaged-title { color: #C4C4C4; font-size: 20px; }
+.station-logs .damaged-dates { margin-top: 4px; color: #C4C4C4; font-size: 18px; white-space: normal; }
+.station-logs .damaged-note { margin-top: 3px; color: #A0A0A0; font-size: 16px; white-space: normal; }
 
 .station-detail {
     flex-grow: 1;
@@ -180,16 +223,17 @@
     border-color: #373834;
 }
 
-.station-detail-meta { flex-direction: row; justify-content: space-between; align-items: center; }
+.station-detail-meta { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 8px; }
 .station-logs #record-id { color: #B3B3A8; font-size: 16px; letter-spacing: 0.24px; }
 .station-logs #detail-date {
     color: #D4B854;
     font-size: 30px;
     -unity-font-style: bold;
-    white-space: nowrap;
+    min-width: 0;
+    white-space: normal;
 }
 .station-logs #detail-title { margin-top: 16px; font-size: 52px; white-space: normal; }
-.station-maintainer { flex-direction: row; align-items: center; margin-top: 8px; }
+.station-maintainer { flex-direction: row; align-items: center; margin-left: 24px; flex-shrink: 0; }
 .station-logs .station-maintainer-label { color: #B3B3A8; font-size: 16px; margin-right: 8px; }
 .station-logs #log-maintainer-name { font-size: 20px; }
 .station-logs .station-section-title {
@@ -347,6 +391,7 @@
 
 .station-browse-hint { flex-direction: row; align-items: center; color: #B3B3A8; font-size: 19px; }
 .station-logs .station-browse-keys { color: #E7E7DF; margin-right: 5px; }
+.station-logs .station-browse-dpad { width: 31px; height: 29px; margin-right: 5px; flex-shrink: 0; }
 .station-logs .station-close { flex-direction: row; align-items: center; font-size: 25px; }
 .station-logs .station-close:hover { color: #D4B854; }
 .station-logs .station-close-key {

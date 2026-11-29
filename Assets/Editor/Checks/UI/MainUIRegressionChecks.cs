@@ -601,12 +601,28 @@ namespace AnimalGame.Editor
                 Assert(!IsOpen(), "HUD without a Goal Module ignores the opening gesture");
                 Input(default);
 
-                Invoke(hud, "EnableRobotGoalModule");
-                Invoke(hud, "RefreshRobotNotebook", 0f);
+                Invoke(hud, "SetOpeningGoalModule", .5f, true);
                 var panel = root.Q("RobotNotebookPanel");
                 var tab = root.Q("RobotNotebookTab");
+                var tabDpad = tab.Q<DpadGlyphElement>();
+                var panelDpad = panel.Q<DpadGlyphElement>();
+                Assert(tabDpad.style.display.value == DisplayStyle.None && panelDpad.style.display.value == DisplayStyle.None,
+                    "Goal Module self-test has no D-pad instruction");
+                var tabDamage = tab.Q("RobotNotebookTabDamage");
+                Assert(tabDamage.style.display.value == DisplayStyle.Flex,
+                    "The unrepaired GOAL tab displays damage around the whole badge even before the control lesson");
+                var notebook = typeof(Hud).GetField("robotNotebookView", Flags).GetValue(hud);
+                Invoke(notebook, "SetPresentation", 0f, true, false, false);
+                Assert(tabDamage.style.display.value == DisplayStyle.None && tab.style.opacity.value == 1f,
+                    "The repaired GOAL tab clears its damage layer and restores full opacity");
+
+                var robot = hud.gameObject.AddComponent<RobotMover>();
+                typeof(Hud).GetField("openingHintRobot", Flags).SetValue(hud, robot);
+                Invoke(hud, "EnableRobotGoalModule", new Rect(10f, -20f, 4f, 40f));
+                Invoke(hud, "RefreshRobotNotebook", 0f);
                 Assert(!IsOpen() && tab.style.display.value == DisplayStyle.Flex,
                     "The Goal Module starts with its tab visible");
+                Assert(tabDpad.style.display.value == DisplayStyle.None, "The initial tab has no D-pad prompt");
 
                 string ModuleText(string name) => System.Text.RegularExpressions.Regex.Replace(
                     panel.Q<Label>(name).text, "<[^>]+>", string.Empty);
@@ -628,6 +644,23 @@ namespace AnimalGame.Editor
                 Assert(corruption != null && corruption.Query<Label>().ToList().Count > 1,
                     "The Goal Module displays several corrupted log fragments");
 
+                var lesson = root.Q("OpeningGoalModuleHint");
+                Input(default);
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                Assert(lesson.resolvedStyle.display == DisplayStyle.None, "Goal Module instruction waits for the marked area");
+                robot.transform.position = new Vector3(11f, 25f, 0f);
+                Input(default);
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                Assert(lesson.resolvedStyle.display == DisplayStyle.None && tabDpad.style.display.value == DisplayStyle.None,
+                    "Passing outside the marked area does not trigger Goal Module instruction");
+                robot.transform.position = new Vector3(11f, 0f, 0f);
+                Input(default);
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                Assert(lesson.style.display.value == DisplayStyle.Flex
+                    && lesson.Q<DpadGlyphElement>().Direction == Vector2.left
+                    && lesson.Q<Label>().text == "OPEN GOAL MODULE"
+                    && tabDpad.style.display.value == DisplayStyle.Flex, "Entering the area teaches the left press with the shared D-pad glyph");
+
                 float gameplayTimeScale = Time.timeScale;
                 Input(left);
                 Assert(gamepad.dpad.left.wasPressedThisFrame, "The synthetic left press reaches the Input System");
@@ -636,12 +669,15 @@ namespace AnimalGame.Editor
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.Flex && tab.style.display.value == DisplayStyle.None,
                     "The panel slides fully out and replaces its tab");
+                Assert(lesson.Q<DpadGlyphElement>().Direction == Vector2.right && lesson.Q<Label>().text == "CLOSE GOAL MODULE",
+                    "Opening the module teaches the right press");
                 Input(default);
                 Input(right);
                 Assert(!IsOpen(), "A right press closes the notebook");
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.None && tab.style.display.value == DisplayStyle.Flex,
                     "The panel slides back to its tab");
+                Assert(lesson.style.display.value == DisplayStyle.None, "Closing the module completes the lesson");
 
                 // Place the held gesture at its threshold without waiting on the editor frame clock.
                 cargoElapsed.SetValue(hud.InventoryController, 1f);

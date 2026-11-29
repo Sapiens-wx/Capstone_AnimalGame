@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using AnimalGame.MainUI;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.Tutorial;
@@ -155,7 +156,8 @@ namespace AnimalGame.Editor
                             "Idle robot advanced the lesson.");
                         Require(lesson.Panel.Root.Q<Label>("TutorialHeader")?.text == "TUTORIAL",
                             "The saved tutorial scene still displays its former support header.");
-                        Require(lesson.Panel.Root.Q<Label>("TutorialToggleHint")?.text == "Tap D-pad →  Hide",
+                        Require(lesson.Panel.Root.Q<Label>("TutorialToggleHint")?.text == "Hide"
+                            && lesson.Panel.Root.Q<DpadGlyphElement>("TutorialToggleDpad")?.Direction == Vector2.right,
                             "The task panel must display permanent D-pad right help.");
                         Record("Saved tutorial scene starts with the existing robot, HUD and a separate readable right-side lesson.");
                         BeginCapture("driving-start.png", Phase.LeftWhileExpanded); break;
@@ -167,7 +169,7 @@ namespace AnimalGame.Editor
                         if (!Settled(4)) return;
                         Require(lesson.Panel.IsCollapsed && !AnimalGame.MainUI.MainUI.BlocksGameplay,
                             "A short D-pad right press did not hide the panel or incorrectly opened inventory.");
-                        Require(lesson.Panel.Root.Q<Label>("TutorialTabToggleArrows")?.text == "→"
+                        Require(lesson.Panel.Root.Q<DpadGlyphElement>("TutorialTabToggleDpad")?.Direction == Vector2.right
                             && lesson.Panel.Root.Q<Label>("TutorialTabToggleHint")?.text == "Show",
                             "The collapsed panel must show its D-pad right reopening hint.");
                         BeginCapture("driving-collapsed.png", Phase.LeftWhileCollapsed); break;

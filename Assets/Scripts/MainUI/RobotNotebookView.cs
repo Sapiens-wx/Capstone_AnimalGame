@@ -21,8 +21,9 @@ namespace AnimalGame.MainUI
         private static readonly Color FrameCut = new(.015f, .021f, .021f, 1f);
         private static readonly Color FaultTrace = new(Gold.r, Gold.g, Gold.b, .42f);
         private static readonly Color CorruptText = new(Gold.r, Gold.g, Gold.b, .6f);
-        private readonly VisualElement panel, tab, faultTraces;
-        private readonly Label faultLog;
+        private readonly VisualElement panel, tab, faultTraces, tabDamage;
+        private readonly DpadGlyphElement openGlyph, closeGlyph;
+        private readonly Label tabWord, tabFault, faultLog;
         private readonly FontDefinition font;
         private float slide;
 
@@ -33,12 +34,25 @@ namespace AnimalGame.MainUI
             Root = root;
             font = FontDefinition.FromFont(Resources.Load<Font>("UI/Font/Orbitron-Regular"));
             tab = AddCard("RobotNotebookTab", TabWidth, TabHeight, isTab: true);
-            AddChevron(tab, 25, 16, pointsRight: false);
-            AddNotebookLabel(tab, "D-PAD", 3, 42, 52, 17, 10, Muted).style.unityTextAlign = TextAnchor.UpperCenter;
-            AddNotebookLabel(tab, "G\nO\nA\nL", 12, 72, 34, 86, 15, Gold, true)
-                .style.unityTextAlign = TextAnchor.UpperCenter;
-            AddNotebookLabel(tab, "FAULT", 3, 173, 52, 20, 10, Gold)
-                .style.unityTextAlign = TextAnchor.UpperCenter;
+            openGlyph = new DpadGlyphElement { Direction = Vector2.left };
+            SetRect(openGlyph, 9.5f, 18f, 39f, 39f);
+            tab.Add(openGlyph);
+            tabWord = AddNotebookLabel(tab, "G\nO\nA\nL", 12, 72, 34, 86, 15, Gold, true);
+            tabFault = AddNotebookLabel(tab, "FAULT", 3, 173, 52, 20, 10, Gold);
+            tabWord.style.unityTextAlign = tabFault.style.unityTextAlign = TextAnchor.UpperCenter;
+            tabDamage = new VisualElement { name = "RobotNotebookTabDamage", pickingMode = PickingMode.Ignore };
+            FillParent(tabDamage);
+            tab.Add(tabDamage);
+            AddFaultBlock(tabDamage, 0, 50, 12, 29, FrameCut);
+            AddFaultBlock(tabDamage, 6, 50, 2, 17, Gold);
+            AddFaultBlock(tabDamage, 6, 66, 15, 2, FaultTrace);
+            AddFaultBlock(tabDamage, TabWidth - 11, 100, 11, 43, FrameCut);
+            AddFaultBlock(tabDamage, TabWidth - 10, 107, 10, 2, Gold);
+            AddFaultBlock(tabDamage, TabWidth - 10, 109, 2, 21, Gold);
+            AddFaultBlock(tabDamage, TabWidth - 5, 137, 5, 2, FaultTrace);
+            AddFaultBlock(tabDamage, 0, 156, 10, 13, FrameCut);
+            AddFaultBlock(tabDamage, 4, 162, 15, 2, FaultTrace);
+            AddFaultBlock(tabDamage, 30, 195, 18, 2, FaultTrace);
 
             panel = AddCard("RobotNotebookPanel", PanelWidth, PanelHeight, isTab: false);
             AddFaultBlock(panel, 0, 211, 8, 28, FrameCut);
@@ -48,7 +62,9 @@ namespace AnimalGame.MainUI
             AddFaultBlock(panel, PanelWidth - 5, 374, 2, 9, FaultTrace);
             AddNotebookLabel(panel, "GOAL MODULE", 27, 31, 274, 38, 27, Gold, true)
                 .name = "RobotNotebookHeader";
-            AddChevron(panel, 303, 40, pointsRight: true);
+            closeGlyph = new DpadGlyphElement { Direction = Vector2.right };
+            SetRect(closeGlyph, 291f, 31f, 34f, 34f);
+            panel.Add(closeGlyph);
             AddLine(panel, 27, 97, 176, Divider);
             AddLine(panel, 213, 99, 36, FaultTrace);
             AddLine(panel, 262, 97, 66, Divider);
@@ -87,14 +103,15 @@ namespace AnimalGame.MainUI
             AddFaultBlock(faultTraces, 249, 460, 63, 1, Divider);
         }
 
-        internal void Tick(bool open, bool visible, float unscaledDeltaTime)
+        internal void Tick(bool open, bool visible, float unscaledDeltaTime, bool showControls, bool tabDamaged)
         {
             slide = visible ? Mathf.MoveTowards(slide, open ? 1f : 0f, unscaledDeltaTime / SlideDuration) : 0f;
-            SetPresentation(slide, showTab: visible);
+            SetPresentation(slide, showTab: visible, showControls, tabDamaged);
         }
 
-        internal void SetPresentation(float slideProgress, bool showTab)
+        internal void SetPresentation(float slideProgress, bool showTab, bool showControls, bool tabDamaged)
         {
+            openGlyph.style.display = closeGlyph.style.display = showControls ? DisplayStyle.Flex : DisplayStyle.None;
             float openness = FaultedSlide.Evaluate(slideProgress);
             float tabOpacity = showTab ? 1f - openness : 0f;
             tab.style.display = tabOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
@@ -103,7 +120,22 @@ namespace AnimalGame.MainUI
             ShowPanel(openness, size, fit);
             if (tabOpacity <= 0f || !(fit > 0f)) return;
             PositionTab(tab, size, fit);
-            tab.style.opacity = tabOpacity;
+            ApplyTabDamage(tabDamaged, tabOpacity, fit);
+        }
+
+        private void ApplyTabDamage(bool damaged, float opacity, float fit)
+        {
+            tabDamage.style.display = damaged ? DisplayStyle.Flex : DisplayStyle.None;
+            openGlyph.Damaged = damaged;
+
+            float phase = Mathf.Repeat(Time.unscaledTime, 1.45f);
+            bool drop = damaged && phase < .12f;
+            bool retry = damaged && phase is >= .24f and < .34f;
+            Vector2 shift = drop ? new Vector2(-9f, 2f) : retry ? new Vector2(5f, -2f) : Vector2.zero;
+            tab.style.translate = new Translate(shift.x * fit, shift.y * fit);
+            tab.style.opacity = opacity * (drop ? .47f : retry ? .78f : 1f);
+            tabWord.style.translate = new Translate(drop ? 6f : damaged ? -2f : 0f, retry ? 2f : 0f);
+            tabFault.style.opacity = drop ? .22f : 1f;
         }
 
         private void ShowPanel(float openness, Vector2 size, float fit)
@@ -148,20 +180,5 @@ namespace AnimalGame.MainUI
             parent.Add(block);
         }
 
-        private static void AddChevron(VisualElement parent, float x, float y, bool pointsRight)
-        {
-            var chevron = new VisualElement { pickingMode = PickingMode.Ignore };
-            SetRect(chevron, x, y, 9f, 16f);
-            chevron.generateVisualContent += context =>
-            {
-                Painter2D painter = context.painter2D;
-                painter.strokeColor = Gold;
-                painter.lineWidth = 1.8f;
-                float tip = pointsRight ? 7f : 1f;
-                float tail = pointsRight ? 1f : 7f;
-                Stroke(painter, new Vector2(tail, 1f), new Vector2(tip, 8f), new Vector2(tail, 15f));
-            };
-            parent.Add(chevron);
-        }
     }
 }

@@ -395,7 +395,7 @@ namespace AnimalGame.Tutorial
             TutorialStepText item = Text.GetStep(progress.Step) ?? defaultText.GetStep(progress.Step);
             var tokens = new TutorialTextTokens().Add("confirm", "A").Add("rt", "RT").Add("lt", "LT")
                 .Add("distance", WasteDistance).Add("pull", progress.LargePullProgress * 100f)
-                .Add("inventoryRight", "→").Add("inventoryLeft", "←")
+                .Add("inventoryRight", "D-pad right").Add("inventoryLeft", "D-pad left")
                 .Add("cancel", AdaptiveLegacyGamepadInput.ActiveFamily == LegacyGamepadFamily.Sony ? "○" : "B")
                 .Add("materials", InventoryMaterialsSummary());
             string message = item.Message, action = item.Action, glyph = item.ControlGlyph, detail = item.Detail;
