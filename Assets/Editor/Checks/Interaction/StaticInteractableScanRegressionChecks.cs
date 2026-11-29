@@ -281,12 +281,77 @@ namespace AnimalGame.Editor
                 Call(controller, "RevealTargetsCrossedByWave", 0f, 3f);
                 RequireNear(near.RevealRemaining, 7f, "A subsequent wave must refresh an existing reveal.");
 
+                CheckSampleCaseEcho(f, controller, animals);
                 Call(animals, "OnDisable");
                 Canvas animalCanvas = (Canvas)Get(animals, "markerCanvas");
                 if (animalCanvas != null) Object.DestroyImmediate(animalCanvas.gameObject);
                 Object.DestroyImmediate((Material)Get(animals, "hollowMarkerMaterial"));
                 Object.DestroyImmediate((Material)Get(animals, "solidMarkerMaterial"));
             }
+        }
+
+        private static void CheckSampleCaseEcho(Fixture f, BioScanController controller, BioScanAnimalMarkerUI markers)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/PortableSampleCase.prefab");
+            var instance = Object.Instantiate(prefab, new Vector3(2f, 0f), Quaternion.identity);
+            SceneManager.MoveGameObjectToScene(instance, f.Scene);
+            var target = instance.GetComponent<ScannableInteractable>();
+            Require(target != null && target.ScanType == InteractableScanType.StaticArea,
+                "The ground sample case prefab must be an interest scan target.");
+            Call(instance.GetComponent<FieldSampleCase>(), "Awake");
+            Call(target, "OnEnable");
+            int contacts = 0;
+            target.ScanRevealed += _ => contacts++;
+            var waveTargets = (HashSet<int>)Get(controller, "revealedEntityIds");
+            var outline = new List<Vector3>();
+            Require(target.TryGetWorldOutline(outline) && outline.Count == 8, "The case must expose its octagonal tray.");
+            float nearEdge = float.PositiveInfinity;
+            foreach (Vector3 point in outline) nearEdge = Mathf.Min(nearEdge, point.x);
+            float contactRadius = nearEdge - (float)Get(controller, "scanWaveHalfThickness");
+            Call(controller, "RevealTargetsCrossedByWave", 0f, contactRadius - .01f);
+            Require(contacts == 0, "A case must wait for the traveling wave to reach it.");
+            Call(controller, "RevealTargetsCrossedByWave", contactRadius - .01f, contactRadius + .01f);
+            var graphic = (BioScanAnimalBurstGraphic)Get(markers, "burstGraphic");
+            Require(graphic != null, "Case contact must create a visible echo.");
+            var bursts = (IList)Get(graphic, "bursts");
+            Require(contacts == 1 && target.RevealRemaining > 0f && bursts.Count == 1
+                && (int)Get(bursts[0], "RayCount") == 0
+                && Vector3.Distance((Vector3)Get(bursts[0], "Position"), target.SpriteSource.bounds.center) < .001f
+                && ((IDictionary)Get(markers, "markers")).Count == 0,
+                "An interest scan must emit one plain ring centered on the case without an animal marker.");
+
+            Call(markers, "TickMarkers", 0f, false);
+            using (var mesh = new VertexHelper())
+            {
+                Call(graphic, "OnPopulateMesh", mesh);
+                Require(mesh.currentVertCount > 0, "The case echo must produce visible geometry.");
+                UIVertex start = default, expanded = default;
+                mesh.PopulateUIVertex(ref start, 1);
+                Call(markers, "TickMarkers", .12f, false);
+                Call(graphic, "OnPopulateMesh", mesh);
+                mesh.PopulateUIVertex(ref expanded, 1);
+                Require(start.color.r == 212 && start.color.g == 184 && start.color.b == 84
+                    && Vector3.Distance(start.position, expanded.position) > 3f && expanded.color.a < start.color.a,
+                    "The case echo must expand and fade in the interaction accent #D4B854.");
+            }
+            Call(controller, "RevealTargetsCrossedByWave", 2f, 2.1f);
+            Require(contacts == 1 && (float)Get(bursts[0], "Age") > 0f,
+                "Another frame of the same wave must not restart a case echo.");
+            Call(markers, "TickMarkers", 2f, false);
+            Require(bursts.Count == 0, "The case echo must expire.");
+            var body = instance.GetComponent<WorldInteraction>();
+            body.enabled = false; // Carrying (including inventory placement preview) disables the world body.
+            waveTargets.Clear();
+            Call(controller, "RevealTargetsCrossedByWave", 0f, 2f);
+            Require(contacts == 1 && bursts.Count == 0, "A carried case must ignore an interest scan.");
+            body.enabled = true;
+            body.RequiresQueryScope = true;
+            Call(controller, "RevealTargetsCrossedByWave", 0f, 2f);
+            Require(contacts == 1 && bursts.Count == 0, "An outdoor scan must not ping a case on an interior floor.");
+            body.RequiresQueryScope = false;
+            waveTargets.Clear();
+            Call(controller, "RevealTargetsCrossedByWave", 0f, 2f);
+            Require(contacts == 2 && bursts.Count == 1, "A new scan must produce another echo after the case is set down.");
         }
 
         private static void CheckParallelLinePattern()

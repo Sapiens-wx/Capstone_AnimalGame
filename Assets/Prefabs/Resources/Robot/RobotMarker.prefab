@@ -663,6 +663,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b43c365d6224b659bade88cf3d64662, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  casePrefab: {fileID: 105, guid: 4abfab0402dc5b66b0aca1620fdefb41, type: 3}
 --- !u!4 &1075418996823516578
 Transform:
   m_ObjectHideFlags: 0

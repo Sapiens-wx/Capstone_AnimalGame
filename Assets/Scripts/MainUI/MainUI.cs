@@ -96,6 +96,12 @@ namespace AnimalGame.MainUI
             return result;
         }
         public void SetItem(int index, InventoryItem item) => InventoryController.SetItem(index, item);
+        internal bool TryPlaceInventoryCase(int slot)
+        {
+            var robot = HeightMapPlayerSceneBootstrap.inst?.robot;
+            return robot != null && robot.TryGetComponent<FieldSampleCaseInteractor>(out var interaction)
+                && interaction.TryPlaceFromCargo(Inventory, slot);
+        }
         public void SelectItem(int index) => InventoryController.SelectItem(index);
 
         private const float DesignWidth = 1920, DesignHeight = 1080;

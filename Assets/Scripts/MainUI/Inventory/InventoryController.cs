@@ -62,6 +62,7 @@ namespace AnimalGame.MainUI.Inventory
             ResetInventoryInteraction();
             infoView?.Dispose();
             infoView = null;
+            RemoveCasePreview();
             root = nextRoot; inventory = panel; grid = nextGrid; selection = nextSelection;
             BuildSlots();
         }
@@ -95,6 +96,7 @@ namespace AnimalGame.MainUI.Inventory
         {
             Suspend();
             infoView?.Dispose();
+            RemoveCasePreview();
             SetTutorialHighlightedItems(null);
             if (inventoryEventRoot != null) inventoryEventRoot.UnregisterCallback<PointerMoveEvent>(InventoryPointerMoved);
             inventoryStore.Changed -= InventoryChanged;
@@ -111,6 +113,10 @@ namespace AnimalGame.MainUI.Inventory
         private InventoryInteractionState interactionState = InventoryInteractionState.Browse;
         private InventoryInteractionMenuElement interactionMenu;
         private InventoryItemInfoView infoView;
+        private VisualElement casePreview;
+        private CaseSlotGrid caseGrid;
+        private int caseTarget = -1;
+        private Label caseHint;
         private readonly Label[] itemStars = new Label[SlotCount];
         private Label cargoStar;
         private VisualElement inventoryEventRoot;
@@ -172,6 +178,7 @@ namespace AnimalGame.MainUI.Inventory
             if (index == menuSource && (interactionState is InventoryInteractionState.Menu or InventoryInteractionState.Info))
                 ResetInventoryInteraction();
             RefreshItem(index);
+            if (index == selectedIndex) UpdateCasePreview();
             UpdateInventoryStars();
         }
 
@@ -245,25 +252,8 @@ namespace AnimalGame.MainUI.Inventory
             InventoryItem item = Items[index];
             bool preview = interactionState == InventoryInteractionState.Move && moveTarget == index && item == null;
             if (preview) item = movingItem;
-            content.style.opacity = preview ? .5f : 1;
-            var placeholder = content.Q<EmptyInventoryElement>("EmptyItem");
-            if (placeholder != null) placeholder.style.display = item != null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (item != null && !preview) placeholder?.RemoveFromHierarchy();
-            var image = content.Q<Image>("ItemImage");
-            if (image != null)
-            {
-                image.sprite = item != null ? item.Image : null;
-                image.scaleMode = ScaleMode.ScaleToFit;
-                image.style.display = item != null ? DisplayStyle.Flex : DisplayStyle.None;
-            }
-            var label = content.Q<Label>("ItemName");
-            if (label != null)
-            {
-                int quantity = preview ? movingQuantity : inventoryStore.Quantity(index);
-                label.enableRichText = true;
-                label.text = item != null ? item.ItemName + " / <color=#D4B854>" + quantity + "</color>" : string.Empty;
-                label.style.display = item != null ? DisplayStyle.Flex : DisplayStyle.None;
-            }
+            InventorySlotContent.Show(content, item, preview ? movingQuantity : inventoryStore.Quantity(index), preview);
+            if (item != null && !preview) content.Q<EmptyInventoryElement>("EmptyItem")?.RemoveFromHierarchy();
             itemStars[index] = content.Q<Label>("ItemAStar");
             if (itemStars[index] != null)
             {
@@ -303,13 +293,86 @@ namespace AnimalGame.MainUI.Inventory
         public static float EvaluateNewItemStarOpacity(float time, float period) =>
             .75f + .25f * Mathf.Cos(time * Mathf.PI * 2 / Mathf.Max(.1f, period));
 
+        private bool CanMoveIntoCase => interactionState == InventoryInteractionState.Move &&
+            moveSource >= 0 && selectedIndex != moveSource && inventoryStore.CaseAt(moveSource) == null &&
+            inventoryStore.CaseAt(selectedIndex) != null;
+
+        private void UpdateCasePreview()
+        {
+            var contents = host.IsInventoryOpen && (interactionState is InventoryInteractionState.Browse or InventoryInteractionState.Move)
+                ? inventoryStore.CaseAt(selectedIndex) : null;
+            if (contents != null && inventory != null)
+            {
+                if (casePreview == null)
+                {
+                    casePreview = Resources.Load<VisualTreeAsset>("UI/Main/TwoSlotCase").Instantiate();
+                    casePreview.name = "CarriedCasePreview";
+                    casePreview.AddToClassList("carried-case-preview");
+                    casePreview.pickingMode = PickingMode.Ignore;
+                    caseGrid = new CaseSlotGrid(casePreview.Q("CaseGrid"), contents.Capacity, "MiniCase",
+                        settings.ItemTemplate, SetCaseTarget, ClickCaseTarget, miniature: true);
+                    caseHint = new Label { name = "MiniCaseHint", pickingMode = PickingMode.Ignore };
+                    caseHint.AddToClassList("case-move-hint");
+                    casePreview.Add(caseHint);
+                    inventory.Add(casePreview);
+                }
+                if (caseGrid.Store != contents) caseTarget = -1;
+                caseGrid.Bind(contents);
+                casePreview.style.display = DisplayStyle.Flex;
+                casePreview.style.left = inventory.layout.width - 2f;
+                casePreview.style.top = grid.layout.y + slots[selectedIndex].layout.y;
+                caseGrid.Select(caseTarget, CanMoveIntoCase ? inventoryStore : null, moveSource);
+                caseHint.style.display = CanMoveIntoCase ? DisplayStyle.Flex : DisplayStyle.None;
+                if (CanMoveIntoCase)
+                {
+                    var targetItem = caseTarget >= 0 ? contents.Items[caseTarget] : null;
+                    caseHint.text = caseTarget < 0 ? "A   CHOOSE CASE SLOT"
+                        : targetItem != null && targetItem != movingItem ? "SLOT OCCUPIED"
+                        : targetItem != null && contents.Quantity(caseTarget) == targetItem.MaxStack ? "STACK FULL"
+                        : "A   PLACE     B   BACK";
+                }
+            }
+            else if (casePreview != null)
+            {
+                caseTarget = -1;
+                caseGrid.Bind(null);
+                casePreview.style.display = DisplayStyle.None;
+            }
+            if (selection != null) selection.style.display = caseTarget < 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void SetCaseTarget(int index)
+        {
+            if (!CanMoveIntoCase) return;
+            caseTarget = index;
+            UpdateCasePreview();
+        }
+
+        private void ClickCaseTarget(int index)
+        {
+            if (!CanInteractInventory || !CanMoveIntoCase || lastInventoryActionFrame == Time.frameCount) return;
+            SetCaseTarget(index);
+            ConfirmInventoryMove();
+        }
+
+        private void RemoveCasePreview()
+        {
+            caseGrid?.Dispose();
+            casePreview?.RemoveFromHierarchy();
+            caseGrid = null;
+            casePreview = null;
+            caseTarget = -1;
+        }
+
         // Public programmatic/layout selection is deliberately passive (does not acknowledge new items).
         public void SelectItem(int index)
         {
             int next = Mathf.Clamp(index, 0, SlotCount - 1);
             bool changed = next != selectedIndex;
             selectedIndex = next;
+            if (changed) caseTarget = -1;
             if (changed) SelectionChanged?.Invoke(selectedIndex);
+            UpdateCasePreview();
             if (selection == null || slots[selectedIndex] == null || !Positive(grid.layout.width)) return;
             float inset = InventorySelectionElement.InnerFrameInset;
             Vector2 offset = grid.layout.position + slots[selectedIndex].layout.position
@@ -325,11 +388,13 @@ namespace AnimalGame.MainUI.Inventory
             if (!CanInteractInventory || evt.deltaPosition.sqrMagnitude == 0) return;
             VisualElement target = evt.target as VisualElement;
             if (target != null && interactionMenu.Contains(target)) return;
+            if (target != null && casePreview != null && casePreview.Contains(target)) return;
             int index = -1;
             for (VisualElement node = target; node != null; node = node.parent)
                 for (int i = 0; i < SlotCount; i++) if (node == slots[i]) index = i;
             if (interactionState == InventoryInteractionState.Move)
             {
+                if (index >= 0) caseTarget = -1;
                 SetMoveTarget(index);
                 return;
             }
@@ -348,6 +413,7 @@ namespace AnimalGame.MainUI.Inventory
             if (!CanInteractInventory || CancelInventoryInputPending() || lastInventoryActionFrame == Time.frameCount) return;
             if (interactionState == InventoryInteractionState.Move)
             {
+                caseTarget = -1;
                 SetMoveTarget(index); ConfirmInventoryMove(); return;
             }
             if (interactionState is InventoryInteractionState.Menu or InventoryInteractionState.Info) return;
@@ -360,6 +426,10 @@ namespace AnimalGame.MainUI.Inventory
             if (Items[selectedIndex] == null) return;
             menuSource = selectedIndex;
             interactionState = InventoryInteractionState.Menu;
+            var contents = inventoryStore.CaseAt(menuSource);
+            interactionMenu.SetActionEnabled(3, contents == null || !Array.Exists(contents.Items, item => item != null),
+                "Empty the case before discarding.");
+            UpdateCasePreview();
             interactionMenu.Select(0);
             interactionMenu.style.display = DisplayStyle.Flex;
             PositionInteractionMenu();
@@ -383,22 +453,29 @@ namespace AnimalGame.MainUI.Inventory
                 CancelInventoryInputPending() || lastInventoryActionFrame == Time.frameCount) return;
             int source = menuSource;
             InventoryItem item = Items[source];
+            var contents = inventoryStore.CaseAt(source);
+            if (action == 3 && contents != null && Array.Exists(contents.Items, value => value != null)) return;
             ResetInventoryInteraction();
             lastInventoryActionFrame = Time.frameCount;
             if (item == null) return;
             switch (action)
             {
-                case 0: UseRequested?.Invoke(item); break;
+                case 0:
+                    if (contents == null) UseRequested?.Invoke(item);
+                    else if (host is MainUI hud && hud.TryPlaceInventoryCase(source)) host.CloseInventory();
+                    break;
                 case 1:
                     infoView ??= new InventoryItemInfoView(root, BackInventory);
                     interactionState = InventoryInteractionState.Info;
                     menuSource = source;
-                    infoView.Show(item, inventoryStore.Quantity(source), "CARGO", source);
+                    UpdateCasePreview();
+                    infoView.Show(item, inventoryStore.Quantity(source), "CARGO", source, contents);
                     InfoRequested?.Invoke(item);
                     break;
                 case 2:
                     interactionState = InventoryInteractionState.Move;
                     moveSource = source; movingItem = item; movingQuantity = inventoryStore.Quantity(source);
+                    UpdateCasePreview();
                     break;
                 case 3:
                     if (DiscardRequested != null) DiscardRequested(source);
@@ -424,6 +501,21 @@ namespace AnimalGame.MainUI.Inventory
             if (interactionState != InventoryInteractionState.Move || CancelInventoryInputPending() ||
                 moveSource < 0 || Items[moveSource] != movingItem ||
                 inventoryStore.Quantity(moveSource) != movingQuantity) return;
+            if (CanMoveIntoCase)
+            {
+                if (caseTarget < 0) SetCaseTarget(0);
+                else
+                {
+                    int caseSlot = selectedIndex;
+                    if (inventoryStore.MoveOrMergeTo(moveSource, caseGrid.Store, caseTarget))
+                    {
+                        ResetInventoryInteraction();
+                        SelectItem(caseSlot);
+                    }
+                }
+                lastInventoryActionFrame = Time.frameCount;
+                return;
+            }
             // Confirming the source completes the operation without changing the stack.
             if (selectedIndex == moveSource)
             {
@@ -447,16 +539,19 @@ namespace AnimalGame.MainUI.Inventory
                 stickRepeatAt = float.PositiveInfinity;
             }
             interactionState = InventoryInteractionState.Browse;
+            caseTarget = -1;
             moveTarget = moveSource = menuSource = -1; movingItem = null; movingQuantity = 0;
             if (interactionMenu != null) interactionMenu.style.display = DisplayStyle.None;
             if (preview >= 0) RefreshItem(preview);
             if (source >= 0) SelectItem(source);
+            UpdateCasePreview();
         }
 
         public void BackInventory()
         {
             if (!host.IsInventoryOpen) return;
-            if (interactionState != InventoryInteractionState.Browse) ResetInventoryInteraction();
+            if (caseTarget >= 0) SetCaseTarget(-1);
+            else if (interactionState != InventoryInteractionState.Browse) ResetInventoryInteraction();
             else host.CloseInventory();
             lastInventoryActionFrame = Time.frameCount;
         }
@@ -499,6 +594,11 @@ namespace AnimalGame.MainUI.Inventory
 
         private void NavigateInventory(Vector2Int direction)
         {
+            if (caseTarget >= 0)
+            {
+                if (direction.x != 0) SetCaseTarget(Mathf.Clamp(caseTarget + direction.x, 0, 1));
+                return;
+            }
             if (interactionState == InventoryInteractionState.Menu)
             {
                 interactionMenu.Select(interactionMenu.SelectedIndex + direction.y); return;
@@ -506,6 +606,7 @@ namespace AnimalGame.MainUI.Inventory
             int column = selectedIndex % 2 + direction.x, row = selectedIndex / 2 + direction.y;
             if (column < 0 || column > 1 || row < 0 || row > 3)
             {
+                if (CanMoveIntoCase && column > 1) { SetCaseTarget(0); return; }
                 if (interactionState == InventoryInteractionState.Move) SetMoveTarget(-1);
                 return;
             }
@@ -531,7 +632,8 @@ namespace AnimalGame.MainUI.Inventory
             if (Keyboard.current != null)
             {
                 toggle = Keyboard.current.nKey.wasPressedThisFrame;
-                close = readingInfo && Keyboard.current.escapeKey.wasPressedThisFrame;
+                close = host.IsInventoryOpen && Keyboard.current.escapeKey.wasPressedThisFrame;
+                confirm = Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame;
                 if (readingInfo) stick.y = (Keyboard.current.upArrowKey.isPressed ? 1f : 0f)
                     - (Keyboard.current.downArrowKey.isPressed ? 1f : 0f);
                 if (Keyboard.current.leftArrowKey.wasPressedThisFrame) navigation.x = -1;
@@ -566,7 +668,8 @@ namespace AnimalGame.MainUI.Inventory
 #endif
             {
                 toggle = Input.GetKeyDown(KeyCode.N);
-                close |= readingInfo && Input.GetKeyDown(KeyCode.Escape);
+                close |= host.IsInventoryOpen && Input.GetKeyDown(KeyCode.Escape);
+                confirm |= Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
                 if (readingInfo) stick.y = (Input.GetKey(KeyCode.UpArrow) ? 1f : 0f)
                     - (Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
                 if (Input.GetKeyDown(KeyCode.LeftArrow)) navigation.x = -1;

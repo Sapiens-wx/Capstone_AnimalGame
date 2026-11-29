@@ -118,7 +118,9 @@ namespace AnimalGame.RobotArm
             }
         }
         public bool IsRecycleReady { get; private set; }
+        internal bool UseUnscaledHatchTime => inventoryPresentationActive || caseInspecting;
         public bool ShouldOpenBodyHatches => inventoryPresentationActive ? inventoryPresentationOpen
+            : CaseSearchActive ? caseInspecting
             : State == RobotArmState.Recycling || (IsArmModeActive && IsRecycleReady);
         public bool IsBlocked { get; private set; }
         public WorldInteraction HeldObject => heldObject;
@@ -1266,7 +1268,7 @@ namespace AnimalGame.RobotArm
             arm.LoopSprite.transform.localPosition = LoopPositionAtScale(arm, scale);
             arm.LoopSprite.enabled = arm.DeployedLoopScale > 0f && visualPose.LowerLength > 0f;
             arm.HandSprite.enabled = visualPose.Hand > 0f;
-            arm.HandSprite.sortingOrder = inventoryPresentationActive && arm.Side > 0f
+            arm.HandSprite.sortingOrder = (inventoryPresentationActive && arm.Side > 0f) || (caseInspecting && arm == caseArm)
                 ? 3 : arm.HandSortingOrder;
             arm.Hand.localRotation = Quaternion.Euler(0f, 0f, visualPose.UpperAngle
                 + (mediumRecycleActive ? arm.Side * handShakeRoll : 0f));

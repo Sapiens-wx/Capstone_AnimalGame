@@ -670,6 +670,12 @@ namespace AnimalGame.RobotMap
                 if (revealedEntityIds.Contains(targetId)
                     || !target.IntersectsScanWave(scanWaveOrigin, innerRadius, outerRadius))
                     continue;
+                if (target.TryGetComponent<FieldSampleCase>(out var fieldCase))
+                {
+                    var player = GetComponent<RobotMover>();
+                    if (!fieldCase.Body.IsInQueryScope(player != null ? player.TowerCollisionRoot : null)) continue;
+                    animalMarkers.PlayHitBurst(targetId, target.SpriteSource.bounds.center, ringOnly: true);
+                }
                 revealedEntityIds.Add(targetId);
                 EnsureStaticAreaMarkers().ShowScannedInteractable(target);
                 InteractableDetected?.Invoke(scanSequence, target);

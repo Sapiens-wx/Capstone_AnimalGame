@@ -9,26 +9,28 @@ namespace AnimalGame.MainUI.Inventory
 {
     internal sealed class FieldSampleCaseView : IDisposable
     {
-        private readonly Func<int, InventoryItem> itemAt;
-        private readonly Func<int, bool> take;
+        private readonly Action<bool, int> onSelection;
         private readonly Action close;
         private readonly InventoryControllerSettings settings;
-        private readonly VisualElement root, panel;
-        private readonly Button[] slots = new Button[InventoryController.SlotCount];
-        private readonly InventorySelectionElement selection;
+        private readonly VisualElement root, cargoPanel, casePanel;
+        private readonly VisualElement hudCargo;
+        private readonly StyleEnum<Visibility> hudCargoVisibility;
+        private readonly CaseSlotGrid cargo, box;
         private readonly Label status;
-        private readonly Button takeButton;
+        private readonly Button confirm, back;
         private readonly CursorLockMode previousLock;
         private readonly bool previousCursor;
-        private int selected, lastActionFrame;
+        private CaseSlotGrid selectedGrid, source;
+        private int slot, sourceSlot, lastActionFrame;
+        private InventoryInteractionMenuElement menu;
         private bool waitForConfirmRelease;
         private Vector2Int heldDirection;
         private float repeatAt;
 
-        internal FieldSampleCaseView(MainUI hud, Func<int, InventoryItem> itemAt, Func<int, bool> take, Action close)
+        internal FieldSampleCaseView(MainUI hud, InventoryStore caseContents, InventoryStore inventory,
+            Action<bool, int> onSelection, Action close)
         {
-            this.itemAt = itemAt;
-            this.take = take;
+            this.onSelection = onSelection;
             this.close = close;
             settings = hud.InventoryController.Settings;
             root = Resources.Load<VisualTreeAsset>("UI/Main/FieldSampleCase").Instantiate();
@@ -36,45 +38,27 @@ namespace AnimalGame.MainUI.Inventory
             root.StretchToParentSize();
             root.focusable = true;
             root.pickingMode = PickingMode.Position;
-            panel = root.Q("CasePanel");
+            cargoPanel = root.Q("FieldCargoPanel");
+            casePanel = root.Q("CasePanel");
             status = root.Q<Label>("CaseStatus");
-            takeButton = root.Q<Button>("CaseTake");
-            takeButton.clicked += TakeSelected;
-            root.Q<Button>("CaseClose").clicked += Close;
-            var grid = root.Q("CaseGrid");
-            var template = settings.ItemTemplate;
-            for (int i = 0; i < slots.Length; i++)
-            {
-                int index = i;
-                var button = new Button(() => { Select(index); TakeSelected(); })
-                    { name = $"CaseSlot{i + 1}", focusable = false };
-                button.AddToClassList("inventory-slot");
-                button.style.position = Position.Absolute;
-                PlaceAtSlot(button, i);
-                button.RegisterCallback<PointerMoveEvent>(evt =>
-                {
-                    if (evt.deltaPosition.sqrMagnitude > 0f) Select(index);
-                });
-                var content = template.Instantiate();
-                content.pickingMode = PickingMode.Ignore;
-                content.AddToClassList("empty-item");
-                button.Add(content);
-                grid.Add(button);
-                slots[i] = button;
-                Refresh(i);
-            }
-            selection = new InventorySelectionElement { name = "CaseSelection" };
-            selection.AddToClassList("inventory-selection");
-            selection.style.position = Position.Absolute;
-            float inset = InventorySelectionElement.InnerFrameInset;
-            selection.style.translate = new Translate(-inset, -inset);
-            grid.Add(selection);
-            Select(FirstOccupied());
+            confirm = root.Q<Button>("CaseTake");
+            back = root.Q<Button>("CaseClose");
+            confirm.clicked += Confirm;
+            back.clicked += Back;
+            cargo = Build("FieldCargoGrid", inventory, "CaseCargo", true);
+            box = Build("CaseGrid", caseContents, "Case", false);
+            cargo.Store.Changed += StoreChanged;
+            box.Store.Changed += StoreChanged;
+            Select(box, Mathf.Max(0, Array.FindIndex(caseContents.Items, item => item != null)));
             root.RegisterCallback<NavigationMoveEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<NavigationSubmitEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<NavigationCancelEvent>(evt => evt.StopImmediatePropagation(), TrickleDown.TrickleDown);
             root.RegisterCallback<GeometryChangedEvent>(evt => FitToStage(evt.newRect.size));
-            hud.GetComponent<UIDocument>().rootVisualElement.Q("Stage").Add(root);
+            var stage = hud.GetComponent<UIDocument>().rootVisualElement.Q("Stage");
+            hudCargo = stage.Q("Inventory");
+            hudCargoVisibility = hudCargo.style.visibility;
+            hudCargo.style.visibility = Visibility.Hidden;
+            stage.Add(root);
             root.Focus();
             lastActionFrame = Time.frameCount;
             waitForConfirmRelease = ConfirmHeld();
@@ -84,66 +68,133 @@ namespace AnimalGame.MainUI.Inventory
             Cursor.visible = true;
         }
 
+        private CaseSlotGrid Build(string gridName, InventoryStore store, string prefix, bool cargoSide)
+        {
+            void Hover(int index)
+            {
+                if (menu == null) Select(cargoSide ? cargo : box, index);
+            }
+            void Press(int index)
+            {
+                if (menu != null) return;
+                Hover(index);
+                Confirm();
+            }
+            var grid = new CaseSlotGrid(root.Q(gridName), store.Capacity, prefix, settings.ItemTemplate, Hover, Press);
+            grid.Bind(store);
+            return grid;
+        }
+
         private void FitToStage(Vector2 size)
         {
             float fit = SideHudCard.ScreenFit(size);
-            panel.style.scale = new Scale(new Vector3(fit, fit, 1));
-            panel.style.right = 48f * fit;
-            panel.style.top = Length.Percent(50);
-            panel.style.translate = new Translate(0, Length.Percent(-50));
+            cargoPanel.style.scale = casePanel.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            cargoPanel.style.left = casePanel.style.right = 48f * fit;
         }
 
-        private static void PlaceAtSlot(VisualElement element, int index)
+        private void Select(CaseSlotGrid grid, int next)
         {
-            element.style.left = Length.Percent(50f * (index % 2));
-            element.style.top = Length.Percent(25f * (index / 2));
+            if (selectedGrid == grid && slot == next) return;
+            selectedGrid?.Select(-1);
+            selectedGrid = grid;
+            slot = next;
+            onSelection(grid == cargo, slot);
+            UpdateControls();
         }
 
-        private int FirstOccupied()
+        private void StoreChanged(int _) => UpdateControls();
+
+        private void UpdateControls(string message = null)
         {
-            for (int i = 0; i < slots.Length; i++)
-                if (itemAt(i) != null) return i;
-            return 0;
+            bool moving = source != null;
+            selectedGrid.Select(slot, source?.Store, sourceSlot);
+            confirm.text = moving ? "A   PLACE" : menu != null ? "A   CONFIRM" : "A   ACTIONS";
+            confirm.SetEnabled(moving || selectedGrid.Store.Items[slot] != null);
+            back.text = moving || menu != null ? "B   BACK" : "B   CLOSE";
+            status.text = message ?? (moving ? "SELECT A SLOT" : string.Empty);
         }
 
-        private void Refresh(int index)
+        private void ShowMenu()
         {
-            var item = itemAt(index);
-            var slot = slots[index];
-            slot.Q("EmptyItem").style.display = item == null ? DisplayStyle.Flex : DisplayStyle.None;
-            var image = slot.Q<Image>("ItemImage");
-            image.sprite = item != null ? item.Image : null;
-            image.scaleMode = ScaleMode.ScaleToFit;
-            image.style.display = item == null ? DisplayStyle.None : DisplayStyle.Flex;
-            var name = slot.Q<Label>("ItemName");
-            name.text = item == null ? string.Empty : $"{item.ItemName} / <color=#D4B854>1</color>";
-            name.style.display = item == null ? DisplayStyle.None : DisplayStyle.Flex;
+            bool inCase = selectedGrid == box;
+            menu = inCase ? new InventoryInteractionMenuElement("TAKE", "MOVE") : new InventoryInteractionMenuElement("MOVE");
+            menu.name = "CaseActionMenu";
+            float rowHeight = 100f / (selectedGrid.Store.Capacity / 2);
+            menu.style.left = Length.Percent(slot % 2 == 0 ? 26f : 50f);
+            menu.style.top = Length.Percent(slot / 2 * rowHeight + (slot >= 6 ? 0f : rowHeight * .22f));
+            menu.style.width = Length.Percent(50f);
+            menu.style.height = inCase ? 112f : 64f;
+            menu.Pressed += ExecuteAction;
+            menu.Hovered += menu.Select;
+            selectedGrid.Root.Add(menu);
+            UpdateControls();
         }
 
-        private void Select(int index)
+        private void HideMenu()
         {
-            if (selected != index) status.text = string.Empty;
-            selected = index;
-            PlaceAtSlot(selection, selected);
-            takeButton.SetEnabled(itemAt(selected) != null);
+            menu?.RemoveFromHierarchy();
+            menu = null;
         }
 
-        private void TakeSelected()
+        private void ExecuteAction(int action)
         {
-            if (lastActionFrame == Time.frameCount || itemAt(selected) == null) return;
+            if (menu == null || lastActionFrame == Time.frameCount) return;
             lastActionFrame = Time.frameCount;
-            if (!take(selected)) { status.text = "CARGO FULL"; return; }
-            // Taking the final item closes this view synchronously.
-            if (root.parent == null) return;
-            Refresh(selected);
-            Select(FirstOccupied());
+            HideMenu();
+            if (selectedGrid.Store.Items[slot] == null) { UpdateControls(); return; }
+            if (selectedGrid == box && action == 0)
+            {
+                var result = box.Store.TransferTo(slot, cargo.Store);
+                UpdateControls(result.Remaining > 0 ? "CARGO FULL" : null);
+                return;
+            }
+            source = selectedGrid;
+            sourceSlot = slot;
+            source.SetSource(sourceSlot, true);
+            UpdateControls();
         }
 
-        private void Close()
+        private void EndMove()
+        {
+            source.SetSource(sourceSlot, false);
+            source = null;
+            UpdateControls();
+        }
+
+        private void Confirm()
+        {
+            if (lastActionFrame == Time.frameCount) return;
+            if (menu != null) { ExecuteAction(menu.SelectedIndex); return; }
+            lastActionFrame = Time.frameCount;
+            if (source == null)
+            {
+                if (selectedGrid.Store.Items[slot] != null) ShowMenu();
+                return;
+            }
+            if (selectedGrid == source && slot == sourceSlot) { EndMove(); return; }
+            if (source.Store.MoveOrMergeTo(sourceSlot, selectedGrid.Store, slot)) EndMove();
+            else UpdateControls(selectedGrid == box && source.Store.CaseAt(sourceSlot) != null
+                ? "CASES CANNOT BE NESTED" : "SLOT UNAVAILABLE");
+        }
+
+        private void Back()
         {
             if (lastActionFrame == Time.frameCount) return;
             lastActionFrame = Time.frameCount;
-            close();
+            if (menu != null) { HideMenu(); UpdateControls(); }
+            else if (source != null) EndMove();
+            else close();
+        }
+
+        private void Navigate(Vector2Int direction)
+        {
+            if (menu != null) { menu.Select(menu.SelectedIndex + direction.y); return; }
+            int x = slot % 2 + direction.x;
+            if (selectedGrid == box && x < 0) { Select(cargo, 1); return; }
+            if (selectedGrid == cargo && x >= 2) { Select(box, 0); return; }
+            int y = slot / 2 + direction.y;
+            if (x < 0 || x >= 2 || y < 0 || y >= selectedGrid.Store.Capacity / 2) return;
+            Select(selectedGrid, y * 2 + x);
         }
 
         private static bool ConfirmHeld()
@@ -161,15 +212,13 @@ namespace AnimalGame.MainUI.Inventory
                 (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ||
                 (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame))
             {
-                Close();
+                Back();
                 return;
             }
             var direction = ReadDirection(keyboard);
             if (direction != Vector2Int.zero && (direction != heldDirection || Time.unscaledTime >= repeatAt))
             {
-                int x = Mathf.Clamp(selected % 2 + direction.x, 0, 1);
-                int y = Mathf.Clamp(selected / 2 + direction.y, 0, slots.Length / 2 - 1);
-                Select(x + 2 * y);
+                Navigate(direction);
                 repeatAt = Time.unscaledTime + (direction == heldDirection ? settings.RepeatInterval : settings.RepeatDelay);
             }
             heldDirection = direction;
@@ -180,7 +229,7 @@ namespace AnimalGame.MainUI.Inventory
             }
             if (AdaptiveLegacyGamepadInput.WasSouthFaceButtonPressedThisFrame() ||
                 (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)))
-                TakeSelected();
+                Confirm();
         }
 
         private Vector2Int ReadDirection(Keyboard keyboard)
@@ -203,7 +252,12 @@ namespace AnimalGame.MainUI.Inventory
 
         public void Dispose()
         {
+            box.Store.Changed -= StoreChanged;
+            cargo.Store.Changed -= StoreChanged;
+            box.Dispose();
+            cargo.Dispose();
             root.RemoveFromHierarchy();
+            hudCargo.style.visibility = hudCargoVisibility;
             Cursor.lockState = previousLock;
             Cursor.visible = previousCursor;
         }

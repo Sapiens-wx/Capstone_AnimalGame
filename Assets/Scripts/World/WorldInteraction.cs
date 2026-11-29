@@ -127,6 +127,8 @@ namespace AnimalGame.World
                 ? kind & ~WorldInteractionKind.SightBlocking : kind;
         // Elevated floors are only visible to queries scoped to that floor.
         public bool RequiresQueryScope { get; set; }
+        internal bool IsInQueryScope(Transform scope) =>
+            scope == null ? !RequiresQueryScope : transform.IsChildOf(scope);
         public void SetKind(WorldInteractionKind value) { kind = value; MarkSpatialDirty(); }
         public BoxCollider2D BoxSource { get => box; set { box = value; MarkSpatialDirty(); } }
         public SpriteRenderer SpriteSource { get => sprite; set { sprite = value; MarkSpatialDirty(); } }

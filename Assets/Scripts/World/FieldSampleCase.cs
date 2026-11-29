@@ -1,6 +1,9 @@
 using System;
+using AnimalGame.Interaction;
 using AnimalGame.MainUI.Inventory;
+using AnimalGame.RobotArm;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace AnimalGame.World
 {
@@ -11,25 +14,51 @@ namespace AnimalGame.World
         private struct Slot
         {
             public InventoryItem item;
-            public SpriteRenderer display;
+            public Transform clawTarget;
         }
 
-        [SerializeField] private Transform visuals;
         [SerializeField] private Transform lidHinge;
         [SerializeField] private GameObject openPrompt;
+        [SerializeField] private InventoryItem definition;
         [SerializeField] private Slot[] contents;
+        private int groundSortingOrder;
+        private WorldInteractionHint hint;
+        private RobotArmController carrier;
+        private Quaternion carryRotation;
 
-        internal InventoryItem ItemAt(int index) => (uint)index < contents.Length
-            && contents[index].display.gameObject.activeSelf ? contents[index].item : null;
+        public InventoryStore Contents { get; private set; }
+        public InventoryItem Definition => definition;
+        internal bool PromptVisible => openPrompt.activeSelf;
+        internal WorldInteraction Body { get; private set; }
 
-        internal bool IsEmpty => !Array.Exists(contents, slot => slot.display.gameObject.activeSelf);
-
-        internal bool Take(int index, InventoryStore cargo)
+        private void Awake()
         {
-            InventoryItem item = ItemAt(index);
-            if (item == null || cargo.Add(item, 1).Added == 0) return false;
-            contents[index].display.gameObject.SetActive(false);
-            return true;
+            Body = GetComponent<WorldInteraction>();
+            hint = openPrompt.GetComponent<WorldInteractionHint>();
+            groundSortingOrder = GetComponent<SortingGroup>().sortingOrder;
+            Contents = InventoryStore.CreateCase();
+            for (int i = 0; i < Contents.Capacity; i++) Contents.Set(i, contents[i].item);
+        }
+
+        internal void BindContents(InventoryStore store) => Contents = store;
+
+        internal Vector2 SlotWorld(int slot) => contents[slot].clawTarget.position;
+
+        internal void SetCarrier(RobotArmController arms)
+        {
+            carrier = arms;
+            Body.enabled = arms == null;
+            if (arms != null) carryRotation = Quaternion.Inverse(arms.transform.rotation) * transform.rotation;
+            GetComponent<SortingGroup>().sortingOrder = arms != null
+                ? arms.GetComponentInChildren<SortingGroup>().sortingOrder - 1 : groundSortingOrder;
+        }
+
+        private void LateUpdate()
+        {
+            if (carrier == null || !carrier.CaseCarryGripped) return;
+            var center = carrier.CaseCarryCenterWorld;
+            transform.SetPositionAndRotation(new Vector3(center.x, center.y, transform.position.z),
+                carrier.transform.rotation * carryRotation);
         }
 
         // Reach into the half of the tray facing the robot, also on rotated/scaled instances.
@@ -39,16 +68,14 @@ namespace AnimalGame.World
             return transform.TransformPoint(local.normalized * .10f);
         }
 
-        internal void ShowPrompt(bool show) => openPrompt.SetActive(show);
+        internal void ShowPrompt(string action, string alternateKey = null, string alternateAction = null,
+            bool ownsInput = false)
+        {
+            if (action != null) hint.SetActionLabel(action, alternateKey, alternateAction, ownsInput);
+            openPrompt.SetActive(action != null);
+        }
 
         internal void SetLid(float progress) =>
             lidHinge.localScale = new Vector3(1f, Mathf.SmoothStep(1f, -.72f, progress), 1f);
-
-        internal void FoldInto(Vector3 receiver, float progress)
-        {
-            float t = Mathf.SmoothStep(0f, 1f, progress);
-            visuals.localScale = new Vector3(1f - t * .75f, 1f - t * .94f, 1f);
-            visuals.position = Vector3.Lerp(transform.position, receiver, t);
-        }
     }
 }

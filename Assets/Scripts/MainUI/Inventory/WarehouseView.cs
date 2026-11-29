@@ -212,7 +212,8 @@ namespace AnimalGame.MainUI.Inventory
         }
 
         public void ShowInfo() => info.Show(selectedBank.Store.Items[selectedSlot],
-            selectedBank.Store.Quantity(selectedSlot), selectedBank == cargoBank ? "CARGO" : "STORAGE", selectedSlot);
+            selectedBank.Store.Quantity(selectedSlot), selectedBank == cargoBank ? "CARGO" : "STORAGE", selectedSlot,
+            selectedBank.Store.CaseAt(selectedSlot));
 
         public void HideInfo() => info.Hide();
 

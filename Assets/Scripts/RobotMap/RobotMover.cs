@@ -541,8 +541,9 @@ namespace AnimalGame.RobotMap
             if (!IgnoreCollisionAndTerrain && animalCombat != null && animalCombat.IsDisplaced)
             { ClearMotionForExternalControl(); return; }
             if (!IgnoreCollisionAndTerrain && (MovementMode != RobotMovementMode.Driven
-                || (armController != null && (armController.StationPlugActive || armController.CaseSearchActive))
-                || FieldSampleCaseInteractor.BlocksGameplay))
+                || (armController != null && (armController.StationPlugActive
+                    || (armController.CaseSearchActive && !armController.CaseCarryReady)))
+                || FieldSampleCaseInteractor.BlocksDriving))
             {
                 ClearMotionForExternalControl();
                 return;

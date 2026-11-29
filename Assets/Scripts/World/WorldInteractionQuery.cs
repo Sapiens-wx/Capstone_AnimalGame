@@ -147,7 +147,7 @@ namespace AnimalGame.World
             public bool Visit(WorldInteraction item, InteractionShape obstacle)
             {
                 if (item == null || !item.Available || (item.Kind & KindMask) == 0 || item.gameObject.scene != Scene
-                    || (RestrictTo == null ? item.RequiresQueryScope : !item.transform.IsChildOf(RestrictTo))
+                    || !item.IsInQueryScope(RestrictTo)
                     || (Ignore != null && (item.transform == Ignore || item.transform.IsChildOf(Ignore)))
                     || (IgnoreHeld != null && (item.transform == IgnoreHeld || item.transform.IsChildOf(IgnoreHeld)))) return false;
                 float depth = Penetration(Shape, obstacle);

@@ -62,8 +62,31 @@ namespace AnimalGame.Editor
             CheckConsumption(metal, synthetic);
             CheckTransfers(metal, synthetic);
             CheckMovesBetweenStores(metal, synthetic);
+            CheckPortableCases(metal, synthetic);
             CheckUI(metal, synthetic);
             Debug.Log("INVENTORY CHECKS PASSED: " + checks);
+        }
+
+        private static void CheckPortableCases(InventoryItem metal, InventoryItem synthetic)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<InventoryItem>("Assets/Data/Inventory/Items/PortableSampleCase.asset");
+            var cargo = new InventoryStore(3);
+            var warehouse = new InventoryStore(1);
+            var first = InventoryStore.CreateCase();
+            var second = InventoryStore.CreateCase();
+            first.Set(1, metal, 8);
+            second.Set(0, synthetic, 3);
+            Check(cargo.TryAddCase(definition, first) && cargo.TryAddCase(definition, second)
+                && !warehouse.TryAddCase(definition, first), "Two separate cases keep unique contents and ownership");
+            cargo.Set(2, metal, 5);
+            Check(cargo.MoveOrMergeTo(2, first, 1) && first.Quantity(1) == 10 && cargo.Quantity(2) == 3
+                && second.Quantity(0) == 3, "Moving into a case fills only the selected stack and retains overflow");
+            Check(!cargo.MoveOrMergeTo(1, first, 0) && cargo.TransferTo(1, first).Added == 0
+                && first.Items[0] == null, "Neither transfer path can nest a case");
+            Check(cargo.TransferTo(0, warehouse).Added == 1 && warehouse.CaseAt(0) == first
+                && cargo.CaseAt(0) == null && cargo.CaseAt(1) == second, "Warehouse transfer preserves both case identities");
+            Check(warehouse.RemoveCase(0) == first && cargo.TryAddCase(definition, first)
+                && first.Quantity(1) == 10, "Removing and picking up a case preserves its original slots");
         }
 
         private static void CheckConsumption(InventoryItem metal, InventoryItem synthetic)
@@ -387,6 +410,28 @@ namespace AnimalGame.Editor
                 Input(default);
                 }
 #endif
+                hud.Inventory.Set(0, metal, 2);
+                hud.SetItem(4, AssetDatabase.LoadAssetAtPath<InventoryItem>("Assets/Data/Inventory/Items/PortableSampleCase.asset"));
+                var caseContents = hud.Inventory.CaseAt(4);
+                caseContents.Set(1, metal, 9);
+                Fresh(hud); Call(hud, "ClickInventorySlot", 0); Fresh(hud); Call(hud, "ExecuteInventoryAction", 2);
+                Call(hud, "SetMoveTarget", 4); Fresh(hud); Call(hud, "ConfirmInventoryMove");
+                var emptyCell = root.Q("MiniCaseSlot1");
+                var stackCell = root.Q("MiniCaseSlot2");
+                Check(emptyCell[0].style.opacity.value == .5f && emptyCell.Q<Image>("ItemImage").sprite == metal.Image &&
+                    emptyCell.Q<Label>("ItemName").text.Contains("#D4B854>2<") && caseContents.Items[0] == null,
+                    "An empty mini slot previews the moving stack without depositing it");
+                Call(hud, "NavigateInventory", Vector2Int.right);
+                Check(emptyCell.Q<EmptyInventoryElement>().style.display.value == DisplayStyle.Flex &&
+                    stackCell[0].style.opacity.value == .5f && stackCell.Q<Label>("ItemName").text.Contains("#D4B854>10<") &&
+                    hud.Inventory.Quantity(0) == 2 && caseContents.Quantity(1) == 9,
+                    "A mini merge previews only the quantity that fits and restores the previous empty slot");
+                Call(hud, "BackInventory");
+                Check(stackCell[0].style.opacity.value == 1f && stackCell.Q<Image>("ItemImage").sprite == metal.Image &&
+                    stackCell.Q<Label>("ItemName").text.Contains("#D4B854>9<") && caseContents.Items[0] == null &&
+                    caseContents.Quantity(1) == 9 && hud.Inventory.Quantity(0) == 2,
+                    "Backing out of the mini preview restores the real stack and preserves both stores");
+                Call(hud, "BackInventory");
                 hud.CloseInventory(); Call(hud, "AdvanceInventoryAnimation", 1f);
                 Check(Time.timeScale == previousTimeScale, "Closing restores prior time scale");
             }
