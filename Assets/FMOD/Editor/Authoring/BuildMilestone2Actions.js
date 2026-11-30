@@ -18,6 +18,8 @@
         { path: "event:/Robot/Move/Slide", file: "Movement/M06_Move_LoseGrip.wav", loopStart: 1.23, loopEnd: 2.47, holdName: "SlideHold" },
         { path: "event:/Robot/Move/Airborne", file: "Movement/M07_MidAir_short_1.wav" },
         { path: "event:/Robot/Move/Land", file: "Movement/M08_Land_Impact.wav" },
+        // End before the second embedded hit, even if the game's next frame arrives late.
+        { path: "event:/Robot/Move/LandShort", file: "Movement/M08_Land_Impact.wav", trimEnd: 0.41, endFade: 0.05 },
         { path: "event:/Robot/Move/LandParts", file: "Movement/M08_Land_shatter.wav" },
         { path: "event:/Robot/Move/Ground", file: "Movement/M_Move_Ground_Default.wav", loopStart: 1, crossfade: 0.04 },
         // Play the source's quiet opening once, then sustain its middle section.

@@ -15,7 +15,9 @@ namespace Capstone.Audio
         BushRustle, SmallGarbageClimb, ClimbableLand, ScanDeploy, ScanReady, ScanHit,
         RecycleCrush, RecycleCrushSmall, HeavyTearMiddle, HeavyTearLate,
         WaterMove, BushCrush, DeadTreeImpact, LiveTreeImpact, ReedRustle, RuinImpact,
-        BigGarbageImpact, HatchOpen, HatchClose, Count
+        BigGarbageImpact, HatchOpen, HatchClose,
+        TowerSignalReceive, TowerSignalEmit, LiftStart, LiftRun, LiftArrive, LiftDoorOpen, LiftDoorClose,
+        DamagedDriveImpact, StationPlugSeat, Count
     }
 
     internal enum Milestone3Parameter { Speed, Progress, Effort, Impact, Count }
@@ -55,7 +57,11 @@ namespace Capstone.Audio
             "event:/Robot/Terrain/DeadTreeImpact", "event:/Robot/Terrain/LiveTreeImpact",
             "event:/Robot/Terrain/ReedRustle", "event:/Robot/Terrain/RuinImpact",
             "event:/Robot/Terrain/BigGarbageImpact",
-            "event:/Robot/Arm/HatchOpen", "event:/Robot/Arm/HatchClose"
+            "event:/Robot/Arm/HatchOpen", "event:/Robot/Arm/HatchClose",
+            "event:/Robot/Station/SignalReceive", "event:/Robot/Station/SignalEmit",
+            "event:/Robot/Station/LiftStart", "event:/Robot/Station/LiftRun", "event:/Robot/Station/LiftArrive",
+            "event:/Robot/Station/LiftDoorOpen", "event:/Robot/Station/LiftDoorClose",
+            "event:/Robot/Move/DamagedDriveImpact", "event:/Robot/Arm/StationPlugSeat"
         };
 
         private static readonly string[] Files =
@@ -84,7 +90,11 @@ namespace Capstone.Audio
             "Terrain/T03_DeadTree_Impact.wav", "Terrain/T04_LiveTree_Impact.wav",
             "Terrain/T05_Reed_Rustle_Loop.wav", "Terrain/T06_Ruin_Metal_Impact.wav",
             "Terrain/T07_Garbage_Impact.wav",
-            "Arm/A11_Hatch_Open.wav", "Arm/A12_Hatch_Close.wav"
+            "Arm/A11_Hatch_Open.wav", "Arm/A12_Hatch_Close.wav",
+            "World/Tower_Signal_Receive.wav", "World/Tower_Signal_Emit.wav",
+            "World/Lift_Start.wav", "World/Lift_Run_Loop.wav", "World/Lift_Arrive.wav",
+            "World/Lift_Door_Open.wav", "World/Lift_Door_Close.wav",
+            "World/Damaged_Drive_Impact.wav", "Arm/Station_Plug_Seat.wav"
         };
 
         private static readonly string[,] ParameterNames = CreateParameterNames();
@@ -134,7 +144,9 @@ namespace Capstone.Audio
             && index != (int)Milestone3Cue.PushLoop && index != (int)Milestone3Cue.RecycleComplete
             // Heavy conversion is observed from the committed source/held-object state.
             // GarbageBreak still has no reliable completion signal.
-            && index != (int)Milestone3Cue.GarbageBreak;
+            && index != (int)Milestone3Cue.GarbageBreak
+            && index != (int)Milestone3Cue.TowerSignalEmit && index != (int)Milestone3Cue.LiftDoorOpen
+            && index != (int)Milestone3Cue.LiftDoorClose;
         public static bool IsLoop(int index) => index == (int)Milestone3Cue.TumbleMove
             || index == (int)Milestone3Cue.SupportLoad || index == (int)Milestone3Cue.PullBalance
             || index == (int)Milestone3Cue.RightingChassis || index == (int)Milestone3Cue.PushLoop
@@ -144,7 +156,7 @@ namespace Capstone.Audio
             || index == (int)Milestone3Cue.SmallGarbageClimb
             || index == (int)Milestone3Cue.HeavyTearMiddle || index == (int)Milestone3Cue.HeavyTearLate
             || index == (int)Milestone3Cue.WaterMove || index == (int)Milestone3Cue.BushCrush
-            || index == (int)Milestone3Cue.ReedRustle;
+            || index == (int)Milestone3Cue.ReedRustle || index == (int)Milestone3Cue.LiftRun;
 
         internal static string ParameterName(Milestone3Cue cue, Milestone3Parameter parameter) =>
             ParameterNames[(int)cue, (int)parameter];

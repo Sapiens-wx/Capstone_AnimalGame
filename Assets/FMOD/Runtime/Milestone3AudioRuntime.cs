@@ -15,6 +15,7 @@ namespace Capstone.Audio
         private Milestone3BalanceAudio balance;
         private Milestone3GarbageAudio garbage;
         private Milestone3HatchAudio hatch;
+        private Milestone3StationAudio station;
         private Milestone3WorldAudio world;
         private Milestone3WorldMotionSampler worldMotionSampler;
         private Milestone3TerrainCollisionAudio terrainCollision;
@@ -65,6 +66,8 @@ namespace Capstone.Audio
             garbage = new Milestone3GarbageAudio(config, voices);
             hatch = config.HasCue(Milestone3Cue.HatchOpen) || config.HasCue(Milestone3Cue.HatchClose)
                 ? new Milestone3HatchAudio(voices) : null;
+            station = config.HasCue(Milestone3Cue.TowerSignalReceive) || config.HasLiftEvents
+                || config.HasCue(Milestone3Cue.StationPlugSeat) ? new Milestone3StationAudio(config, voices) : null;
             // Unbound extensions do not discover world objects or scan UI.
             world = config.HasWorldEvents ? new Milestone3WorldAudio(config, voices) : null;
             if (world != null && world.NeedsMotionSampling)
@@ -99,7 +102,9 @@ namespace Capstone.Audio
             if (nowPaused != timePaused)
             {
                 timePaused = nowPaused;
-                ReleaseBindings(preserveScanHitState: true);
+                // An equipment screen can pause the world as the plug seats.
+                if (timePaused) station?.ObservePlug();
+                ReleaseBindings(preserveScanHitState: true, keepPlugTail: true);
                 if (!timePaused) Discover();
             }
             if (timePaused) return;
@@ -110,13 +115,20 @@ namespace Capstone.Audio
         }
         private void LateUpdate()
         {
-            if (!initialized || shuttingDown || applicationPaused || timePaused || Time.timeScale <= 0f) return;
+            if (!initialized || shuttingDown || applicationPaused) return;
+            station?.ObservePlug();
+            if (timePaused || Time.timeScale <= 0f)
+            {
+                if (station != null) voices.TickStationPlug(Time.unscaledDeltaTime);
+                return;
+            }
             if (openingRightingLanding != null && ReferenceEquals(openingRightingLanding, mover))
                 voices.Play(Milestone3Cue.RightingLand);
             openingRightingLanding = null;
             balance.Tick(Time.deltaTime);
             garbage.Tick(Time.deltaTime);
             hatch?.Tick();
+            station?.ObserveLift();
             world?.Tick(Time.deltaTime);
             terrainCollision?.Tick(Time.deltaTime);
             scan?.Tick(Time.deltaTime);
@@ -137,6 +149,7 @@ namespace Capstone.Audio
             balance.Bind(mover, tumble, righting);
             garbage.Bind(mover, arm);
             hatch?.Bind(arm);
+            station?.Bind(mover, arm);
             world?.Bind(mover, arm);
             worldMotionSampler?.Bind(world);
             terrainCollision?.Bind(mover, arm);
@@ -165,7 +178,9 @@ namespace Capstone.Audio
         {
             if (instance == null || instance.mover != source || !instance.isActiveAndEnabled
                 || instance.shuttingDown || instance.applicationPaused || instance.timePaused) return;
-            instance.voices.Play(Milestone3Cue.RuinImpact, strength);
+            Milestone3Cue cue = instance.settings.HasCue(Milestone3Cue.DamagedDriveImpact)
+                ? Milestone3Cue.DamagedDriveImpact : Milestone3Cue.RuinImpact;
+            instance.voices.Play(cue, strength);
         }
 
         private static RobotMover FindMover()
@@ -202,18 +217,19 @@ namespace Capstone.Audio
         internal static bool SuppressesOrdinaryLanding(RobotMover source) => instance != null
             && instance.isActiveAndEnabled && !instance.shuttingDown && !instance.applicationPaused
             && !instance.timePaused && instance.balance != null && instance.balance.SuppressesOrdinaryLanding(source);
-        private void ReleaseBindings(bool preserveScanHitState = false)
+        private void ReleaseBindings(bool preserveScanHitState = false, bool keepPlugTail = false)
         {
             balance?.Bind(null, null, null);
             garbage?.Bind(null, null);
             hatch?.Bind(null);
+            station?.Bind(null, null);
             world?.Bind(null, null);
             worldMotionSampler?.Bind(null);
             terrainCollision?.Bind(null, null);
             terrainMotionSampler?.Bind(null);
             if (preserveScanHitState) scan?.Suspend();
             else scan?.Bind(null);
-            voices?.StopAllImmediately();
+            voices?.StopAllImmediately(keepPlugTail);
             mover = null; arm = null; tumble = null; righting = null; scanSource = null; hitSource = null;
             nextDiscovery = 0f;
         }

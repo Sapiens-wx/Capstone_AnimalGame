@@ -58,6 +58,7 @@ namespace Capstone.Audio
             || HasCue(Milestone3Cue.HeavyTearMiddle) || HasCue(Milestone3Cue.HeavyTearLate)
             || HasEvents(Milestone3Cue.WaterMove, Milestone3Cue.RuinImpact);
         internal bool HasScanEvents => HasEvents(Milestone3Cue.ScanDeploy, Milestone3Cue.ScanHit);
+        internal bool HasLiftEvents => HasEvents(Milestone3Cue.LiftStart, Milestone3Cue.LiftArrive);
         private bool HasEvents(Milestone3Cue first, Milestone3Cue last)
         {
             for (int i = (int)first; i <= (int)last; i++)

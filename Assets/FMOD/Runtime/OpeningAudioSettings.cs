@@ -6,6 +6,7 @@ using FMOD;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
+using UnityEngine.UIElements;
 using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 namespace Capstone.Audio
@@ -16,7 +17,7 @@ namespace Capstone.Audio
         Typing, TestResult, InstrumentOnline, InstrumentGlitch,
         ArmDeploy, ArmServo, ArmJam, ArmRetract, ArmSettled,
         SensorsRestart, ContourReveal, ContourDrop, TerrainReveal, TerrainDrop,
-        MapReady, Handoff, WoodpeckerPeck, Count
+        MapReady, Handoff, WoodpeckerPeck, GoalPanelOpen, GoalFault, GoalPanelClose, Count
     }
 
     [CreateAssetMenu(menuName = "Audio/Opening Audio Settings")]
@@ -46,6 +47,11 @@ namespace Capstone.Audio
         [SerializeField] private AudioCueSettings armRetract = new();
         [SerializeField] private AudioCueSettings armSettled = new();
 
+        [Header("Goal module self-test")]
+        [SerializeField] private AudioCueSettings goalPanelOpen = new();
+        [SerializeField] private AudioCueSettings goalFault = new();
+        [SerializeField] private AudioCueSettings goalPanelClose = new();
+
         [Header("Sensor recovery")]
         [SerializeField] private AudioCueSettings sensorsRestart = new();
         [SerializeField] private AudioCueSettings contourReveal = new();
@@ -73,6 +79,9 @@ namespace Capstone.Audio
             OpeningAudioCue.ArmJam => armJam,
             OpeningAudioCue.ArmRetract => armRetract,
             OpeningAudioCue.ArmSettled => armSettled,
+            OpeningAudioCue.GoalPanelOpen => goalPanelOpen,
+            OpeningAudioCue.GoalFault => goalFault,
+            OpeningAudioCue.GoalPanelClose => goalPanelClose,
             OpeningAudioCue.SensorsRestart => sensorsRestart,
             OpeningAudioCue.ContourReveal => contourReveal,
             OpeningAudioCue.ContourDrop => contourDrop,
@@ -109,6 +118,9 @@ namespace Capstone.Audio
         private SoundHandle woodpeckerSound;
         private bool recordingBusLocked;
         private double woodpeckerRecordingStopAt = double.PositiveInfinity;
+        private enum GoalStage { Inactive, WaitingForConfirm, Opening, Fault, Closing }
+        private GoalStage goalStage;
+        private VisualElement goalRoot, terminal, goalTab;
 
         internal OpeningAudioPlayer(OpeningAudioSettings settings)
         {
@@ -184,7 +196,48 @@ namespace Capstone.Audio
                 new Color(.88f, .88f, .88f, .9f), .38f, .28f, 995, bodyRadius, 1f, opening: true);
         }
 
-        internal void Play(OpeningAudioCue cue) => PlayCue(cue);
+        internal void Play(OpeningAudioCue cue)
+        {
+            PlayCue(cue);
+            if (cue == OpeningAudioCue.ArmSettled) goalStage = GoalStage.WaitingForConfirm;
+            if (cue == OpeningAudioCue.Confirm && goalStage == GoalStage.WaitingForConfirm)
+            {
+                var hud = AnimalGame.MainUI.MainUI.Active;
+                goalRoot = hud != null ? hud.GetComponent<UIDocument>().rootVisualElement : null;
+                terminal = goalRoot?.Q("OpeningRestart");
+                goalStage = terminal != null ? GoalStage.Opening : GoalStage.Inactive;
+            }
+        }
+
+        // The opening pauses between tests. Follow the displayed panel, terminal result and
+        // tab so waiting for confirmation, blinking text and skipping cannot replay a cue.
+        private void TickGoalModule()
+        {
+            if (goalStage == GoalStage.Opening)
+            {
+                var panel = goalRoot.Q("RobotNotebookPanel");
+                if (panel == null || panel.style.display.value != DisplayStyle.Flex) return;
+                PlayCue(OpeningAudioCue.GoalPanelOpen);
+                goalTab = goalRoot.Q("RobotNotebookTab");
+                goalStage = GoalStage.Fault;
+            }
+            if (goalStage == GoalStage.Fault)
+            {
+                for (int i = 0; i < terminal.childCount; i++)
+                {
+                    if (!(terminal[i] is Label label) || label.style.display.value != DisplayStyle.Flex
+                        || label.text.IndexOf("MODULE SYSTEM FAULT", StringComparison.Ordinal) < 0) continue;
+                    PlayCue(OpeningAudioCue.GoalFault);
+                    goalStage = GoalStage.Closing;
+                    break;
+                }
+            }
+            if (goalStage == GoalStage.Closing && goalTab != null && goalTab.style.display.value == DisplayStyle.Flex)
+            {
+                PlayCue(OpeningAudioCue.GoalPanelClose);
+                goalStage = GoalStage.Inactive;
+            }
+        }
 
         private void PlayCue(OpeningAudioCue cue, float pitch = 1f, float maximumDuration = 0f)
         {
@@ -215,6 +268,7 @@ namespace Capstone.Audio
 
         internal void Tick()
         {
+            TickGoalModule();
             double now = Time.unscaledTimeAsDouble;
             if (woodpeckerChannel.hasHandle() && (now >= woodpeckerRecordingStopAt
                 || woodpeckerChannel.isPlaying(out bool playing) != RESULT.OK || !playing))
@@ -243,6 +297,8 @@ namespace Capstone.Audio
 
         internal void StopAll()
         {
+            goalStage = GoalStage.Inactive;
+            goalRoot = terminal = goalTab = null;
             for (int i = 0; i < voices.Length; i++)
                 Release(ref voices[i], STOP_MODE.IMMEDIATE);
             StopWoodpeckerRecording();

@@ -514,6 +514,60 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 1
     soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/SignalReceive
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/SignalEmit
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftStart
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftRun
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftArrive
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftDoorOpen
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftDoorClose
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Move/DamagedDriveImpact
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Arm/StationPlugSeat
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
   fadeOutSeconds: 0.05
   parameterEpsilon: 0.005
   tumbleMotionThreshold: 0.01

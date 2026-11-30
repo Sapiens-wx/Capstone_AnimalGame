@@ -465,6 +465,9 @@ namespace Capstone.Audio
             if (waterSecond != null) TickSlot(waterSecond, deltaTime);
         }
 
+        internal void TickStationPlug(float unscaledDeltaTime)
+            => TickSlot(slots[(int)Milestone3Cue.StationPlugSeat], unscaledDeltaTime);
+
         private void TickSlot(Slot slot, float deltaTime)
         {
             if (!slot.Active || slot.Paused) return;
@@ -502,11 +505,12 @@ namespace Capstone.Audio
             if (applied == RESULT.OK) slot.LastVolume = volume;
             else Fail(slot, applied.ToString());
         }
-        internal void StopAllImmediately()
+        internal void StopAllImmediately(bool keepPlugTail = false)
         {
             StopWaterImmediately();
             foreach (Slot slot in slots)
             {
+                if (keepPlugTail && slot.Cue == Milestone3Cue.StationPlugSeat) continue;
                 Release(slot);
                 for (int i = 0; i < slot.Parameters.Length; i++) slot.Parameters[i] = default;
             }

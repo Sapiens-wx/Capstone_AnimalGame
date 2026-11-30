@@ -324,6 +324,26 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 1
     soundUIStrength: 0.5
+  - eventReference:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: event:/Robot/Terrain/SnowRoll
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid:
+        Data1: -739963760
+        Data2: 1158265302
+        Data3: 1698473396
+        Data4: -437324102
+      Path: event:/Robot/Move/LandShort
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.85
   fadeOutSeconds: 0.05
   tumbleSlidePitch: 1.1
   tumbleSlideAccentSeconds: 0.2

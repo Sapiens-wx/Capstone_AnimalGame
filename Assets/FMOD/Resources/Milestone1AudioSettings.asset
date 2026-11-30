@@ -110,6 +110,20 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 0
     soundUIStrength: 0
+  mapOpen:
+    eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Map/Open
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  mapFogReveal:
+    eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Map/FogReveal
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
   fadeOutSeconds: 0.05
   cameraMoveThreshold: 0.01
   cameraMoveStopDelay: 0.05

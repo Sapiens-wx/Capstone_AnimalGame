@@ -1,3 +1,5 @@
+using AnimalGame.Save;
+using AnimalGame.World;
 using AnimalGame.World.Map;
 using UnityEngine;
 
@@ -5,15 +7,23 @@ namespace Capstone.Audio
 {
     internal sealed class MapAudioObserver
     {
+        // Full-speed audio references for the map's 90%-height viewport and exponential zoom.
+        private const float CursorPixelsPerSecond = 500f;
+        private const float ZoomLogUnitsPerSecond = 1.4f;
         private readonly Milestone1AudioSettings settings;
         private readonly Milestone1AudioVoices voices;
         private readonly Vector2?[] pins = new Vector2?[MapViewState.PinLimit];
-        private readonly Milestone1AudioVoice[] pinVoices = new Milestone1AudioVoice[3];
-        private Milestone1AudioVoice movement, focus;
+        private readonly Milestone1AudioVoice[] mapOneShots = new Milestone1AudioVoice[
+            (int)Milestone1Cue.MapFogReveal - (int)Milestone1Cue.MapPinPlace + 1];
+        private readonly bool hearFogReveal;
+        private WorldMapUI closedMap;
+        private GameSave terminalSave;
+        private int syncedStationCount;
+        private Milestone1AudioVoice movement;
         private Vector2 lastCursor, lastDisplayCursor, lastCenter, lastSize;
-        private float lastZoom, movementIdle, zoomIdle;
+        private float lastZoom, movementIdle, playbackRate;
         private int lastShape;
-        private bool moving, zooming, recentering;
+        private bool moving, recentering;
 
         internal WorldMapUI Source { get; private set; }
 
@@ -21,13 +31,25 @@ namespace Capstone.Audio
         {
             this.settings = settings;
             voices = new Milestone1AudioVoices(settings);
+            hearFogReveal = !settings.GetCue(Milestone1Cue.MapFogReveal).EventReference.Guid.IsNull;
         }
 
         internal void Tick(WorldMapUI map, float deltaTime)
         {
-            if (map == null || !map.isActiveAndEnabled || !map.IsOpen)
+            if (map == null || !map.isActiveAndEnabled)
+            {
+                if (!ReferenceEquals(Source, null) || !ReferenceEquals(closedMap, null)) Reset();
+                return;
+            }
+            if (!map.IsOpen)
             {
                 if (!ReferenceEquals(Source, null)) Reset();
+                closedMap = map;
+                if (hearFogReveal)
+                {
+                    terminalSave = StationLogUI.BlocksGameplay ? SaveSystem.Current : null;
+                    syncedStationCount = terminalSave?.syncedStationIds.Count ?? 0;
+                }
                 return;
             }
 
@@ -35,8 +57,14 @@ namespace Capstone.Audio
             bool first = !ReferenceEquals(Source, map);
             if (first)
             {
+                bool opened = ReferenceEquals(closedMap, map);
+                // A survey map opens only after the terminal commits a new station region.
+                bool revealed = opened && terminalSave != null && ReferenceEquals(terminalSave, SaveSystem.Current)
+                    && StationLogUI.BlocksGameplay && terminalSave.syncedStationIds.Count > syncedStationCount;
                 Reset();
                 Source = map;
+                if (opened) PlayMapCue(Milestone1Cue.MapOpen);
+                if (revealed) PlayMapCue(Milestone1Cue.MapFogReveal);
             }
             bool placed = false, removed = false;
             for (int shape = 0; shape < pins.Length; shape++)
@@ -62,16 +90,22 @@ namespace Capstone.Audio
                     && view.Center != KeepCursorVisible(KeepCursorVisible(lastCenter, view.Cursor, view.ViewSize),
                         view.DisplayCursor, view.ViewSize);
 
-                if (placed) PlayPin(Milestone1Cue.MapPinPlace);
-                if (removed) PlayPin(Milestone1Cue.MapPinRemove);
-                if (shapeChanged || (centerMoved && !recentering)) PlayPin(Milestone1Cue.MapSelect);
+                if (placed) PlayMapCue(Milestone1Cue.MapPinPlace);
+                if (removed) PlayMapCue(Milestone1Cue.MapPinRemove);
+                if (shapeChanged || (centerMoved && !recentering)) PlayMapCue(Milestone1Cue.MapSelect);
                 recentering = centerMoved || (shapeChanged && view.HasPinShape(view.SelectedPinShape));
 
                 bool cursorMoved = !centerMoved && !resized && !placed && !removed
                     && view.Cursor != lastCursor && view.DisplayCursor != lastDisplayCursor
                     && !(zoomChanged && Mathf.Approximately(map.CurrentZoom, map.MaximumZoom));
-                FollowMotion(Milestone1Cue.CameraMove, cursorMoved, deltaTime, ref moving, ref movementIdle, ref movement);
-                FollowMotion(Milestone1Cue.CameraFocus, zoomChanged && !resized, deltaTime, ref zooming, ref zoomIdle, ref focus);
+                float cursorTravel = cursorMoved
+                    ? (view.Cursor - lastCursor).magnitude / lastSize.y * (.9f * Screen.height) / CursorPixelsPerSecond
+                    : 0f;
+                float zoomTravel = zoomChanged && !resized
+                    ? Mathf.Abs(Mathf.Log(map.CurrentZoom / lastZoom)) / ZoomLogUnitsPerSecond
+                    : 0f;
+                float speed = deltaTime > 0f ? Mathf.Max(cursorTravel, zoomTravel) / deltaTime : 0f;
+                FollowMotion(speed, deltaTime);
             }
             lastCursor = view.Cursor;
             lastDisplayCursor = view.DisplayCursor;
@@ -90,41 +124,55 @@ namespace Capstone.Audio
                 offset.y - Mathf.Clamp(offset.y, -extent.y, extent.y));
         }
 
-        private void FollowMotion(Milestone1Cue cue, bool changed, float deltaTime,
-            ref bool active, ref float idle, ref Milestone1AudioVoice voice)
+        private void FollowMotion(float speed, float deltaTime)
         {
-            if (changed)
+            if (speed > 0f)
             {
-                idle = 0f;
-                if (active) return;
-                active = true;
-                voices.Stop(voice, true);
-                voice = voices.Play(cue);
+                movementIdle = 0f;
+                float target = settings.CameraMovePlaybackRateEnabled
+                    ? Mathf.Lerp(settings.CameraMoveMinimumPlaybackRate, settings.CameraMoveMaximumPlaybackRate, speed)
+                    : 1f;
+                if (!moving)
+                {
+                    moving = true;
+                    playbackRate = target;
+                    voices.Stop(movement, true);
+                    movement = voices.Play(Milestone1Cue.CameraMove, null, 0f, playbackRate);
+                }
+                else
+                {
+                    float seconds = settings.CameraParameterSmoothingSeconds;
+                    float blend = seconds > 0f ? 1f - Mathf.Exp(-deltaTime / seconds) : 1f;
+                    playbackRate = Mathf.Lerp(playbackRate, target, blend);
+                    movement?.SetPlaybackRate(playbackRate);
+                }
             }
-            else if (active)
+            else if (moving)
             {
-                idle += deltaTime;
-                if (idle < settings.CameraMoveStopDelay) return;
-                active = false;
-                voices.Stop(voice);
+                movementIdle += deltaTime;
+                if (movementIdle < settings.CameraMoveStopDelay) return;
+                moving = false;
+                voices.Stop(movement);
             }
         }
 
-        private void PlayPin(Milestone1Cue cue)
+        private void PlayMapCue(Milestone1Cue cue)
         {
             if (settings.GetCue(cue).EventReference.Guid.IsNull) return;
             int index = (int)cue - (int)Milestone1Cue.MapPinPlace;
-            voices.Stop(pinVoices[index], true);
-            pinVoices[index] = voices.Play(cue);
+            voices.Stop(mapOneShots[index], true);
+            mapOneShots[index] = voices.Play(cue);
         }
 
         internal void Reset()
         {
             voices.StopAll(true);
-            System.Array.Clear(pinVoices, 0, pinVoices.Length);
+            System.Array.Clear(mapOneShots, 0, mapOneShots.Length);
             Source = null;
-            movement = focus = null;
-            moving = zooming = recentering = false;
+            closedMap = null;
+            terminalSave = null;
+            movement = null;
+            moving = recentering = false;
         }
     }
 }
