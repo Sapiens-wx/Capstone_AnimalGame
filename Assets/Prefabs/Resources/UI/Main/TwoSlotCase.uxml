@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:inventory="AnimalGame.MainUI.Inventory" editor-extension-mode="False">
+    <Style src="FieldSampleCase.uss" />
+    <ui:VisualElement class="two-slot-case">
+        <inventory:InventoryOutlineElement compact="true" class="case-outline" picking-mode="Ignore" />
+        <ui:VisualElement name="CaseGrid" class="two-slot-case-grid" picking-mode="Ignore" />
+        <ui:Label text="CASE" class="two-slot-case-title" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -97,6 +97,13 @@ namespace AnimalGame.MainUI.Inventory
             highlight.MarkDirtyRepaint();
         }
 
+        internal void SetActionEnabled(int index, bool enabled, string disabledHint)
+        {
+            buttons[index].SetEnabled(enabled);
+            buttons[index].style.opacity = enabled ? 1f : .4f;
+            buttons[index].tooltip = enabled ? string.Empty : disabledHint;
+        }
+
         private void DrawHighlight(MeshGenerationContext context)
         {
             var button = buttons[SelectedIndex];

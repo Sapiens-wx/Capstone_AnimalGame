@@ -36,7 +36,7 @@ namespace AnimalGame.RobotMap
                 Position = position,
                 Lifetime = Mathf.Max(0.1f, lifetime),
                 RadiusPixels = Mathf.Max(4f, radiusPixels),
-                RayCount = Mathf.Clamp(rayCount, 4, 16),
+                RayCount = rayCount == 0 ? 0 : Mathf.Clamp(rayCount, 4, 16),
                 Rotation = (entityId & 255) / 256f * Mathf.PI * 2f,
                 JustStarted = true
             };

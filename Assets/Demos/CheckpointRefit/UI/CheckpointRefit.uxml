@@ -133,7 +133,7 @@
                     </ui:VisualElement>
                     <ui:Button name="repair-confirm" class="repair-confirm" enabled="false">
                         <archive:ArchiveHoldCircleElement name="repair-hold" text="A" class="repair-hold" picking-mode="Ignore" />
-                        <ui:Label text="HOLD TO REPAIR" class="repair-confirm-caption" picking-mode="Ignore" />
+                        <ui:Label name="repair-confirm-caption" text="HOLD TO REPAIR" class="repair-confirm-caption" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Label name="repair-message" class="repair-message" picking-mode="Ignore" />
                 </ui:VisualElement>
@@ -142,8 +142,14 @@
                 <ui:Label text="Q / E   SWITCH PAGE" class="refit-footer-note" />
                 <ui:VisualElement class="refit-controls">
                     <ui:VisualElement name="refit-footer-actions" class="refit-footer-actions">
-                        <ui:Label text="UP / DOWN   SLOT" class="refit-control-hint" />
-                        <ui:Label text="LEFT / RIGHT   MODULE" class="refit-control-hint" />
+                        <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
+                            <hud:DpadGlyphElement direction="0,1" opposite-directions="true" class="refit-control-dpad" />
+                            <ui:Label text="UP / DOWN   SLOT" class="refit-control-hint" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
+                            <hud:DpadGlyphElement direction="1,0" opposite-directions="true" class="refit-control-dpad" />
+                            <ui:Label text="LEFT / RIGHT   MODULE" class="refit-control-hint" picking-mode="Ignore" />
+                        </ui:VisualElement>
                         <ui:Button name="refit-equip-footer" text="A / ENTER   EQUIP" class="refit-footer-button" />
                         <ui:VisualElement name="refit-inspect-help">
                             <ui:Button name="refit-inspect-footer" text="X / I   INSPECT" class="refit-footer-button" />

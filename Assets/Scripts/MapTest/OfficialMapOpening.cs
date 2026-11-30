@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using AnimalGame.Demos.CheckpointRefit;
 using AnimalGame.MainUI;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using AnimalGame.World;
 using AnimalGame.World.Map;
 using Capstone.Audio;
@@ -22,6 +24,9 @@ namespace AnimalGame.MapTest
         [Header("Map tutorial signal source")]
         [SerializeField] private Transform signalTower;
 
+        [Header("Goal Module tutorial area (map meters)")]
+        [SerializeField] private Rect goalHintArea;
+
         [Header("Traversal tutorial line (map meters)")]
         [SerializeField] private Vector2 traversalHintLineSouth;
         [SerializeField] private Vector2 traversalHintLineNorth;
@@ -29,6 +34,10 @@ namespace AnimalGame.MapTest
         [Header("Arm tutorial line (map meters)")]
         [SerializeField] private Vector2 armHintLineSouth;
         [SerializeField] private Vector2 armHintLineNorth;
+
+        [Header("Interest scan tutorial line (map meters)")]
+        [SerializeField] private Vector2 interestScanHintLineSouth;
+        [SerializeField] private Vector2 interestScanHintLineNorth;
 
         [Header("Drive fault activation line (map meters)")]
         [SerializeField] private Vector2 damageLineSouth;
@@ -212,6 +221,7 @@ namespace AnimalGame.MapTest
             marker.SetOpeningPresentation(0f, 0f, 0f, 0f);
             arms.SetOpeningPresentation(0f, 0f, 0f);
             robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
+            hud.ShowOpeningRepairHint(signalTower.GetComponentInChildren<CheckpointRefitTerminal>(true));
             hud.BeginOpeningPresentation(PlayTypingSound);
         }
 
@@ -316,14 +326,23 @@ namespace AnimalGame.MapTest
             enabled = false;
             robot.SetOpeningDriveFaultTrigger(map.MapPositionToWorld(damageLineSouth),
                 map.MapPositionToWorld(damageLineNorth));
-            hud.EnableRobotGoalModule();
             hud.ShowOpeningControlHints(robot, map.MapPositionToWorld(drivingHintLineSouth),
                 map.MapPositionToWorld(drivingHintLineNorth), map.MapPositionToWorld(traversalHintLineSouth),
                 map.MapPositionToWorld(traversalHintLineNorth));
+            Vector2 goalAreaMin = map.MapPositionToWorld(goalHintArea.min);
+            Vector2 goalAreaMax = map.MapPositionToWorld(goalHintArea.max);
+            hud.EnableRobotGoalModule(Rect.MinMaxRect(goalAreaMin.x, goalAreaMin.y, goalAreaMax.x, goalAreaMax.y));
             hud.ShowOpeningArmHints(arms, marker, map.MapPositionToWorld(armHintLineSouth),
                 map.MapPositionToWorld(armHintLineNorth),
                 map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters));
             CommunicationsStation.SignalReceived += OnCommunicationsSignalReceived;
+            var firstTower = signalTower.GetComponent<WeatherTower>();
+            var scanInput = GetComponent<HeightMapPlayerSceneBootstrap>().scanChargeUi;
+            gameObject.AddComponent<OpeningInterestScanLesson>().Bind(firstTower, robot, hud, scanInput,
+                map.MapPositionToWorld(interestScanHintLineSouth), map.MapPositionToWorld(interestScanHintLineNorth));
+            if (!SaveSystem.HasPlayedFirstTowerRavenFlyover)
+                gameObject.AddComponent<CommunicationsRavenFlyover>().Bind(
+                    firstTower, robot, mapCamera, hud, woodpeckerAppearance);
         }
 
         private bool AdvanceSkipHold(float deltaTime, bool held)
@@ -491,7 +510,7 @@ namespace AnimalGame.MapTest
         private void ApplyShake(double now, Vector2 offset, float roll, Vector2 motors)
         {
             AddImpact(peckImpact, (float)(now - lastPeckTime), ref offset, ref roll, ref motors);
-            cameraShake.SetOpeningRumble(motors);
+            cameraShake.SetUnscaledRumble(cameraShake.isActiveAndEnabled ? motors : Vector2.zero, outputGain: 2f);
             Vector2 screenShift = new Vector2(offset.x / 1578f, offset.y / 886f);
             hud.SetOpeningScreenShake(screenShift, roll);
             if (screenShift == Vector2.zero && roll == 0f) return;
@@ -516,7 +535,7 @@ namespace AnimalGame.MapTest
             openingAudio.StopAll();
             openingWoodpecker.Dispose();
             Milestone3AudioRuntime.EndOpeningRighting(elapsed >= OpeningHudTimeline.Duration ? robot : null);
-            if (cameraShake != null) cameraShake.StopOpeningRumble();
+            if (cameraShake != null) cameraShake.StopUnscaledRumble();
             if (hud != null) hud.EndOpeningPresentation();
             if (arms != null) arms.EndOpeningPresentation();
             if (marker != null) marker.EndOpeningPresentation();

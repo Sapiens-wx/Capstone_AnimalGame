@@ -145,10 +145,11 @@ namespace AnimalGame.RobotMap
             }
         }
 
-        internal void PlayHitBurst(int targetId, Vector3 position)
+        internal void PlayHitBurst(int targetId, Vector3 position, bool ringOnly = false)
         {
             if (!enableScanHitBurst || !isActiveAndEnabled || !EnsureCanvas()) return;
-            burstGraphic.Play(targetId, position, scanHitBurstDuration, scanHitBurstRadiusPixels, scanHitBurstRayCount);
+            burstGraphic.Play(targetId, position, scanHitBurstDuration, scanHitBurstRadiusPixels,
+                ringOnly ? 0 : scanHitBurstRayCount);
         }
 
         private void LateUpdate()

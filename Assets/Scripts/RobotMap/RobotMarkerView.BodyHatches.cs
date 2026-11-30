@@ -79,7 +79,7 @@ namespace AnimalGame.RobotMap
         private void UpdateBodyHatches()
         {
             if (openingMarkerPresentation) return;
-            StepBodyHatches(armController != null && armController.IsInventoryPresentationActive
+            StepBodyHatches(armController != null && armController.UseUnscaledHatchTime
                 ? Time.unscaledDeltaTime : Time.deltaTime);
         }
 

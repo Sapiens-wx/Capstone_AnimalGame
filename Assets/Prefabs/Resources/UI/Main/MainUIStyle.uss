@@ -115,9 +115,25 @@ Label {
     border-radius: 50%;
 }
 
+.driving-control-dpad {
+    width: 36px;
+    height: 28px;
+    margin-right: 7px;
+    flex-shrink: 0;
+}
+
 .driving-control-action {
     font-size: 18px;
     white-space: nowrap;
+}
+
+.opening-control-hint-large .driving-control-action {
+    font-size: 23px;
+}
+
+.opening-control-hint-large .driving-control-dpad {
+    width: 46px;
+    height: 36px;
 }
 
 .opening-signal-prompt {
@@ -223,6 +239,41 @@ Label {
     width: 100%;
     height: 100%;
 }
+
+.clock-readout {
+    width: 100%;
+    height: 100%;
+}
+
+.sync-clock-time {
+    display: none;
+    position: absolute;
+    top: 62%;
+    left: 0;
+    right: 0;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+}
+
+.sync-in-flight Label {
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: black;
+}
+
+.sync-docked-notice {
+    display: none;
+    position: absolute;
+    padding: 4px 10px;
+    background-color: black;
+    color: #D4B854;
+    font-size: 20px;
+    white-space: nowrap;
+    border-bottom-width: 1px;
+    border-bottom-color: #D4B854;
+}
+
+.sync-coordinate-notice { right: 0; bottom: 100%; margin-bottom: 8px; }
+.sync-clock-notice { right: 25px; top: 204px; }
 
 .date {
     -unity-font-definition: resource('UI/Font/Orbitron-Regular');

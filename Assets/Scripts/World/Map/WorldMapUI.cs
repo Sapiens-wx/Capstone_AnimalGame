@@ -1270,8 +1270,9 @@ namespace AnimalGame.World.Map
             if (Time.timeScale == 0) Time.timeScale = savedTimeScale;
             UnityEngine.Cursor.lockState = savedCursorLock;
             UnityEngine.Cursor.visible = savedCursorVisible;
-            if (surveyTerminal != null && surveyTerminal.isActiveAndEnabled) surveyTerminal.ReturnFromMap();
+            StationLogUI terminal = surveyTerminal;
             surveyTerminal = null;
+            if (terminal != null && terminal.isActiveAndEnabled) terminal.ReturnFromMap();
         }
 
         private void OnDisable()

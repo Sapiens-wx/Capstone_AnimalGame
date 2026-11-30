@@ -3,6 +3,30 @@ using UnityEngine.UIElements;
 
 namespace AnimalGame.MainUI.Inventory
 {
+    internal static class InventorySlotContent
+    {
+        internal static void Show(VisualElement content, InventoryItem item, int quantity, bool preview)
+        {
+            content.style.opacity = preview ? .5f : 1f;
+            var placeholder = content.Q<EmptyInventoryElement>("EmptyItem");
+            if (placeholder != null) placeholder.style.display = item == null ? DisplayStyle.Flex : DisplayStyle.None;
+            var image = content.Q<Image>("ItemImage");
+            if (image != null)
+            {
+                image.sprite = item != null ? item.Image : null;
+                image.scaleMode = ScaleMode.ScaleToFit;
+                image.style.display = item == null ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            var label = content.Q<Label>("ItemName");
+            if (label != null)
+            {
+                label.enableRichText = true;
+                label.text = item == null ? string.Empty : $"{item.ItemName} / <color=#D4B854>{quantity}</color>";
+                label.style.display = item == null ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+        }
+    }
+
     /// <summary>A quiet, complete frame inside a material slot; the normal selection corners remain separate.</summary>
     internal sealed class InventoryTutorialHighlightElement : VisualElement
     {
@@ -64,6 +88,7 @@ namespace AnimalGame.MainUI.Inventory
     [UxmlElement]
     public partial class InventoryOutlineElement : VisualElement
     {
+        [UxmlAttribute] public bool compact { get; set; }
         private bool collapsedValue;
         [UxmlAttribute]
         public bool collapsed
@@ -87,6 +112,15 @@ namespace AnimalGame.MainUI.Inventory
             if (w <= 0 || h <= 0) return;
             Painter2D p = context.painter2D;
             p.strokeColor = Color.white; p.lineWidth = 2; p.fillColor = Color.black;
+            if (compact)
+            {
+                var rim = new[] { new Vector2(2, 2), new Vector2(w * .36f, 2),
+                    new Vector2(w * .36f + 9, 11), new Vector2(w - 23, 11), new Vector2(w - 2, 32),
+                    new Vector2(w - 2, h * .64f), new Vector2(w - 12, h * .64f + 12),
+                    new Vector2(w - 12, h - 13), new Vector2(w - 25, h - 2), new Vector2(2, h - 2) };
+                HudDrawing.Polygon(p, rim, true); HudDrawing.Polygon(p, rim);
+                return;
+            }
             if (collapsed)
             {
                 Vector2[] collapsedPoints = {

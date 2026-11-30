@@ -28,7 +28,7 @@ namespace AnimalGame.MainUI.Inventory
             parent.Add(root);
         }
 
-        public void Show(InventoryItem item, int count, string bankName, int slot)
+        public void Show(InventoryItem item, int count, string bankName, int slot, InventoryStore contents = null)
         {
             address.text = $"{bankName} / SLOT {slot + 1:00}";
             title.text = item.ItemName;
@@ -36,6 +36,14 @@ namespace AnimalGame.MainUI.Inventory
             image.style.display = item.Image != null ? DisplayStyle.Flex : DisplayStyle.None;
             quantity.text = $"×{count}";
             description.text = string.IsNullOrWhiteSpace(item.Info) ? "No information recorded." : item.Info;
+            if (contents != null)
+            {
+                var lines = new string[contents.Capacity];
+                for (int i = 0; i < lines.Length; i++)
+                    lines[i] = contents.Items[i] == null ? $"{i + 1:00}   Empty"
+                        : $"{i + 1:00}   {contents.Items[i].ItemName}   ×{contents.Quantity(i)}";
+                description.text += "\n\nCASE CONTENTS\n" + string.Join("\n", lines);
+            }
             root.style.display = DisplayStyle.Flex;
             body.scrollOffset = Vector2.zero;
         }

@@ -247,8 +247,8 @@ namespace AnimalGame.Editor
                     Assert(root.Q<CompassElement>("Compass").Heading >= 0 && root.Q<CompassElement>("Compass").Heading < 360,
                         "Normalized heading " + heading);
                 }
-                hud.SetHeading(0); hud.SetDate(new DateTime(2026, 1, 1));
-                Assert(root.Q<Label>("Date").text == "2026_01_01", "Date format");
+                hud.SetHeading(0); hud.SetDate(GameSave.InitialGameTime);
+                Assert(root.Q<Label>("Date").text == "8_04\n3164", "Date format");
                 hud.SetCoordinates(-12, -57); hud.SetAltitude(67);
                 Assert(root.Q<Label>("LatitudeHemisphere").text == "S" && root.Q<Label>("LongitudeHemisphere").text == "W",
                     "Coordinate display interface");
@@ -334,6 +334,8 @@ namespace AnimalGame.Editor
         private static void CheckGameClock(Hud hud, VisualElement root)
         {
             var current = typeof(SaveSystem).GetProperty(nameof(SaveSystem.Current));
+            var telemetryUnavailable = typeof(Hud).GetField("navigationTelemetryUnavailable", Flags);
+            var originalTelemetryUnavailable = telemetryUnavailable.GetValue(hud);
             var previousSave = SaveSystem.Current;
             var start = new DateTime(2026, 12, 31, 23, 59, 0);
             float previousScale = Time.timeScale;
@@ -341,13 +343,14 @@ namespace AnimalGame.Editor
             {
                 var save = new GameSave { gameTime = start.AddSeconds(45) };
                 current.SetValue(null, save);
+                telemetryUnavailable.SetValue(hud, false);
                 hud.Init();
                 Assert(hud.CurrentGameTime == start.AddSeconds(45), "Clock starts at the exact saved time");
                 Invoke(hud, "AdvanceGameClock", .125f);
                 Assert(hud.CurrentGameTime == start.AddSeconds(52.5), "Game clock advances fractional minutes");
                 Invoke(hud, "AdvanceGameClock", .125f);
                 Assert(hud.CurrentGameTime == start.AddMinutes(1)
-                    && root.Q<Label>("Date").text == "01_01\n2027", "Game clock rolls date across year end");
+                    && root.Q<Label>("Date").text == "1_01\n2027", "Game clock rolls date across year end");
                 var orbit = root.Q<TimeOrbitElement>("TimeOrbit");
                 Assert((float)typeof(TimeOrbitElement).GetField("dayProgress", Flags).GetValue(orbit) == 0,
                     "Midnight starts day progress");
@@ -365,7 +368,7 @@ namespace AnimalGame.Editor
                 Assert(hud.CurrentGameTime == start.AddMinutes(6), "UI reinitialization preserves clock and remainder");
                 Invoke(hud, "RefreshTelemetry", start.AddYears(-1), true);
                 Assert(hud.CurrentGameTime == start.AddMinutes(6)
-                    && root.Q<Label>("Date").text == "01_01\n2027", "Telemetry leaves game time intact");
+                    && root.Q<Label>("Date").text == "1_01\n2027", "Telemetry leaves game time intact");
                 // A minute tick must not replace the existing date string on the same day.
                 string dateText = root.Q<Label>("Date").text;
                 Invoke(hud, "AdvanceGameClock", 1f);
@@ -373,10 +376,20 @@ namespace AnimalGame.Editor
                 save.gameTime = new DateTime(2028, 2, 28, 23, 59, 0);
                 hud.Init();
                 Invoke(hud, "AdvanceGameClock", 1f);
-                Assert(root.Q<Label>("Date").text == "02_29\n2028", "DateTime handles leap-day rollover");
+                Assert(root.Q<Label>("Date").text == "2_29\n2028", "DateTime handles leap-day rollover");
+
+                save.gameTime = GameSave.InitialGameTime;
+                telemetryUnavailable.SetValue(hud, true);
+                Invoke(hud, "AdvanceGameClock", 1440f);
+                Assert(hud.CurrentGameTime == GameSave.InitialGameTime, "Opening clock waits for the station sync");
+                telemetryUnavailable.SetValue(hud, false);
+                Invoke(hud, "AdvanceGameClock", 1440f);
+                Assert(hud.CurrentGameTime == GameSave.InitialGameTime.AddDays(1)
+                    && root.Q<Label>("Date").text == "8_05\n3164", "Synchronized clock advances to the next day");
             }
             finally
             {
+                telemetryUnavailable.SetValue(hud, originalTelemetryUnavailable);
                 Time.timeScale = previousScale;
                 current.SetValue(null, previousSave);
                 hud.Init();
@@ -588,12 +601,28 @@ namespace AnimalGame.Editor
                 Assert(!IsOpen(), "HUD without a Goal Module ignores the opening gesture");
                 Input(default);
 
-                Invoke(hud, "EnableRobotGoalModule");
-                Invoke(hud, "RefreshRobotNotebook", 0f);
+                Invoke(hud, "SetOpeningGoalModule", .5f, true);
                 var panel = root.Q("RobotNotebookPanel");
                 var tab = root.Q("RobotNotebookTab");
+                var tabDpad = tab.Q<DpadGlyphElement>();
+                var panelDpad = panel.Q<DpadGlyphElement>();
+                Assert(tabDpad.style.display.value == DisplayStyle.None && panelDpad.style.display.value == DisplayStyle.None,
+                    "Goal Module self-test has no D-pad instruction");
+                var tabDamage = tab.Q("RobotNotebookTabDamage");
+                Assert(tabDamage.style.display.value == DisplayStyle.Flex,
+                    "The unrepaired GOAL tab displays damage around the whole badge even before the control lesson");
+                var notebook = typeof(Hud).GetField("robotNotebookView", Flags).GetValue(hud);
+                Invoke(notebook, "SetPresentation", 0f, true, false, false);
+                Assert(tabDamage.style.display.value == DisplayStyle.None && tab.style.opacity.value == 1f,
+                    "The repaired GOAL tab clears its damage layer and restores full opacity");
+
+                var robot = hud.gameObject.AddComponent<RobotMover>();
+                typeof(Hud).GetField("openingHintRobot", Flags).SetValue(hud, robot);
+                Invoke(hud, "EnableRobotGoalModule", new Rect(10f, -20f, 4f, 40f));
+                Invoke(hud, "RefreshRobotNotebook", 0f);
                 Assert(!IsOpen() && tab.style.display.value == DisplayStyle.Flex,
                     "The Goal Module starts with its tab visible");
+                Assert(tabDpad.style.display.value == DisplayStyle.None, "The initial tab has no D-pad prompt");
 
                 string ModuleText(string name) => System.Text.RegularExpressions.Regex.Replace(
                     panel.Q<Label>(name).text, "<[^>]+>", string.Empty);
@@ -615,6 +644,23 @@ namespace AnimalGame.Editor
                 Assert(corruption != null && corruption.Query<Label>().ToList().Count > 1,
                     "The Goal Module displays several corrupted log fragments");
 
+                var lesson = root.Q("OpeningGoalModuleHint");
+                Input(default);
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                Assert(lesson.resolvedStyle.display == DisplayStyle.None, "Goal Module instruction waits for the marked area");
+                robot.transform.position = new Vector3(11f, 25f, 0f);
+                Input(default);
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                Assert(lesson.resolvedStyle.display == DisplayStyle.None && tabDpad.style.display.value == DisplayStyle.None,
+                    "Passing outside the marked area does not trigger Goal Module instruction");
+                robot.transform.position = new Vector3(11f, 0f, 0f);
+                Input(default);
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                Assert(lesson.style.display.value == DisplayStyle.Flex
+                    && lesson.Q<DpadGlyphElement>().Direction == Vector2.left
+                    && lesson.Q<Label>().text == "OPEN GOAL MODULE"
+                    && tabDpad.style.display.value == DisplayStyle.Flex, "Entering the area teaches the left press with the shared D-pad glyph");
+
                 float gameplayTimeScale = Time.timeScale;
                 Input(left);
                 Assert(gamepad.dpad.left.wasPressedThisFrame, "The synthetic left press reaches the Input System");
@@ -623,12 +669,15 @@ namespace AnimalGame.Editor
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.Flex && tab.style.display.value == DisplayStyle.None,
                     "The panel slides fully out and replaces its tab");
+                Assert(lesson.Q<DpadGlyphElement>().Direction == Vector2.right && lesson.Q<Label>().text == "CLOSE GOAL MODULE",
+                    "Opening the module teaches the right press");
                 Input(default);
                 Input(right);
                 Assert(!IsOpen(), "A right press closes the notebook");
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.None && tab.style.display.value == DisplayStyle.Flex,
                     "The panel slides back to its tab");
+                Assert(lesson.style.display.value == DisplayStyle.None, "Closing the module completes the lesson");
 
                 // Place the held gesture at its threshold without waiting on the editor frame clock.
                 cargoElapsed.SetValue(hud.InventoryController, 1f);

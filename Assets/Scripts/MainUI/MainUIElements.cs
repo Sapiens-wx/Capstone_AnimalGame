@@ -47,6 +47,29 @@ namespace AnimalGame.MainUI
             }
             if (fill) { p.ClosePath(); p.Fill(); } else p.Stroke();
         }
+
+        public static void DrawControlReminderWaves(Painter2D painter, Rect badge, float strength)
+        {
+            if (!(badge.width > 0f)) return;
+
+            const float period = 2.1f;
+            const int waveCount = 3;
+            float cycle = Time.unscaledTime / period;
+            float startRadius = badge.width * .5f + 3f;
+            for (int i = 0; i < waveCount; i++)
+            {
+                float progress = Mathf.Repeat(cycle + (float)i / waveCount, 1f);
+                float remaining = 1f - progress;
+                Color color = Yellow;
+                color.a = strength * remaining * remaining;
+                painter.strokeColor = color;
+                painter.lineWidth = Mathf.Lerp(2.5f, 1f, progress);
+                painter.BeginPath();
+                painter.Arc(badge.center, Mathf.Lerp(startRadius, 96f, progress), Angle.Degrees(0f), Angle.Degrees(360f));
+                painter.ClosePath();
+                painter.Stroke();
+            }
+        }
     }
 
     [UxmlElement]

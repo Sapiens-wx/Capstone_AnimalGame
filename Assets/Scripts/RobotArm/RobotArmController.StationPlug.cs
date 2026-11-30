@@ -25,7 +25,7 @@ namespace AnimalGame.RobotArm
 
         public bool StationPlugActive => stationPlugArm != null;
         public bool StationPlugSeated => StationPlugActive && !pullingStationPlug && stationPlugTime >= PlugSeatedTime;
-        internal bool CanStartStationPlug => isActiveAndEnabled && initialized && !StationPlugActive
+        internal bool CanStartStationPlug => isActiveAndEnabled && initialized && !StationPlugActive && !CaseSearchActive
             && CanOperate && Upright && !openingArmPresentation && !inventoryPresentationActive
             && !IsTumbleArmLayoutActive && State != RobotArmState.Recycling
             && (deploymentTime <= 0f || HandsReady);

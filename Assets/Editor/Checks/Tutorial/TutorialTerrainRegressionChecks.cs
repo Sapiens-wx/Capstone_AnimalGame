@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using AnimalGame.MainUI;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.Tutorial;
@@ -545,7 +546,9 @@ namespace AnimalGame.Editor
             if (Visible(card, root))
             {
                 Label hint = root.Q<Label>("TutorialToggleHint");
-                Require(hint != null && Visible(hint, root) && hint.text == "Tap D-pad →  Hide",
+                var dpad = root.Q<DpadGlyphElement>("TutorialToggleDpad");
+                Require(hint != null && Visible(hint, root) && hint.text == "Hide"
+                    && dpad != null && Visible(dpad, root) && dpad.Direction == Vector2.right,
                     context + " keeps D-pad right visible through every terrain stage and scan status.");
                 Label status = root.Q<Label>("TutorialStatus");
                 Require(hint.parent == card && hint != status && hint.worldBound.yMin >= status.worldBound.yMax,
@@ -554,9 +557,9 @@ namespace AnimalGame.Editor
             VisualElement tab = root.Q("ExpandTutorial");
             if (Visible(tab, root))
             {
-                Label arrows = root.Q<Label>("TutorialTabToggleArrows");
+                var dpad = root.Q<DpadGlyphElement>("TutorialTabToggleDpad");
                 Label hint = root.Q<Label>("TutorialTabToggleHint");
-                Require(arrows != null && Visible(arrows, root) && arrows.text == "→",
+                Require(dpad != null && Visible(dpad, root) && dpad.Direction == Vector2.right,
                     context + " shows D-pad right on the narrow tab.");
                 Require(hint != null && Visible(hint, root) && hint.text == "Show",
                     context + " retains its show-help label while hidden.");

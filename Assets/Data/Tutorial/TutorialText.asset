@@ -16,9 +16,8 @@ MonoBehaviour:
     Header: TUTORIAL
     CurrentLesson: CURRENT LESSON
     CurrentAction: CURRENT ACTION
-    CollapseHint: "Tap D-pad \u2192  Hide"
+    CollapseHint: Hide
     ExpandHint: Show
-    ExpandArrows: "\u2192"
     GuideLabel: 'G
 
       U
@@ -527,7 +526,7 @@ MonoBehaviour:
         are stored in inventory.
 
         Hold
-        D-pad {inventoryRight}
+        {inventoryRight}
 
         to open it.'
       Detail: Hold {inventoryRight} to open.
@@ -838,7 +837,7 @@ MonoBehaviour:
         Zoom Lens 300.
 
         Close the station with {cancel}.'
-      Detail: "\u2191 / \u2193 \xB7 CAMERA\n\u2190 / \u2192 \xB7 Lens \xB7 {confirm} equip"
+      Detail: "Up/Down \xB7 CAMERA\nLeft/Right \xB7 Lens \xB7 {confirm} Equip"
       CompleteFeedback: 
     CloseRefit:
       ControlGlyph: '{cancel}'

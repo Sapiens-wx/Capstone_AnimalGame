@@ -20,7 +20,9 @@ namespace AnimalGame.World
         Checkpoint = 1 << 6, // Non-blocking arrival regions.
         Vegetation = 1 << 7,
         SightBlocking = 1 << 8,
-        VegetationDeformation = 1 << 9
+        VegetationDeformation = 1 << 9,
+        TerrainScanBlocker = 1 << 10, // Shows this authored footprint as impassable in terrain scans.
+        SampleCase = 1 << 11
     }
     public enum SightBlockingMode { MatchTraversal, AlwaysBlock }
     public enum RecyclableSize { Small, Medium, Big }
@@ -125,6 +127,8 @@ namespace AnimalGame.World
                 ? kind & ~WorldInteractionKind.SightBlocking : kind;
         // Elevated floors are only visible to queries scoped to that floor.
         public bool RequiresQueryScope { get; set; }
+        internal bool IsInQueryScope(Transform scope) =>
+            scope == null ? !RequiresQueryScope : transform.IsChildOf(scope);
         public void SetKind(WorldInteractionKind value) { kind = value; MarkSpatialDirty(); }
         public BoxCollider2D BoxSource { get => box; set { box = value; MarkSpatialDirty(); } }
         public SpriteRenderer SpriteSource { get => sprite; set { sprite = value; MarkSpatialDirty(); } }

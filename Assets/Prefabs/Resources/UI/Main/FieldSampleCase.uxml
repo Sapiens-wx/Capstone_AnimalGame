@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:inventory="AnimalGame.MainUI.Inventory" editor-extension-mode="False">
+    <ui:Template name="TwoSlotCase" src="TwoSlotCase.uxml" />
+    <Style src="FieldSampleCase.uss" />
+    <ui:VisualElement name="FieldCargoPanel" class="field-cargo-panel">
+        <ui:VisualElement class="inventory case-shell" picking-mode="Ignore">
+            <inventory:InventoryOutlineElement class="case-outline" picking-mode="Ignore" />
+            <ui:VisualElement name="FieldCargoGrid" class="inventory-grid case-grid" picking-mode="Ignore" />
+            <ui:VisualElement class="case-side" picking-mode="Ignore">
+                <ui:VisualElement class="cargo-mark case-side-mark" picking-mode="Ignore" />
+                <ui:Label text="CARGO" class="inventory-title case-title" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="CasePanel" class="field-case-panel">
+        <ui:Instance template="TwoSlotCase" class="field-case-shell" />
+        <ui:VisualElement class="case-controls">
+            <ui:Label name="CaseStatus" class="case-status" picking-mode="Ignore" />
+            <ui:Button name="CaseTake" text="A   ACTIONS" class="case-action" focusable="false" />
+            <ui:Button name="CaseClose" text="B   CLOSE" class="case-action" focusable="false" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -14,6 +14,10 @@ namespace AnimalGame.MainUI.Inventory
 
         // Kept for the existing MainUI.Items read API. Mutations must use this store.
         public InventoryItem[] Items { get; }
+        private readonly InventoryStore[] cases;
+        // A single case instance may occupy only one inventory slot at a time.
+        private bool isPacked;
+        public bool IsCaseInventory { get; }
         private readonly int[] quantities;
         private readonly bool[] unread;
         private readonly HashSet<InventoryItem> discovered = new();
@@ -29,6 +33,48 @@ namespace AnimalGame.MainUI.Inventory
             Items = new InventoryItem[capacity];
             quantities = new int[capacity];
             unread = new bool[capacity];
+            cases = new InventoryStore[capacity];
+        }
+        private InventoryStore(bool isCaseInventory) : this(2) => IsCaseInventory = isCaseInventory;
+        public static InventoryStore CreateCase() => new InventoryStore(isCaseInventory: true);
+        public InventoryStore CaseAt(int index) => cases[index];
+
+        public bool TryAddCase(InventoryItem definition, InventoryStore contents)
+        {
+            if (IsCaseInventory || definition == null || !definition.IsPortableCase
+                || contents == null || !contents.IsCaseInventory || contents.isPacked) return false;
+            int slot = Array.IndexOf(Items, null);
+            if (slot < 0) return false;
+            Items[slot] = definition;
+            quantities[slot] = 1;
+            unread[slot] = discovered.Add(definition);
+            AttachCase(slot, contents);
+            Changed?.Invoke(slot);
+            return true;
+        }
+
+        public InventoryStore RemoveCase(int index)
+        {
+            var contents = cases[index];
+            if (contents == null) return null;
+            ClearSlot(index);
+            Changed?.Invoke(index);
+            return contents;
+        }
+
+        private void AttachCase(int index, InventoryStore contents)
+        {
+            cases[index] = contents;
+            contents.isPacked = true;
+        }
+
+        private void ClearSlot(int index)
+        {
+            if (cases[index] != null) cases[index].isPacked = false;
+            cases[index] = null;
+            Items[index] = null;
+            quantities[index] = 0;
+            unread[index] = false;
         }
         public int Quantity(int index) => quantities[index];
         public bool IsUnread(int index) => unread[index];
@@ -55,8 +101,7 @@ namespace AnimalGame.MainUI.Inventory
                 quantity -= consumed;
                 if (quantities[i] == 0)
                 {
-                    Items[i] = null;
-                    unread[i] = false;
+                    ClearSlot(i);
                 }
                 changedSlots.Add(i);
             }
@@ -69,16 +114,24 @@ namespace AnimalGame.MainUI.Inventory
         public void Set(int index, InventoryItem item, int quantity = 1)
         {
             if (index < 0 || index >= Capacity) throw new ArgumentOutOfRangeException(nameof(index));
-            quantities[index] = item == null ? 0 : Math.Max(0, Math.Min(item.MaxStack, quantity));
-            Items[index] = quantities[index] > 0 ? item : null;
-            unread[index] = false;
-            if (Items[index] != null) discovered.Add(item);
+            if (IsCaseInventory && item != null && item.IsPortableCase && quantity > 0)
+                throw new InvalidOperationException("A sample case cannot contain another case.");
+            var existing = Items[index] == item ? cases[index] : null;
+            ClearSlot(index);
+            if (item != null && quantity > 0)
+            {
+                Items[index] = item;
+                quantities[index] = Math.Min(item.MaxStack, quantity);
+                discovered.Add(item);
+                if (item.IsPortableCase) AttachCase(index, existing ?? CreateCase());
+            }
             Changed?.Invoke(index);
         }
 
         public AddResult Add(InventoryItem item, int quantity)
         {
-            if (item == null || quantity <= 0) return new AddResult(0, Math.Max(0, quantity));
+            if (item == null || quantity <= 0 || (IsCaseInventory && item.IsPortableCase))
+                return new AddResult(0, Math.Max(0, quantity));
             var changedSlots = new List<int>();
             var result = Receive(item, quantity, !discovered.Contains(item), changedSlots);
             foreach (int slot in changedSlots) Changed?.Invoke(slot);
@@ -91,6 +144,11 @@ namespace AnimalGame.MainUI.Inventory
             InventoryItem item = Items[source];
             int quantity = quantities[source];
             if (item == null || destination == this) return new AddResult(0, quantity);
+            if (cases[source] != null)
+            {
+                int target = Array.IndexOf(destination.Items, null);
+                return MoveTo(source, destination, target) ? new AddResult(1, 0) : new AddResult(0, 1);
+            }
             var changedSlots = new List<int>();
             var result = destination.Receive(item, quantity, unread[source], changedSlots);
             if (result.Added == 0) return result;
@@ -98,8 +156,7 @@ namespace AnimalGame.MainUI.Inventory
             quantities[source] = result.Remaining;
             if (result.Remaining == 0)
             {
-                Items[source] = null;
-                unread[source] = false;
+                ClearSlot(source);
             }
             Changed?.Invoke(source);
             foreach (int slot in changedSlots) destination.Changed?.Invoke(slot);
@@ -123,6 +180,7 @@ namespace AnimalGame.MainUI.Inventory
                 Items[i] = item;
                 quantities[i] = Math.Min(remaining, item.MaxStack);
                 unread[i] = markNewSlotsUnread;
+                if (item.IsPortableCase) AttachCase(i, CreateCase());
                 remaining -= quantities[i];
                 changedSlots.Add(i);
             }
@@ -141,19 +199,40 @@ namespace AnimalGame.MainUI.Inventory
 
         /// <summary>Moves the entire stack to a specified empty slot without merging.</summary>
         public bool MoveTo(int sourceIndex, InventoryStore destination, int destinationIndex)
+            => TransferToSlot(sourceIndex, destination, destinationIndex, merge: false);
+
+        /// <summary>Fills the specified compatible stack or empty slot, leaving any excess at its source.</summary>
+        public bool MoveOrMergeTo(int sourceIndex, InventoryStore destination, int destinationIndex)
+            => TransferToSlot(sourceIndex, destination, destinationIndex, merge: true);
+
+        internal int MovableQuantity(int sourceIndex, InventoryStore destination, int destinationIndex, bool merge = true)
         {
             if (sourceIndex < 0 || sourceIndex >= Capacity || destinationIndex < 0 || destinationIndex >= destination.Capacity)
-                return false;
+                return 0;
+            if (this == destination && sourceIndex == destinationIndex) return 0;
             InventoryItem item = Items[sourceIndex];
-            if (item == null || destination.Items[destinationIndex] != null) return false;
+            if (item == null || (item.IsPortableCase && destination.IsCaseInventory)) return 0;
+            var atTarget = destination.Items[destinationIndex];
+            if (atTarget != null && (!merge || atTarget != item)) return 0;
+            return Math.Min(quantities[sourceIndex], item.MaxStack - destination.quantities[destinationIndex]);
+        }
 
-            destination.Items[destinationIndex] = item;
-            destination.quantities[destinationIndex] = quantities[sourceIndex];
-            destination.unread[destinationIndex] = unread[sourceIndex];
-            destination.discovered.Add(item);
-            Items[sourceIndex] = null;
-            quantities[sourceIndex] = 0;
-            unread[sourceIndex] = false;
+        private bool TransferToSlot(int sourceIndex, InventoryStore destination, int destinationIndex, bool merge)
+        {
+            int moved = MovableQuantity(sourceIndex, destination, destinationIndex, merge);
+            if (moved <= 0) return false;
+            InventoryItem item = Items[sourceIndex];
+            var contents = cases[sourceIndex];
+            if (destination.Items[destinationIndex] == null)
+            {
+                destination.Items[destinationIndex] = item;
+                destination.unread[destinationIndex] = unread[sourceIndex];
+                destination.discovered.Add(item);
+            }
+            destination.quantities[destinationIndex] += moved;
+            quantities[sourceIndex] -= moved;
+            if (quantities[sourceIndex] == 0) ClearSlot(sourceIndex);
+            if (contents != null) destination.AttachCase(destinationIndex, contents);
 
             Changed?.Invoke(sourceIndex);
             destination.Changed?.Invoke(destinationIndex);

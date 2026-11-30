@@ -223,10 +223,17 @@ namespace AnimalGame.Editor
                 return;
             }
 
-            if (target is Edge) return;
             Vector2 position = contentViewContainer.WorldToLocal(pointer);
+            var edge = target as MessageEdge ?? target?.GetFirstAncestorOfType<MessageEdge>();
+            if (edge != null)
+            {
+                if (edge != pendingEdge)
+                    evt.menu.AppendAction("Insert Archive Gap", _ => CreateArchiveGap(position - DefaultNodeSize / 2, edge));
+                return;
+            }
             evt.menu.AppendAction("New Node/Player", _ => CreateNode(Sender.Player, position));
             evt.menu.AppendAction("New Node/Npc", _ => CreateNode(Sender.Npc, position));
+            evt.menu.AppendAction("New Node/Archive Gap", _ => CreateArchiveGap(position));
         }
 
         private void CreateNode(Sender sender, Vector2 position)
@@ -238,6 +245,25 @@ namespace AnimalGame.Editor
             var view = AddNodeView(id);
             ClearSelection();
             AddToSelection(view);
+        }
+
+        private void CreateArchiveGap(Vector2 position, MessageEdge edge = null)
+        {
+            CancelConnection();
+            Undo.RecordObject(options, "Create Archive Gap");
+            int id;
+            if (edge == null)
+                id = options.AddArchiveGap(position);
+            else
+            {
+                int fromId = ((MessageNodeView)edge.output.node).Id;
+                int toId = ((MessageNodeView)edge.input.node).Id;
+                id = options.InsertArchiveGap(fromId, toId, position);
+            }
+            SaveOptions();
+            Rebuild();
+            AddToSelection(views[id - 1]);
+            window.RefreshHistory();
         }
 
         private MessageNodeView AddNodeView(int id)
@@ -466,10 +492,14 @@ namespace AnimalGame.Editor
                 title = $"#{Id}";
                 Color color = Id == options.HistoryEntryNodeId ? new Color32(82, 82, 82, 255)
                     : Id == options.EntryNodeId ? new Color32(166, 77, 31, 255)
+                    : node.IsArchiveGap ? new Color32(55, 55, 55, 255)
                     : node.Sender == Sender.Player ? new Color32(48, 87, 125, 255)
                     : new Color32(70, 100, 61, 255);
                 mainContainer.style.backgroundColor = color;
-                message.text = string.IsNullOrEmpty(node.Message) ? title : $"{title}  {node.Message}";
+                message.style.color = node.IsArchiveGap ? (Color)new Color32(212, 184, 84, 255) : Color.white;
+                message.text = node.IsArchiveGap
+                    ? $"{title}  Archive Gap\n{ContactOptionsHistoryView.FormatGapDates(node)}"
+                    : string.IsNullOrEmpty(node.Message) ? title : $"{title}  {node.Message}";
                 tooltip = message.text;
             }
 
@@ -560,13 +590,23 @@ namespace AnimalGame.Editor
             root.Add(details);
             var nodeLabel = new Label();
             details.Add(nodeLabel);
+            var messageFields = new VisualElement();
+            details.Add(messageFields);
             var sender = new EnumField("Sender", Sender.Player);
-            details.Add(sender);
-            details.Add(new Label("Message"));
+            messageFields.Add(sender);
+            messageFields.Add(new Label("Message"));
             var message = new TextField { multiline = true };
             message.style.minHeight = 72;
             message.style.whiteSpace = WhiteSpace.Normal;
-            details.Add(message);
+            messageFields.Add(message);
+            var gapFields = new VisualElement();
+            details.Add(gapFields);
+            var startDate = new TextField("Start date / time") { tooltip = ContactOptionsHistoryView.FormatHint };
+            var endDate = new TextField("End date / time") { tooltip = ContactOptionsHistoryView.FormatHint };
+            var dateError = new Label { style = { whiteSpace = WhiteSpace.Normal } };
+            gapFields.Add(startDate);
+            gapFields.Add(endDate);
+            gapFields.Add(dateError);
             var children = new VisualElement();
             details.Add(children);
 
@@ -574,6 +614,7 @@ namespace AnimalGame.Editor
             ContactMessageNode node = null;
             string displayedMessage = "";
             int id = 0;
+            gapFields.Add(new Button(ApplyDates) { text = "Apply dates" });
             UpdateSelection();
 
             root.RegisterCallback<AttachToPanelEvent>(_ =>
@@ -610,7 +651,15 @@ namespace AnimalGame.Editor
                 details.style.display = node == null ? DisplayStyle.None : DisplayStyle.Flex;
                 if (node == null) return;
 
-                nodeLabel.text = $"Node #{id}";
+                nodeLabel.text = node.IsArchiveGap ? $"Archive Gap #{id}" : $"Node #{id}";
+                messageFields.style.display = node.IsArchiveGap ? DisplayStyle.None : DisplayStyle.Flex;
+                gapFields.style.display = node.IsArchiveGap ? DisplayStyle.Flex : DisplayStyle.None;
+                if (node.IsArchiveGap)
+                {
+                    startDate.SetValueWithoutNotify(ContactOptionsHistoryView.FormatTimestamp(node.GapStartDate));
+                    endDate.SetValueWithoutNotify(ContactOptionsHistoryView.FormatTimestamp(node.GapEndDate));
+                    dateError.style.display = DisplayStyle.None;
+                }
                 sender.SetValueWithoutNotify(node.Sender);
                 displayedMessage = node.Message;
                 message.SetValueWithoutNotify(displayedMessage);
@@ -619,13 +668,35 @@ namespace AnimalGame.Editor
                 foreach (int childId in node.Children)
                 {
                     var child = options.GetNode(childId);
-                    children.Add(new Label($"#{childId}  {child.Sender}  {child.Message}"));
+                    children.Add(new Label(child.IsArchiveGap ? $"#{childId}  Archive Gap" : $"#{childId}  {child.Sender}  {child.Message}"));
                 }
+            }
+
+            void ApplyDates()
+            {
+                if (!ContactOptionsHistoryView.TryParseTimestamp(startDate.value, node.GapStartDate, out var start)
+                    || !ContactOptionsHistoryView.TryParseTimestamp(endDate.value, node.GapEndDate, out var end))
+                    dateError.text = ContactOptionsHistoryView.FormatHint;
+                else if (end < start)
+                    dateError.text = "The end must be at or after the start.";
+                else
+                {
+                    dateError.style.display = DisplayStyle.None;
+                    startDate.SetValueWithoutNotify(ContactOptionsHistoryView.FormatTimestamp(start));
+                    endDate.SetValueWithoutNotify(ContactOptionsHistoryView.FormatTimestamp(end));
+                    if (start == node.GapStartDate && end == node.GapEndDate) return;
+                    Undo.RecordObject(options, "Edit Archive Gap Dates");
+                    options.SetArchiveGapDates(id, start, end);
+                    SaveAndRefresh();
+                    selected.Window?.RefreshHistory();
+                    return;
+                }
+                dateError.style.display = DisplayStyle.Flex;
             }
 
             void CommitMessage()
             {
-                if (node == null || message.value == displayedMessage || !options.ContainsNode(id)
+                if (node == null || node.IsArchiveGap || message.value == displayedMessage || !options.ContainsNode(id)
                     || !ReferenceEquals(options.GetNode(id), node)) return;
                 displayedMessage = message.value;
                 if (displayedMessage == node.Message) return;

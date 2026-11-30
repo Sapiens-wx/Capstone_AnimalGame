@@ -12,7 +12,7 @@ namespace AnimalGame.Interaction
         private const float FillDuration = .26f;
         private const float ReadDuration = .30f;
         private const float ExpandDuration = .54f;
-        private const float CollapseDuration = .18f;
+        private const float CollapseDuration = .23f;
         private const float SmallScale = .10f;
         private const float LoadingSocketGap = 52f;
         private const float LoadingEdgeInset = 12f;

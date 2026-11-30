@@ -1,4 +1,5 @@
 using System;
+using AnimalGame.MainUI;
 using AnimalGame.MapTest;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -27,13 +28,14 @@ namespace AnimalGame.Tutorial
         private VisualElement root, expanded, collapsedTab, progressFill, statusDot, continueBanner;
         private PanelFrame frame;
         private ScanStarGlyph controlStar;
+        private DpadGlyphElement controlDpad, collapseDpad, toggleHintDpad;
         private VisualElement controlBadge;
         private RecoveryStickGuide recoveryStickGuide;
         private RecoveryInwardGuide recoveryInwardGuide;
         private Label titleLabel, messageLabel, controlLabel, actionLabel, detailLabel;
         private Label statusLabel, chapterLabel, tabProgressLabel, percentLabel;
         private Label headerLabel, currentLessonLabel, currentActionLabel, toggleHintLabel;
-        private Label tabArrowsLabel, tabHintLabel, guideLabel, collapseArrowLabel;
+        private Label tabHintLabel, guideLabel;
         private Label lessonHintLabel;
         private Label continueLabel;
         private bool continueReady;
@@ -268,10 +270,19 @@ namespace AnimalGame.Tutorial
                     ? DisplayStyle.Flex : DisplayStyle.None;
                 recoveryInwardGuide.SetGuide(recoveryBodyPosition, recoveryBalancePosition);
             }
-            if (controlBadge != null) controlBadge.style.display = show ? DisplayStyle.None : DisplayStyle.Flex;
-            if (controlLabel != null) controlLabel.style.display = show ? DisplayStyle.None : DisplayStyle.Flex;
-            if (controlStar != null) controlStar.style.display = !show && (controlGlyph == "✧" || controlGlyph == "✦")
+            RefreshControlVisibility(show);
+        }
+
+        private void RefreshControlVisibility(bool showingRecoveryGuide)
+        {
+            if (controlDpad == null) return;
+            bool showDpad = controlDpad.Direction != Vector2.zero;
+            DisplayStyle badgeDisplay = showingRecoveryGuide || showDpad ? DisplayStyle.None : DisplayStyle.Flex;
+            controlBadge.style.display = badgeDisplay;
+            controlLabel.style.display = badgeDisplay;
+            controlStar.style.display = !showingRecoveryGuide && controlGlyph is "✧" or "✦"
                 ? DisplayStyle.Flex : DisplayStyle.None;
+            controlDpad.style.display = !showingRecoveryGuide && showDpad ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private static bool Finite(Vector2 value) => !float.IsNaN(value.x) && !float.IsInfinity(value.x)
@@ -358,7 +369,9 @@ namespace AnimalGame.Tutorial
             expanded.Add(header);
             headerLabel = AddLabel(header, panelText.Header, 11, 27, 244, 41, 27, Gold, true);
             headerLabel.name = "TutorialHeader";
-            collapseArrowLabel = AddLabel(header, "›", 287, 16, 24, 46, 30, Gold);
+            collapseDpad = new DpadGlyphElement { Direction = Vector2.right };
+            SetRect(collapseDpad, 283, 17, 35, 35);
+            header.Add(collapseDpad);
             // The existing space below the header fits a single optional reminder without moving
             // the lesson body, input instructions, standard D-pad footer, or the outer frame.
             lessonHintLabel = AddLabel(expanded, lessonHint, 27, 88, 301, 21, 14, Muted);
@@ -391,6 +404,9 @@ namespace AnimalGame.Tutorial
             controlStar = new ScanStarGlyph { name = "TutorialControlStar" };
             SetRect(controlStar, 47, 399, 38, 38);
             expanded.Add(controlStar);
+            controlDpad = new DpadGlyphElement { name = "TutorialControlDpad" };
+            SetRect(controlDpad, 32, 384, 68, 68);
+            expanded.Add(controlDpad);
             recoveryStickGuide = new RecoveryStickGuide { name = "TutorialRecoveryStickGuide" };
             SetRect(recoveryStickGuide, 29, 382, 74, 70);
             expanded.Add(recoveryStickGuide);
@@ -424,7 +440,10 @@ namespace AnimalGame.Tutorial
             progressFill.style.backgroundColor = Gold;
             progressTrack.Add(progressFill);
             // This help has its own persistent row; lesson status/feedback never replaces it.
-            toggleHintLabel = AddLabel(expanded, panelText.CollapseHint, 27, 538, 301, 22, 15, Muted);
+            toggleHintDpad = new DpadGlyphElement { name = "TutorialToggleDpad", Direction = Vector2.right };
+            SetRect(toggleHintDpad, 23, 535, 28, 28);
+            expanded.Add(toggleHintDpad);
+            toggleHintLabel = AddLabel(expanded, panelText.CollapseHint, 52, 538, 276, 22, 15, Muted);
             toggleHintLabel.name = "TutorialToggleHint";
 
             collapsedTab = new VisualElement { name = "ExpandTutorial", pickingMode = PickingMode.Position,
@@ -437,9 +456,9 @@ namespace AnimalGame.Tutorial
             var tabFrame = new PanelFrame { IsTab = true };
             FillParent(tabFrame);
             collapsedTab.Add(tabFrame);
-            tabArrowsLabel = AddLabel(collapsedTab, panelText.ExpandArrows, 7, 10, 44, 26, 16, Gold);
-            tabArrowsLabel.name = "TutorialTabToggleArrows";
-            tabArrowsLabel.style.unityTextAlign = TextAnchor.UpperCenter;
+            var tabDpad = new DpadGlyphElement { name = "TutorialTabToggleDpad", Direction = Vector2.right };
+            SetRect(tabDpad, 13, 6, 32, 32);
+            collapsedTab.Add(tabDpad);
             tabHintLabel = AddLabel(collapsedTab, panelText.ExpandHint, 9, 36, 40, 20, 12, Muted);
             tabHintLabel.name = "TutorialTabToggleHint";
             tabHintLabel.style.unityTextAlign = TextAnchor.UpperCenter;
@@ -462,14 +481,17 @@ namespace AnimalGame.Tutorial
             if (titleLabel == null) return;
             titleLabel.text = title;
             messageLabel.text = message;
-            bool star = controlGlyph == "✧" || controlGlyph == "✦";
-            controlLabel.text = star ? string.Empty : controlGlyph;
-            if (controlStar != null)
+            bool star = controlGlyph is "✧" or "✦";
+            controlDpad.Direction = controlGlyph switch
             {
-                controlStar.style.display = star ? DisplayStyle.Flex : DisplayStyle.None;
-                controlStar.Filled = controlGlyph == "✦";
-                controlStar.MarkDirtyRepaint();
-            }
+                "D-pad right" => Vector2.right,
+                "D-pad left" => Vector2.left,
+                _ => Vector2.zero
+            };
+            controlLabel.text = star || controlDpad.Direction != Vector2.zero ? string.Empty : controlGlyph;
+            controlStar.Filled = controlGlyph == "✦";
+            controlStar.MarkDirtyRepaint();
+            RefreshControlVisibility(IsRecoveryDirectionGuideVisible);
             controlLabel.style.fontSize = controlGlyph.Length > 3 ? 17 : 22;
             actionLabel.text = action;
             detailLabel.text = detail;
@@ -510,7 +532,6 @@ namespace AnimalGame.Tutorial
             currentActionLabel.text = panelText.CurrentAction ?? string.Empty;
             toggleHintLabel.text = panelText.CollapseHint ?? string.Empty;
             tabHintLabel.text = panelText.ExpandHint ?? string.Empty;
-            tabArrowsLabel.text = panelText.ExpandArrows ?? string.Empty;
             guideLabel.text = panelText.GuideLabel ?? string.Empty;
             collapseControl.tooltip = panelText.CollapseTooltip ?? string.Empty;
             collapsedTab.tooltip = panelText.ExpandTooltip ?? string.Empty;
@@ -521,7 +542,8 @@ namespace AnimalGame.Tutorial
         private void RefreshCollapseControls()
         {
             if (toggleHintLabel != null) toggleHintLabel.style.display = collapseEnabled ? DisplayStyle.Flex : DisplayStyle.None;
-            if (collapseArrowLabel != null) collapseArrowLabel.style.display = collapseEnabled ? DisplayStyle.Flex : DisplayStyle.None;
+            if (toggleHintDpad != null) toggleHintDpad.style.display = collapseEnabled ? DisplayStyle.Flex : DisplayStyle.None;
+            if (collapseDpad != null) collapseDpad.style.display = collapseEnabled ? DisplayStyle.Flex : DisplayStyle.None;
             if (collapseControl != null) collapseControl.tooltip = collapseEnabled ? panelText.CollapseTooltip : string.Empty;
         }
 

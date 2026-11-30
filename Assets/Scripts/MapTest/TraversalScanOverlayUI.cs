@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using AnimalGame.RobotMap;
+using AnimalGame.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -698,6 +699,9 @@ namespace AnimalGame.MapTest
             Vector2 mapPosition,
             Vector2 mapDirection)
         {
+            if (IsTerrainScanBlocked(mapPosition))
+                return SlopeTraversalResult.BlockedObstacle;
+
             Vector2 direction = mapDirection.sqrMagnitude > 0.0001f
                 ? mapDirection.normalized
                 : Vector2.up;
@@ -705,6 +709,10 @@ namespace AnimalGame.MapTest
             Vector2 worldDirection = map.MapDirectionToWorldDirection(direction);
             return evaluator.EvaluateCurrentSurface(worldPosition, worldDirection);
         }
+
+        private bool IsTerrainScanBlocked(Vector2 mapPosition) =>
+            WorldInteractionQuery.Query(InteractionShape.Circle(mapPosition, 0f),
+                WorldInteractionKind.TerrainScanBlocker, map, map.gameObject.scene);
 
         private void UpdatePersistentSnapshot()
         {
@@ -840,9 +848,14 @@ namespace AnimalGame.MapTest
         private SlopeTraversalResult EvaluateFromRobot(Vector2 targetMapPosition)
         {
             return TryGetRobotMapPosition(out Vector2 robotMapPosition)
-                ? evaluator.EvaluateMapPath(robotMapPosition, targetMapPosition)
+                ? EvaluateScanPath(robotMapPosition, targetMapPosition)
                 : SlopeTraversalResult.NoData;
         }
+
+        private SlopeTraversalResult EvaluateScanPath(Vector2 start, Vector2 target) =>
+            IsTerrainScanBlocked(target)
+                ? SlopeTraversalResult.BlockedObstacle
+                : evaluator.EvaluateMapPath(start, target);
 
         private bool TryGetRobotMapPosition(out Vector2 robotMapPosition)
         {
@@ -922,7 +935,7 @@ namespace AnimalGame.MapTest
 
                 PersistentMarker marker =
                     markers[realtimeRecheckOrder[nextRealtimeRecheck++]];
-                SlopeTraversalResult result = evaluator.EvaluateMapPath(
+                SlopeTraversalResult result = EvaluateScanPath(
                     currentRobotMapPosition,
                     marker.MapPosition);
                 if (result.HasData)

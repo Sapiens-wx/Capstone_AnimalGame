@@ -12,6 +12,19 @@ namespace AnimalGame.Interaction
         [SerializeField] private string keyLabel = "A";
         [SerializeField] private string actionLabel = "INTERACT";
         private VisualElement prompt;
+        private string secondKey, secondAction;
+        private bool ownsGameplayInput;
+
+        internal void SetActionLabel(string label, string alternateKey = null, string alternateAction = null,
+            bool ownsInput = false)
+        {
+            actionLabel = label;
+            secondKey = alternateKey;
+            secondAction = alternateAction;
+            ownsGameplayInput = ownsInput;
+            prompt?.RemoveFromHierarchy();
+            prompt = null;
+        }
 
         public static void ReplaceLegacyPrompt(GameObject anchor)
         {
@@ -29,7 +42,7 @@ namespace AnimalGame.Interaction
             {
                 prompt ??= CreatePrompt();
                 Vector3 screenPoint = bootstrap.mapCamera.WorldToScreenPoint(transform.position);
-                if (hud.TryPlaceInteractionHint(prompt, screenPoint)) return;
+                if (hud.TryPlaceInteractionHint(prompt, screenPoint, ownsGameplayInput)) return;
             }
 
             if (prompt != null) prompt.style.display = DisplayStyle.None;
@@ -37,16 +50,24 @@ namespace AnimalGame.Interaction
 
         private VisualElement CreatePrompt()
         {
-            var row = new VisualElement { name = "WorldInteractionHint", pickingMode = PickingMode.Ignore };
+            var group = new VisualElement { name = "WorldInteractionHint", pickingMode = PickingMode.Ignore };
+            group.style.position = Position.Absolute;
+            group.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(100f));
+            group.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
+            group.Add(CreateRow(keyLabel, actionLabel));
+            if (secondAction != null) group.Add(CreateRow(secondKey, secondAction));
+            return group;
+        }
+
+        private static VisualElement CreateRow(string key, string label)
+        {
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.AddToClassList("driving-control");
-            row.style.position = Position.Absolute;
-            row.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(100f));
-            row.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
-            var input = new Label(keyLabel) { pickingMode = PickingMode.Ignore };
+            var input = new Label(key) { pickingMode = PickingMode.Ignore };
             input.AddToClassList("driving-control-key");
             input.AddToClassList("driving-control-key-wide");
             row.Add(input);
-            var action = new Label(actionLabel) { pickingMode = PickingMode.Ignore };
+            var action = new Label(label) { pickingMode = PickingMode.Ignore };
             action.AddToClassList("driving-control-action");
             row.Add(action);
             return row;

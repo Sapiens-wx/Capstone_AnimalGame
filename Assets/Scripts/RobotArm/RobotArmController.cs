@@ -118,7 +118,9 @@ namespace AnimalGame.RobotArm
             }
         }
         public bool IsRecycleReady { get; private set; }
+        internal bool UseUnscaledHatchTime => inventoryPresentationActive || caseInspecting;
         public bool ShouldOpenBodyHatches => inventoryPresentationActive ? inventoryPresentationOpen
+            : CaseSearchActive ? caseInspecting
             : State == RobotArmState.Recycling || (IsArmModeActive && IsRecycleReady);
         public bool IsBlocked { get; private set; }
         public WorldInteraction HeldObject => heldObject;
@@ -254,9 +256,11 @@ namespace AnimalGame.RobotArm
             deferredStationGrab = false;
             bool armButtonHeld = Input.GetKey(keyboardArmKey) || AdaptiveLegacyGamepadInput.IsLeftStickButtonHeld();
             bool gamepadGrabHeld = AdaptiveLegacyGamepadInput.IsSouthFaceButtonHeld();
+            bool keyboardGrabHeld = Input.GetKey(keyboardGrabKey);
             // A held through the plug interaction belongs to the station until it is released.
             stationGrabRequiresRelease = gamepadGrabHeld && (StationPlugActive || stationGrabRequiresRelease);
-            if (StationPlugActive)
+            caseGrabRequiresRelease = (keyboardGrabHeld || gamepadGrabHeld) && (CaseSearchActive || caseGrabRequiresRelease);
+            if (StationPlugActive || CaseSearchActive)
             {
                 previousArmButtonHeld = armButtonHeld;
                 armRequiresFreshPress = armButtonHeld;
@@ -285,8 +289,8 @@ namespace AnimalGame.RobotArm
             }
             EnsureVisuals();
             if (!initialized) return;
-            bool grab = (Input.GetKey(keyboardGrabKey) || (gamepadGrabHeld && !stationGrabRequiresRelease))
-                && !AnimalGame.Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene);
+            bool grab = (keyboardGrabHeld || (gamepadGrabHeld && !stationGrabRequiresRelease))
+                && !caseGrabRequiresRelease && !AnimalGame.Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene);
             // Tower devices claim a fresh A press before it can pick up nearby garbage.
             deferredStationGrab = grab && HandsReady && heldObject == null
                 && AdaptiveLegacyGamepadInput.WasSouthFaceButtonPressedThisFrame()
@@ -430,6 +434,11 @@ namespace AnimalGame.RobotArm
             bool tryDeferredGrab = deferredStationGrab;
             deferredStationGrab = false;
             if (!initialized || openingArmPresentation) return;
+            if (CaseSearchActive)
+            {
+                StepCaseSearch(Time.deltaTime);
+                return;
+            }
             if (StationPlugActive)
             {
                 // RobotMover and marker bobbing have now applied the frame's world pose.
@@ -1259,7 +1268,7 @@ namespace AnimalGame.RobotArm
             arm.LoopSprite.transform.localPosition = LoopPositionAtScale(arm, scale);
             arm.LoopSprite.enabled = arm.DeployedLoopScale > 0f && visualPose.LowerLength > 0f;
             arm.HandSprite.enabled = visualPose.Hand > 0f;
-            arm.HandSprite.sortingOrder = inventoryPresentationActive && arm.Side > 0f
+            arm.HandSprite.sortingOrder = (inventoryPresentationActive && arm.Side > 0f) || (caseInspecting && arm == caseArm)
                 ? 3 : arm.HandSortingOrder;
             arm.Hand.localRotation = Quaternion.Euler(0f, 0f, visualPose.UpperAngle
                 + (mediumRecycleActive ? arm.Side * handShakeRoll : 0f));
@@ -1306,6 +1315,7 @@ namespace AnimalGame.RobotArm
         }
         public void CancelArmControl()
         {
+            CancelCaseSearch();
             CancelStationPlug();
             EndOpeningPresentation();
             inventoryPresentationActive = inventoryPresentationOpen = false;
