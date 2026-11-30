@@ -18,7 +18,7 @@ namespace Capstone.Audio.Editor
             BindDeliveredEvents(terrainOnly: false);
         }
 
-        // The M3 Foley binder has already refreshed the banks. These four
+        // The M3 Foley binder has already refreshed the banks. These
         // events belong to RobotFoley but share the existing wheel audio slots.
         internal static void BindTerrainEvents() => BindDeliveredEvents(terrainOnly: true);
 

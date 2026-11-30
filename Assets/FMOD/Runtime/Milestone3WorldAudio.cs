@@ -80,9 +80,7 @@ namespace Capstone.Audio
             if (!Usable(mover) || (!observeHeavy && !observeLoose && !observeClimb && !observeWater && reeds == null)) return;
             if (observeClimb || observeWater || reeds != null)
             {
-                mover.TryGetComponent(out RobotMarkerView marker);
-                bodyRadius = (marker != null ? marker.BodyDiameter * .5f : .75f)
-                    * Mathf.Max(Mathf.Abs(mover.transform.lossyScale.x), Mathf.Abs(mover.transform.lossyScale.y));
+                bodyRadius = Milestone2MovementAudio.WorldBodyRadius(mover);
                 mover.TryGetComponent(out height);
                 if (height != null && observeClimb) height.Landed += OnHeightLanded;
             }
@@ -111,10 +109,10 @@ namespace Capstone.Audio
             if (observeLoose) TickLoose(deltaTime);
             if (observeClimb) TickClimb((distance + turnDistance) / deltaTime, first);
             if (observeWater || reeds != null)
-                TickTerrain(distance / deltaTime, first, deltaTime);
+                TickTerrain(distance / deltaTime, turnDistance / deltaTime, first, deltaTime);
         }
 
-        private void TickTerrain(float travelSpeed, bool first, float deltaTime)
+        private void TickTerrain(float travelSpeed, float rimSpeed, bool first, float deltaTime)
         {
             bool airborne = Usable(height) && height.IsAirborne;
             bool unavailable = airborne || mover.IgnoreCollisionAndTerrain || mover.MovementMode != RobotMovementMode.Driven;
@@ -128,13 +126,16 @@ namespace Capstone.Audio
             bool movingInWater = !first && mover.CurrentWaterSpeedMultiplier < 1f && travelSpeed > settings.WorldMotionThreshold;
             if (observeWater)
             {
-                // DefaultMoveSpeed is dry, scaled forward speed. Apply the public
-                // water multiplier once; extra resistance still reduces the sound's pitch.
-                float referenceSpeed = (mover.DebugMoveSpeed ?? mover.DefaultMoveSpeed)
-                    * mover.CurrentWaterSpeedMultiplier;
-                float strength = movingInWater
-                    ? Mathf.Clamp01(travelSpeed / Mathf.Max(settings.WorldMotionThreshold, referenceSpeed)) : 0f;
-                if (movingInWater)
+                // A forced skid can sweep the tracks through water while the
+                // chassis center barely moves. Reeds still require translation.
+                float contactSpeed = travelSpeed;
+                if (rimSpeed > Mathf.Max(travelSpeed, settings.WorldMotionThreshold)
+                    && mover.CurrentWaterSpeedMultiplier < 1f
+                    && Milestone2MovementAudio.HasTerrainSlip(mover, settings.WorldMotionThreshold,
+                        settings.WorldMotionThreshold / (bodyRadius * Mathf.Deg2Rad)))
+                    contactSpeed = rimSpeed;
+                float strength = first ? 0f : Milestone2MovementAudio.WaterFlow(mover, contactSpeed, settings.WorldMotionThreshold);
+                if (strength > 0f)
                 {
                     float target = Mathf.Lerp(settings.WaterMinimumPitch, 1f, strength);
                     float blend = settings.WaterPitchSmoothingSeconds > 0f
@@ -143,7 +144,7 @@ namespace Capstone.Audio
                     if (Mathf.Abs(waterPitch - target) < 0.0001f) waterPitch = target;
                 }
                 voices.SetWaterMove(strength, waterPitch, Time.unscaledDeltaTime);
-                waterMoving = movingInWater;
+                waterMoving = strength > 0f;
             }
             if (reeds != null)
             {

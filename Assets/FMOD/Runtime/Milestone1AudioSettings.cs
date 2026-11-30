@@ -18,6 +18,9 @@ namespace Capstone.Audio
         [SerializeField] private AudioCueSettings mapPinPlace = new AudioCueSettings();
         [SerializeField] private AudioCueSettings mapPinRemove = new AudioCueSettings();
         [SerializeField] private AudioCueSettings mapSelect = new AudioCueSettings();
+        [SerializeField] private AudioCueSettings mapOpen = new AudioCueSettings();
+        [SerializeField] private AudioCueSettings mapFogReveal = new AudioCueSettings();
+        [SerializeField] private AudioCueSettings mapClose = new AudioCueSettings();
 
         [SerializeField, Min(0f)] private float fadeOutSeconds = 0.05f;
         [Tooltip("Minimum actual aim-point speed required to hear camera movement.")]
@@ -80,6 +83,9 @@ namespace Capstone.Audio
                 case Milestone1Cue.MapPinPlace: return mapPinPlace;
                 case Milestone1Cue.MapPinRemove: return mapPinRemove;
                 case Milestone1Cue.MapSelect: return mapSelect;
+                case Milestone1Cue.MapOpen: return mapOpen;
+                case Milestone1Cue.MapFogReveal: return mapFogReveal;
+                case Milestone1Cue.MapClose: return mapClose;
                 default: throw new ArgumentOutOfRangeException(nameof(cue), cue, null);
             }
         }
@@ -112,6 +118,9 @@ namespace Capstone.Audio
         CameraShutter,
         MapPinPlace,
         MapPinRemove,
-        MapSelect
+        MapSelect,
+        MapOpen,
+        MapFogReveal,
+        MapClose
     }
 }

@@ -56,6 +56,19 @@ namespace Capstone.Audio
         private readonly System.Random random = new System.Random();
         private int previousImpact = -1;
 
+        // Each physical transmitter owns its tail, including overlapping calls from two towers.
+        internal sealed class TowerSignalVoice
+        {
+            private readonly Milestone3AudioVoices owner;
+            private readonly Slot slot = new Slot { Cue = Milestone3Cue.TowerSignalEmit };
+            internal TowerSignalVoice(Milestone3AudioVoices owner) => this.owner = owner;
+            internal void Play(Vector3 origin) => owner.Start(slot, 1f, reportSoundUI: false, worldPosition: origin);
+            internal void Tick(float deltaTime) => owner.TickSlot(slot, deltaTime);
+            internal void Stop() => Release(slot);
+        }
+
+        internal void PlaySignalReceive() => Start(Milestone3Cue.TowerSignalReceive, 1f, pitch: .5f);
+
         internal Milestone3AudioVoices(Milestone3AudioSettings settings)
         {
             this.settings = settings;
@@ -114,8 +127,17 @@ namespace Capstone.Audio
             return Start(cue, intensity);
         }
 
+        internal bool PlayBodyGarbageImpact(float intensity, bool medium) =>
+            Start(slots[(int)Milestone3Cue.BigGarbageImpact], intensity, gainScale: medium ? 1.2f : 1f);
+
         // Both sizes own one intake instance. Pauses preserve the suction phase;
         // only an observed feed-to-processing transition releases the close tail.
+        internal void StartLiftMotor(bool braking, bool rejoined)
+        {
+            Start(braking ? Milestone3Cue.LiftRun : Milestone3Cue.LiftStart, 1f,
+                startPositionMs: rejoined && !braking ? 1650 : 0);
+        }
+
         internal bool BeginRecycleFeed() => Start(Milestone3Cue.RecycleMediumStep, 1f, true);
 
         internal void SetRecycleFeedPaused(bool paused)
@@ -340,7 +362,8 @@ namespace Capstone.Audio
 
         private bool Start(Slot slot, float intensity, bool recycleFeed = false,
             int startPositionMs = 0, float pitch = 1f, float maximumIntensity = 1f,
-            bool randomLoopStart = false, float fadeInSeconds = 0f, bool reportSoundUI = true)
+            bool randomLoopStart = false, float fadeInSeconds = 0f, bool reportSoundUI = true,
+            Vector3? worldPosition = null, float gainScale = 1f)
         {
             Milestone3Cue cue = slot.Cue;
             AudioCueSettings config = settings.GetCue(cue);
@@ -349,7 +372,8 @@ namespace Capstone.Audio
             try
             {
                 slot.Instance = RuntimeManager.CreateInstance(config.EventReference);
-                slot.Gain = config.LinearGain * Mathf.Clamp(intensity, 0f, maximumIntensity);
+                if (worldPosition.HasValue) Check(slot.Instance.set3DAttributes(worldPosition.Value.To3DAttributes()));
+                slot.Gain = config.LinearGain * Mathf.Clamp(intensity, 0f, maximumIntensity) * gainScale;
                 slot.FadeInSeconds = fadeInSeconds;
                 slot.Envelope = fadeInSeconds > 0f ? 0f : 1f;
                 Check(slot.Instance.setVolume(slot.Gain * slot.Envelope));
@@ -465,6 +489,9 @@ namespace Capstone.Audio
             if (waterSecond != null) TickSlot(waterSecond, deltaTime);
         }
 
+        internal void TickStationPlug(float unscaledDeltaTime)
+            => TickSlot(slots[(int)Milestone3Cue.StationPlugSeat], unscaledDeltaTime);
+
         private void TickSlot(Slot slot, float deltaTime)
         {
             if (!slot.Active || slot.Paused) return;
@@ -502,11 +529,12 @@ namespace Capstone.Audio
             if (applied == RESULT.OK) slot.LastVolume = volume;
             else Fail(slot, applied.ToString());
         }
-        internal void StopAllImmediately()
+        internal void StopAllImmediately(bool keepPlugTail = false)
         {
             StopWaterImmediately();
             foreach (Slot slot in slots)
             {
+                if (keepPlugTail && slot.Cue == Milestone3Cue.StationPlugSeat) continue;
                 Release(slot);
                 for (int i = 0; i < slot.Parameters.Length; i++) slot.Parameters[i] = default;
             }

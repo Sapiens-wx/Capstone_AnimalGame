@@ -6,7 +6,7 @@ namespace Capstone.Audio
         ArmDeploy, ArmDeployLock, ArmServo, ArmBlocked, HandClose, HandOpen,
         GrabSmall, GrabMedium, GrabLarge, Drop, ArmRetract, ArmRetractLock,
         GroundMove, GroundTurn, LandParts, DriveAcceleration,
-        GrassRoll, SandRoll, RockRoll, GravelRoll, GrassRollAccel, Count
+        GrassRoll, SandRoll, RockRoll, GravelRoll, GrassRollAccel, SnowRoll, LandShort, Count
     }
 
     internal enum ActionAudioParameter { Speed, Direction, Throttle, Load, Effort, Progress, Impact, Count }
@@ -20,7 +20,7 @@ namespace Capstone.Audio
         public const int CueCount = (int)Milestone2ActionCue.Count;
 
         public static bool IsSurfaceRoll(int index) => index >= (int)Milestone2ActionCue.GrassRoll
-            && index <= (int)Milestone2ActionCue.GrassRollAccel;
+            && index <= (int)Milestone2ActionCue.SnowRoll;
 
         public static string EventPath(int index)
         {
@@ -36,6 +36,7 @@ namespace Capstone.Audio
                 case Milestone2ActionCue.Slide: return "event:/Robot/Move/Slide";
                 case Milestone2ActionCue.Airborne: return "event:/Robot/Move/Airborne";
                 case Milestone2ActionCue.Land: return "event:/Robot/Move/Land";
+                case Milestone2ActionCue.LandShort: return "event:/Robot/Move/LandShort";
                 case Milestone2ActionCue.ArmDeploy: return "event:/Robot/Arm/Deploy";
                 case Milestone2ActionCue.ArmDeployLock: return "event:/Robot/Arm/DeployLock";
                 case Milestone2ActionCue.ArmServo: return "event:/Robot/Arm/Servo";
@@ -57,6 +58,7 @@ namespace Capstone.Audio
                 case Milestone2ActionCue.SandRoll: return "event:/Robot/Terrain/SandRoll";
                 case Milestone2ActionCue.RockRoll: return "event:/Robot/Terrain/RockRoll";
                 case Milestone2ActionCue.GravelRoll: return "event:/Robot/Terrain/GravelRoll";
+                case Milestone2ActionCue.SnowRoll: return "event:/Robot/Terrain/SnowRoll";
                 default: throw new System.ArgumentOutOfRangeException(nameof(index));
             }
         }
@@ -78,7 +80,8 @@ namespace Capstone.Audio
                 case Milestone2ActionCue.GrassRoll:
                 case Milestone2ActionCue.SandRoll:
                 case Milestone2ActionCue.RockRoll:
-                case Milestone2ActionCue.GravelRoll: return true;
+                case Milestone2ActionCue.GravelRoll:
+                case Milestone2ActionCue.SnowRoll: return true;
                 default: return false;
             }
         }

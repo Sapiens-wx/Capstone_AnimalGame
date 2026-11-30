@@ -35,6 +35,8 @@ namespace Capstone.Audio
         private readonly bool observeGarbage;
         private WorldInteraction mediumCandidate, touchingGarbage;
         private float releasePenetration;
+        private WorldInteraction touchingLiveTree;
+        private float liveTreeReleasePenetration;
         private Vector2 mediumStart;
         private InteractionShape mediumStartShape;
 
@@ -104,6 +106,12 @@ namespace Capstone.Audio
             bool newStop = blocked && !wasBlocked;
             wasBlocked = blocked;
             Vector2 position = mover.transform.position;
+            if (!blocked && touchingLiveTree != null)
+            {
+                float depth = WorldInteractionQuery.Penetration(BodyAt(position), touchingLiveTree.GetShape(map));
+                if (depth < liveTreeReleasePenetration) touchingLiveTree = null;
+                else liveTreeReleasePenetration = Mathf.Max(liveTreeReleasePenetration, Mathf.Min(0f, depth) - ContactClearance);
+            }
             lastPosition = position;
             baselineFrame = Time.frameCount;
             int observedFrame = sampleFrame;
@@ -129,7 +137,7 @@ namespace Capstone.Audio
                 InteractionShape body = BodyAt(position);
                 float depth = WorldInteractionQuery.Penetration(body, mediumCandidate.GetShape(map));
                 if (Mathf.Abs(depth) <= ContactClearance && WorldInteractionQuery.Penetration(body, mediumStartShape) > 0f)
-                    PlayGarbageImpact(mediumCandidate, depth);
+                    PlayGarbageImpact(mediumCandidate, depth, medium: true);
                 return;
             }
             if (bodyTravel.sqrMagnitude > PositionToleranceSquared) return;
@@ -143,17 +151,27 @@ namespace Capstone.Audio
                 || contact.gameObject.scene != mover.gameObject.scene) return;
             if (observeGarbage && IsFreeMedium(contact))
             {
-                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)));
+                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)), medium: true);
                 return;
             }
             if ((contact.Kind & (WorldInteractionKind.Pushable | WorldInteractionKind.Actor)) != 0) return;
             TreeHabitat tree = contact.GetComponentInParent<TreeHabitat>();
             WasteRobotBase machine = contact.GetComponentInParent<WasteRobotBase>();
             if (tree != null && machine != null) return;
-            Milestone3Cue cue;
             if (Usable(tree))
             {
-                cue = tree.IsDead ? Milestone3Cue.DeadTreeImpact : Milestone3Cue.LiveTreeImpact;
+                bool live = !tree.IsDead;
+                if (live && touchingLiveTree == contact) return;
+                Milestone3Cue cue = live ? Milestone3Cue.LiveTreeImpact : Milestone3Cue.DeadTreeImpact;
+                if (!settings.HasCue(cue) || !voices.Play(cue, Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f))) return;
+                if (live)
+                {
+                    // The rejected step can leave a gap. An unblocked frame while
+                    // edging closer to the trunk is still part of this same hit.
+                    touchingLiveTree = contact;
+                    float depth = WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map));
+                    liveTreeReleasePenetration = Mathf.Min(0f, depth) - ContactClearance;
+                }
             }
             else if (Usable(machine))
             {
@@ -161,17 +179,12 @@ namespace Capstone.Audio
                 if (now >= nextRuinImpactTime && settings.HasCue(Milestone3Cue.RuinImpact)
                     && voices.Play(Milestone3Cue.RuinImpact))
                     nextRuinImpactTime = now + RuinImpactCooldownSeconds;
-                return;
             }
             else if (observeGarbage && contact.TryGetComponent(out GarbageItem garbage) && Usable(garbage)
                 && garbage.Size == RecyclableSize.Big && contact.MotionOwner == null)
             {
-                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)));
-                return;
+                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)), medium: false);
             }
-            else return;
-            if (settings.HasCue(cue))
-                voices.Play(cue, Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f));
         }
 
         private InteractionShape BodyAt(Vector2 position) =>
@@ -182,7 +195,7 @@ namespace Capstone.Audio
             && item.TryGetComponent(out GarbageItem garbage) && Usable(garbage) && garbage.Size == RecyclableSize.Medium
             && item.MotionOwner == null;
 
-        private void PlayGarbageImpact(WorldInteraction item, float depth)
+        private void PlayGarbageImpact(WorldInteraction item, float depth, bool medium)
         {
             if (touchingGarbage == item) return;
             touchingGarbage = item;
@@ -190,8 +203,8 @@ namespace Capstone.Audio
             // observed gap as the separation baseline, including for muted contacts.
             releasePenetration = Mathf.Min(0f, depth) - ContactClearance;
             double now = Time.timeAsDouble;
-            if (now >= nextGarbageImpactTime && voices.Play(Milestone3Cue.BigGarbageImpact,
-                Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f)))
+            if (now >= nextGarbageImpactTime && voices.PlayBodyGarbageImpact(
+                Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f), medium))
                 nextGarbageImpactTime = now + GarbageImpactCooldownSeconds;
         }
 
@@ -208,6 +221,7 @@ namespace Capstone.Audio
             sampleFrame = baselineFrame = -1;
             wasBlocked = false;
             mediumCandidate = touchingGarbage = null;
+            touchingLiveTree = null;
             contacts.Clear();
             if (!stopVoices) return;
             voices.Stop(Milestone3Cue.DeadTreeImpact, true);

@@ -57,6 +57,12 @@ namespace Capstone.Audio
 
         internal bool PlayWithGain(Milestone2ActionCue cue, float gain) => Start(cue, 0, Mathf.Clamp01(gain));
 
+        internal bool PlayWithGain(Milestone2ActionCue cue, float gain, float pitch)
+        {
+            slots[(int)cue].DesiredPitch = pitch;
+            return PlayWithGain(cue, gain);
+        }
+
         internal bool IsActive(Milestone2ActionCue cue) => slots[(int)cue].Active && !slots[(int)cue].Fading;
         internal bool IsAlive(Milestone2ActionCue cue) => slots[(int)cue].Active;
 
@@ -130,7 +136,7 @@ namespace Capstone.Audio
                 if (result != RESULT.OK) throw new InvalidOperationException(result.ToString());
                 slot.ReadBySoundUI = config.ReadBySoundUI;
                 slot.SoundUIStrength = config.SoundUIStrength
-                    * (cue == Milestone2ActionCue.ArmServo ? 1f : gain);
+                    * (cue == Milestone2ActionCue.ArmServo || cue == Milestone2ActionCue.GroundMove ? 1f : gain);
                 if (slot.ReadBySoundUI)
                     slot.SoundUIHandle = SoundUIPlayback.BeginSound(slot.SoundUIStrength);
                 return true;
@@ -184,15 +190,20 @@ namespace Capstone.Audio
                     for (int index = 0; index < slot.Parameters.Length; index++)
                         if (slot.Parameters[index].HasDesiredValue) ApplyParameter(slot, (ActionAudioParameter)index);
                 }
-                float loopGain = settings.GetCue(cue).LinearGain * gain
-                    * (IsEngineCue(cue) ? settings.EngineGainMultiplier : 1f);
-                if (Mathf.Abs(loopGain - slot.Gain) >= 0.0001f)
-                {
-                    slot.Gain = loopGain;
-                    slot.Instance.setVolume(slot.Gain * slot.Envelope);
-                }
+                SetGain(cue, gain);
             }
             else Stop(cue);
+        }
+
+        internal void SetGain(Milestone2ActionCue cue, float gain)
+        {
+            Slot slot = slots[(int)cue];
+            if (!slot.Active || slot.Fading) return;
+            float level = settings.GetCue(cue).LinearGain * gain
+                * (IsEngineCue(cue) ? settings.EngineGainMultiplier : 1f);
+            if (Mathf.Abs(level - slot.Gain) < .0001f) return;
+            slot.Gain = level;
+            slot.Instance.setVolume(level * slot.Envelope);
         }
 
         internal void SetPitch(Milestone2ActionCue cue, float pitch)
@@ -285,7 +296,14 @@ namespace Capstone.Audio
                     slot.SoundUIHandle = default;
                 }
                 else if (slot.ReadBySoundUI)
+                {
+                    if (cue == Milestone2ActionCue.Slide)
+                    {
+                        AudioCueSettings config = settings.GetCue(cue);
+                        slot.SoundUIStrength = config.SoundUIStrength * (slot.Gain / config.LinearGain);
+                    }
                     slot.SoundUIHandle = SoundUIPlayback.BeginSound(slot.SoundUIStrength);
+                }
             }
         }
 

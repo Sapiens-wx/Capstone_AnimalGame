@@ -10,11 +10,16 @@ namespace Capstone.Audio
         private const int GrassAccelerationIntroMs = 2400;
         private const float SurfaceFullSpeedFraction = .98f;
         private const float SurfaceReaccelerationFraction = .20f;
+        // The steady M06 is louder than the calibrated wheel textures. Keep it
+        // underneath them during a grounded slip; a tumble has its own accent.
+        private const float GroundedSlipGain = .10f;
+        private const float WadingSlipGain = .015f;
         private readonly Milestone2ActionSettings settings;
         private readonly Milestone2ActionVoices voices;
         private RobotMover source;
         private RobotHeightMotionDetector height;
         private RobotTumbleController tumble;
+        private float bodyRadius;
         private Vector2 previousPosition;
         private float previousAngle, engineRpm, engineDirection, forwardReference, linearStillElapsed, turnStillElapsed;
         private bool linearMotion, turnMotion, engineReleasing;
@@ -41,7 +46,8 @@ namespace Capstone.Audio
             this.settings = settings;
             this.voices = voices;
             hasSurfaceAudio = settings.HasCue(Milestone2ActionCue.GrassRoll) || settings.HasCue(Milestone2ActionCue.SandRoll)
-                || settings.HasCue(Milestone2ActionCue.RockRoll) || settings.HasCue(Milestone2ActionCue.GravelRoll);
+                || settings.HasCue(Milestone2ActionCue.RockRoll) || settings.HasCue(Milestone2ActionCue.GravelRoll)
+                || settings.HasCue(Milestone2ActionCue.SnowRoll);
             forwardReference = settings.DriveReferenceSpeed;
         }
 
@@ -59,7 +65,11 @@ namespace Capstone.Audio
             forwardReference = settings.DriveReferenceSpeed;
             if (height != null) height.Landed += OnLanded;
             if (tumble != null) tumble.Started += OnTumbleStarted;
-            if (source != null) EstablishBaseline();
+            if (source != null)
+            {
+                bodyRadius = WorldBodyRadius(source);
+                EstablishBaseline();
+            }
         }
 
         internal void Tick(float deltaTime)
@@ -80,7 +90,7 @@ namespace Capstone.Audio
             float turnSpeed = Mathf.Abs(Mathf.DeltaAngle(previousAngle, angle)) / deltaTime;
             bool airborne = height != null && height.isActiveAndEnabled && height.HasData && height.IsAirborne;
             bool driven = source.MovementMode == RobotMovementMode.Driven;
-            bool wasTranslating = linearMotion;
+            bool wasRolling = linearMotion || (slipEpisode && turnMotion);
             bool translating = false, turning = false;
             if (driven && !airborne)
             {
@@ -95,11 +105,7 @@ namespace Capstone.Audio
                 linearStillElapsed = turnStillElapsed = 0f;
             }
             bool groundMotion = driven && !airborne && (translating || turning);
-            bool slip = driven && !airborne && (source.CurrentLevelThreeClimbPhase == LevelThreeClimbFailurePhase.Slip
-                || source.IsAutoAligningDownhill
-                || (source.IsLevelThreeUnstable
-                    && (source.CurrentTerrainVelocity.sqrMagnitude > settings.MovementThreshold * settings.MovementThreshold
-                        || Mathf.Abs(source.CurrentTerrainTurnSpeed) > settings.TurnThreshold)));
+            bool slip = driven && !airborne && HasTerrainSlip(source, settings.MovementThreshold, settings.TurnThreshold);
 
             UpdateTumbleSlide(deltaTime, airborne, slip);
 
@@ -170,28 +176,41 @@ namespace Capstone.Audio
             // Slipping does not remove terrain contact. Keep the delivered ground
             // layer for actual sliding translation or uncontrolled ground rotation.
             bool rolling = driven && !airborne && (translating || (slip && turning));
+            float strength = SurfaceSpeedFraction(speed, longitudinalSpeed);
+            if (slip) strength = Mathf.Max(strength, Mathf.Clamp01(turnSpeed / Mathf.Max(.01f, source.BaseTurnSpeed)));
+            float rollGain = SurfaceGain(strength);
+            bool inWater = source.CurrentWaterSpeedMultiplier < 1f;
+            bool skidMix = slip || (driven && !airborne && !tumbleSlideActive && voices.IsAlive(Milestone2ActionCue.Slide));
+            float slipGain = GroundedSlipGain * rollGain;
+            if (skidMix && inWater)
+            {
+                float contactSpeed = Mathf.Max(speed, turnSpeed * Mathf.Deg2Rad * bodyRadius);
+                slipGain = WadingSlipGain * WaterFlow(source, contactSpeed, settings.MovementThreshold);
+            }
             if (hasSurfaceAudio)
             {
                 var previousSurface = surfaceCue;
                 UpdateSurface(rolling && !source.IgnoreCollisionAndTerrain && !source.HasTowerSupport
-                    && !source.CurrentClimbableSurface.IsActive && source.CurrentWaterSpeedMultiplier >= 1f, deltaTime);
+                    && !source.CurrentClimbableSurface.IsActive && !inWater, deltaTime);
                 if (surfaceCue == Milestone2ActionCue.GrassRoll)
-                    UpdateGrassRoll(!wasTranslating && translating, speed, longitudinalSpeed, deltaTime);
+                    UpdateGrassRoll(!wasRolling && translating, strength, deltaTime, slip);
+                else if (surfaceCue == Milestone2ActionCue.SnowRoll)
+                    voices.SetLoopFrom(surfaceCue, true, 0, gain: rollGain);
                 else if (surfaceCue != Milestone2ActionCue.Count)
-                    UpdateSurfaceRoll(previousSurface != surfaceCue, !wasTranslating && !wasAirborne, speed, longitudinalSpeed);
+                    UpdateSurfaceRoll(previousSurface != surfaceCue, !wasRolling && !wasAirborne, strength);
             }
-            // Each assigned material supplies the complete translational ground sound.
-            voices.SetLoop(Milestone2ActionCue.GroundMove, rolling
-                && (surfaceCue == Milestone2ActionCue.Count || !translating));
+            voices.SetLoopFrom(Milestone2ActionCue.GroundMove, rolling
+                && surfaceCue == Milestone2ActionCue.Count && !(skidMix && inWater), 0, gain: rollGain);
             UpdateGroundTurn(settings.StationaryTurnGroundAudioEnabled && driven && !airborne
                 && !slip && !translating && turning,
                 settings.StationaryTurnGroundAudioEnabled && driven && !airborne && !slip);
+            if (skidMix) voices.SetGain(Milestone2ActionCue.Slide, slipGain);
             if (slip)
             {
                 if (!slipEpisode)
                 {
                     voices.SetPitch(Milestone2ActionCue.Slide, 1f);
-                    voices.Play(Milestone2ActionCue.Slide);
+                    voices.PlayWithGain(Milestone2ActionCue.Slide, slipGain);
                 }
                 voices.SetPaused(Milestone2ActionCue.Slide, !groundMotion);
                 slipEpisode = true;
@@ -215,6 +234,7 @@ namespace Capstone.Audio
                 voices.Stop((Milestone2ActionCue)cue, true);
             StopGroundImmediately();
             voices.Stop(Milestone2ActionCue.LandParts, true);
+            voices.Stop(Milestone2ActionCue.LandShort, true);
             voices.Stop(Milestone2ActionCue.DriveAcceleration, true);
             hasBaseline = wasMoving = wasAirborne = groundTurnLooping = false;
             linearMotion = turnMotion = engineReleasing = false;
@@ -272,7 +292,7 @@ namespace Capstone.Audio
             if (hasSurfaceAudio)
             {
                 // A previous surface can still be in its exit fade at takeoff.
-                for (var cue = Milestone2ActionCue.GrassRoll; cue <= Milestone2ActionCue.GrassRollAccel; cue++)
+                for (var cue = Milestone2ActionCue.GrassRoll; cue <= Milestone2ActionCue.SnowRoll; cue++)
                     voices.Stop(cue, true);
                 surfaceCue = Milestone2ActionCue.Count;
                 surfaceSampleRemaining = 0f;
@@ -305,11 +325,13 @@ namespace Capstone.Audio
                 {
                     switch (terrain)
                     {
+                        case TerrainKind.GrassTest:
                         case TerrainKind.Grass:
                         case TerrainKind.Grassland: next = Milestone2ActionCue.GrassRoll; break;
                         case TerrainKind.Sand: next = Milestone2ActionCue.SandRoll; break;
                         case TerrainKind.Rock: next = Milestone2ActionCue.RockRoll; break;
                         case TerrainKind.Gravel: next = Milestone2ActionCue.GravelRoll; break;
+                        case TerrainKind.Snow: next = Milestone2ActionCue.SnowRoll; break;
                     }
                     if (next != Milestone2ActionCue.Count && !settings.HasCue(next)) next = Milestone2ActionCue.Count;
                 }
@@ -333,15 +355,31 @@ namespace Capstone.Audio
             return strength >= SurfaceFullSpeedFraction ? 1f : strength;
         }
 
-        private void UpdateSurfaceRoll(bool entered, bool starting, float speed, float longitudinalSpeed)
+        private static float SurfaceGain(float strength) => Mathf.Lerp(.7f, 1f, strength);
+
+        internal static float WorldBodyRadius(RobotMover mover)
         {
-            if (!linearMotion)
-            {
-                voices.Stop(surfaceCue);
-                return;
-            }
+            mover.TryGetComponent(out RobotMarkerView marker);
+            Vector3 scale = mover.transform.lossyScale;
+            return (marker != null ? marker.BodyDiameter * .5f : .75f) * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+        }
+
+        internal static float WaterFlow(RobotMover mover, float contactSpeed, float motionThreshold)
+        {
+            if (mover.CurrentWaterSpeedMultiplier >= 1f || contactSpeed <= motionThreshold) return 0f;
+            float reference = (mover.DebugMoveSpeed ?? mover.DefaultMoveSpeed) * mover.CurrentWaterSpeedMultiplier;
+            return Mathf.Clamp01(contactSpeed / Mathf.Max(motionThreshold, reference));
+        }
+
+        internal static bool HasTerrainSlip(RobotMover mover, float linearThreshold, float turnThreshold) =>
+            mover.CurrentLevelThreeClimbPhase == LevelThreeClimbFailurePhase.Slip
+            || mover.IsAutoAligningDownhill
+            || (mover.IsLevelThreeUnstable && (mover.CurrentTerrainVelocity.sqrMagnitude > linearThreshold * linearThreshold
+                || Mathf.Abs(mover.CurrentTerrainTurnSpeed) > turnThreshold));
+
+        private void UpdateSurfaceRoll(bool entered, bool starting, float strength)
+        {
             int sustainMs = surfaceCue == Milestone2ActionCue.SandRoll ? 2500 : 2000;
-            float strength = SurfaceSpeedFraction(speed, longitudinalSpeed);
             bool cruiseImmediately = strength == 1f && surfaceCue != Milestone2ActionCue.RockRoll;
             int entryMs = 0;
             if (entered || starting)
@@ -395,7 +433,7 @@ namespace Capstone.Audio
             surfaceSeekGain = surfaceSeekMs >= 0
                 ? Mathf.MoveTowards(surfaceSeekGain, .03f, dt / .025f)
                 : Mathf.MoveTowards(surfaceSeekGain, 1f, dt / .04f);
-            voices.SetLoopFrom(surfaceCue, true, entryMs, gain: Mathf.Lerp(.7f, 1f, strength) * surfaceSeekGain);
+            voices.SetLoopFrom(surfaceCue, true, entryMs, gain: SurfaceGain(strength) * surfaceSeekGain);
             if (surfaceSeekMs >= 0 && surfaceSeekGain <= .03f)
             {
                 voices.SetTimelinePosition(surfaceCue, surfaceSeekMs);
@@ -433,17 +471,8 @@ namespace Capstone.Audio
             }
         }
 
-        private void UpdateGrassRoll(bool starting, float speed, float longitudinalSpeed, float deltaTime)
+        private void UpdateGrassRoll(bool starting, float strength, float deltaTime, bool slipping)
         {
-            if (!linearMotion)
-            {
-                // Uncontrolled ground rotation can keep a material selected at rest.
-                voices.Stop(Milestone2ActionCue.GrassRollAccel);
-                voices.Stop(Milestone2ActionCue.GrassRoll);
-                ResetGrassMotion();
-                return;
-            }
-            float strength = SurfaceSpeedFraction(speed, longitudinalSpeed);
             if (settings.HasCue(Milestone2ActionCue.GrassRollAccel))
             {
                 if (starting && strength < 1f && voices.Play(Milestone2ActionCue.GrassRollAccel))
@@ -461,6 +490,7 @@ namespace Capstone.Audio
                 if (strength <= grassPreviousStrength + .01f * deltaTime)
                     grassLowStrength = Mathf.Min(grassLowStrength, strength);
                 grassPreviousStrength = strength;
+                voices.SetGain(Milestone2ActionCue.GrassRollAccel, SurfaceGain(strength));
             }
             if (!starting && grassIntroRemaining > 0f)
             {
@@ -470,12 +500,14 @@ namespace Capstone.Audio
                     Milestone2ActionCue.GrassRollAccel, out int ms))
                     grassIntroRemaining = (GrassAccelerationIntroMs - ms) / 1000f;
             }
-            if (strength == 1f) grassIntroRemaining = 0f;
+            // A slipping track scrubs the grass immediately. The quiet rolling
+            // acceleration can finish underneath the sustained contact texture.
+            if (slipping || strength == 1f) grassIntroRemaining = 0f;
             if (grassIntroRemaining > 0f) return;
 
             // Once joined, the loop tracks actual speed. The one-shot keeps its
             // original timeline and authored ending through both fast and slow travel.
-            voices.SetLoopFrom(Milestone2ActionCue.GrassRoll, true, 0, gain: Mathf.Lerp(.7f, 1f, strength));
+            voices.SetLoopFrom(Milestone2ActionCue.GrassRoll, true, 0, gain: SurfaceGain(strength));
         }
 
         private void ResetGrassMotion()
@@ -494,9 +526,12 @@ namespace Capstone.Audio
             bool continuingSlide = slipEpisode && voices.IsAlive(Milestone2ActionCue.Slide);
             voices.SetPitch(Milestone2ActionCue.Slide, settings.TumbleSlidePitch);
             if (continuingSlide)
+            {
                 // Preserve the preceding slip's handle and sample position, even
                 // if it was paused at a brief standstill. Never play its recovery tail.
+                voices.SetGain(Milestone2ActionCue.Slide, 1f);
                 voices.SetPaused(Milestone2ActionCue.Slide, false);
+            }
             else
                 // A direct tip has no preceding slip to continue. Reuse the
                 // delivered M06 steady segment, without replaying its loss-of-grip intro.
@@ -561,8 +596,20 @@ namespace Capstone.Audio
             if (source == null || !source.isActiveAndEnabled || Time.timeScale <= 0f
                 || source.MovementMode != RobotMovementMode.Driven
                 || Milestone3AudioRuntime.SuppressesOrdinaryLanding(source)) return;
-            voices.PlayWithGain(Milestone2ActionCue.Land, Mathf.Clamp01(impact.Strength01));
-            voices.Play(Milestone2ActionCue.LandParts);
+            float dropMeters = impact.GroundDropMeters;
+            float gain = Mathf.Lerp(.20f, 1f, Mathf.InverseLerp(1f, 5f, dropMeters));
+            float pitch = Mathf.Lerp(.6f, 1f, Mathf.InverseLerp(1f, 2f, dropMeters));
+            if (dropMeters < 2f)
+            {
+                voices.Stop(Milestone2ActionCue.Land, true);
+                voices.Stop(Milestone2ActionCue.LandParts, true);
+                voices.PlayWithGain(Milestone2ActionCue.LandShort, gain, pitch);
+                return;
+            }
+
+            voices.Stop(Milestone2ActionCue.LandShort, true);
+            voices.PlayWithGain(Milestone2ActionCue.Land, gain, pitch);
+            voices.PlayWithGain(Milestone2ActionCue.LandParts, gain, pitch);
         }
     }
 }

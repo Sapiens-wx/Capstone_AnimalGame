@@ -116,6 +116,9 @@ namespace Capstone.Audio
                 case Milestone1Cue.MapPinPlace: return "event:/Robot/Map/PinPlace";
                 case Milestone1Cue.MapPinRemove: return "event:/Robot/Map/PinRemove";
                 case Milestone1Cue.MapSelect: return "event:/Robot/Map/Select";
+                case Milestone1Cue.MapOpen: return "event:/Robot/Map/Open";
+                case Milestone1Cue.MapFogReveal: return "event:/Robot/Map/FogReveal";
+                case Milestone1Cue.MapClose: return "event:/Robot/Map/Close";
                 default: return cue.ToString();
             }
         }

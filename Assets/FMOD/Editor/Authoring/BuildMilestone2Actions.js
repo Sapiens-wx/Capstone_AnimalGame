@@ -18,6 +18,8 @@
         { path: "event:/Robot/Move/Slide", file: "Movement/M06_Move_LoseGrip.wav", loopStart: 1.23, loopEnd: 2.47, holdName: "SlideHold" },
         { path: "event:/Robot/Move/Airborne", file: "Movement/M07_MidAir_short_1.wav" },
         { path: "event:/Robot/Move/Land", file: "Movement/M08_Land_Impact.wav" },
+        // Let the second contact at 0.45 s start the release, before the longer rattle.
+        { path: "event:/Robot/Move/LandShort", file: "Movement/M08_Land_Impact.wav", trimEnd: 0.63, endFade: 0.18 },
         { path: "event:/Robot/Move/LandParts", file: "Movement/M08_Land_shatter.wav" },
         { path: "event:/Robot/Move/Ground", file: "Movement/M_Move_Ground_Default.wav", loopStart: 1, crossfade: 0.04 },
         // Play the source's quiet opening once, then sustain its middle section.

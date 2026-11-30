@@ -6,6 +6,7 @@ using FMOD;
 using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
+using UnityEngine.UIElements;
 using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 namespace Capstone.Audio
@@ -16,7 +17,7 @@ namespace Capstone.Audio
         Typing, TestResult, InstrumentOnline, InstrumentGlitch,
         ArmDeploy, ArmServo, ArmJam, ArmRetract, ArmSettled,
         SensorsRestart, ContourReveal, ContourDrop, TerrainReveal, TerrainDrop,
-        MapReady, Handoff, WoodpeckerPeck, Count
+        MapReady, Handoff, WoodpeckerPeck, GoalPanelOpen, GoalFault, GoalPanelClose, Count
     }
 
     [CreateAssetMenu(menuName = "Audio/Opening Audio Settings")]
@@ -32,6 +33,7 @@ namespace Capstone.Audio
         [SerializeField] private AudioCueSettings restartConfirmed = new();
         [SerializeField] private AudioCueSettings statusScan = new();
         [SerializeField] private AudioCueSettings statusGlitch = new();
+        [Tooltip("Text-entry sound for the restart title and each confirmation that opens another diagnostic line.")]
         [SerializeField] private AudioCueSettings title = new();
         [SerializeField] private AudioCueSettings confirm = new();
         [SerializeField] private AudioCueSettings typing = new();
@@ -45,6 +47,11 @@ namespace Capstone.Audio
         [SerializeField] private AudioCueSettings armJam = new();
         [SerializeField] private AudioCueSettings armRetract = new();
         [SerializeField] private AudioCueSettings armSettled = new();
+
+        [Header("Goal module self-test")]
+        [SerializeField] private AudioCueSettings goalPanelOpen = new();
+        [SerializeField] private AudioCueSettings goalFault = new();
+        [SerializeField] private AudioCueSettings goalPanelClose = new();
 
         [Header("Sensor recovery")]
         [SerializeField] private AudioCueSettings sensorsRestart = new();
@@ -73,6 +80,9 @@ namespace Capstone.Audio
             OpeningAudioCue.ArmJam => armJam,
             OpeningAudioCue.ArmRetract => armRetract,
             OpeningAudioCue.ArmSettled => armSettled,
+            OpeningAudioCue.GoalPanelOpen => goalPanelOpen,
+            OpeningAudioCue.GoalFault => goalFault,
+            OpeningAudioCue.GoalPanelClose => goalPanelClose,
             OpeningAudioCue.SensorsRestart => sensorsRestart,
             OpeningAudioCue.ContourReveal => contourReveal,
             OpeningAudioCue.ContourDrop => contourDrop,
@@ -102,12 +112,19 @@ namespace Capstone.Audio
         private readonly OpeningAudioSettings settings;
         private readonly Voice[] voices = new Voice[(int)OpeningAudioCue.Count];
         private readonly bool[] failed = new bool[(int)OpeningAudioCue.Count];
+        private readonly System.Random takeRandom = new();
+        private readonly int[] logTakes = { 0, 1, 2, 3, 4, 5 };
+        private int takesRemaining, previousTake = -1;
+        private bool sensorLogComplete;
         private Bus recordingBus;
         private Sound woodpeckerRecording;
         private Channel woodpeckerChannel;
         private SoundHandle woodpeckerSound;
         private bool recordingBusLocked;
         private double woodpeckerRecordingStopAt = double.PositiveInfinity;
+        private enum GoalStage { Inactive, WaitingForConfirm, Opening, Fault, Closing }
+        private GoalStage goalStage;
+        private VisualElement goalRoot, terminal, goalTab;
 
         internal OpeningAudioPlayer(OpeningAudioSettings settings)
         {
@@ -183,20 +200,78 @@ namespace Capstone.Audio
                 new Color(.88f, .88f, .88f, .9f), .38f, .28f, 995, bodyRadius, 1f, opening: true);
         }
 
-        internal void Play(OpeningAudioCue cue) => PlayCue(cue);
+        internal void Play(OpeningAudioCue cue)
+        {
+            // The last continue advances directly to the map. Every earlier
+            // continue introduces another typed diagnostic line.
+            bool beginsText = cue == OpeningAudioCue.Title || (cue == OpeningAudioCue.Confirm && !sensorLogComplete);
+            PlayCue(cue, beginsText: beginsText);
+            if (cue == OpeningAudioCue.ArmSettled) goalStage = GoalStage.WaitingForConfirm;
+            if (cue == OpeningAudioCue.Confirm && goalStage == GoalStage.WaitingForConfirm)
+            {
+                var hud = AnimalGame.MainUI.MainUI.Active;
+                goalRoot = hud != null ? hud.GetComponent<UIDocument>().rootVisualElement : null;
+                terminal = goalRoot?.Q("OpeningRestart");
+                goalStage = terminal != null ? GoalStage.Opening : GoalStage.Inactive;
+            }
+        }
 
-        private void PlayCue(OpeningAudioCue cue, float pitch = 1f, float maximumDuration = 0f)
+        // The opening pauses between tests. Follow the displayed panel, terminal result and
+        // tab so waiting for confirmation, blinking text and skipping cannot replay a cue.
+        private void TickGoalModule()
+        {
+            if (goalStage == GoalStage.Opening)
+            {
+                var panel = goalRoot.Q("RobotNotebookPanel");
+                if (panel == null || panel.style.display.value != DisplayStyle.Flex) return;
+                PlayCue(OpeningAudioCue.GoalPanelOpen);
+                goalTab = goalRoot.Q("RobotNotebookTab");
+                goalStage = GoalStage.Fault;
+            }
+            if (goalStage == GoalStage.Fault)
+            {
+                for (int i = 0; i < terminal.childCount; i++)
+                {
+                    if (!(terminal[i] is Label label) || label.style.display.value != DisplayStyle.Flex
+                        || label.text.IndexOf("MODULE SYSTEM FAULT", StringComparison.Ordinal) < 0) continue;
+                    PlayCue(OpeningAudioCue.GoalFault);
+                    goalStage = GoalStage.Closing;
+                    break;
+                }
+            }
+            if (goalStage == GoalStage.Closing && goalTab != null && goalTab.style.display.value == DisplayStyle.Flex)
+            {
+                PlayCue(OpeningAudioCue.GoalPanelClose);
+                goalStage = GoalStage.Inactive;
+            }
+        }
+
+        private int NextLogTake()
+        {
+            if (takesRemaining == 0) takesRemaining = logTakes.Length;
+            int pick = takeRandom.Next(takesRemaining);
+            if (takesRemaining == logTakes.Length && logTakes[pick] == previousTake)
+                pick = (pick + takeRandom.Next(1, takesRemaining)) % takesRemaining;
+            previousTake = logTakes[pick];
+            logTakes[pick] = logTakes[--takesRemaining];
+            logTakes[takesRemaining] = previousTake;
+            return previousTake;
+        }
+
+        private void PlayCue(OpeningAudioCue cue, float pitch = 1f, float maximumDuration = 0f, bool beginsText = false)
         {
             AudioCueSettings binding = settings.GetCue(cue);
+            EventReference sound = beginsText ? settings.GetCue(OpeningAudioCue.Title).EventReference : binding.EventReference;
             int index = (int)cue;
-            if (failed[index] || binding.EventReference.IsNull) return;
+            if (failed[index] || sound.IsNull) return;
 
             Release(ref voices[index], STOP_MODE.IMMEDIATE);
             Voice voice = default;
             try
             {
-                voice.Instance = RuntimeManager.CreateInstance(binding.EventReference);
+                voice.Instance = RuntimeManager.CreateInstance(sound);
                 Check(voice.Instance.setVolume(binding.LinearGain));
+                if (beginsText) Check(voice.Instance.setParameterByName("LogEntryVariant", NextLogTake()));
                 if (pitch != 1f) Check(voice.Instance.setPitch(pitch));
                 Check(voice.Instance.start());
                 if (maximumDuration > 0f) voice.StopAt = Time.unscaledTimeAsDouble + maximumDuration;
@@ -214,6 +289,7 @@ namespace Capstone.Audio
 
         internal void Tick()
         {
+            TickGoalModule();
             double now = Time.unscaledTimeAsDouble;
             if (woodpeckerChannel.hasHandle() && (now >= woodpeckerRecordingStopAt
                 || woodpeckerChannel.isPlaying(out bool playing) != RESULT.OK || !playing))
@@ -234,6 +310,7 @@ namespace Capstone.Audio
 
         internal void Stop(OpeningAudioCue cue)
         {
+            if (cue == OpeningAudioCue.SensorsRestart) sensorLogComplete = true;
             ref Voice voice = ref voices[(int)cue];
             voice.StopAt = 0;
             if (voice.Instance.hasHandle() && voice.Instance.stop(STOP_MODE.ALLOWFADEOUT) != RESULT.OK)
@@ -242,6 +319,9 @@ namespace Capstone.Audio
 
         internal void StopAll()
         {
+            sensorLogComplete = false;
+            goalStage = GoalStage.Inactive;
+            goalRoot = terminal = goalTab = null;
             for (int i = 0; i < voices.Length; i++)
                 Release(ref voices[i], STOP_MODE.IMMEDIATE);
             StopWoodpeckerRecording();

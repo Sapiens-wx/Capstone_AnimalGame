@@ -514,6 +514,60 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 1
     soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 934113917, Data2: 1265238507, Data3: -909037939, Data4: -881150640}
+      Path: event:/Robot/Station/SignalReceive
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -1925630558, Data2: 1141401003, Data3: -251093111, Data4: -1697627440}
+      Path: event:/Robot/Station/SignalEmit
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 2051724179, Data2: 1320778586, Data3: -2007749732, Data4: -943066177}
+      Path: event:/Robot/Station/LiftStart
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -863301781, Data2: 1119674958, Data3: 1419284382, Data4: -1550087106}
+      Path: event:/Robot/Station/LiftRun
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 73942401, Data2: 1223042513, Data3: -1763104866, Data4: 280672219}
+      Path: event:/Robot/Station/LiftArrive
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftDoorOpen
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path: event:/Robot/Station/LiftDoorClose
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -1136131396, Data2: 1293611766, Data3: 1338965655, Data4: -1993543786}
+      Path: event:/Robot/Move/DamagedDriveImpact
+    gainDb: 0
+    readBySoundUI: 1
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 123381008, Data2: 1305281865, Data3: 1593948321, Data4: -978200194}
+      Path: event:/Robot/Arm/StationPlugSeat
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
   fadeOutSeconds: 0.05
   parameterEpsilon: 0.005
   tumbleMotionThreshold: 0.01

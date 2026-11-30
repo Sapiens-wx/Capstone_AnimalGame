@@ -110,6 +110,27 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 0
     soundUIStrength: 0
+  mapOpen:
+    eventReference:
+      Guid: {Data1: 1108608381, Data2: 1238620559, Data3: -1226399563, Data4: 1263543677}
+      Path: event:/Robot/Map/Open
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  mapFogReveal:
+    eventReference:
+      Guid: {Data1: -1941263250, Data2: 1264537913, Data3: -1504878424, Data4: -1654452221}
+      Path: event:/Robot/Map/FogReveal
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  mapClose:
+    eventReference:
+      Guid: {Data1: 1227943120, Data2: 1114971409, Data3: -435582293, Data4: -728391764}
+      Path: event:/Robot/Map/Close
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
   fadeOutSeconds: 0.05
   cameraMoveThreshold: 0.01
   cameraMoveStopDelay: 0.05
