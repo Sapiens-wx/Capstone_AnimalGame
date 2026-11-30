@@ -2,10 +2,62 @@ using System;
 using System.Collections.Generic;
 using AnimalGame.Save;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace AnimalGame.Animals.Communication
 {
     public enum Sender { Player, Npc }
+
+    [Serializable]
+    public sealed class ContactEdgeCondition
+    {
+        [SerializeField] private long durationTicks;
+        [FormerlySerializedAs("durationSeconds"), SerializeField] private float legacyDurationSeconds;
+
+        // DateTime.MinValue is zero elapsed time in the editor.
+        public DateTime Duration
+        {
+            get => new DateTime(durationTicks);
+            internal set => durationTicks = value.Ticks - value.Ticks % TimeSpan.TicksPerSecond;
+        }
+
+        internal void MigrateDuration()
+        {
+            if (legacyDurationSeconds == 0f) return;
+            if (durationTicks == 0)
+            {
+                long maxSeconds = DateTime.MaxValue.Ticks / TimeSpan.TicksPerSecond;
+                long seconds = (long)Math.Clamp((double)legacyDurationSeconds, 0d, maxSeconds);
+                durationTicks = seconds * TimeSpan.TicksPerSecond;
+            }
+            legacyDurationSeconds = 0f;
+        }
+    }
+
+    [Serializable]
+    public sealed class ContactEdge
+    {
+        [SerializeField] private int childId;
+        [SerializeField] private List<ContactEdgeCondition> conditions = new();
+
+        public int ChildId { get => childId; internal set => childId = value; }
+        public IReadOnlyList<ContactEdgeCondition> Conditions => conditions;
+
+        public bool ConditionsMet(TimeSpan elapsed)
+        {
+            foreach (var condition in conditions)
+                if (elapsed.Ticks < condition.Duration.Ticks) return false;
+            return true;
+        }
+
+        public void AddCondition() => conditions.Add(new ContactEdgeCondition());
+        public void RemoveCondition(int index) => conditions.RemoveAt(index);
+
+        public void SetConditionDuration(int index, DateTime duration)
+        {
+            conditions[index].Duration = duration;
+        }
+    }
 
     [Serializable]
     public sealed class ContactMessageNode
@@ -14,7 +66,8 @@ namespace AnimalGame.Animals.Communication
         [SerializeField] private string message = "";
         [SerializeField] private bool archiveGap;
         [SerializeField] private long gapStartTicks, gapEndTicks;
-        [SerializeField] private List<int> children = new();
+        [SerializeField] private List<ContactEdge> outgoingEdges = new();
+        [FormerlySerializedAs("children"), SerializeField] private List<int> legacyChildren;
         [SerializeField] private Vector2 position;
         [SerializeField] private Vector2 size;
 
@@ -23,7 +76,7 @@ namespace AnimalGame.Animals.Communication
         public bool IsArchiveGap => archiveGap;
         public DateTime GapStartDate => new(gapStartTicks);
         public DateTime GapEndDate => new(gapEndTicks);
-        public IReadOnlyList<int> Children => children;
+        public IReadOnlyList<ContactEdge> OutgoingEdges => outgoingEdges;
         public Vector2 Position { get => position; internal set => position = value; }
         public Vector2 Size { get => size; internal set => size = value; }
 
@@ -44,13 +97,26 @@ namespace AnimalGame.Animals.Communication
             gapEndTicks = endTicks;
         }
 
-        internal bool HasChild(int id) => children.Contains(id);
-        internal void AddChild(int id) => children.Add(id);
-        internal void RemoveChild(int id) => children.Remove(id);
+        internal ContactEdge FindEdge(int id) => outgoingEdges.Find(edge => edge.ChildId == id);
+        internal void AddChild(int id) => outgoingEdges.Add(new ContactEdge { ChildId = id });
+        internal void RemoveChild(int id) => outgoingEdges.RemoveAll(edge => edge.ChildId == id);
         internal void ReplaceChild(int oldId, int newId)
         {
-            int index = children.IndexOf(oldId);
-            if (index >= 0) children[index] = newId;
+            var edge = FindEdge(oldId);
+            if (edge != null) edge.ChildId = newId;
+        }
+
+        internal void Migrate()
+        {
+            if (legacyChildren != null)
+            {
+                foreach (int id in legacyChildren) AddChild(id);
+                legacyChildren.Clear();
+            }
+
+            foreach (var edge in outgoingEdges)
+                foreach (var condition in edge.Conditions)
+                    condition.MigrateDuration();
         }
     }
 
@@ -68,7 +134,7 @@ namespace AnimalGame.Animals.Communication
         internal static long MinuteTicks(long ticks) => ticks - ticks % TimeSpan.TicksPerMinute;
     }
 
-    public sealed class ContactOptions : ScriptableObject
+    public sealed class ContactOptions : ScriptableObject, ISerializationCallbackReceiver
     {
         // Node IDs are one-based list indices. Zero denotes an unset entry.
         [SerializeField, HideInInspector] private List<ContactMessageNode> nodes = new();
@@ -82,6 +148,14 @@ namespace AnimalGame.Animals.Communication
         public IReadOnlyList<ContactHistoryDate> HistoryDates => historyDates;
         public ContactMessageNode GetNode(int id) => nodes[id - 1];
         public bool ContainsNode(int id) => id > 0 && id <= nodes.Count;
+        public ContactEdge FindEdge(int fromId, int childId) => GetNode(fromId).FindEdge(childId);
+
+        void ISerializationCallbackReceiver.OnBeforeSerialize() { }
+
+        void ISerializationCallbackReceiver.OnAfterDeserialize()
+        {
+            foreach (var node in nodes) node.Migrate();
+        }
 
         public int AddNode(Sender sender, Vector2 position)
         {
@@ -98,7 +172,7 @@ namespace AnimalGame.Animals.Communication
         public int InsertArchiveGap(int fromId, int toId, Vector2 position)
         {
             var source = GetNode(fromId);
-            if (!source.HasChild(toId)) throw new ArgumentException("Select an existing connection.", nameof(toId));
+            if (source.FindEdge(toId) == null) throw new ArgumentException("Select an existing connection.", nameof(toId));
 
             int gapId = AddArchiveGap(position);
             var gap = GetNode(gapId);
@@ -108,7 +182,7 @@ namespace AnimalGame.Animals.Communication
                 var node = GetNode(id);
                 if (node.IsArchiveGap) continue;
                 if (dateIndex >= historyDates.Count) break;
-                if (id == fromId && id != entryNodeId && node.Children[0] == toId)
+                if (id == fromId && id != entryNodeId && node.OutgoingEdges[0].ChildId == toId)
                 {
                     var start = historyDates[dateIndex].GameTime.Date;
                     var end = !GetNode(toId).IsArchiveGap && dateIndex + 1 < historyDates.Count
@@ -156,68 +230,92 @@ namespace AnimalGame.Animals.Communication
             while (id != 0 && visited.Add(id))
             {
                 yield return id;
-                var children = GetNode(id).Children;
-                if (id == entryNodeId || children.Count == 0) yield break;
-                id = children[0];
+                var edges = GetNode(id).OutgoingEdges;
+                if (id == entryNodeId || edges.Count == 0) yield break;
+                id = edges[0].ChildId;
             }
         }
 
         public void SetHistoryDate(int index, DateTime gameTime) => historyDates[index].GameTime = gameTime;
 
-        public int GetCurrentNodeId(ContactConversation conversation)
+        public DateTime GetHistoryTime(int index) =>
+            index < historyDates.Count ? historyDates[index].GameTime : GameSave.InitialGameTime;
+
+        public int GetCurrentNodeId(ContactConversation conversation) => GetCurrentNodeId(conversation, out _);
+
+        public int GetCurrentNodeId(ContactConversation conversation, out DateTime sentAt)
         {
+            sentAt = GameSave.InitialGameTime;
+            int current = 0;
             if (conversation != null)
                 for (int i = conversation.messages.Count - 1; i >= 0; i--)
                 {
                     var message = conversation.messages[i];
-                    if (message.kind == MessageKind.Text && ContainsNode(message.nodeId)) return message.nodeId;
+                    if (message.kind != MessageKind.Text || !ContainsNode(message.nodeId)) continue;
+                    if (current == 0) current = message.nodeId;
+                    if (GetNode(message.nodeId).IsArchiveGap) continue;
+                    sentAt = message.sentAt;
+                    return current;
                 }
 
-            int currentId = entryNodeId;
-            foreach (int id in GetHistoryNodeIds()) currentId = id;
-            return currentId;
+            int historyNode = entryNodeId;
+            int index = 0;
+            foreach (int id in GetHistoryNodeIds())
+            {
+                historyNode = id;
+                if (!GetNode(id).IsArchiveGap) sentAt = GetHistoryTime(index++);
+            }
+            return current == 0 ? historyNode : current;
         }
 
         public const int MaxReplies = 3;
 
         // When a gap is inserted on one of several choices, the branch keeps its slot
         // and label. Its notices are delivered only if the player chooses that branch.
-        public int GetReplyMessageId(int branchId)
+        public int GetReplyMessageId(int branchId) => GetBranchMessageId(branchId, TimeSpan.MaxValue);
+
+        private int GetBranchMessageId(int branchId, TimeSpan elapsed)
         {
             int id = branchId;
             for (int steps = 0; steps < nodes.Count; steps++)
             {
                 var node = GetNode(id);
                 if (!node.IsArchiveGap) return id;
-                if (node.Children.Count != 1) break;
-                id = node.Children[0];
+                if (node.OutgoingEdges.Count != 1 || !node.OutgoingEdges[0].ConditionsMet(elapsed)) break;
+                id = node.OutgoingEdges[0].ChildId;
             }
             return 0;
         }
 
-        internal int FirstIncomingNode(int currentId)
+        internal ContactEdge FirstIncomingEdge(int currentId)
         {
-            if (currentId == 0) return 0;
-            var children = GetNode(currentId).Children;
-            if (children.Count == 0) return 0;
-            int first = children[0];
-            if (children.Count == 1 && GetNode(first).IsArchiveGap) return first;
-            int messageId = GetReplyMessageId(first);
-            return messageId == 0 || GetNode(messageId).Sender == Sender.Npc ? first : 0;
+            if (currentId == 0) return null;
+            var edges = GetNode(currentId).OutgoingEdges;
+            if (edges.Count == 0) return null;
+            var first = edges[0];
+            if (edges.Count == 1 && GetNode(first.ChildId).IsArchiveGap) return first;
+            int messageId = GetReplyMessageId(first.ChildId);
+            return messageId == 0 || GetNode(messageId).Sender == Sender.Npc ? first : null;
         }
 
-        public IEnumerable<int> GetReplyNodeIds(int currentId)
+        public IEnumerable<int> GetReplyNodeIds(int currentId, TimeSpan elapsed)
         {
-            if (currentId == 0 || FirstIncomingNode(currentId) != 0) yield break;
-            var children = GetNode(currentId).Children;
-            for (int i = 0; i < Math.Min(MaxReplies, children.Count); i++)
-                if (GetReplyMessageId(children[i]) != 0) yield return children[i];
+            if (currentId == 0 || FirstIncomingEdge(currentId) != null) yield break;
+            int candidates = 0;
+            foreach (var edge in GetNode(currentId).OutgoingEdges)
+            {
+                int messageId = GetReplyMessageId(edge.ChildId);
+                if (messageId == 0 || GetNode(messageId).Sender != Sender.Player) continue;
+                if (edge.ConditionsMet(elapsed) && GetBranchMessageId(edge.ChildId, elapsed) != 0)
+                    yield return edge.ChildId;
+                if (++candidates == MaxReplies) yield break;
+            }
         }
 
         public bool CanConnect(int fromId, int toId)
         {
             var source = GetNode(fromId);
-            return fromId != toId && ContainsNode(toId) && !source.HasChild(toId);
+            return fromId != toId && ContainsNode(toId) && source.FindEdge(toId) == null;
         }
 
         public bool TryConnect(int fromId, int toId)

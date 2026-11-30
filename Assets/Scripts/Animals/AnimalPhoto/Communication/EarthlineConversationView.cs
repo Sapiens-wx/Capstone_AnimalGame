@@ -147,6 +147,9 @@ namespace AnimalGame.Animals.Communication
             afterLayout.ExecuteLater(0);
         }
 
+        public void SetDate(DateTime time) =>
+            root.Q<Label>("conversation-date").text = time.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture);
+
         public void Render(GameSave save, ContactDefinition contact, DateTime time)
         {
             bool sameContact = renderedContact == contact.contact;
@@ -158,7 +161,7 @@ namespace AnimalGame.Animals.Communication
             followLatest = keepLatest;
             root.Q<Label>("conversation-name").text = contact.Name;
             root.Q<Label>("conversation-profession").text = contact.profession;
-            root.Q<Label>("conversation-date").text = time.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture);
+            SetDate(time);
             var options = contact.options;
             if (options != null)
             {
@@ -171,10 +174,8 @@ namespace AnimalGame.Animals.Communication
                         AddArchiveGap(node);
                         continue;
                     }
-                    DateTime sentAt = index < options.HistoryDates.Count
-                        ? options.HistoryDates[index].GameTime : GameSave.InitialGameTime;
+                    DateTime sentAt = options.GetHistoryTime(index++);
                     lastHistoryMessage = AddTextMessage(contact, node, sentAt, dateOnly: sentAt.TimeOfDay == TimeSpan.Zero);
-                    index++;
                 }
             }
             var conversation = save.conversations.Find(c => c.contact == contact.contact);

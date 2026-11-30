@@ -121,24 +121,29 @@ namespace AnimalGame.Editor
             history?.Refresh();
         }
 
-        internal void InspectNode(ContactOptions options, int id)
+        internal void InspectNode(ContactOptions options, int id) => Inspect(options, id, 0);
+
+        internal void InspectEdge(ContactOptions options, int fromId, int childId) => Inspect(options, fromId, childId);
+
+        private void Inspect(ContactOptions options, int id, int childId)
         {
             if (inspectorSelection == null)
             {
                 inspectorSelection = CreateInstance<ContactNodeSelection>();
                 inspectorSelection.hideFlags = HideFlags.HideInHierarchy | HideFlags.DontSave;
-                inspectorSelection.name = "Contact Message";
             }
             inspectorSelection.Window = this;
-            inspectorSelection.Select(options, id);
+            inspectorSelection.name = childId == 0 ? "Contact Message" : "Contact Edge";
+            inspectorSelection.Select(options, id, childId);
             Selection.activeObject = inspectorSelection;
             EditorUtility.SetDirty(inspectorSelection);
         }
 
-        internal void ClearInspector(int id = 0)
+        internal void ClearInspector(int id = 0, int childId = 0)
         {
-            if (inspectorSelection == null || (id != 0 && inspectorSelection.NodeId != id)) return;
-            inspectorSelection.Select(null, 0);
+            if (inspectorSelection == null
+                || (id != 0 && (inspectorSelection.NodeId != id || inspectorSelection.ChildId != childId))) return;
+            inspectorSelection.Select(null, 0, 0);
             if (Selection.activeObject == inspectorSelection) Selection.activeObject = null;
         }
 
@@ -198,8 +203,8 @@ namespace AnimalGame.Editor
 
             for (int id = 1; id <= options.NodeCount; id++) AddNodeView(id);
             foreach (var view in views)
-                foreach (int childId in options.GetNode(view.Id).Children)
-                    AddEdge(view.Id, childId);
+                foreach (var edge in options.GetNode(view.Id).OutgoingEdges)
+                    AddEdge(view.Id, edge.ChildId);
         }
 
         public void RefreshNode(ContactOptions asset, int id)
@@ -320,7 +325,7 @@ namespace AnimalGame.Editor
         {
             CancelConnection();
             sourceId = fromId;
-            pendingEdge = new MessageEdge { output = views[fromId - 1].Output, isGhostEdge = true };
+            pendingEdge = new MessageEdge(this) { output = views[fromId - 1].Output, isGhostEdge = true };
             pendingEdge.pickingMode = PickingMode.Ignore;
             pendingEdge.capabilities = 0;
             pendingEdge.edgeControl.drawToCap = false;
@@ -346,10 +351,16 @@ namespace AnimalGame.Editor
             {
                 if (node != null && node.selected)
                     window.InspectNode(options, node.Id);
-                if (target is MessageEdge edge)
+                var edge = target as MessageEdge ?? target?.GetFirstAncestorOfType<MessageEdge>();
+                if (edge != null)
                 {
                     if (evt.actionKey && edge.IsSelected(this)) edge.Unselect(this);
-                    else edge.Select(this, evt.actionKey);
+                    else
+                    {
+                        bool wasSelected = edge.IsSelected(this);
+                        edge.Select(this, evt.actionKey);
+                        if (wasSelected) window.InspectEdge(options, edge.FromId, edge.ChildId);
+                    }
                     Focus();
                     // Existing edges can be selected here without activating GraphView's endpoint drag.
                     evt.StopImmediatePropagation();
@@ -386,7 +397,7 @@ namespace AnimalGame.Editor
 
         private void AddEdge(int fromId, int toId)
         {
-            var edge = new MessageEdge { output = views[fromId - 1].Output, input = views[toId - 1].Input };
+            var edge = new MessageEdge(this) { output = views[fromId - 1].Output, input = views[toId - 1].Input };
             edge.output.Connect(edge);
             edge.input.Connect(edge);
             AddElement(edge);
@@ -419,7 +430,7 @@ namespace AnimalGame.Editor
             var selectedEdges = selection.OfType<MessageEdge>().ToArray();
             Undo.RecordObject(options, "Delete Contact Graph Selection");
             foreach (var edge in selectedEdges)
-                options.Disconnect(((MessageNodeView)edge.output.node).Id, ((MessageNodeView)edge.input.node).Id);
+                options.Disconnect(edge.FromId, edge.ChildId);
             // Descending order keeps the IDs of nodes still scheduled for deletion valid.
             foreach (int id in nodeIds) options.RemoveNode(id);
             SaveOptions();
@@ -540,7 +551,27 @@ namespace AnimalGame.Editor
 
         private sealed class MessageEdge : Edge
         {
-            public MessageEdge() => layer = -1;
+            private readonly ContactOptionsGraph graph;
+            public int FromId => ((MessageNodeView)output.node).Id;
+            public int ChildId => ((MessageNodeView)input.node).Id;
+
+            public MessageEdge(ContactOptionsGraph graph)
+            {
+                this.graph = graph;
+                layer = -1;
+            }
+
+            public override void OnSelected()
+            {
+                base.OnSelected();
+                graph.window.InspectEdge(graph.options, FromId, ChildId);
+            }
+
+            public override void OnUnselected()
+            {
+                base.OnUnselected();
+                graph.window.ClearInspector(FromId, ChildId);
+            }
 
             protected override EdgeControl CreateEdgeControl()
             {
@@ -568,13 +599,15 @@ namespace AnimalGame.Editor
         public ContactOptionsWindow Window { get; set; }
         public ContactOptions Options { get; private set; }
         public int NodeId { get; private set; }
+        public int ChildId { get; private set; }
         public event Action Changed;
 
-        public void Select(ContactOptions options, int id)
+        public void Select(ContactOptions options, int id, int childId)
         {
-            if (Options == options && NodeId == id) return;
+            if (Options == options && NodeId == id && ChildId == childId) return;
             Options = options;
             NodeId = id;
+            ChildId = childId;
             Changed?.Invoke();
         }
     }
@@ -609,6 +642,8 @@ namespace AnimalGame.Editor
             gapFields.Add(dateError);
             var children = new VisualElement();
             details.Add(children);
+            var edgeDetails = new VisualElement();
+            root.Add(edgeDetails);
 
             ContactOptions options = null;
             ContactMessageNode node = null;
@@ -647,8 +682,10 @@ namespace AnimalGame.Editor
                 CommitMessage();
                 options = selected.Options;
                 id = selected.NodeId;
-                node = options != null && options.ContainsNode(id) ? options.GetNode(id) : null;
+                int childId = selected.ChildId;
+                node = childId == 0 && options != null && options.ContainsNode(id) ? options.GetNode(id) : null;
                 details.style.display = node == null ? DisplayStyle.None : DisplayStyle.Flex;
+                UpdateEdgeDetails();
                 if (node == null) return;
 
                 nodeLabel.text = node.IsArchiveGap ? $"Archive Gap #{id}" : $"Node #{id}";
@@ -664,11 +701,59 @@ namespace AnimalGame.Editor
                 displayedMessage = node.Message;
                 message.SetValueWithoutNotify(displayedMessage);
                 children.Clear();
-                children.Add(new Label($"Children ({node.Children.Count})"));
-                foreach (int childId in node.Children)
+                children.Add(new Label($"Children ({node.OutgoingEdges.Count})"));
+                foreach (var edge in node.OutgoingEdges)
                 {
-                    var child = options.GetNode(childId);
-                    children.Add(new Label(child.IsArchiveGap ? $"#{childId}  Archive Gap" : $"#{childId}  {child.Sender}  {child.Message}"));
+                    var child = options.GetNode(edge.ChildId);
+                    children.Add(new Label(child.IsArchiveGap ? $"#{edge.ChildId}  Archive Gap" : $"#{edge.ChildId}  {child.Sender}  {child.Message}"));
+                }
+            }
+
+            void UpdateEdgeDetails()
+            {
+                edgeDetails.Clear();
+                var asset = selected.Options;
+                int fromId = selected.NodeId;
+                int childId = selected.ChildId;
+                var edge = childId == 0 ? null : asset.FindEdge(fromId, childId);
+                edgeDetails.style.display = edge == null ? DisplayStyle.None : DisplayStyle.Flex;
+                if (edge == null) return;
+
+                edgeDetails.Add(new Label($"Edge #{fromId} → #{childId}"));
+                edgeDetails.Add(new Label("Conditions"));
+                for (int i = 0; i < edge.Conditions.Count; i++)
+                {
+                    int index = i;
+                    var condition = edge.Conditions[index];
+                    var row = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+                    var field = new TextField("Duration") { style = { flexGrow = 1, minWidth = 0 } };
+                    field.labelElement.style.minWidth = 58;
+                    field.labelElement.style.width = 58;
+                    var error = new Label();
+                    ContactDurationInput.Bind(field, error, () => condition.Duration,
+                        duration => EditEdge(data => data.SetConditionDuration(index, duration)));
+                    field.tooltip += "\n0001-01-01 00:00:00 is zero elapsed time.";
+                    row.Add(field);
+                    row.Add(new Button(() =>
+                    {
+                        EditEdge(data => data.RemoveCondition(index));
+                        UpdateEdgeDetails();
+                    }) { text = "Remove" });
+                    edgeDetails.Add(row);
+                    edgeDetails.Add(error);
+                }
+                edgeDetails.Add(new Button(() =>
+                {
+                    EditEdge(data => data.AddCondition());
+                    UpdateEdgeDetails();
+                }) { text = "Add Timer" });
+
+                void EditEdge(Action<ContactEdge> edit)
+                {
+                    Undo.RecordObject(asset, "Edit Contact Edge Conditions");
+                    edit(asset.FindEdge(fromId, childId));
+                    EditorUtility.SetDirty(asset);
+                    AssetDatabase.SaveAssetIfDirty(asset);
                 }
             }
 

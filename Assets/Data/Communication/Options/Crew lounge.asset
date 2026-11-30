@@ -15,47 +15,66 @@ MonoBehaviour:
   nodes:
   - sender: 0
     message: abcdesdfjkhesdfasefsdfasefxc sdfasejhf asdkfjhgsef fasef
-    children: 03000000
+    outgoingEdges:
+    - childId: 3
+      conditions: []
     position: {x: 193.46666, y: -88.799995}
     size: {x: 201.33334, y: 144.66667}
   - sender: 1
     message: history message
-    children: 04000000
+    outgoingEdges:
+    - childId: 4
+      conditions: []
     position: {x: -275.00482, y: -35.697132}
     size: {x: 0, y: 0}
   - sender: 1
     message: hello from npc
-    children: 050000000600000007000000
+    outgoingEdges:
+    - childId: 5
+      conditions: []
+    - childId: 6
+      conditions: []
+    - childId: 7
+      conditions: []
     position: {x: 443.74008, y: -55.500023}
     size: {x: 0, y: 0}
   - sender: 0
     message: player history message
-    children: 01000000
+    outgoingEdges:
+    - childId: 1
+      conditions: []
     position: {x: -59.600002, y: -37.433372}
     size: {x: 0, y: 0}
   - sender: 0
     message: return to hello
-    children: 03000000
+    outgoingEdges:
+    - childId: 3
+      conditions:
+      - durationTicks: 30000000
     position: {x: 667, y: -195}
     size: {x: 0, y: 0}
   - sender: 0
     message: next response
-    children: 08000000
+    outgoingEdges:
+    - childId: 8
+      conditions: []
     position: {x: 655.8334, y: -29.133345}
     size: {x: 0, y: 0}
   - sender: 0
     message: player response 3
-    children: 
+    outgoingEdges: []
     position: {x: 655.3334, y: 67.23334}
     size: {x: 0, y: 0}
   - sender: 1
     message: npc next response
-    children: 09000000
+    outgoingEdges:
+    - childId: 9
+      conditions: []
     position: {x: 844.8333, y: -24.533356}
     size: {x: 0, y: 0}
   - sender: 1
     message: npc next next response
-    children: 
+    outgoingEdges: []
     position: {x: 1021.46136, y: -23.966654}
     size: {x: 0, y: 0}
   entryNodeId: 1

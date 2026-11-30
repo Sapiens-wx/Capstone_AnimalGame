@@ -41,6 +41,7 @@ namespace AnimalGame.Animals.Communication
         private readonly List<Button> contactItems = new();
         private float savedTimeScale, nextMove;
         private float elynReadElapsed;
+        private double nextConversationUpdate;
         private CursorLockMode savedCursorLock;
         private Vector2 previousDirection;
         private bool isOpen;
@@ -193,9 +194,22 @@ namespace AnimalGame.Animals.Communication
         private void OpenConversation()
         {
             elynReadElapsed = 0f;
+            nextConversationUpdate = Time.unscaledTimeAsDouble + 1d;
             bool deliveredMessages = SaveSystem.OpenConversation(SelectedContact, GameTime, out bool firstVisit);
             if (!deliveredMessages) Refresh();
             if (firstVisit) conversation.JumpToStart();
+        }
+
+        private void PollConversation(double now)
+        {
+            if (now < nextConversationUpdate) return;
+            nextConversationUpdate = now + 1d;
+            var time = GameTime;
+            if (SaveSystem.AdvanceConversation(SelectedContact, time)) return;
+            if (Focus == EarthlineFocus.Photos) return;
+            conversation.SetDate(time);
+            UpdateReplies(SelectedContact, time);
+            UpdateFocus();
         }
 
         private void Refresh()
@@ -209,22 +223,22 @@ namespace AnimalGame.Animals.Communication
             root.Q<Image>("contact-portrait").sprite = contact.portrait;
             root.Q<Label>("contact-name").text = contact.Name;
             root.Q<Label>("contact-profession").text = contact.profession;
-            conversation.Render(save, contact, GameTime);
-            UpdateReplies(contact);
+            var time = GameTime;
+            conversation.Render(save, contact, time);
+            UpdateReplies(contact, time);
             RefreshDateMenu();
             UpdateFocus();
         }
 
-        private void UpdateReplies(ContactDefinition contact)
+        private void UpdateReplies(ContactDefinition contact, DateTime time)
         {
+            int selectedId = Focus == EarthlineFocus.Replies && ReplyIndex < replyNodeIds.Count
+                ? replyNodeIds[ReplyIndex] : 0;
             replyNodeIds.Clear();
+            replyNodeIds.AddRange(SaveSystem.GetAvailableReplyNodeIds(contact, time));
             var options = contact.options;
-            if (options != null)
-            {
-                var thread = SaveSystem.Current.conversations.Find(c => c.contact == contact.contact);
-                replyNodeIds.AddRange(options.GetReplyNodeIds(options.GetCurrentNodeId(thread)));
-            }
-            ReplyIndex = Mathf.Clamp(ReplyIndex, 0, Mathf.Max(0, replyNodeIds.Count - 1));
+            int selectedIndex = replyNodeIds.IndexOf(selectedId);
+            ReplyIndex = selectedIndex >= 0 ? selectedIndex : Mathf.Clamp(ReplyIndex, 0, Mathf.Max(0, replyNodeIds.Count - 1));
             if (replyNodeIds.Count == 0 && Focus == EarthlineFocus.Replies) Focus = EarthlineFocus.Chat;
             for (int i = 0; i < replyButtons.Length; i++)
             {
@@ -353,6 +367,7 @@ namespace AnimalGame.Animals.Communication
 
         private void Update()
         {
+            if (isOpen) PollConversation(Time.unscaledTimeAsDouble);
             if (transition != null && transition.BlocksInput)
             {
                 transition.Tick(Time.unscaledDeltaTime);

@@ -280,9 +280,11 @@ namespace AnimalGame.Editor
                     "The system notice shows its own dates without a sender or message bubble.");
                 Require(((Label)messages[7].Q(className: "message-header").Children().Last()).text == "2634.10.26",
                     "The following message keeps its displayed date.");
-                Require(options.GetReplyNodeIds(6).SequenceEqual(new[] { gap, alternate }) &&
+                Require(options.GetReplyNodeIds(6, TimeSpan.Zero).SequenceEqual(new[] { gap, alternate }) &&
                     options.GetReplyMessageId(gap) == 7 && options.GetReplyMessageId(alternate) == alternate,
                     "A gap leading to a choice preserves its position and shows the original reply.");
+                Require(options.GetCurrentNodeId(null, out var latestHistoryTime) == 7 && latestHistoryTime == lastDay,
+                    "A history gap consumes no authored timestamp when finding the timer origin.");
                 Debug.Log("EARTHLINE ARCHIVE GAP CHECKS PASSED.");
             }
             finally { Object.DestroyImmediate(options); }
@@ -404,11 +406,21 @@ namespace AnimalGame.Editor
                 Require(conversation.messages.Single().nodeId == 4 && root.Q<Button>("reply-0").text.Contains("Follow-up"),
                     "Sending a player message records its node and presents consecutive player replies.");
                 ui.Confirm();
+                Require(conversation.messages.Count == 2, "A player reply sends only the selected message.");
+                PollAt(18, -.25d);
+                Require(conversation.messages.Count == 2, "Polling before one real second does not advance the dialogue.");
+                PollAt(18);
+                Require(conversation.messages.Count == 2, "An NPC message waits for every timer on its edge.");
+                PollAt(19);
                 Require(conversation.messages.Select(message => message.nodeId).SequenceEqual(new[] { 4, 8, 9, 10 })
-                    && conversation.messages.All(message => message.sentAt == SaveSystem.CurrentGameTime),
-                    "A reply records consecutive NPC messages at the current game time, including seconds.");
+                    && conversation.messages.Select(message => message.sentAt.Second).SequenceEqual(new[] { 17, 17, 19, 19 }),
+                    "A timed NPC message arrives at the threshold together with its unconditional follow-up.");
+                PollAt(20);
+                Require(root.Q<Button>("reply-0").style.display.value == DisplayStyle.None,
+                    "An ineligible reply stays hidden.");
+                PollAt(21);
                 Require(root.Q<Button>("reply-0").text.Contains("Continue later") && root.Q<Button>("reply-1").style.display.value == DisplayStyle.None,
-                    "Unused reply buttons are hidden after the NPC chain.");
+                    "The active conversation shows a reply when its timer reaches the threshold.");
                 Require(root.Q<Label>("conversation-date").text == "2026.11.04", "Header uses the in-game date.");
                 ui.OpenPhotoPicker(); Settle(root, new Vector2(1920, 1080));
                 var picker = (EarthlinePhotoPicker)typeof(EarthlineUI).GetField("picker", Flags).GetValue(ui);
@@ -425,7 +437,7 @@ namespace AnimalGame.Editor
                 ui.Confirm(); ui.SendSelectedPhotos(); Settle(root, new Vector2(1920, 1080));
                 Require(ui.Focus == EarthlineFocus.Chat && SaveSystem.Current.photos[12].sent, "Sending closes the picker and marks the photo sent.");
                 var sharedMessage = SaveSystem.LoadOrCreate(SaveSystem.SavePath).conversations.Single(thread => thread.contact == ContactId.Mara).messages.Last();
-                Require(sharedMessage.photoIndices.Single() == 12 && sharedMessage.sentAt == SaveSystem.CurrentGameTime && sharedMessage.second == 17,
+                Require(sharedMessage.photoIndices.Single() == 12 && sharedMessage.sentAt == SaveSystem.CurrentGameTime && sharedMessage.second == 21,
                     "The photograph, send day and send seconds survive the binary reload.");
                 Require(root.Q("chat-messages").Children().Skip(3)
                     .Select(item => ((Label)item.Q(className: "message-header").Children().Last()).text)
@@ -454,6 +466,13 @@ namespace AnimalGame.Editor
                 ui.Close(); Require(!EarthlineUI.BlocksGameplay && Time.timeScale == timeScale, "Closing restores gameplay and the original time scale.");
                 if (captureScreenshots) File.WriteAllText(Path.Combine(Output, "checks.txt"), $"PASS: {checks} Earthline assertions.\n");
                 Debug.Log($"EARTHLINE CHECKS PASSED: {checks} assertions.");
+
+                void PollAt(int second, double offset = 0)
+                {
+                    SaveSystem.Current.gameTime = new DateTime(2026, 11, 4, 19, 12, second);
+                    double due = (double)typeof(EarthlineUI).GetField("nextConversationUpdate", Flags).GetValue(ui);
+                    typeof(EarthlineUI).GetMethod("PollConversation", Flags).Invoke(ui, new object[] { due + offset });
+                }
             }
             finally
             {
@@ -647,6 +666,9 @@ namespace AnimalGame.Editor
             options.TryConnect(8, 9);
             options.TryConnect(9, 10);
             options.TryConnect(10, 11);
+            AddTimer(options.FindEdge(8, 9), 1);
+            AddTimer(options.FindEdge(8, 9), 2);
+            AddTimer(options.FindEdge(10, 11), 2);
             return options;
         }
 
@@ -675,12 +697,11 @@ namespace AnimalGame.Editor
                 var hasPendingMessage = typeof(SaveSystem).GetMethod("HasPendingIncomingMessage", Flags);
                 bool HasPendingMessage() => (bool)hasPendingMessage.Invoke(null, new object[] { contact });
                 Require(HasPendingMessage(), "A new incoming NPC turn is pending before the contact is opened.");
-                Require(SaveSystem.AdvanceConversation(contact, time), "Opening starts consecutive NPC messages.");
-                Require(!HasPendingMessage(), "Delivered messages and a player-reply branch do not retain the new message reminder.");
+                Require(SaveSystem.AdvanceConversation(contact, time), "Opening delivers the unconditional NPC chain.");
                 var thread = SaveSystem.Current.conversations.Single();
-                Require(thread.messages.Select(message => message.nodeId).SequenceEqual(new[] { 2, 3 })
+                Require(!HasPendingMessage() && thread.messages.Select(message => message.nodeId).SequenceEqual(new[] { 2, 3 })
                     && thread.messages.All(message => message.sentAt == time),
-                    "Opening ignores the secondary branch, omits the hidden entry, and records second-precision timestamps.");
+                    "Opening delivers both messages together, clears the reminder, and omits the hidden entry.");
                 Require(!SaveSystem.AdvanceConversation(contact, time) && options.GetCurrentNodeId(thread) == 3,
                     "Reopening stops at the same player decision.");
                 view.Render(SaveSystem.Current, contact, time);
@@ -688,8 +709,17 @@ namespace AnimalGame.Editor
                     .Select(label => label.text).SequenceEqual(new[] { "First message", "Next message" }),
                     "Without authored history the view reads only saved messages.");
                 options.TryConnect(3, 1);
-                Require(options.GetReplyNodeIds(3).SequenceEqual(new[] { 4, 1 }),
-                    "When the first child belongs to the player, the first three positions are offered as authored.");
+                int reply2 = AddMessage(options, Sender.Player, "Second choice");
+                int reply3 = AddMessage(options, Sender.Player, "Third choice");
+                int reply4 = AddMessage(options, Sender.Player, "Fourth choice");
+                foreach (int reply in new[] { reply2, reply3, reply4 }) options.TryConnect(3, reply);
+                AddTimer(options.FindEdge(3, 4), 5);
+                Require(options.GetReplyNodeIds(3, TimeSpan.FromSeconds(4)).SequenceEqual(new[] { reply2, reply3 })
+                    && options.GetReplyNodeIds(3, TimeSpan.FromSeconds(5)).SequenceEqual(new[] { 4, reply2, reply3 }),
+                    "Reply filtering considers only the first three player candidates, even when one is gated.");
+                Require(!SaveSystem.AdvanceConversation(contact, time.AddSeconds(4), 4),
+                    "Sending rechecks the reply timer against the preceding saved text message.");
+                foreach (int reply in new[] { reply2, reply3, reply4 }) options.Disconnect(3, reply);
                 options.Disconnect(3, 4);
                 Require(!HasPendingMessage() && !SaveSystem.AdvanceConversation(contact, time) && thread.messages.Count == 2,
                     "Reopening an NPC-only cycle does not replay the hidden anchor or earlier NPC messages.");
@@ -698,16 +728,27 @@ namespace AnimalGame.Editor
                 options.TryConnect(3, incoming);
                 Require(HasPendingMessage(), "A new incoming message reactivates the reminder after the previous turn was delivered.");
                 int gap = options.InsertArchiveGap(3, incoming, Vector2.zero);
-                Require(SaveSystem.AdvanceConversation(contact, time) &&
+                AddTimer(options.FindEdge(gap, incoming), 5);
+                Require(SaveSystem.AdvanceConversation(contact, time.AddSeconds(2)) && thread.messages.Last().nodeId == gap,
+                    "An unconditional gap is delivered while the next timed NPC message waits.");
+                Require(!SaveSystem.AdvanceConversation(contact, time.AddSeconds(4)),
+                    "The timed message remains blocked before its threshold.");
+                Require(SaveSystem.AdvanceConversation(contact, time.AddSeconds(5)) &&
                     SaveSystem.LoadOrCreate(SaveSystem.SavePath).conversations.Single().messages.Select(message => message.nodeId)
                         .SequenceEqual(new[] { 2, 3, gap, incoming }),
-                    "A delivered archive gap and the following incoming message survive reloading.");
+                    "An archive gap does not reset the timer, and both messages survive reloading.");
                 Require(!SaveSystem.AdvanceConversation(contact, time), "Reopening the contact does not replay the delivered gap.");
                 view.Render(SaveSystem.Current, contact, time);
                 Require(root.Q("chat-messages").Children().ElementAt(2).ClassListContains("archive-gap"),
                     "A delivered gap uses the same system notice as an authored history gap.");
             }
             finally { Object.DestroyImmediate(options); }
+        }
+
+        private static void AddTimer(ContactEdge edge, int seconds)
+        {
+            edge.AddCondition();
+            edge.SetConditionDuration(edge.Conditions.Count - 1, DateTime.MinValue.AddSeconds(seconds));
         }
 
         private static int AddMessage(ContactOptions options, Sender sender, string message)

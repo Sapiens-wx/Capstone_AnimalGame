@@ -381,7 +381,7 @@ namespace AnimalGame.MainUI
                 if (unstuckFailure != null) unstuckFailure.style.display = DisplayStyle.None;
                 unstuckFailureUntil = 0f;
             }
-            AdvanceGameClock(Time.deltaTime);
+            AdvanceGameClock(AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay ? Time.unscaledDeltaTime : Time.deltaTime);
             RefreshTelemetry(DateTime.Now, telemetryNeedsRefresh);
             AdvanceOpeningCargoSlide(Time.unscaledDeltaTime);
             if (UpdateRobotNotebookInput()) InventoryController.ConsumeOpenHold();
