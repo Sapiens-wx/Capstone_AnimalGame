@@ -33,6 +33,7 @@ namespace Capstone.Audio
         [SerializeField] private AudioCueSettings restartConfirmed = new();
         [SerializeField] private AudioCueSettings statusScan = new();
         [SerializeField] private AudioCueSettings statusGlitch = new();
+        [Tooltip("Text-entry sound for the restart title and each confirmation that opens another diagnostic line.")]
         [SerializeField] private AudioCueSettings title = new();
         [SerializeField] private AudioCueSettings confirm = new();
         [SerializeField] private AudioCueSettings typing = new();
@@ -112,6 +113,10 @@ namespace Capstone.Audio
         private readonly OpeningAudioSettings settings;
         private readonly Voice[] voices = new Voice[(int)OpeningAudioCue.Count];
         private readonly bool[] failed = new bool[(int)OpeningAudioCue.Count];
+        private readonly System.Random takeRandom = new();
+        private readonly int[] logTakes = { 0, 1, 2, 3, 4, 5 };
+        private int takesRemaining, previousTake = -1;
+        private bool sensorLogComplete;
         private Bus recordingBus;
         private Sound woodpeckerRecording;
         private Channel woodpeckerChannel;
@@ -198,7 +203,10 @@ namespace Capstone.Audio
 
         internal void Play(OpeningAudioCue cue)
         {
-            PlayCue(cue);
+            // The last continue advances directly to the map. Every earlier
+            // continue introduces another typed diagnostic line.
+            bool beginsText = cue == OpeningAudioCue.Title || (cue == OpeningAudioCue.Confirm && !sensorLogComplete);
+            PlayCue(cue, beginsText: beginsText);
             if (cue == OpeningAudioCue.ArmSettled) goalStage = GoalStage.WaitingForConfirm;
             if (cue == OpeningAudioCue.Confirm && goalStage == GoalStage.WaitingForConfirm)
             {
@@ -239,18 +247,32 @@ namespace Capstone.Audio
             }
         }
 
-        private void PlayCue(OpeningAudioCue cue, float pitch = 1f, float maximumDuration = 0f)
+        private int NextLogTake()
+        {
+            if (takesRemaining == 0) takesRemaining = logTakes.Length;
+            int pick = takeRandom.Next(takesRemaining);
+            if (takesRemaining == logTakes.Length && logTakes[pick] == previousTake)
+                pick = (pick + takeRandom.Next(1, takesRemaining)) % takesRemaining;
+            previousTake = logTakes[pick];
+            logTakes[pick] = logTakes[--takesRemaining];
+            logTakes[takesRemaining] = previousTake;
+            return previousTake;
+        }
+
+        private void PlayCue(OpeningAudioCue cue, float pitch = 1f, float maximumDuration = 0f, bool beginsText = false)
         {
             AudioCueSettings binding = settings.GetCue(cue);
+            EventReference sound = beginsText ? settings.GetCue(OpeningAudioCue.Title).EventReference : binding.EventReference;
             int index = (int)cue;
-            if (failed[index] || binding.EventReference.IsNull) return;
+            if (failed[index] || sound.IsNull) return;
 
             Release(ref voices[index], STOP_MODE.IMMEDIATE);
             Voice voice = default;
             try
             {
-                voice.Instance = RuntimeManager.CreateInstance(binding.EventReference);
+                voice.Instance = RuntimeManager.CreateInstance(sound);
                 Check(voice.Instance.setVolume(binding.LinearGain));
+                if (beginsText) Check(voice.Instance.setParameterByName("LogEntryVariant", NextLogTake()));
                 if (pitch != 1f) Check(voice.Instance.setPitch(pitch));
                 Check(voice.Instance.start());
                 if (maximumDuration > 0f) voice.StopAt = Time.unscaledTimeAsDouble + maximumDuration;
@@ -289,6 +311,7 @@ namespace Capstone.Audio
 
         internal void Stop(OpeningAudioCue cue)
         {
+            if (cue == OpeningAudioCue.SensorsRestart) sensorLogComplete = true;
             ref Voice voice = ref voices[(int)cue];
             voice.StopAt = 0;
             if (voice.Instance.hasHandle() && voice.Instance.stop(STOP_MODE.ALLOWFADEOUT) != RESULT.OK)
@@ -297,6 +320,7 @@ namespace Capstone.Audio
 
         internal void StopAll()
         {
+            sensorLogComplete = false;
             goalStage = GoalStage.Inactive;
             goalRoot = terminal = goalTab = null;
             for (int i = 0; i < voices.Length; i++)

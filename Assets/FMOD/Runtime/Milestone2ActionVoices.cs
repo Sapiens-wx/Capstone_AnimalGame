@@ -57,6 +57,12 @@ namespace Capstone.Audio
 
         internal bool PlayWithGain(Milestone2ActionCue cue, float gain) => Start(cue, 0, Mathf.Clamp01(gain));
 
+        internal bool PlayWithGain(Milestone2ActionCue cue, float gain, float pitch)
+        {
+            slots[(int)cue].DesiredPitch = pitch;
+            return PlayWithGain(cue, gain);
+        }
+
         internal bool IsActive(Milestone2ActionCue cue) => slots[(int)cue].Active && !slots[(int)cue].Fading;
         internal bool IsAlive(Milestone2ActionCue cue) => slots[(int)cue].Active;
 

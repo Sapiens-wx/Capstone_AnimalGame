@@ -60,11 +60,11 @@ MonoBehaviour:
   title:
     eventReference:
       Guid:
-        Data1: 211225229
-        Data2: 1322910354
-        Data3: -1295385720
-        Data4: -1304870988
-      Path: event:/Robot/Inventory/Navigate
+        Data1: 1859602137
+        Data2: 1142350970
+        Data3: 1646442633
+        Data4: 1652853172
+      Path: event:/Robot/Opening/LogEntry
     gainDb: -17
     readBySoundUI: 0
     soundUIStrength: 0
@@ -87,7 +87,7 @@ MonoBehaviour:
         Data3: -1837721167
         Data4: -743332979
       Path: event:/Robot/Inventory/MoveSelect
-    gainDb: -28
+    gainDb: -24.478175
     readBySoundUI: 0
     soundUIStrength: 0
   testResult:
@@ -220,41 +220,29 @@ MonoBehaviour:
     soundUIStrength: 0.45
   contourReveal:
     eventReference:
-      Guid:
-        Data1: 1731406516
-        Data2: 1234519415
-        Data3: -1127775850
-        Data4: 1724700800
-      Path: event:/Robot/Scan/Pulse
+      Guid: {Data1: -1351849587, Data2: 1114636178, Data3: 1648896672, Data4: -385956405}
+      Path: event:/Robot/Opening/Glitch
     gainDb: -13
     readBySoundUI: 1
     soundUIStrength: 0.65
   contourDrop:
     eventReference:
-      Guid:
-        Data1: 1272168258
-        Data2: 1325557783
-        Data3: -1174516081
-        Data4: -1054621275
-      Path: event:/Robot/Inventory/Discard
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path:
     gainDb: -16
     readBySoundUI: 0
     soundUIStrength: 0
   terrainReveal:
     eventReference:
-      Guid:
-        Data1: 317682470
-        Data2: 1139770060
-        Data3: -910220877
-        Data4: 183146200
-      Path: event:/Robot/Scan/Hit
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path:
     gainDb: -13
     readBySoundUI: 1
     soundUIStrength: 0.5
   terrainDrop:
     eventReference:
-      Guid: {Data1: 1549908091, Data2: 1151702288, Data3: -1232143685, Data4: 1306685260}
-      Path: event:/Robot/Map/PinPlace
+      Guid: {Data1: 0, Data2: 0, Data3: 0, Data4: 0}
+      Path:
     gainDb: -15
     readBySoundUI: 0
     soundUIStrength: 0

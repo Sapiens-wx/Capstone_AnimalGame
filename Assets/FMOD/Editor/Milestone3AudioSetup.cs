@@ -25,7 +25,8 @@ namespace Capstone.Audio.Editor
                 if (!Milestone3AudioCatalog.HasSeparateEvent(i)) continue;
                 events[i] = EventManager.EventFromPath(Milestone3AudioCatalog.EventPath(i));
                 if (events[i] == null) continue;
-                if (events[i].Is3D) throw new InvalidOperationException("M3 robot foley must be 2D: " + events[i].Path);
+                if (events[i].Is3D != Milestone3AudioCatalog.IsSpatial(i))
+                    throw new InvalidOperationException("Unexpected M3 event spatialization: " + events[i].Path);
                 bound++;
             }
             if (bound == 0) { Debug.Log("[Milestone 3 Audio] No delivered RobotFoley events yet. Configuration unchanged."); return; }

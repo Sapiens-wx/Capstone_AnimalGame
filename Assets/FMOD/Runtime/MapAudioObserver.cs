@@ -2,6 +2,7 @@ using AnimalGame.Save;
 using AnimalGame.World;
 using AnimalGame.World.Map;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Capstone.Audio
 {
@@ -14,7 +15,7 @@ namespace Capstone.Audio
         private readonly Milestone1AudioVoices voices;
         private readonly Vector2?[] pins = new Vector2?[MapViewState.PinLimit];
         private readonly Milestone1AudioVoice[] mapOneShots = new Milestone1AudioVoice[
-            (int)Milestone1Cue.MapFogReveal - (int)Milestone1Cue.MapPinPlace + 1];
+            (int)Milestone1Cue.MapClose - (int)Milestone1Cue.MapPinPlace + 1];
         private readonly bool hearFogReveal;
         private WorldMapUI closedMap;
         private GameSave terminalSave;
@@ -24,6 +25,8 @@ namespace Capstone.Audio
         private float lastZoom, movementIdle, playbackRate;
         private int lastShape;
         private bool moving, recentering;
+        private VisualElement mapCursor;
+        private bool cursorWasVisible, closing;
 
         internal WorldMapUI Source { get; private set; }
 
@@ -43,7 +46,20 @@ namespace Capstone.Audio
             }
             if (!map.IsOpen)
             {
-                if (!ReferenceEquals(Source, null)) Reset();
+                if (ReferenceEquals(Source, map))
+                {
+                    // An immediate terminal close or an interrupted opening can skip the visible cursor.
+                    if (!closing) BeginClose();
+                    Source = null;
+                    mapCursor = null;
+                }
+                else if (!ReferenceEquals(Source, null)) Reset();
+                if (closing)
+                {
+                    voices.Tick(deltaTime);
+                    var tail = mapOneShots[(int)Milestone1Cue.MapClose - (int)Milestone1Cue.MapPinPlace];
+                    closing = tail != null && !tail.IsReleased;
+                }
                 closedMap = map;
                 if (hearFogReveal)
                 {
@@ -63,9 +79,15 @@ namespace Capstone.Audio
                     && StationLogUI.BlocksGameplay && terminalSave.syncedStationIds.Count > syncedStationCount;
                 Reset();
                 Source = map;
+                mapCursor = map.GetComponent<UIDocument>().rootVisualElement.Q("map-cursor");
                 if (opened) PlayMapCue(Milestone1Cue.MapOpen);
                 if (revealed) PlayMapCue(Milestone1Cue.MapFogReveal);
             }
+            // WorldMapUI hides its cursor at the start of the closing animation.
+            bool visible = mapCursor.style.visibility.value == Visibility.Visible;
+            if (!first && cursorWasVisible && !visible && !closing) BeginClose();
+            cursorWasVisible = visible;
+            if (closing) { voices.Tick(deltaTime); return; }
             bool placed = false, removed = false;
             for (int shape = 0; shape < pins.Length; shape++)
             {
@@ -164,12 +186,23 @@ namespace Capstone.Audio
             mapOneShots[index] = voices.Play(cue);
         }
 
+        private void BeginClose()
+        {
+            voices.StopAll(true);
+            movement = null;
+            moving = false;
+            closing = true;
+            PlayMapCue(Milestone1Cue.MapClose);
+        }
+
         internal void Reset()
         {
             voices.StopAll(true);
             System.Array.Clear(mapOneShots, 0, mapOneShots.Length);
             Source = null;
             closedMap = null;
+            mapCursor = null;
+            cursorWasVisible = closing = false;
             terminalSave = null;
             movement = null;
             moving = recentering = false;

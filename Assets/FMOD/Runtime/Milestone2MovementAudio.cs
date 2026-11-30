@@ -597,18 +597,19 @@ namespace Capstone.Audio
                 || source.MovementMode != RobotMovementMode.Driven
                 || Milestone3AudioRuntime.SuppressesOrdinaryLanding(source)) return;
             float dropMeters = impact.GroundDropMeters;
-            float gain = Mathf.Lerp(.25f, 1f, dropMeters / 5f);
+            float gain = Mathf.Lerp(.20f, 1f, Mathf.InverseLerp(1f, 5f, dropMeters));
+            float pitch = Mathf.Lerp(.6f, 1f, Mathf.InverseLerp(1f, 2f, dropMeters));
             if (dropMeters < 2f)
             {
                 voices.Stop(Milestone2ActionCue.Land, true);
                 voices.Stop(Milestone2ActionCue.LandParts, true);
-                voices.PlayWithGain(Milestone2ActionCue.LandShort, gain);
+                voices.PlayWithGain(Milestone2ActionCue.LandShort, gain, pitch);
                 return;
             }
 
             voices.Stop(Milestone2ActionCue.LandShort, true);
-            voices.PlayWithGain(Milestone2ActionCue.Land, gain);
-            voices.PlayWithGain(Milestone2ActionCue.LandParts, gain);
+            voices.PlayWithGain(Milestone2ActionCue.Land, gain, pitch);
+            voices.PlayWithGain(Milestone2ActionCue.LandParts, gain, pitch);
         }
     }
 }

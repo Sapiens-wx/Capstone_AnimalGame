@@ -22,6 +22,10 @@
     var bankName = "RobotFoley";
     var parameterKinds = ["Speed", "Progress", "Effort", "Impact"];
     var definitions = [
+        openingLogEntry(),
+        { path: "event:/Robot/Opening/Glitch", file: "Opening_Glitch.wav",
+            sourceRoot: "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Tutorial/",
+            trimEnd: 2.0, stream: false },
         // Long original recordings retain their progression. The transition
         // reads the final source margin while restarting the sustained texture.
         { path: "event:/Robot/Terrain/WaterMove", file: "Terrain/T01_Water_Move_Loop.wav", loop: true,
@@ -41,21 +45,35 @@
             { file: "Arm/A09_Drop_01.wav", sourceRoot: reusedSourceRoot, track: "Garbage Drop",
                 trimStart: 0.075, trimEnd: 0.750, timelineStart: 0.035, volumeDb: -4.436975, fadeIn: 0.005 }
         ] },
-        { path: "event:/Robot/Arm/HatchOpen", file: "Arm/A11_Hatch_Open.wav" },
-        { path: "event:/Robot/Arm/HatchClose", file: "Arm/A12_Hatch_Close.wav" },
-        { path: "event:/Robot/Station/SignalReceive", file: "World/Tower_Signal_Receive.wav" },
-        { path: "event:/Robot/Station/SignalEmit", file: "World/Tower_Signal_Emit.wav", reserved: true },
-        { path: "event:/Robot/Station/LiftStart", file: "World/Lift_Start.wav" },
-        { path: "event:/Robot/Station/LiftRun", file: "World/Lift_Run_Loop.wav", loop: true },
-        { path: "event:/Robot/Station/LiftArrive", file: "World/Lift_Arrive.wav" },
+        { path: "event:/Robot/Arm/HatchOpen", file: "Arm/A11_Hatch_Open.wav", trimEnd: 0.66 },
+        { path: "event:/Robot/Arm/HatchClose", file: "Arm/A12_Hatch_Close.wav", trimEnd: 1.35 },
+        { path: "event:/Robot/Station/SignalReceive", file: "Scan/S07_Scan_Hit.wav" },
+        // Three separate broadcasts in the delivery. One wave uses the first complete call.
+        { path: "event:/Robot/Station/SignalEmit", file: "World/Tower_Signal_Emit.wav",
+            trimStart: 0.46, trimEnd: 3.65, spatialRange: [12, 65], volumeDb: -9, stream: false },
+        // One recording, kept at its original pitch. The floor change starts braking;
+        // the first docking transient (peaking near 5.8 s) waits for the actual arrival.
+        { path: "event:/Robot/Station/LiftStart", file: "World/Lift_Run.wav", trimEnd: 3.4,
+            loop: true, loopStart: 1.65, loopEnd: 3.32, crossfade: 0.05 },
+        { path: "event:/Robot/Station/LiftRun", file: "World/Lift_Run.wav", trimStart: 3.4, trimEnd: 5.58,
+            fadeIn: 0.045, loop: true, loopStart: 0.50, loopEnd: 2.11, crossfade: 0.05 },
+        { path: "event:/Robot/Station/LiftArrive", file: "World/Lift_Run.wav", trimStart: 5.58, trimEnd: 8.0,
+            fadeIn: 0.015 },
         { path: "event:/Robot/Station/LiftDoorOpen", file: "World/Lift_Door_Open.wav", reserved: true },
         { path: "event:/Robot/Station/LiftDoorClose", file: "World/Lift_Door_Close.wav", reserved: true },
-        { path: "event:/Robot/Move/DamagedDriveImpact", file: "World/Damaged_Drive_Impact.wav" },
-        { path: "event:/Robot/Arm/StationPlugSeat", file: "Arm/Station_Plug_Seat.wav" },
-        // The steady recording has a silent export tail after 6.108 s.
-        { path: "event:/Robot/Terrain/GrassRoll", file: "Terrain/TE01_Grass_Roll_Loop.wav", loop: true,
-            trimEnd: 6.108, loopStart: 0, loopEnd: 6.0, crossfade: 0.10, volumeDb: 10.0,
-            limiterCeilingDb: -3.0 },
+        // The old impact retains its full ring. Only the damaged-drive texture is sliced.
+        { path: "event:/Robot/Move/DamagedDriveImpact", layers: [
+            { track: "Drive fault", file: "World/Damage_Drive.wav", trimEnd: 0.240,
+                randomSlice: true, stream: false, fadeIn: 0.006, fadeOut: 0.012, volumeDb: 3.25 },
+            { track: "Metal impact", file: "Terrain/T06_Ruin_Metal_Impact.wav", trimEnd: 1.600, volumeDb: -4.0 }
+        ] },
+        { path: "event:/Robot/Arm/StationPlugSeat", file: "Arm/Station_Plug_Set.wav", trimEnd: 2.4 },
+        // Both original recordings share the six-second loop. The wet recording ends at 6.0982 s.
+        { path: "event:/Robot/Terrain/GrassRoll", loop: true, loopStart: 0, loopEnd: 6.0, crossfade: 0.095,
+            limiterCeilingDb: -12, outputGainDb: -2.4, layers: [
+                { track: "Grass", file: "Terrain/TE01_Grass_Roll_Loop.wav", trimEnd: 6.108, volumeDb: 8.2 },
+                { track: "Wet ground", file: "Terrain/TE01_Grass_Roll_Loop_Wetlayer.wav", volumeDb: 1.1 }
+            ] },
         // Play the full acceleration pass; its ending is shared by both speed cases.
         { path: "event:/Robot/Terrain/GrassRollAccel", file: "Terrain/TE01_Grass_Roll_Accel.wav", fadeOut: 0.50 },
         { path: "event:/Robot/Terrain/SandRoll", loop: true, loopStart: 2.5, loopEnd: 7.66, crossfade: 0.10,
@@ -67,12 +85,19 @@
             loopStart: 2.0, loopEnd: 7.80179, crossfade: 0.10 },
         { path: "event:/Robot/Terrain/GravelRoll", file: "Terrain/TE04_Gravel_Roll_Loop.wav", loop: true,
             loopStart: 2.0, loopEnd: 7.80179, crossfade: 0.10 },
-        { path: "event:/Robot/Terrain/SnowRoll", file: "Terrain/TE05_Snow_Roll_Loop.wav", loop: true },
+        { path: "event:/Robot/Terrain/SnowRoll", file: "Terrain/TE05_Snow_Roll_Loop.wav", loop: true,
+            loopStart: 0, loopEnd: 6.0, crossfade: 0.095 },
         { path: "event:/Robot/Map/PinPlace", file: "M02_Map_Pin_Place.wav", sourceRoot: mapSourceRoot },
         { path: "event:/Robot/Map/PinRemove", file: "M03_Map_Pin_Remove.wav", sourceRoot: mapSourceRoot },
-        { path: "event:/Robot/Map/Select", file: "M04_Map_Select.wav", sourceRoot: mapSourceRoot, trimEnd: 0.38 },
-        { path: "event:/Robot/Map/Open", file: "Map_Open.wav", sourceRoot: mapSourceRoot },
-        { path: "event:/Robot/Map/FogReveal", file: "Map_Fog_Reveal.wav", sourceRoot: mapSourceRoot },
+        { path: "event:/Robot/Map/Select", file: "M04_Map_Select.wav", sourceRoot: mapSourceRoot,
+            trimEnd: 0.50, fadeOut: 0.015 },
+        { path: "event:/Robot/Map/Open", file: "Map_Open.wav", sourceRoot: mapSourceRoot,
+            trimEnd: 1.23, parameterStem: "MapOpen", stream: false },
+        // Map_Close is the frame-for-frame reverse of the 1.23-second Map_Open window.
+        { path: "event:/Robot/Map/Close", file: "Map_Close.wav", sourceRoot: mapSourceRoot,
+            parameterStem: "MapClose", stream: false },
+        { path: "event:/Robot/Map/FogReveal", file: "Map_Fog_Reveal.wav", sourceRoot: mapSourceRoot,
+            trimStart: 0.070, trimEnd: 1.640, stream: false },
         // Six inventory deliveries; Discard follows the confirmed inventory deletion.
         { path: "event:/Robot/Inventory/Open", file: "C01_Inventory_Open.wav", sourceRoot: inventorySourceRoot,
             trimEnd: 0.50, fadeOut: 0.04 },
@@ -187,6 +212,36 @@
     function exactType(object, type) { return object && object.isOfExactType(type); }
     function closeEnough(a, b) { return Math.abs(a - b) < 0.000001; }
     function leafName(path) { return path.substring(path.lastIndexOf("/") + 1); }
+    function openingLogEntry() {
+        // Six complete takes in the delivered recording, including their quiet tails.
+        return { path: "event:/Robot/Opening/LogEntry", variantParameter: "LogEntryVariant",
+            sourceRoot: "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Tutorial/",
+            layers: [0, 1.188, 2.377, 3.566, 4.756, 5.945].map(function (start, index) {
+                return { track: "Take " + (index + 1), file: "Opening_Log_Entry.wav",
+                    trimStart: start, trimEnd: start + 0.490, stream: false };
+            }) };
+    }
+    function configureOpeningTakes(event, definition, authored) {
+        var name = definition.variantParameter;
+        var matches = event.getParameterPresets().map(normalizeParameter).filter(function (p) {
+            return p.presetOwner && p.presetOwner.name === name;
+        });
+        requireCondition(matches.length <= 1, "Duplicate opening take selector");
+        var parameter = matches.length ? matches[0] : normalizeParameter(event.addGameParameter({
+            name: name, type: studio.project.parameterType.UserDiscrete, min: 0, max: authored.length - 1
+        }));
+        parameter.presetOwner.name = name;
+        parameter.initialValue = 0;
+        authored.forEach(function (layer, index) {
+            var conditions = layer.sound.triggerConditions;
+            requireCondition(conditions.length <= 1, "Unexpected conditions on opening take " + index);
+            var condition = conditions.length ? conditions[0] : layer.sound.addParameterCondition(parameter, index, index);
+            requireCondition(exactType(condition, "ParameterCondition") && condition.parameter.id === parameter.id,
+                "Unexpected parameter on opening take " + index);
+            condition.minimum = index;
+            condition.maximum = index;
+        });
+    }
     function layersFor(definition) { return definition.layers || [definition]; }
     function sourcePath(definition, layer) { return (layer.sourceRoot || definition.sourceRoot || sourceRoot) + layer.file; }
     function timelineStart(layer) {
@@ -205,7 +260,7 @@
                 && layer.stereoPan >= -100 && layer.stereoPan <= 100,
                 "Invalid layer stereo pan for " + layer.file);
     }
-    function parameterName(definition, kind) { return "M3_" + leafName(definition.path) + "_" + kind; }
+    function parameterName(definition, kind) { return "M3_" + (definition.parameterStem || leafName(definition.path)) + "_" + kind; }
     function normalizeParameter(parameter) {
         if (exactType(parameter, "ParameterProxy")) return parameter.preset;
         if (exactType(parameter, "ParameterPreset")) return parameter.parameter;
@@ -222,7 +277,8 @@
         });
     }
     function checkSimpleEvent(event, definition, bank) {
-        requireCondition(event.isValid && !event.is3D(), "Invalid or non-2D event " + definition.path);
+        requireCondition(event.isValid && event.is3D() === !!definition.spatialRange,
+            "Unexpected event spatialization in " + definition.path);
         requireCondition(event.banks.length === 0 ||
             (bank && event.banks.length === 1 && event.banks[0].id === bank.id),
             "Existing event belongs to another bank: " + definition.path);
@@ -287,6 +343,8 @@
         // before this authoring pass; replacing or processing WAVs is separate.
         var asset = matches.length ? matches[0] : studio.project.importAudioFile(path);
         requireCondition(asset && asset.isValid && asset.length > 0, "Import or lookup failed for " + layer.file);
+        // A short synchronized call can come from a long file of separate takes.
+        if (layer.stream !== undefined) asset.isStreaming = layer.stream;
         imported[path] = asset;
         return asset;
     }
@@ -480,8 +538,12 @@
     active.forEach(function (definition) {
         var event = studio.project.lookup(definition.path);
         var previousId = event ? event.id : null;
-        if (!event) event = workspace.addEvent(leafName(definition.path), false);
+        if (!event) event = workspace.addEvent(leafName(definition.path), !!definition.spatialRange);
         requireCondition(event && event.isValid, "Invalid event " + definition.path);
+        if (definition.spatialRange) {
+            event.automatableProperties.minimumDistance = definition.spatialRange[0];
+            event.automatableProperties.maximumDistance = definition.spatialRange[1];
+        }
         var folderName = definition.path.split("/")[2];
         if (!folders[folderName]) folders[folderName] = findFolder(folderName, robot);
         event.folder = folders[folderName];
@@ -519,6 +581,17 @@
             sound.isAsync = false;
             sound.looping = false;
             sound.startOffset = 100 * window.start / asset.length;
+            if (layer.randomSlice) {
+                // Non-dB randomizers span both sides of the base. Leave room for the complete slice.
+                var span = 100 * (asset.length - window.length) / asset.length;
+                sound.startOffset = span / 2;
+                var randomizers = sound.modulators.filter(function (m) {
+                    return exactType(m, "RandomizerModulator") && m.nameOfPropertyBeingModulated === "startOffset";
+                });
+                requireCondition(randomizers.length <= 1, "Duplicate start offset randomizer in " + definition.path);
+                var randomizer = randomizers.length ? randomizers[0] : sound.addModulator("RandomizerModulator", "startOffset");
+                randomizer.amount = span;
+            }
             // Omitted fields preserve existing authored gains and panning.
             if (layer.volumeDb !== undefined) sound.volume = layer.volumeDb;
             if (layer.stereoPan !== undefined) {
@@ -564,9 +637,16 @@
             var limiter = limiters.length ? limiters[0] : chain.addEffect("LimiterEffect");
             limiter.ceiling = definition.limiterCeilingDb;
             limiter.release = 10;
+            // The limiter follows the event fader. Trim both grass layers together after it.
+            var trims = chain.effects.filter(function (effect) { return exactType(effect, "GainEffect"); });
+            requireCondition(trims.length <= 1, "Duplicate output trim in " + definition.path);
+            var trim = trims.length ? trims[0] : chain.addEffect("GainEffect");
+            trim.gain = definition.outputGainDb;
         }
+        if (definition.variantParameter) configureOpeningTakes(event, definition, authored);
         var parameters = configureParameters(event, definition);
-        requireCondition(sound.isValid && !event.is3D(), "Invalid or non-2D event " + definition.path);
+        requireCondition(sound.isValid && event.is3D() === !!definition.spatialRange,
+            "Unexpected event spatialization in " + definition.path);
         requireCondition(event.isOneShot() === !definition.loop, "Unexpected one-shot state in " + definition.path);
         requireCondition(!previousId || previousId === event.id, "Existing M3 event GUID changed");
         console.log("M3_EVENT " + JSON.stringify({ path: definition.path, guid: event.id,
@@ -582,6 +662,6 @@
         requireCondition(event && event.id === entry.id, "Existing event GUID changed: " + entry.path);
     });
     requireCondition(studio.project.save(), "Saving the M3 source project failed");
-    console.log("M3_READY " + active.length + " delivered 2D events in " + bankName +
+    console.log("M3_READY " + active.length + " delivered events in " + bankName +
         "; " + preserved.length + " existing event GUIDs retained. Build and bind separately.");
 }());

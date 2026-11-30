@@ -1,3 +1,4 @@
+using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.World.Map;
 using FMODUnity;
@@ -117,8 +118,13 @@ namespace Capstone.Audio
                 listenerCamera = Camera.main;
             if (listenerCamera != null && listenerTransform != null)
             {
-                listenerTransform.SetPositionAndRotation(
-                    listenerCamera.transform.position, listenerCamera.transform.rotation);
+                // World signals are heard at the robot on the map plane. Orthographic camera
+                // height and framing must not add distance or move a tower to the wrong side.
+                var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                var receiver = bootstrap != null ? bootstrap.robot : null;
+                Vector3 position = receiver != null && receiver.gameObject.scene == listenerCamera.gameObject.scene
+                    ? receiver.transform.position : listenerCamera.transform.position;
+                listenerTransform.SetPositionAndRotation(position, listenerCamera.transform.rotation);
             }
         }
 

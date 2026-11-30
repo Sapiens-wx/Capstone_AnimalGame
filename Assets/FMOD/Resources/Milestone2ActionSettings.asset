@@ -291,7 +291,7 @@ MonoBehaviour:
         Data3: 245647766
         Data4: 1186738624
       Path: event:/Robot/Terrain/SandRoll
-    gainDb: -6.19
+    gainDb: -6.84
     readBySoundUI: 1
     soundUIStrength: 0.5
   - eventReference:
@@ -311,7 +311,7 @@ MonoBehaviour:
         Data3: -1709016389
         Data4: -1181199219
       Path: event:/Robot/Terrain/GravelRoll
-    gainDb: -5.27
+    gainDb: -5.72
     readBySoundUI: 1
     soundUIStrength: 0.5
   - eventReference:
@@ -321,17 +321,17 @@ MonoBehaviour:
         Data3: -1553011576
         Data4: -583553027
       Path: event:/Robot/Terrain/GrassRollAccel
-    gainDb: 0
+    gainDb: -2.4
     readBySoundUI: 1
     soundUIStrength: 0.5
   - eventReference:
       Guid:
-        Data1: 0
-        Data2: 0
-        Data3: 0
-        Data4: 0
+        Data1: -1105638275
+        Data2: 1231964118
+        Data3: 897385857
+        Data4: 1118916907
       Path: event:/Robot/Terrain/SnowRoll
-    gainDb: 0
+    gainDb: 5.34
     readBySoundUI: 1
     soundUIStrength: 0.5
   - eventReference:

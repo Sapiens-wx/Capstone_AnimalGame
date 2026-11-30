@@ -66,7 +66,7 @@ namespace Capstone.Audio
             garbage = new Milestone3GarbageAudio(config, voices);
             hatch = config.HasCue(Milestone3Cue.HatchOpen) || config.HasCue(Milestone3Cue.HatchClose)
                 ? new Milestone3HatchAudio(voices) : null;
-            station = config.HasCue(Milestone3Cue.TowerSignalReceive) || config.HasLiftEvents
+            station = config.HasCue(Milestone3Cue.TowerSignalReceive) || config.HasCue(Milestone3Cue.TowerSignalEmit) || config.HasLiftEvents
                 || config.HasCue(Milestone3Cue.StationPlugSeat) ? new Milestone3StationAudio(config, voices) : null;
             // Unbound extensions do not discover world objects or scan UI.
             world = config.HasWorldEvents ? new Milestone3WorldAudio(config, voices) : null;
@@ -128,6 +128,7 @@ namespace Capstone.Audio
             balance.Tick(Time.deltaTime);
             garbage.Tick(Time.deltaTime);
             hatch?.Tick();
+            station?.ObserveBroadcasts();
             station?.ObserveLift();
             world?.Tick(Time.deltaTime);
             terrainCollision?.Tick(Time.deltaTime);

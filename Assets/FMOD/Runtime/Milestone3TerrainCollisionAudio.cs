@@ -137,7 +137,7 @@ namespace Capstone.Audio
                 InteractionShape body = BodyAt(position);
                 float depth = WorldInteractionQuery.Penetration(body, mediumCandidate.GetShape(map));
                 if (Mathf.Abs(depth) <= ContactClearance && WorldInteractionQuery.Penetration(body, mediumStartShape) > 0f)
-                    PlayGarbageImpact(mediumCandidate, depth);
+                    PlayGarbageImpact(mediumCandidate, depth, medium: true);
                 return;
             }
             if (bodyTravel.sqrMagnitude > PositionToleranceSquared) return;
@@ -151,7 +151,7 @@ namespace Capstone.Audio
                 || contact.gameObject.scene != mover.gameObject.scene) return;
             if (observeGarbage && IsFreeMedium(contact))
             {
-                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)));
+                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)), medium: true);
                 return;
             }
             if ((contact.Kind & (WorldInteractionKind.Pushable | WorldInteractionKind.Actor)) != 0) return;
@@ -183,7 +183,7 @@ namespace Capstone.Audio
             else if (observeGarbage && contact.TryGetComponent(out GarbageItem garbage) && Usable(garbage)
                 && garbage.Size == RecyclableSize.Big && contact.MotionOwner == null)
             {
-                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)));
+                PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)), medium: false);
             }
         }
 
@@ -195,7 +195,7 @@ namespace Capstone.Audio
             && item.TryGetComponent(out GarbageItem garbage) && Usable(garbage) && garbage.Size == RecyclableSize.Medium
             && item.MotionOwner == null;
 
-        private void PlayGarbageImpact(WorldInteraction item, float depth)
+        private void PlayGarbageImpact(WorldInteraction item, float depth, bool medium)
         {
             if (touchingGarbage == item) return;
             touchingGarbage = item;
@@ -203,8 +203,8 @@ namespace Capstone.Audio
             // observed gap as the separation baseline, including for muted contacts.
             releasePenetration = Mathf.Min(0f, depth) - ContactClearance;
             double now = Time.timeAsDouble;
-            if (now >= nextGarbageImpactTime && voices.Play(Milestone3Cue.BigGarbageImpact,
-                Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f)))
+            if (now >= nextGarbageImpactTime && voices.PlayBodyGarbageImpact(
+                Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f), medium))
                 nextGarbageImpactTime = now + GarbageImpactCooldownSeconds;
         }
 

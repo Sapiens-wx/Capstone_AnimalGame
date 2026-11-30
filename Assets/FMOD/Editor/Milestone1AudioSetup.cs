@@ -16,7 +16,7 @@ namespace Capstone.Audio.Editor
         {
             "scanCharge", "scanPulse", "cameraOpen", "cameraClose",
             "cameraMove", "cameraFocus", "cameraShutter", "mapPinPlace", "mapPinRemove", "mapSelect",
-            "mapOpen", "mapFogReveal"
+            "mapOpen", "mapFogReveal", "mapClose"
         };
         private static readonly string[] Events =
         {
@@ -25,7 +25,7 @@ namespace Capstone.Audio.Editor
             "event:/Robot/Camera/Move", "event:/Robot/Camera/Focus",
             "event:/Robot/Camera/Shutter",
             "event:/Robot/Map/PinPlace", "event:/Robot/Map/PinRemove", "event:/Robot/Map/Select",
-            "event:/Robot/Map/Open", "event:/Robot/Map/FogReveal"
+            "event:/Robot/Map/Open", "event:/Robot/Map/FogReveal", "event:/Robot/Map/Close"
         };
 
         [MenuItem("FMOD/Milestone 1/Configure Integration", priority = 100)]

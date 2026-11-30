@@ -91,10 +91,10 @@ namespace Capstone.Audio
             "Terrain/T05_Reed_Rustle_Loop.wav", "Terrain/T06_Ruin_Metal_Impact.wav",
             "Terrain/T07_Garbage_Impact.wav",
             "Arm/A11_Hatch_Open.wav", "Arm/A12_Hatch_Close.wav",
-            "World/Tower_Signal_Receive.wav", "World/Tower_Signal_Emit.wav",
-            "World/Lift_Start.wav", "World/Lift_Run_Loop.wav", "World/Lift_Arrive.wav",
+            "Scan/S07_Scan_Hit.wav", "World/Tower_Signal_Emit.wav",
+            "World/Lift_Run.wav", "World/Lift_Run.wav", "World/Lift_Run.wav",
             "World/Lift_Door_Open.wav", "World/Lift_Door_Close.wav",
-            "World/Damaged_Drive_Impact.wav", "Arm/Station_Plug_Seat.wav"
+            "World/Damage_Drive.wav", "Arm/Station_Plug_Set.wav"
         };
 
         private static readonly string[,] ParameterNames = CreateParameterNames();
@@ -140,12 +140,13 @@ namespace Capstone.Audio
         // Keep the removed corner-impact slot stable for serialized settings.
         public static bool HasSeparateEvent(int index) => index != (int)Milestone3Cue.TumbleStart
             && index != (int)Milestone3Cue.TumbleImpact02 && index != (int)Milestone3Cue.RecycleSmall;
+        public static bool IsSpatial(int index) => index == (int)Milestone3Cue.TowerSignalEmit;
         public static bool HasObservableTrigger(int index) => HasSeparateEvent(index) && index != (int)Milestone3Cue.PushStart
             && index != (int)Milestone3Cue.PushLoop && index != (int)Milestone3Cue.RecycleComplete
             // Heavy conversion is observed from the committed source/held-object state.
             // GarbageBreak still has no reliable completion signal.
             && index != (int)Milestone3Cue.GarbageBreak
-            && index != (int)Milestone3Cue.TowerSignalEmit && index != (int)Milestone3Cue.LiftDoorOpen
+            && index != (int)Milestone3Cue.LiftDoorOpen
             && index != (int)Milestone3Cue.LiftDoorClose;
         public static bool IsLoop(int index) => index == (int)Milestone3Cue.TumbleMove
             || index == (int)Milestone3Cue.SupportLoad || index == (int)Milestone3Cue.PullBalance
@@ -156,7 +157,8 @@ namespace Capstone.Audio
             || index == (int)Milestone3Cue.SmallGarbageClimb
             || index == (int)Milestone3Cue.HeavyTearMiddle || index == (int)Milestone3Cue.HeavyTearLate
             || index == (int)Milestone3Cue.WaterMove || index == (int)Milestone3Cue.BushCrush
-            || index == (int)Milestone3Cue.ReedRustle || index == (int)Milestone3Cue.LiftRun;
+            || index == (int)Milestone3Cue.ReedRustle || index == (int)Milestone3Cue.LiftStart
+            || index == (int)Milestone3Cue.LiftRun;
 
         internal static string ParameterName(Milestone3Cue cue, Milestone3Parameter parameter) =>
             ParameterNames[(int)cue, (int)parameter];
