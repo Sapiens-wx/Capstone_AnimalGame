@@ -24,7 +24,10 @@ namespace AnimalGame.Save
         private const int PhotoMessageSecondsVersion = 13;
         private const int StationLogReadVersion = 14;
         private const int PhotoMessageDateVersion = 15;
-        private const int FileVersion = PhotoMessageDateVersion;
+        private const int GoalModuleReprogrammingVersion = 16;
+        private const int NotebookEntriesVersion = 17;
+        private const int ElynConversationReadVersion = 18;
+        private const int FileVersion = ElynConversationReadVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -204,6 +207,12 @@ namespace AnimalGame.Save
             if (version >= StationLogReadVersion)
                 for (int count = ReadCount(reader); count > 0; count--)
                     save.readStationLogs.Add((reader.ReadString(), reader.ReadString()));
+            if (version >= GoalModuleReprogrammingVersion) save.reprogrammedGoalModule = reader.ReadBoolean();
+            if (version >= NotebookEntriesVersion) ReadIds(reader, save.notebookEntries);
+            if (version >= ElynConversationReadVersion) save.readElynConversation = reader.ReadBoolean();
+            // Earlier saves stored Elyn's authored messages separately. A saved text message was a player reply.
+            else save.readElynConversation = save.conversations.Exists(thread => thread.contact == ContactId.Elyn
+                && thread.messages.Exists(message => message.kind == MessageKind.Text));
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -290,6 +299,9 @@ namespace AnimalGame.Save
                         writer.Write(stationId);
                         writer.Write(recordId);
                     }
+                    writer.Write(data.reprogrammedGoalModule);
+                    WriteIds(writer, data.notebookEntries);
+                    writer.Write(data.readElynConversation);
                     writer.Flush();
                     stream.Flush(true);
                 }
@@ -352,10 +364,48 @@ namespace AnimalGame.Save
             return RecordId(Current.completedRepairTutorialIds, stationId, SavePath);
         }
 
+        internal static bool HasReprogrammedGoalModule => Current?.reprogrammedGoalModule == true;
+        internal static IReadOnlyList<string> NotebookEntries =>
+            Current is { } save ? save.notebookEntries : Array.Empty<string>();
+
+        internal static void CompleteGoalModuleReprogramming()
+        {
+            Initialize();
+            if (HasReprogrammedGoalModule) return;
+            Current.reprogrammedGoalModule = true;
+            try { WriteTo(SavePath, Current); }
+            catch
+            {
+                Current.reprogrammedGoalModule = false;
+                throw;
+            }
+            Changed?.Invoke();
+        }
+
         internal static bool HasReadStationLog(string stationId, string recordId)
         {
             Initialize();
             return Current.readStationLogs.Contains((stationId, recordId));
+        }
+
+        internal static bool HasReadAnyStationLog(string stationId) =>
+            Current.readStationLogs.Exists(log => log.stationId == stationId);
+
+        internal static void AppendNotebookEntry(string entry) => RecordId(Current.notebookEntries, entry, SavePath);
+
+        internal static bool HasReadElynConversation => Current?.readElynConversation == true;
+
+        internal static void MarkElynConversationRead()
+        {
+            Initialize();
+            if (HasReadElynConversation) return;
+            Current.readElynConversation = true;
+            try { WriteTo(SavePath, Current); }
+            catch
+            {
+                Current.readElynConversation = false;
+                throw;
+            }
         }
 
         internal static bool MarkStationLogRead(string stationId, string recordId)

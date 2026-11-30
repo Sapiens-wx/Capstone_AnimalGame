@@ -14,6 +14,8 @@ namespace AnimalGame.World
         [SerializeField] private Vector2 cargoContact;
         [SerializeField] private Vector2 refitContact;
         [SerializeField] private Vector2 communicationContact;
+        [Tooltip("Unit vectors pointing into the log, cargo, refit and communications contacts, in station-local space.")]
+        [SerializeField] private Vector2[] equipmentInsertionAxes = { Vector2.up, Vector2.down, Vector2.left, Vector2.up };
 
         private enum PlugPhase { Idle, Approaching, Seated, Withdrawing }
         private PlugPhase plugPhase;
@@ -28,7 +30,6 @@ namespace AnimalGame.World
         public bool UsesStationPlugs => HasOpenGround;
         internal Vector3 SocketWorldPosition(WeatherTowerSocket socket) => transform.TransformPoint(SocketPosition(socket));
 
-        // Insertion axes point into the equipment. Coordinates are in the registered WX04 floor artwork.
         private Vector2 SocketPosition(WeatherTowerSocket socket) => socket switch
         {
             WeatherTowerSocket.Log => logContact,
@@ -38,23 +39,26 @@ namespace AnimalGame.World
             _ => LiftSocketPosition(socket)
         };
 
-        private static Vector2 InsertionAxis(WeatherTowerSocket socket) => socket switch
+        private Landing SocketLanding(WeatherTowerSocket socket) =>
+            socket == WeatherTowerSocket.EastNorth || socket == WeatherTowerSocket.EastSouth ? EastLanding : MainLanding;
+
+        private Vector2 InsertionAxis(WeatherTowerSocket socket)
         {
-            WeatherTowerSocket.Cargo or WeatherTowerSocket.MainSouth or WeatherTowerSocket.EastSouth => Vector2.down,
-            WeatherTowerSocket.Refit => Vector2.left,
-            _ => Vector2.up
-        };
+            if (socket < WeatherTowerSocket.MainNorth) return equipmentInsertionAxes[(int)socket];
+            Vector2 tangent = DoorTangent(SocketLanding(socket));
+            return socket == WeatherTowerSocket.MainNorth || socket == WeatherTowerSocket.EastNorth ? tangent : -tangent;
+        }
 
         private Vector2 LiftSocketPosition(WeatherTowerSocket socket)
         {
-            bool east = socket == WeatherTowerSocket.EastNorth || socket == WeatherTowerSocket.EastSouth;
+            Landing landing = SocketLanding(socket);
             Vector2 axis = InsertionAxis(socket);
-            Landing landing = east ? EastLanding : MainLanding;
+            float halfOpening = .5f * DoorWidth(landing);
             // An empty shaft exposes the landing-side call contacts outside its closed barrier.
             if (!IsRiding && Parking(landing).AtUpper != IsUpper(landing))
-                return liftDoorCenters[(int)landing] + Vector2.right * (.30f * ApproachSide(landing))
-                    + axis * (liftSize.y * .5f);
-            return (Vector2)(east ? exitLift : lift).localPosition + axis * 1.10f;
+                return liftDoorCenters[(int)landing] + .30f * DoorNormal(landing) + axis * halfOpening;
+            float rim = Mathf.Max(.5f * Vector2.Dot(liftSize, DoorTangent(landing)), halfOpening + .20f);
+            return (Vector2)LiftAt(landing).localPosition + axis * rim;
         }
 
         private bool CanReach(WeatherTowerSocket socket)
@@ -110,7 +114,8 @@ namespace AnimalGame.World
 
         private bool TryFindLiftSocket(Landing landing, out WeatherTowerSocket socket)
         {
-            bool north = transform.InverseTransformPoint(player.transform.position).y >= liftDoorCenters[(int)landing].y;
+            Vector2 delta = (Vector2)transform.InverseTransformPoint(player.transform.position) - liftDoorCenters[(int)landing];
+            bool north = Vector2.Dot(delta, DoorTangent(landing)) >= 0f;
             var top = IsEast(landing) ? WeatherTowerSocket.EastNorth : WeatherTowerSocket.MainNorth;
             var bottom = IsEast(landing) ? WeatherTowerSocket.EastSouth : WeatherTowerSocket.MainSouth;
             socket = north ? top : bottom;
@@ -200,7 +205,10 @@ namespace AnimalGame.World
             Sprite sprite = art.sprite;
             Vector2 local = art.transform.InverseTransformPoint(transform.TransformPoint(SocketPosition(plugSocket)));
             Vector2 pixel = sprite.rect.position + sprite.pivot + local * sprite.pixelsPerUnit;
-            Vector2 half = plugSocket == WeatherTowerSocket.Refit ? new Vector2(.13f, .40f) : new Vector2(.60f, .12f);
+            Vector2 direction = InsertionAxis(plugSocket);
+            Vector2 normal = new Vector2(Mathf.Abs(direction.x), Mathf.Abs(direction.y));
+            Vector2 tangent = new Vector2(normal.y, normal.x);
+            Vector2 half = normal * .13f + tangent * (plugSocket == WeatherTowerSocket.Refit ? .40f : .72f);
             half *= sprite.pixelsPerUnit;
             float w = sprite.texture.width, h = sprite.texture.height;
             socketProperties ??= new MaterialPropertyBlock();

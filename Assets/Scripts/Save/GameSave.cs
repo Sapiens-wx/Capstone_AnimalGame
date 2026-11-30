@@ -16,6 +16,9 @@ namespace AnimalGame.Save
         public List<string> syncedStationIds = new();
         public List<string> discoveredRuinIds = new();
         public List<string> completedRepairTutorialIds = new();
+        public bool reprogrammedGoalModule;
+        public List<string> notebookEntries = new();
+        public bool readElynConversation;
         public bool playedFirstTowerRavenFlyover;
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();

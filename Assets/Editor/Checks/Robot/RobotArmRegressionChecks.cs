@@ -192,6 +192,8 @@ namespace AnimalGame.Editor
             Check("Held input retries, one/two-hand grabbing and early release", CheckGrabbing);
             Check("Centred input holds waste; deliberate inward input reaches recycling", CheckDocking);
             Check("Production chest settings, raw input and manual recycling", CheckControllerDocking);
+            Check("Picking up and releasing a stationary case preserves the grip position", CheckCaseGripPosition);
+            Check("Case transfers keep full-sized arms and grasp the box inside the hatch", CheckCaseCarryGrip);
             Check("Chest-zone A release starts recycling immediately without docking or alignment", CheckInstantRecycle);
             Check("Medium garbage remains ready through the chest interior and recycles on close release", CheckMediumNearBodyRecycle);
             Check("Chest-zone recycling excludes outside positions, big garbage and falling", CheckInstantRecycleExclusions);
@@ -662,6 +664,188 @@ namespace AnimalGame.Editor
                     && recycleCount == 1, "Manual chest recycling failed to complete exactly once");
             }
         }
+        private static void CheckCaseGripPosition()
+        {
+            using (var f = new Fixture(useProductionSettings: true))
+            {
+                f.Root.transform.SetPositionAndRotation(new Vector3(3f, -2f), Quaternion.Euler(0f, 0f, 37f));
+                var frame = f.Root.GetComponent<RobotMarkerView>().MarkerVisualRoot;
+                float reach = (float)Get(f.Arms, "armLength");
+                Vector2 pickup = frame.TransformPoint(new Vector2(.17f, .77f) * reach);
+                f.Tick(150, Vector2.zero, false);
+                Require(f.Arms.TryApproachGroundCase(pickup, pickup), "A reachable off-centre case must be grabbable");
+                Vector2 start = f.Arms.RightHandWorld;
+                Call(f.Arms, "StepCaseSearch", .24f);
+                Require(!f.Arms.CasePickupReached, "A slow frame before pressing A must not count towards the hold");
+                f.Arms.TrackApproachedCase(pickup, pickup, .1f);
+                Call(f.Arms, "StepCaseSearch", 1f / 60f);
+                Require(!f.Arms.CasePickupReached && !f.Arms.CaseCarryGripped
+                    && Vector2.Distance(start, f.Arms.RightHandWorld) > .001f,
+                    "Both claws should be approaching the grounded case during the hold decision");
+                f.Arms.TrackApproachedCase(pickup, pickup, .1f);
+                Require(f.Arms.CasePickupReached && !f.Arms.CaseCarryGripped, "The hold should reach the case in 0.2 seconds");
+                f.Arms.GripApproachedCase();
+                Require(f.Arms.CaseCarryReady && Vector2.Distance(f.Arms.CaseCarryCenterWorld, pickup) < .0001f,
+                    "Gripping a case moved its centre away from the pickup point");
+                Vector2 left = f.Arms.LeftHandWorld, right = f.Arms.RightHandWorld;
+                f.Arms.EndCaseSearch();
+                Require(!f.Arms.CaseSearchActive && f.Arms.IsArmModeActive
+                    && Vector2.Distance(f.Arms.LeftHandWorld, left) < .0001f
+                    && Vector2.Distance(f.Arms.RightHandWorld, right) < .0001f,
+                    "Releasing a case must leave the open arms at the visible grip position");
+
+                foreach (Vector2 centre in new[] { new Vector2(-1.14f, .12f), new Vector2(1.14f, .12f),
+                    new Vector2(0f, 1.14f), new Vector2(.42f, .02f) })
+                {
+                    Vector2 edge = frame.TransformPoint(centre - centre.normalized * .1f);
+                    Vector2 box = frame.TransformPoint(centre);
+                    Require(f.Arms.TryBeginCaseSearch(edge), "The open action could not start at " + centre);
+                    f.Arms.CancelCaseSearch();
+                    Require(f.Arms.TryApproachGroundCase(edge, box) && f.Arms.TrackApproachedCase(edge, box, .2f),
+                        "A long press could not grab a case at the same openable position " + centre);
+                    f.Arms.GripApproachedCase();
+                    Require(Vector2.Distance(f.Arms.CaseCarryCenterWorld, box) < .0001f,
+                        "An edge grip shifted the case on pickup at " + centre);
+                    f.Arms.EndCaseSearch();
+                }
+            }
+        }
+
+        private static void CheckCaseCarryGrip()
+        {
+            using var f = new Fixture(useProductionSettings: true);
+            var marker = f.Root.GetComponent<RobotMarkerView>();
+            var frame = marker.MarkerVisualRoot;
+            var arms = f.Arms;
+            f.Root.transform.SetPositionAndRotation(new Vector3(3f, -2f), Quaternion.Euler(0f, 0f, 37f));
+            var chains = new[] { frame.Find("Left Mechanical Arm"), frame.Find("Right Mechanical Arm") };
+            const float dt = 1f / 60f;
+            f.Tick(150, Vector2.zero, false);
+            Require(arms.State == RobotArmState.OuterOperating, "Ordinary arm deployment did not finish");
+            var deployedScales = new Dictionary<Transform, Vector3>();
+            var leftClaw = chains[0].Find("Mechanical Hand").GetComponent<SpriteRenderer>();
+            var rightClaw = chains[1].Find("Mechanical Hand").GetComponent<SpriteRenderer>();
+            var closedClaw = (Sprite)Get(arms, "robotHandClosedSprite");
+            Require(closedClaw != null, "The production closed claw artwork is missing");
+            bool ClawsClosed() => leftClaw.sprite == closedClaw;
+            Bounds clawBounds = closedClaw.bounds;
+            Vector3 spriteContact = new Vector3(clawBounds.center.x,
+                Mathf.Lerp(clawBounds.min.y, clawBounds.max.y, .72f));
+            float gripHalfWidth = (float)Get(arms, "handSpacing") * .30f;
+            foreach (var chain in chains)
+                foreach (string name in new[] { "Lower Arm", "Upper Arm", "Lower Arm/Loopable", "Mechanical Hand" })
+                {
+                    Transform part = chain.Find(name);
+                    deployedScales.Add(part, part.localScale);
+                }
+            void CheckFrame(string phase)
+            {
+                Require(ClawsClosed() == (rightClaw.sprite == closedClaw), $"Claws do not agree on grip during {phase}");
+                if (arms.CaseCarryActive)
+                    foreach (var part in deployedScales)
+                        Require((part.Key.localScale - part.Value).sqrMagnitude < 1e-8f,
+                            $"{part.Key.parent.name}/{part.Key.name} changed artwork scale during {phase}");
+                bool gripped = arms.CaseCarryGripped && ClawsClosed();
+                for (int i = 0; i < chains.Length && gripped; i++)
+                {
+                    Vector2 contact = frame.InverseTransformVector(chains[i].Find("Mechanical Hand").TransformPoint(spriteContact)
+                        - (Vector3)arms.CaseCarryCenterWorld);
+                    Vector2 expected = new Vector2(i == 0 ? -gripHalfWidth : gripHalfWidth, marker.VisualBodyDiameter * .20f);
+                    Require(Vector2.Distance(expected, contact) < .001f,
+                        $"{chains[i].name} missed its contact on the case during {phase}");
+                }
+            }
+            void StepCase(string phase, int slideDirection = 0)
+            {
+                bool held = arms.CaseCarryGripped;
+                Vector2 before = held ? arms.CaseCarryCenterWorld : default;
+                Call(arms, "StepCaseSearch", dt);
+                if (held && arms.CaseCarryGripped)
+                {
+                    Require(Vector2.Distance(before, arms.CaseCarryCenterWorld) < marker.VisualBodyDiameter * .2f,
+                        $"Case position jumped during {phase}");
+                    float advance = Vector2.Dot(arms.CaseCarryCenterWorld - before, frame.up);
+                    Require(slideDirection * advance >= -.0001f, $"The sliding case reversed direction during {phase}");
+                }
+                CheckFrame(phase);
+            }
+            void Until(Func<bool> complete, string phase, int slideDirection = 0)
+            {
+                for (int i = 0; i < 180 && !complete(); i++) StepCase(phase, slideDirection);
+                Require(complete(), $"Case handling never completed {phase}");
+            }
+            void StartFromCargo()
+            {
+                Call(arms, "HandleInventoryOpenChanged", true);
+                for (int i = 0; i < 150; i++) Call(arms, "StepInventoryPresentation", dt);
+                Require(arms.TryBeginCaseRetrieval(), "Cargo USE did not take over the displayed arms");
+            }
+
+            Set(marker, "bodyHatchOpen01", 1f);
+            float diameter = marker.VisualBodyDiameter;
+            Vector2 pickup = frame.TransformPoint(new Vector2(.37f, 1.56f) * diameter);
+            Require(arms.TryApproachGroundCase(pickup, pickup), "Off-centre case pickup did not start");
+            for (int i = 0; i < 16 && !arms.CasePickupReached; i++)
+            {
+                arms.TrackApproachedCase(pickup, pickup, dt);
+                StepCase("approach");
+            }
+            Require(arms.CasePickupReached, "The claws did not reach the nearby case");
+            arms.GripApproachedCase();
+            Call(arms, "StepCaseSearch", 0f);
+            CheckFrame("off-centre free carry");
+            Require(arms.CaseCarryAtInlet && Vector2.Distance(arms.CaseCarryCenterWorld, pickup) < .001f,
+                "A case in the enlarged front inlet must be stowable at its original grip position");
+            arms.BeginCaseStow();
+            Until(() => arms.CaseStowAtDock, "ground case stow", -1);
+            Vector2 dock = arms.CaseCarryCenterWorld;
+            Vector2 localDock = frame.InverseTransformPoint(dock);
+            Require(Mathf.Abs(localDock.x) < .001f && localDock.magnitude < diameter * .5f,
+                "The box must reach the inside of the hatch");
+            arms.EndCaseSearch();
+            Until(() => !arms.CaseSearchActive, "empty claws withdrawing");
+
+            StartFromCargo();
+            Until(() => arms.CaseCarryGripped, "Cargo reach into the hatch");
+            Require(Vector2.Distance(arms.CaseCarryCenterWorld, dock) < .001f,
+                "Cargo extraction must start at the same handover as stowing");
+            Require(ClawsClosed(), "Both claws must close on the box inside the hatch before drawing it out");
+            foreach (var chain in chains)
+            {
+                Vector2 shoulder = chain.Find("Lower Arm").position;
+                Vector2 elbow = chain.Find("Upper Arm").position;
+                Vector2 wrist = chain.Find("Mechanical Hand").position;
+                float insideAngle = Vector2.Angle(shoulder - elbow, wrist - elbow);
+                Vector2 jaw = frame.InverseTransformPoint(chain.Find("Mechanical Hand").TransformPoint(spriteContact));
+                Require(jaw.magnitude < diameter * .5f && frame.InverseTransformPoint(wrist).y < diameter * .5f && insideAngle < 75f,
+                    $"{chain.name} must enter the hatch with a deeply bent elbow ({insideAngle:F1} degrees)");
+            }
+            Until(() => arms.CaseCarryReady, "drawing the case out", 1);
+            Vector2 drawn = frame.InverseTransformPoint(arms.CaseCarryCenterWorld);
+            Require(drawn.y > diameter * .5f && drawn.x > frame.InverseTransformPoint(arms.LeftHandWorld).x
+                && drawn.x < frame.InverseTransformPoint(arms.RightHandWorld).x,
+                "The extracted case must reach the outside of the hatch between the two claws");
+            arms.BeginCaseStow();
+            Until(() => arms.CaseStowAtDock, "returning the held case", -1);
+            Require(Vector2.Distance(arms.CaseCarryCenterWorld, dock) < .001f,
+                "Returning a held case must use the same hatch handover");
+            arms.EndCaseSearch();
+            Until(() => !arms.CaseSearchActive, "withdrawing after return");
+
+            StartFromCargo();
+            for (int i = 0; i < 15; i++) StepCase("reaching before cancel");
+            Require(!arms.CaseCarryGripped, "Early cancellation was tested after grasping the box");
+            arms.EndCaseSearch(retractArms: true);
+            Until(() => !arms.CaseSearchActive, "cancelling with empty claws");
+
+            f.Tick(150, Vector2.zero, false, deploy: false);
+            Require(arms.State == RobotArmState.Retracted && arms.TryBeginCaseRetrieval(),
+                "Folded arms must also be able to begin a Cargo retrieval");
+            Until(() => arms.CaseCarryGripped, "deploying from folded into the hatch");
+            Require(Vector2.Distance(arms.CaseCarryCenterWorld, dock) < .001f,
+                "A retrieval starting with folded arms must use the same hatch handover");
+        }
+
         private static void CheckInstantRecycle()
         {
             Vector2[] positions = {

@@ -16,6 +16,9 @@ namespace AnimalGame.Demos.CheckpointRefit
     public sealed class CheckpointRefitView : MonoBehaviour
     {
         private static readonly string[] SlotNames = { "LEGS", "CAMERA", "BACK", "EXPANSION" };
+        private const float GoalFaultIntroDuration = .5f;
+        private const float GoalHoldReturnDuration = .22f;
+        private static readonly Rect GoalHoldTarget = new Rect(380f, 334f, 1410f, 294f);
         private readonly Button[] slotButtons = new Button[4];
         private readonly Button[] moduleButtons = new Button[3];
         private readonly PhotoCameraDefinition[] cameraModules = new PhotoCameraDefinition[3];
@@ -50,6 +53,13 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Button repairConfirm;
         private Label repairConfirmCaption;
         private ArchiveHoldCircleElement repairHold;
+        private VisualElement goalFaultAlert, goalFaultFlash;
+        private Button goalReprogramConfirm;
+        private ArchiveHoldCircleElement goalReprogramHold;
+        private VisualElement goalHoldFocus, goalHoldBlackout, goalHoldStage, goalHoldBar, goalHoldContents;
+        private ArchiveHoldCircleElement goalHoldFocusRing;
+        private float goalHoldVisualProgress;
+        private float goalFaultIntro;
         private bool repairTutorialPending;
         private int repairPointerId = -1;
         private Label prompt;
@@ -87,6 +97,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         public bool IsRepairPage { get; private set; }
         public bool IsPageSwitchPending => tabFeedback?.IsWaitingForAction ?? false;
         public bool IsRepairPointerHeld => repairPointerId >= 0;
+        internal bool IsGoalReprogrammingRequired { get; private set; }
         public int SelectedSlotIndex { get; private set; }
         public int SelectedModuleIndex { get; private set; }
         public int SlotCount => SlotNames.Length;
@@ -130,6 +141,7 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         public void RefreshEquipment() => RefreshSelection();
 
+        private Button ActiveRepairButton => IsGoalReprogrammingRequired ? goalReprogramConfirm : repairConfirm;
         private bool CanUseRefit => IsVisible && !IsInspectionOpen && !IsRepairPage && !IsPageSwitchPending;
 
         private bool CanEquipSelection => SelectedSlotIndex == 1 && IsSelectedModuleAvailable
@@ -154,6 +166,18 @@ namespace AnimalGame.Demos.CheckpointRefit
         {
             if (!IsVisible) return;
             if (IsRepairPage && repairTutorialPending) repairConfirm.MarkDirtyRepaint();
+            if (IsGoalReprogrammingRequired)
+            {
+                goalReprogramConfirm.MarkDirtyRepaint();
+                if (goalHoldVisualProgress > goalReprogramHold.Progress)
+                    SetGoalHoldFocus(Mathf.MoveTowards(goalHoldVisualProgress, goalReprogramHold.Progress,
+                        Time.unscaledDeltaTime / GoalHoldReturnDuration));
+                if (goalFaultIntro < GoalFaultIntroDuration)
+                {
+                    goalFaultIntro = Mathf.Min(goalFaultIntro + Time.unscaledDeltaTime, GoalFaultIntroDuration);
+                    ApplyGoalFaultIntro();
+                }
+            }
             var installed = cameraEquipment != null ? cameraEquipment.CurrentCamera : null;
             if (installed != displayedInstalledCamera) RefreshEquipment();
         }
@@ -183,6 +207,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             tabFeedback?.Stop();
             ReleaseRepairPointer();
             SetRepairHoldProgress(0);
+            SetGoalReprogrammingRequired(false);
             SetRepairShake(Vector2.zero);
             if (repairTutorialPending)
             {
@@ -200,7 +225,8 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         public bool RequestPage(bool repair)
         {
-            if (!IsVisible || IsInspectionOpen || IsPageSwitchPending || repair == IsRepairPage || (!repair && refitLocked)) return false;
+            if (!IsVisible || IsInspectionOpen || IsGoalReprogrammingRequired || IsPageSwitchPending
+                || repair == IsRepairPage || (!repair && refitLocked)) return false;
             ReleaseRepairPointer();
             SetRepairHoldProgress(0);
             tabFeedback.Run((repair ? repairTab : refitTab).name, () =>
@@ -214,7 +240,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         }
 
         public void SetRepairStatus(float integrity, float power, float afterIntegrity, int cargo, int? storage,
-            int cost, Sprite icon, bool canRepair, string message, bool showTutorial = false)
+            int cost, Sprite icon, bool canRepair, string message, bool showTutorial = false,
+            bool requireGoalReprogramming = false)
         {
             if (!EnsureBound()) return;
             int total = cargo + storage.GetValueOrDefault();
@@ -244,12 +271,79 @@ namespace AnimalGame.Demos.CheckpointRefit
                 ReleaseRepairPointer();
                 SetRepairHoldProgress(0);
             }
-            repairConfirm.SetEnabled(canRepair);
+            repairConfirm.SetEnabled(canRepair && !requireGoalReprogramming);
+            SetGoalReprogrammingRequired(requireGoalReprogramming);
         }
+
+        private void SetGoalReprogrammingRequired(bool required)
+        {
+            if (required == IsGoalReprogrammingRequired) return;
+            ReleaseRepairPointer();
+            SetRepairHoldProgress(0f);
+            IsGoalReprogrammingRequired = required;
+            repairMessage.style.display = required ? DisplayStyle.None : DisplayStyle.Flex;
+            goalFaultAlert.style.display = required ? DisplayStyle.Flex : DisplayStyle.None;
+            goalReprogramConfirm.style.display = required ? DisplayStyle.Flex : DisplayStyle.None;
+            SetGoalHoldFocus(0f);
+            tabs.SetEnabled(!required);
+            footer.SetEnabled(!required);
+            if (required)
+            {
+                goalFaultIntro = 0f;
+                ApplyGoalFaultIntro();
+                FocusGoalReprogramming();
+            }
+        }
+
+        private void ApplyGoalFaultIntro()
+        {
+            float arrival = Mathf.SmoothStep(0f, 1f, goalFaultIntro / .16f);
+            goalFaultAlert.style.translate = new Translate(0f, -9f * (1f - arrival));
+            // Two short flashes draw attention to the fault. The alert stays legible after they settle.
+            float firstFlash = 1f - Mathf.Clamp01(goalFaultIntro / .23f);
+            float secondFlash = Mathf.Clamp01(1f - Mathf.Abs(goalFaultIntro - .36f) / .13f);
+            goalFaultFlash.style.opacity = Mathf.Max(firstFlash * .29f, secondFlash * .18f);
+        }
+
+        internal void FocusGoalReprogramming() => goalReprogramConfirm.Focus();
 
         public void SetRepairHoldProgress(float progress)
         {
-            if (repairHold != null && repairHold.Progress != progress) repairHold.Progress = progress;
+            ArchiveHoldCircleElement hold = IsGoalReprogrammingRequired ? goalReprogramHold : repairHold;
+            if (hold != null && hold.Progress != progress) hold.Progress = progress;
+            if (!IsGoalReprogrammingRequired) return;
+
+            goalHoldFocusRing.Progress = progress;
+            if (progress > goalHoldVisualProgress) SetGoalHoldFocus(progress);
+        }
+
+        internal void SetGoalHoldBarOpacity(float opacity) => goalHoldBar.style.opacity = opacity;
+
+        private void SetGoalHoldFocus(float progress)
+        {
+            goalHoldVisualProgress = progress;
+            bool active = progress > 0f;
+            goalHoldFocus.style.display = active ? DisplayStyle.Flex : DisplayStyle.None;
+            goalReprogramConfirm.style.opacity = active ? new StyleFloat(0f) : new StyleFloat(StyleKeyword.Null);
+            if (!active)
+            {
+                SetGoalHoldBarOpacity(1f);
+                return;
+            }
+
+            // The original control keeps its focus and hit area while this copy moves.
+            Rect source = goalReprogramConfirm.parent.ChangeCoordinatesTo(stage, goalReprogramConfirm.layout);
+            float t = Mathf.SmoothStep(0f, 1f, progress);
+            Vector2 position = Vector2.Lerp(source.min, GoalHoldTarget.min, t);
+            Vector2 size = Vector2.Lerp(source.size, GoalHoldTarget.size, t);
+            goalHoldBar.style.left = position.x;
+            goalHoldBar.style.top = position.y;
+            goalHoldBar.style.width = size.x;
+            goalHoldBar.style.height = size.y;
+            float scale = Mathf.Lerp(1f, 1.9f, t);
+            goalHoldBar.style.paddingLeft = 18f * scale;
+            goalHoldContents.style.scale = new Scale(new Vector3(scale, scale, 1f));
+            goalHoldBlackout.style.opacity = t;
         }
 
         internal void SetRepairShake(Vector2 designOffset)
@@ -264,6 +358,12 @@ namespace AnimalGame.Demos.CheckpointRefit
         {
             if (!IsVisible || !IsRepairPage || !repairTutorialPending) return;
             HudDrawing.DrawControlReminderWaves(context.painter2D, repairHold.layout, repairConfirm.enabledSelf ? .64f : .28f);
+        }
+
+        private void DrawGoalReprogramWaves(MeshGenerationContext context)
+        {
+            if (IsGoalReprogrammingRequired)
+                HudDrawing.DrawControlReminderWaves(context.painter2D, goalReprogramHold.layout, .64f);
         }
 
         private static string FormatPercent(float value) =>
@@ -359,17 +459,18 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void OnRepairPointerDown(PointerDownEvent evt)
         {
+            Button button = ActiveRepairButton;
             if (evt.button != 0 || !IsVisible || !IsRepairPage || IsPageSwitchPending
-                || IsRepairPointerHeld || !repairConfirm.enabledInHierarchy) return;
-            repairConfirm.Focus();
+                || IsRepairPointerHeld || evt.currentTarget != button || !button.enabledInHierarchy) return;
+            button.Focus();
             repairPointerId = evt.pointerId;
-            repairConfirm.CapturePointer(repairPointerId);
+            button.CapturePointer(repairPointerId);
             evt.StopImmediatePropagation();
         }
 
         private void OnRepairPointerMove(PointerMoveEvent evt)
         {
-            if (evt.pointerId == repairPointerId && !repairConfirm.worldBound.Contains((Vector2)evt.position))
+            if (evt.pointerId == repairPointerId && !ActiveRepairButton.worldBound.Contains((Vector2)evt.position))
                 ReleaseRepairPointer();
         }
 
@@ -393,7 +494,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (!IsRepairPointerHeld) return;
             int pointerId = repairPointerId;
             repairPointerId = -1;
-            repairConfirm.ReleasePointer(pointerId);
+            ActiveRepairButton.ReleasePointer(pointerId);
         }
 
         private bool EnsureBound()
@@ -433,16 +534,26 @@ namespace AnimalGame.Demos.CheckpointRefit
             repairConfirm = repairContent.Q<Button>("repair-confirm");
             repairConfirmCaption = repairConfirm.Q<Label>("repair-confirm-caption");
             repairHold = repairConfirm.Q<ArchiveHoldCircleElement>("repair-hold");
+            goalFaultAlert = repairContent.Q("goal-fault-alert");
+            goalFaultFlash = goalFaultAlert.Q("goal-fault-flash");
+            goalReprogramConfirm = repairContent.Q<Button>("goal-reprogram-confirm");
+            goalReprogramHold = goalReprogramConfirm.Q<ArchiveHoldCircleElement>("goal-reprogram-hold");
+            goalHoldFocus = screen.Q("goal-reprogram-focus");
+            goalHoldBlackout = goalHoldFocus.Q("goal-reprogram-blackout");
+            goalHoldStage = goalHoldFocus.Q("goal-reprogram-focus-stage");
+            goalHoldBar = goalHoldStage.Q("goal-reprogram-focus-bar");
+            goalHoldContents = goalHoldBar.Q("goal-reprogram-focus-content");
+            goalHoldFocusRing = goalHoldBar.Q<ArchiveHoldCircleElement>("goal-reprogram-focus-hold");
+            goalHoldBar.Q<Label>("goal-reprogram-focus-caption").text =
+                goalReprogramConfirm.Q<Label>(className: "repair-confirm-caption").text;
             repairConfirm.generateVisualContent += DrawRepairWaves;
+            goalReprogramConfirm.generateVisualContent += DrawGoalReprogramWaves;
             BindClick(repairTab, () => RequestPage(true));
             BindClick(refitTab, () => RequestPage(false));
             repairTab.RegisterCallback<GeometryChangedEvent>(OnTabGeometryChanged);
             refitTab.RegisterCallback<GeometryChangedEvent>(OnTabGeometryChanged);
-            repairConfirm.RegisterCallback<PointerDownEvent>(OnRepairPointerDown, TrickleDown.TrickleDown);
-            repairConfirm.RegisterCallback<PointerMoveEvent>(OnRepairPointerMove);
-            repairConfirm.RegisterCallback<PointerUpEvent>(OnRepairPointerUp);
-            repairConfirm.RegisterCallback<PointerCancelEvent>(OnRepairPointerCancel);
-            repairConfirm.RegisterCallback<PointerCaptureOutEvent>(OnRepairPointerCaptureOut);
+            RegisterRepairPointerCallbacks(repairConfirm);
+            RegisterRepairPointerCallbacks(goalReprogramConfirm);
             prompt = root.Q<Label>("refit-interaction-prompt");
             inspectionModal = root.Q<VisualElement>("refit-inspection-modal");
             checkpoint = root.Q<Label>("refit-checkpoint");
@@ -505,6 +616,24 @@ namespace AnimalGame.Demos.CheckpointRefit
             clickHandlers.Add(new KeyValuePair<Button, Action>(button, action));
         }
 
+        private void RegisterRepairPointerCallbacks(Button button)
+        {
+            button.RegisterCallback<PointerDownEvent>(OnRepairPointerDown, TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerMoveEvent>(OnRepairPointerMove);
+            button.RegisterCallback<PointerUpEvent>(OnRepairPointerUp);
+            button.RegisterCallback<PointerCancelEvent>(OnRepairPointerCancel);
+            button.RegisterCallback<PointerCaptureOutEvent>(OnRepairPointerCaptureOut);
+        }
+
+        private void UnregisterRepairPointerCallbacks(Button button)
+        {
+            button.UnregisterCallback<PointerDownEvent>(OnRepairPointerDown, TrickleDown.TrickleDown);
+            button.UnregisterCallback<PointerMoveEvent>(OnRepairPointerMove);
+            button.UnregisterCallback<PointerUpEvent>(OnRepairPointerUp);
+            button.UnregisterCallback<PointerCancelEvent>(OnRepairPointerCancel);
+            button.UnregisterCallback<PointerCaptureOutEvent>(OnRepairPointerCaptureOut);
+        }
+
         private void Unbind()
         {
             tabFeedback?.Stop();
@@ -515,11 +644,9 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (repairConfirm != null)
             {
                 repairConfirm.generateVisualContent -= DrawRepairWaves;
-                repairConfirm.UnregisterCallback<PointerDownEvent>(OnRepairPointerDown, TrickleDown.TrickleDown);
-                repairConfirm.UnregisterCallback<PointerMoveEvent>(OnRepairPointerMove);
-                repairConfirm.UnregisterCallback<PointerUpEvent>(OnRepairPointerUp);
-                repairConfirm.UnregisterCallback<PointerCancelEvent>(OnRepairPointerCancel);
-                repairConfirm.UnregisterCallback<PointerCaptureOutEvent>(OnRepairPointerCaptureOut);
+                goalReprogramConfirm.generateVisualContent -= DrawGoalReprogramWaves;
+                UnregisterRepairPointerCallbacks(repairConfirm);
+                UnregisterRepairPointerCallbacks(goalReprogramConfirm);
             }
             foreach (var pair in clickHandlers) pair.Key.clicked -= pair.Value;
             clickHandlers.Clear();
@@ -671,6 +798,9 @@ namespace AnimalGame.Demos.CheckpointRefit
             stage.style.scale = new Scale(new Vector3(scale, scale, 1));
             stage.style.left = (size.x - 1920f * scale) * .5f;
             stage.style.top = (size.y - 1080f * scale) * .5f;
+            goalHoldStage.style.scale = stage.style.scale;
+            goalHoldStage.style.left = stage.style.left;
+            goalHoldStage.style.top = stage.style.top;
         }
 
         private static int Wrap(int value, int length) => (value % length + length) % length;

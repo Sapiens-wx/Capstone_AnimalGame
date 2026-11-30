@@ -21,6 +21,7 @@ namespace AnimalGame.Animals.Communication
         private bool followLatest = true;
         private bool applyingPosition;
         private VisualElement pinnedAnchor;
+        private Label lastHistoryMessage;
         private float? restoreOffset;
         private IVisualElementScheduledItem endHighlight;
 
@@ -61,6 +62,17 @@ namespace AnimalGame.Animals.Communication
             }
         }
         public bool AtBottom => scroll.verticalScroller.highValue <= 0 || scroll.scrollOffset.y >= scroll.verticalScroller.highValue - 2;
+        internal bool IsHistoryEndVisible
+        {
+            get
+            {
+                if (lastHistoryMessage == null) return false;
+                Rect viewport = scroll.contentViewport.worldBound;
+                Rect message = lastHistoryMessage.worldBound;
+                return viewport.height > 0f && message.height > 0f
+                    && message.yMin >= viewport.yMin - 1f && message.yMax <= viewport.yMax + 1f;
+            }
+        }
         public void Scroll(float direction)
         {
             ResumeManualScroll();
@@ -161,7 +173,7 @@ namespace AnimalGame.Animals.Communication
                     }
                     DateTime sentAt = index < options.HistoryDates.Count
                         ? options.HistoryDates[index].GameTime : GameSave.InitialGameTime;
-                    AddTextMessage(contact, node, sentAt, dateOnly: sentAt.TimeOfDay == TimeSpan.Zero);
+                    lastHistoryMessage = AddTextMessage(contact, node, sentAt, dateOnly: sentAt.TimeOfDay == TimeSpan.Zero);
                     index++;
                 }
             }
@@ -213,7 +225,7 @@ namespace AnimalGame.Animals.Communication
             return item;
         }
 
-        private void AddTextMessage(ContactDefinition contact, ContactMessageNode node, DateTime sentAt, bool dateOnly = false)
+        private Label AddTextMessage(ContactDefinition contact, ContactMessageNode node, DateTime sentAt, bool dateOnly = false)
         {
             var item = AddMessage(contact, node.Sender == Sender.Player,
                 sentAt.ToString(dateOnly ? "yyyy.MM.dd" : "yyyy.MM.dd HH:mm", CultureInfo.InvariantCulture));
@@ -221,6 +233,7 @@ namespace AnimalGame.Animals.Communication
             var text = new Label(node.Message) { enableRichText = false };
             text.AddToClassList("message-body");
             item.Add(text);
+            return text;
         }
 
         private void AddArchiveGap(ContactMessageNode node)
@@ -289,6 +302,7 @@ namespace AnimalGame.Animals.Communication
             ResumeManualScroll();
             followLatest = true;
             renderedContact = null;
+            lastHistoryMessage = null;
             dateTargets.Clear(); indexedDays.Clear();
             messages.Clear(); batches.Clear();
             foreach (var texture in thumbnails) AnimalPhotoProcessing.Release(texture);

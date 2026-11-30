@@ -19,6 +19,8 @@ namespace AnimalGame.RobotMap
     [RequireComponent(typeof(RobotCameraFollow))]
     public sealed class RobotCameraShake : MonoBehaviour
     {
+        private const float GoalPlugRumbleDuration = .18f;
+
         [Header("General")]
         [SerializeField] private bool enableCameraShake = true;
 
@@ -526,6 +528,7 @@ namespace AnimalGame.RobotMap
         private float noiseSeedRotation;
         private float currentLowFrequencyRumble;
         private float currentHighFrequencyRumble;
+        private float goalPlugRumbleStartedAt = float.NegativeInfinity;
         private float lastSentLowFrequencyRumble;
         private float lastSentHighFrequencyRumble;
         private Vector2 lastSentGarbageGrabRumble;
@@ -586,6 +589,17 @@ namespace AnimalGame.RobotMap
         public void SetGarbagePullRumble(float strength) => garbagePullRumble = Mathf.Clamp01(strength);
 
         public bool FollowsRobot(RobotMover robot) => robot != null && mover == robot;
+
+        internal void PlayGoalPlugImpact(Vector2 worldDirection)
+        {
+            if (!isActiveAndEnabled || !Application.isFocused || applicationPaused || Time.timeScale <= 0.0001f)
+                return;
+
+            if (enableCameraShake)
+                AddDirectionalImpact(worldDirection, 1f, .09f, .85f, 0f);
+            if (enableGamepadRumble)
+                goalPlugRumbleStartedAt = Time.time;
+        }
 
         public void PlayGarbageGrabFeedback(RecyclableSize size, Vector2 worldDirection)
         {
@@ -2187,6 +2201,13 @@ namespace AnimalGame.RobotMap
                 outputLow = Mathf.Max(outputLow, Mathf.Clamp01(openingDriveMotors.x));
             if (openingDriveMotors.y >= minimumRumbleOutput)
                 outputHigh = Mathf.Max(outputHigh, Mathf.Clamp01(openingDriveMotors.y));
+            float plugEnvelope = 1f - Mathf.Clamp01((Time.time - goalPlugRumbleStartedAt) / GoalPlugRumbleDuration);
+            float plugLow = .45f * plugEnvelope;
+            float plugHigh = .33f * plugEnvelope;
+            if (plugLow >= minimumRumbleOutput)
+                outputLow = Mathf.Max(outputLow, plugLow);
+            if (plugHigh >= minimumRumbleOutput)
+                outputHigh = Mathf.Max(outputHigh, plugHigh);
             Vector2 grabOutput = GetGarbageGrabMotorSpeeds(Time.time);
             Vector2 breakOutput = GetHeavyGarbageBreakMotorSpeeds(Time.time);
             Vector2 recycleOutput = GetMediumRecycleMotorSpeeds(Time.time);
@@ -2293,6 +2314,7 @@ namespace AnimalGame.RobotMap
 
             currentLowFrequencyRumble = 0f;
             currentHighFrequencyRumble = 0f;
+            goalPlugRumbleStartedAt = float.NegativeInfinity;
             lastSentLowFrequencyRumble = 0f;
             lastSentHighFrequencyRumble = 0f;
             lastSentGarbageGrabRumble = Vector2.zero;

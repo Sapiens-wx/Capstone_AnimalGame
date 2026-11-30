@@ -117,7 +117,7 @@ namespace AnimalGame.MainUI
             || AnimalGame.World.WarehouseUI.BlocksGameplay
             || FieldSampleCaseInteractor.BlocksGameplay
             || (Active != null && Active.IsPauseMenuActive);
-        public static bool BlocksGameplay => OfficialMapOpening.IsPlaying || WorldPanelOpen
+        public static bool BlocksGameplay => OfficialMapOpening.IsPlaying || GoalModuleReprogramming.IsPlaying || WorldPanelOpen
             || (Active != null && Active.isActiveAndEnabled && Active.pauseOwned);
         public bool IsInventoryOpen => inventoryOpen;
         public bool IsCargoLocked { get; private set; }
@@ -315,7 +315,7 @@ namespace AnimalGame.MainUI
         public void ToggleInventory() { if (inventoryOpen) InventoryController.BackInventory(); else OpenInventory(); }
         public void OpenInventory()
         {
-            if (IsCargoLocked || OfficialMapOpening.IsPlaying) return;
+            if (IsCargoLocked || OfficialMapOpening.IsPlaying || GoalModuleReprogramming.IsPlaying) return;
             if (WorldPanelOpen || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput) return;
             if (AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(gameObject)) return;
             if (AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels) return;
@@ -385,7 +385,8 @@ namespace AnimalGame.MainUI
             RefreshTelemetry(DateTime.Now, telemetryNeedsRefresh);
             AdvanceOpeningCargoSlide(Time.unscaledDeltaTime);
             if (UpdateRobotNotebookInput()) InventoryController.ConsumeOpenHold();
-            if (!IsCargoLocked && !OfficialMapOpening.IsPlaying) InventoryController.Tick();
+            if (!IsCargoLocked && !OfficialMapOpening.IsPlaying && !GoalModuleReprogramming.IsPlaying)
+                InventoryController.Tick();
             AdvancePanelAnimations(Time.unscaledDeltaTime);
             if (openingPresentation == null) UpdatePowerRingFlicker(Time.unscaledDeltaTime);
         }

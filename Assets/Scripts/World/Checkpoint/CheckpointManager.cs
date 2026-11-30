@@ -30,7 +30,18 @@ namespace AnimalGame.World.Checkpoints
         protected override void Awake()
         {
             base.Awake();
-            checkpoints = GetComponentsInChildren<Checkpoint>(true);
+            // A tower can carry its own hidden survey seed anywhere in this scene.
+            // Contact checkpoints still belong to the manager's hierarchy.
+            var regions = new List<Checkpoint>();
+            var candidates = new List<Checkpoint>();
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            {
+                root.GetComponentsInChildren(true, candidates);
+                foreach (Checkpoint candidate in candidates)
+                    if (candidate.IsStationBound || candidate.transform.IsChildOf(transform))
+                        regions.Add(candidate);
+            }
+            checkpoints = regions.ToArray();
             positions = new Vector2[checkpoints.Length];
             seeds = new Vector4[Mathf.Max(1, checkpoints.Length)];
             var stationIds = new HashSet<string>(StringComparer.Ordinal);

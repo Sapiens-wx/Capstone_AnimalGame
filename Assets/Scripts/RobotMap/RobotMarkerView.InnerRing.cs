@@ -91,7 +91,11 @@ namespace AnimalGame.RobotMap
             if (photoMode != null) photoMode.PhotoCaptured += HandleInnerRingPhotoCaptured;
         }
 
-        private void UpdateInnerRing() => StepInnerRing(Time.deltaTime);
+        private void UpdateInnerRing()
+        {
+            StepInnerRing(Time.deltaTime);
+            UpdateGoalReprogrammingWaveform(Time.deltaTime);
+        }
 
         private void StepInnerRing(float dt)
         {

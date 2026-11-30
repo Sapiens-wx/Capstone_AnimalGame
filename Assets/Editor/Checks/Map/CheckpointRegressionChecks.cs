@@ -82,7 +82,8 @@ namespace AnimalGame.Editor
                 using (var fixture = new TiledMapTestFixture(map, source, 100, 1, 140))
                 {
                     var root = New("Checkpoint manager");
-                    var a = Object.Instantiate(prefab, root.transform).GetComponent<Checkpoint>();
+                    var tower = New("Independently placed station");
+                    var a = Object.Instantiate(prefab, tower.transform).GetComponent<Checkpoint>();
                     var bound = new SerializedObject(a);
                     const string stationId = "regression-station";
                     bound.FindProperty("stationId").stringValue = stationId;
@@ -120,13 +121,15 @@ namespace AnimalGame.Editor
                     var uiGo = Object.Instantiate(uiPrefab); SceneManager.MoveGameObjectToScene(uiGo, scene);
                     var ui = uiGo.GetComponent<WorldMapUI>();
                     Call(ui, "OnEnable");
+                    var tree = uiGo.GetComponent<UIDocument>().rootVisualElement;
+                    // The preview scene has no UI event loop to resolve the hidden panel's initial layout.
+                    tree.panel.Pick(Vector2.zero);
                     var revealSignal = typeof(WorldMapUI).GetMethod("RevealUnknownSignal", Private);
                     var signalPosition = typeof(WorldMapUI).GetField("unknownSignalWorldPosition", Private);
                     Require((bool)revealSignal.Invoke(ui, new object[] { stationId, (Vector2)a.transform.position }),
                         "An unsynced station did not accept a signal marker.");
                     ui.Open();
                     Require(ui.IsOpen, "Map did not open.");
-                    var tree = uiGo.GetComponent<UIDocument>().rootVisualElement;
                     Require(tree.Q("map-checkpoints") == null && tree.Q("pin-0") != null,
                         "Survey seeds must stay hidden while player pins remain available.");
                     var stylesheet = AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/Prefabs/Resources/UI/Map/Map.uss");

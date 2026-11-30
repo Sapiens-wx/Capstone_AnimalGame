@@ -136,6 +136,18 @@
                         <ui:Label name="repair-confirm-caption" text="HOLD TO REPAIR" class="repair-confirm-caption" picking-mode="Ignore" />
                     </ui:Button>
                     <ui:Label name="repair-message" class="repair-message" picking-mode="Ignore" />
+                    <ui:VisualElement name="goal-fault-alert" class="goal-fault-alert" picking-mode="Ignore">
+                        <ui:VisualElement name="goal-fault-flash" class="goal-fault-flash" picking-mode="Ignore" />
+                        <ui:Label text="!" class="goal-fault-icon" picking-mode="Ignore" />
+                        <ui:VisualElement picking-mode="Ignore">
+                            <ui:Label text="GOAL MODULE" class="goal-fault-module" picking-mode="Ignore" />
+                            <ui:Label text="PERMANENTLY DAMAGED" class="goal-fault-title" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Button name="goal-reprogram-confirm" class="repair-confirm goal-reprogram-confirm">
+                        <archive:ArchiveHoldCircleElement name="goal-reprogram-hold" text="A" class="repair-hold" picking-mode="Ignore" />
+                        <ui:Label text="HOLD TO REPROGRAMM GOAL MODULE" class="repair-confirm-caption repair-tutorial-hint" picking-mode="Ignore" />
+                    </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="refit-footer" class="refit-footer">
@@ -172,6 +184,17 @@
                     <ui:Label name="refit-modal-no-data" class="refit-modal-no-data" />
                 </ui:VisualElement>
                 <ui:Label name="refit-modal-caption" text="Standard tracked undercarriage." class="refit-modal-caption" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="goal-reprogram-focus" class="goal-reprogram-focus" picking-mode="Ignore">
+            <ui:VisualElement name="goal-reprogram-blackout" class="goal-reprogram-blackout" picking-mode="Ignore" />
+            <ui:VisualElement name="goal-reprogram-focus-stage" class="refit-stage" picking-mode="Ignore">
+                <ui:VisualElement name="goal-reprogram-focus-bar" class="goal-reprogram-focus-bar" picking-mode="Ignore">
+                    <ui:VisualElement name="goal-reprogram-focus-content" class="goal-reprogram-focus-content" picking-mode="Ignore">
+                        <archive:ArchiveHoldCircleElement name="goal-reprogram-focus-hold" text="A" class="repair-hold" picking-mode="Ignore" />
+                        <ui:Label name="goal-reprogram-focus-caption" class="repair-confirm-caption repair-tutorial-hint" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

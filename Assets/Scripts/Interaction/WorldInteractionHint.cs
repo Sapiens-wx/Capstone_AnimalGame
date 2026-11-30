@@ -13,15 +13,16 @@ namespace AnimalGame.Interaction
         [SerializeField] private string actionLabel = "INTERACT";
         private VisualElement prompt;
         private string secondKey, secondAction;
-        private bool ownsGameplayInput;
+        private bool ownsGameplayInput, showPrimaryKey = true;
 
         internal void SetActionLabel(string label, string alternateKey = null, string alternateAction = null,
-            bool ownsInput = false)
+            bool ownsInput = false, bool showKey = true)
         {
             actionLabel = label;
             secondKey = alternateKey;
             secondAction = alternateAction;
             ownsGameplayInput = ownsInput;
+            showPrimaryKey = showKey;
             prompt?.RemoveFromHierarchy();
             prompt = null;
         }
@@ -54,7 +55,7 @@ namespace AnimalGame.Interaction
             group.style.position = Position.Absolute;
             group.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(100f));
             group.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
-            group.Add(CreateRow(keyLabel, actionLabel));
+            group.Add(CreateRow(showPrimaryKey ? keyLabel : null, actionLabel));
             if (secondAction != null) group.Add(CreateRow(secondKey, secondAction));
             return group;
         }
@@ -63,10 +64,13 @@ namespace AnimalGame.Interaction
         {
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.AddToClassList("driving-control");
-            var input = new Label(key) { pickingMode = PickingMode.Ignore };
-            input.AddToClassList("driving-control-key");
-            input.AddToClassList("driving-control-key-wide");
-            row.Add(input);
+            if (key != null)
+            {
+                var input = new Label(key) { pickingMode = PickingMode.Ignore };
+                input.AddToClassList("driving-control-key");
+                input.AddToClassList("driving-control-key-wide");
+                row.Add(input);
+            }
             var action = new Label(label) { pickingMode = PickingMode.Ignore };
             action.AddToClassList("driving-control-action");
             row.Add(action);

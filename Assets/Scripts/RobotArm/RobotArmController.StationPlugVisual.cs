@@ -12,20 +12,28 @@ namespace AnimalGame.RobotArm
         private void ShowStationPlugArt(Arm arm)
         {
             if (arm.HandSprite.sprite == stationPlugSprite) return;
-            arm.HandSprite.sprite = stationPlugSprite;
-            originalPlugHandMaterial = arm.HandSprite.sharedMaterial;
+            ShowStationPlugArt(arm, stationSocketWorld, stationInsertionWorld);
+        }
+
+        private void ShowStationPlugArt(Arm arm, Vector2 socketWorld, Vector2 insertionWorld)
+        {
+            if (arm.HandSprite.sprite != stationPlugSprite)
+            {
+                arm.HandSprite.sprite = stationPlugSprite;
+                originalPlugHandMaterial = arm.HandSprite.sharedMaterial;
+            }
             plugProperties ??= new MaterialPropertyBlock();
             arm.HandSprite.GetPropertyBlock(plugProperties);
             plugProperties.SetVector(SocketPlaneId, new Vector4(
-                stationSocketWorld.x, stationSocketWorld.y, stationInsertionWorld.x, stationInsertionWorld.y));
+                socketWorld.x, socketWorld.y, insertionWorld.x, insertionWorld.y));
             arm.HandSprite.SetPropertyBlock(plugProperties);
         }
 
-        private void SetStationPlugLip(bool active)
+        private void SetStationPlugLip(Arm arm, bool active)
         {
             Material material = active ? stationPlugLipMaterial : originalPlugHandMaterial;
-            if (stationPlugArm.HandSprite.sharedMaterial != material)
-                stationPlugArm.HandSprite.sharedMaterial = material;
+            if (arm.HandSprite.sharedMaterial != material)
+                arm.HandSprite.sharedMaterial = material;
         }
 
         private void RestoreStationClawArt(Arm arm)

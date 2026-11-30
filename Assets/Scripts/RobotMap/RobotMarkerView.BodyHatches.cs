@@ -19,7 +19,13 @@ namespace AnimalGame.RobotMap
         private Material[] bodyHatchMaterials;
         private Sprite bodyHatchSprite;
         private float bodyHatchOpen01;
+        private bool caseStowLatchPending;
+        internal bool CaseStowLatchPending => caseStowLatchPending;
         public bool AreBodyHatchesClosed => bodyHatchOpen01 <= .001f;
+        internal bool AreBodyHatchesOpen => bodyHatchOpen01 >= .999f;
+
+        internal void ArmCaseStowLatchFeedback() => caseStowLatchPending = bodyHatchOpen01 > 0f;
+        internal void CancelCaseStowLatchFeedback() => caseStowLatchPending = false;
 
         private void BindBodyHatches()
         {
@@ -91,6 +97,11 @@ namespace AnimalGame.RobotMap
             bodyHatchOpen01 = Mathf.MoveTowards(bodyHatchOpen01, target, dt / duration);
             if (previous == bodyHatchOpen01) return;
             ApplyBodyHatchPose();
+            if (caseStowLatchPending && bodyHatchOpen01 == 0f)
+            {
+                caseStowLatchPending = false;
+                armController.PlayCaseStowLatchFeedback();
+            }
         }
 
         private void ApplyBodyHatchPose()
@@ -111,6 +122,7 @@ namespace AnimalGame.RobotMap
 
         public void CloseBodyHatchesImmediately()
         {
+            CancelCaseStowLatchFeedback();
             bodyHatchOpen01 = 0f;
             if (leftBodyHatch == null) return;
             ApplyBodyHatchPose();
