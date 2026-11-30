@@ -52,7 +52,9 @@ namespace AnimalGame.Animals.UI
                     var animal = animals[i];
                     var progress = SaveSystem.Current.Progress(animal);
                     int tier = progress?.Tier ?? 0;
-                    var preview = new Image { image = AnimalArchiveAssets.Active.Info[animal].CatalogPreview, scaleMode = ScaleMode.ScaleToFit };
+                    var info = AnimalArchiveAssets.Active.Info[animal];
+                    var preview = new Image { image = info.CatalogPreview, scaleMode = ScaleMode.ScaleToFit };
+                    CatalogView.ApplyImageTransform(preview, info);
                     preview.AddToClassList("catalog-card-preview"); square.Add(preview);
                     var name = new Label(AnimalArchiveAssets.Active.Photos[animal].DisplayName);
                     name.AddToClassList("catalog-card-name"); tile.Add(name);
@@ -202,7 +204,6 @@ namespace AnimalGame.Animals.UI
             root.Q<Label>("catalog-region").text = info.Region;
             root.Q<CatalogRulerElement>("physical-ruler").Bind(info, root.Q<CatalogHeadingElement>("physical-heading"));
             Field("classification", info.Classification, tier, 2);
-            Field("distribution", info.Distribution, tier, 2);
             Field("habitat", info.Habitat, tier, 2);
             Field("conservation", info.ConservationStatus, tier, 2);
             root.Q<CatalogConservationMeter>("conservation-meter").Bind(info.ConservationStatus, tier >= 2);
@@ -211,13 +212,21 @@ namespace AnimalGame.Animals.UI
             Field("activity", info.ActivityPattern, tier, 3);
             Field("diet", info.Diet, tier, 3);
             Field("social", info.SocialBehavior, tier, 3);
-            var distribution = root.Q<Image>("distribution-map");
-            distribution.image = tier >= 2 ? info.DistributionMap : null;
-            distribution.style.display = distribution.image != null ? DisplayStyle.Flex : DisplayStyle.None;
-            root.Q<Label>("distribution-unidentified").style.display = tier < 2 ? DisplayStyle.Flex : DisplayStyle.None;
-            root.Q<Label>("distribution").style.display = tier < 2 || distribution.image != null
-                ? DisplayStyle.None : DisplayStyle.Flex;
+            bool distributionUnlocked = tier >= 2;
+            root.Q("distribution-section").style.opacity = distributionUnlocked ? 1f : .4f;
+            root.Q("distribution-frame").style.backgroundImage = distributionUnlocked && info.DistributionMap != null
+                ? new StyleBackground(info.DistributionMap)
+                : new StyleBackground(StyleKeyword.Null);
+            root.Q<Label>("distribution-unidentified").style.display = distributionUnlocked ? DisplayStyle.None : DisplayStyle.Flex;
         }
+        internal static void ApplyImageTransform(Image image, AnimalInfo info)
+        {
+            float scale = info.CatalogImageScale;
+            image.style.scale = new Scale(new Vector3(scale, scale, 1f));
+            image.style.rotate = new Rotate(info.CatalogImageRotation);
+            image.style.translate = new Translate(0, info.CatalogImageOffsetY);
+        }
+
         private void Field(string name, string value, int tier, int required)
         {
             bool locked = tier < required;

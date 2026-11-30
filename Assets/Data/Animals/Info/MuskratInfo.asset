@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: MuskratInfo
   m_EditorClassIdentifier: 
   Region: Rocky Mountains
-  ShoulderHeight:
-  TotalLength:
-  BodyMass:
-  Classification: 
-  Distribution: 
-  Habitat: 
-  ConservationStatus: 
-  Lifespan: 
-  Description: 
-  ActivityPattern: 
-  Diet: 
-  SocialBehavior: 
-  Illustration: {fileID: 0}
+  Height: "0.12\u20130.18 m"
+  TotalLength: "0.41\u20130.62 m"
+  BodyMass: "0.68\u20131.8 kg"
+  Classification: "Mammalia Class\nRodentia Order\nCricetidae Family\nOndatra Genus"
+  Distribution: Native to North America; introduced in parts of Europe and Asia
+  Habitat: Marshes and ponds
+  ConservationStatus: Least Concern
+  Lifespan: "3\u20134 years"
+  Description: The muskrat is a semiaquatic rodent with dense insulating fur and a flattened tail that helps it swim. It builds bank burrows or lodges from wetland plants. By feeding on aquatic vegetation and building shelters, muskrats help shape the structure of marsh habitats.
+  ActivityPattern: Nocturnal
+  Diet: Omnivorous
+  SocialBehavior: Gregarious
+  Illustration: {fileID: 2800000, guid: 2cdd0e2184143f7429481155025e5e82, type: 3}
   DistributionMap: {fileID: 0}
+  CatalogPreview: {fileID: 2800000, guid: 2cdd0e2184143f7429481155025e5e82, type: 3}

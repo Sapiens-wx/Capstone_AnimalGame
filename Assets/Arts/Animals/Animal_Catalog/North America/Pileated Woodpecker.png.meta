@@ -1,0 +1,1911 @@
+fileFormatVersion: 2
+guid: d86883cb9a150584b9ec13e87f64e89a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -324009480652057371
+    second: Pileated Woodpecker_0
+  - first:
+      213: 469339250157452732
+    second: Pileated Woodpecker_1
+  - first:
+      213: 4378078520936081598
+    second: Pileated Woodpecker_2
+  - first:
+      213: -8010921245271238078
+    second: Pileated Woodpecker_3
+  - first:
+      213: 8651956334831499881
+    second: Pileated Woodpecker_4
+  - first:
+      213: 7039817968756228758
+    second: Pileated Woodpecker_5
+  - first:
+      213: 1854197929131579360
+    second: Pileated Woodpecker_6
+  - first:
+      213: -4355279063985519474
+    second: Pileated Woodpecker_7
+  - first:
+      213: 3482173399917270410
+    second: Pileated Woodpecker_8
+  - first:
+      213: -6880039428517073845
+    second: Pileated Woodpecker_9
+  - first:
+      213: 7005566876674403932
+    second: Pileated Woodpecker_10
+  - first:
+      213: -8897440696890697232
+    second: Pileated Woodpecker_11
+  - first:
+      213: -5711182144251843213
+    second: Pileated Woodpecker_12
+  - first:
+      213: 7118305820907000788
+    second: Pileated Woodpecker_13
+  - first:
+      213: -9178192961797250304
+    second: Pileated Woodpecker_14
+  - first:
+      213: -1490587755209329381
+    second: Pileated Woodpecker_15
+  - first:
+      213: -6532887978519237620
+    second: Pileated Woodpecker_16
+  - first:
+      213: 5629219531910979777
+    second: Pileated Woodpecker_17
+  - first:
+      213: -5800108698800943828
+    second: Pileated Woodpecker_18
+  - first:
+      213: 4674934089331556302
+    second: Pileated Woodpecker_19
+  - first:
+      213: -3258543004660671649
+    second: Pileated Woodpecker_20
+  - first:
+      213: -2749411952067400800
+    second: Pileated Woodpecker_21
+  - first:
+      213: -3520514951066447877
+    second: Pileated Woodpecker_22
+  - first:
+      213: 7332373583093146228
+    second: Pileated Woodpecker_23
+  - first:
+      213: 3212319496421060171
+    second: Pileated Woodpecker_24
+  - first:
+      213: -7807111055983728155
+    second: Pileated Woodpecker_25
+  - first:
+      213: -6857001605976624192
+    second: Pileated Woodpecker_26
+  - first:
+      213: -892769765889527635
+    second: Pileated Woodpecker_27
+  - first:
+      213: 5026357085172004380
+    second: Pileated Woodpecker_28
+  - first:
+      213: 1788143720480624917
+    second: Pileated Woodpecker_29
+  - first:
+      213: -1522808836504196812
+    second: Pileated Woodpecker_30
+  - first:
+      213: -4442439217187860719
+    second: Pileated Woodpecker_31
+  - first:
+      213: -6570528217574888585
+    second: Pileated Woodpecker_32
+  - first:
+      213: -6750246535469184961
+    second: Pileated Woodpecker_33
+  - first:
+      213: -2056783226708505005
+    second: Pileated Woodpecker_34
+  - first:
+      213: -7544315790298672036
+    second: Pileated Woodpecker_35
+  - first:
+      213: 271256455350990431
+    second: Pileated Woodpecker_36
+  - first:
+      213: 6023588232810525024
+    second: Pileated Woodpecker_37
+  - first:
+      213: 1630914808397228743
+    second: Pileated Woodpecker_38
+  - first:
+      213: 612268988239177416
+    second: Pileated Woodpecker_39
+  - first:
+      213: 916790306555479679
+    second: Pileated Woodpecker_40
+  - first:
+      213: 7993391885968991488
+    second: Pileated Woodpecker_41
+  - first:
+      213: 7060746084884254116
+    second: Pileated Woodpecker_42
+  - first:
+      213: 3323023185566586868
+    second: Pileated Woodpecker_43
+  - first:
+      213: -330328724366307343
+    second: Pileated Woodpecker_44
+  - first:
+      213: -1761763075990405116
+    second: Pileated Woodpecker_45
+  - first:
+      213: 6071463049658374744
+    second: Pileated Woodpecker_46
+  - first:
+      213: 8848090085048167596
+    second: Pileated Woodpecker_47
+  - first:
+      213: -3605666764627007221
+    second: Pileated Woodpecker_48
+  - first:
+      213: -2587309183125298827
+    second: Pileated Woodpecker_49
+  - first:
+      213: 3446268056467964806
+    second: Pileated Woodpecker_50
+  - first:
+      213: -1814661452235145344
+    second: Pileated Woodpecker_51
+  - first:
+      213: 8716899495956871642
+    second: Pileated Woodpecker_52
+  - first:
+      213: 1395888373671829728
+    second: Pileated Woodpecker_53
+  - first:
+      213: -5391636370508186968
+    second: Pileated Woodpecker_54
+  - first:
+      213: 8899513673591585111
+    second: Pileated Woodpecker_55
+  - first:
+      213: 3370820676615891393
+    second: Pileated Woodpecker_56
+  - first:
+      213: -3170799602640159871
+    second: Pileated Woodpecker_57
+  - first:
+      213: 6567945285793884456
+    second: Pileated Woodpecker_58
+  - first:
+      213: -8967387387531550338
+    second: Pileated Woodpecker_59
+  - first:
+      213: -3879991946535236921
+    second: Pileated Woodpecker_60
+  - first:
+      213: 4388608190673477446
+    second: Pileated Woodpecker_61
+  - first:
+      213: 4659226677240742417
+    second: Pileated Woodpecker_62
+  - first:
+      213: -6514998244095490631
+    second: Pileated Woodpecker_63
+  - first:
+      213: 4052196261520051122
+    second: Pileated Woodpecker_64
+  - first:
+      213: 1482351506436178736
+    second: Pileated Woodpecker_65
+  - first:
+      213: 1452491572966567643
+    second: Pileated Woodpecker_66
+  - first:
+      213: -1352945455762011984
+    second: Pileated Woodpecker_67
+  - first:
+      213: 7126333733600210657
+    second: Pileated Woodpecker_68
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Pileated Woodpecker_0
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 168
+        width: 413
+        height: 1218
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e410e11813e08bf0800000000000000
+      internalID: -324009480652057371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_1
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 601
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbd78c4bf8d638600800000000000000
+      internalID: 469339250157452732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_2
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 560
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb8a92ff73f02cc30800000000000000
+      internalID: 4378078520936081598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_3
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 804
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24a5af3329d73d090800000000000000
+      internalID: -8010921245271238078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_4
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 1323
+        width: 27
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96a72dd427ce11870800000000000000
+      internalID: 8651956334831499881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_5
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 530
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 692802fd42572b160800000000000000
+      internalID: 7039817968756228758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_6
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 840
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e7172d413f6bb910800000000000000
+      internalID: 1854197929131579360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_7
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 516
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e84827d34c0fe83c0800000000000000
+      internalID: -4355279063985519474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_8
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 799
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a851264024a235030800000000000000
+      internalID: 3482173399917270410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_9
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 634
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4cee8e77903580a0800000000000000
+      internalID: -6880039428517073845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_10
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 1333
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5eab6e05f5c83160800000000000000
+      internalID: 7005566876674403932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_11
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 580
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f9d9bba3d0f58480800000000000000
+      internalID: -8897440696890697232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_12
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 1008
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37da054591ecdb0b0800000000000000
+      internalID: -5711182144251843213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_13
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 865
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d3d1c10e6d49c260800000000000000
+      internalID: 7118305820907000788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_14
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 698
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 003a510212280a080800000000000000
+      internalID: -9178192961797250304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_15
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 370
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b157338855e505be0800000000000000
+      internalID: -1490587755209329381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_16
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 698
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0ce0fa0ff48655a0800000000000000
+      internalID: -6532887978519237620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_17
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 864
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c0ae32e6510f1e40800000000000000
+      internalID: 5629219531910979777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_18
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 749
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2d01556edfd18fa0800000000000000
+      internalID: -5800108698800943828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_19
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 1255
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecfb8fe09c3b0e040800000000000000
+      internalID: 4674934089331556302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_20
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 1069
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5bddd9d66457c2d0800000000000000
+      internalID: -3258543004660671649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_21
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 1277
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ab2fc7856028d9d0800000000000000
+      internalID: -2749411952067400800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_22
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 1048
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bff8b33fd4e942fc0800000000000000
+      internalID: -3520514951066447877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_23
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 432
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 472a9bcdce2d1c560800000000000000
+      internalID: 7332373583093146228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_24
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 1213
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4e2d39ff83749c20800000000000000
+      internalID: 3212319496421060171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_25
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 1259
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e9a012cbd197a390800000000000000
+      internalID: -7807111055983728155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_26
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 1266
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c3fa7b8e5907d0a0800000000000000
+      internalID: -6857001605976624192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_27
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 1259
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da032f5c0ae3c93f0800000000000000
+      internalID: -892769765889527635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_28
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 957
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c16f1ff532531c540800000000000000
+      internalID: 5026357085172004380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_29
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 1245
+        width: 31
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 511d7926d33c0d810800000000000000
+      internalID: 1788143720480624917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_30
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 1265
+        width: 59
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 439675f6e65eddae0800000000000000
+      internalID: -1522808836504196812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_31
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 1212
+        width: 68
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11fc04ba1194952c0800000000000000
+      internalID: -4442439217187860719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_32
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 782
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77ba4c4f56bc0d4a0800000000000000
+      internalID: -6570528217574888585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_33
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 821
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f384c035a8e4252a0800000000000000
+      internalID: -6750246535469184961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_34
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 688
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35ece087d86d473e0800000000000000
+      internalID: -2056783226708505005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_35
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 1278
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5490ed92c43d4790800000000000000
+      internalID: -7544315790298672036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_36
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 796
+        width: 40
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f563a381f42b3c300800000000000000
+      internalID: 271256455350990431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_37
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 571
+        width: 203
+        height: 729
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 061f4e95595189350800000000000000
+      internalID: 6023588232810525024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_38
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1272
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cae075906c22a610800000000000000
+      internalID: 1630914808397228743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_39
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 1273
+        width: 35
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c6ebfe96673f7800800000000000000
+      internalID: 612268988239177416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_40
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 1288
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f76c2cb2de719bc00800000000000000
+      internalID: 916790306555479679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_41
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 1253
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 005eba9c19b3eee60800000000000000
+      internalID: 7993391885968991488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_42
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 808
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ad81ce972fccf160800000000000000
+      internalID: 7060746084884254116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_43
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 1267
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f7551c2bffbd1e20800000000000000
+      internalID: 3323023185566586868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_44
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 1263
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ffc90d76cf6a6bf0800000000000000
+      internalID: -330328724366307343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_45
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 812
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 400413d01d5fc87e0800000000000000
+      internalID: -1761763075990405116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_46
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 623
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85a1cc5c97b224450800000000000000
+      internalID: 6071463049658374744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_47
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 621
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caca3fb9d0bbaca70800000000000000
+      internalID: 8848090085048167596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_48
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 1290
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b09a9f36e2916fdc0800000000000000
+      internalID: -3605666764627007221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_49
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 1254
+        width: 25
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 571e5bf8108081cd0800000000000000
+      internalID: -2587309183125298827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_50
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 1288
+        width: 19
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6838c8ac98a93df20800000000000000
+      internalID: 3446268056467964806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_51
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 1284
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08ffdef060701d6e0800000000000000
+      internalID: -1814661452235145344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_52
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 848
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad97a4f48e5a8f870800000000000000
+      internalID: 8716899495956871642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_53
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 1267
+        width: 30
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e0aec284113f5310800000000000000
+      internalID: 1395888373671829728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_54
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 1278
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8aa78c1894f0d25b0800000000000000
+      internalID: -5391636370508186968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_55
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 1260
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7597824d88c618b70800000000000000
+      internalID: 8899513673591585111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_56
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 1289
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c96b37cb8f87ce20800000000000000
+      internalID: 3370820676615891393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_57
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 1262
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18bfeae9f8e0ff3d0800000000000000
+      internalID: -3170799602640159871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_58
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 1293
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82922ff5077062b50800000000000000
+      internalID: 6567945285793884456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_59
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 1262
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e712ddaaea07d8380800000000000000
+      internalID: -8967387387531550338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_60
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 1286
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ca0467b1ef772ac0800000000000000
+      internalID: -3879991946535236921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_61
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 1281
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64f5677c5e777ec30800000000000000
+      internalID: 4388608190673477446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_62
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 1286
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11245f03af5e8a040800000000000000
+      internalID: 4659226677240742417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_63
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 1283
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b5056c6d931695a0800000000000000
+      internalID: -6514998244095490631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_64
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 1283
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bb8118c70b4c3830800000000000000
+      internalID: 4052196261520051122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_65
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 1278
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 033c46d57de529410800000000000000
+      internalID: 1482351506436178736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_66
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 1289
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdeabe5d369482410800000000000000
+      internalID: 1452491572966567643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_67
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 1283
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b883d4b64f593de0800000000000000
+      internalID: -1352945455762011984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pileated Woodpecker_68
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 1289
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1eeaf1616c2d5e260800000000000000
+      internalID: 7126333733600210657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Pileated Woodpecker_0: -324009480652057371
+      Pileated Woodpecker_1: 469339250157452732
+      Pileated Woodpecker_10: 7005566876674403932
+      Pileated Woodpecker_11: -8897440696890697232
+      Pileated Woodpecker_12: -5711182144251843213
+      Pileated Woodpecker_13: 7118305820907000788
+      Pileated Woodpecker_14: -9178192961797250304
+      Pileated Woodpecker_15: -1490587755209329381
+      Pileated Woodpecker_16: -6532887978519237620
+      Pileated Woodpecker_17: 5629219531910979777
+      Pileated Woodpecker_18: -5800108698800943828
+      Pileated Woodpecker_19: 4674934089331556302
+      Pileated Woodpecker_2: 4378078520936081598
+      Pileated Woodpecker_20: -3258543004660671649
+      Pileated Woodpecker_21: -2749411952067400800
+      Pileated Woodpecker_22: -3520514951066447877
+      Pileated Woodpecker_23: 7332373583093146228
+      Pileated Woodpecker_24: 3212319496421060171
+      Pileated Woodpecker_25: -7807111055983728155
+      Pileated Woodpecker_26: -6857001605976624192
+      Pileated Woodpecker_27: -892769765889527635
+      Pileated Woodpecker_28: 5026357085172004380
+      Pileated Woodpecker_29: 1788143720480624917
+      Pileated Woodpecker_3: -8010921245271238078
+      Pileated Woodpecker_30: -1522808836504196812
+      Pileated Woodpecker_31: -4442439217187860719
+      Pileated Woodpecker_32: -6570528217574888585
+      Pileated Woodpecker_33: -6750246535469184961
+      Pileated Woodpecker_34: -2056783226708505005
+      Pileated Woodpecker_35: -7544315790298672036
+      Pileated Woodpecker_36: 271256455350990431
+      Pileated Woodpecker_37: 6023588232810525024
+      Pileated Woodpecker_38: 1630914808397228743
+      Pileated Woodpecker_39: 612268988239177416
+      Pileated Woodpecker_4: 8651956334831499881
+      Pileated Woodpecker_40: 916790306555479679
+      Pileated Woodpecker_41: 7993391885968991488
+      Pileated Woodpecker_42: 7060746084884254116
+      Pileated Woodpecker_43: 3323023185566586868
+      Pileated Woodpecker_44: -330328724366307343
+      Pileated Woodpecker_45: -1761763075990405116
+      Pileated Woodpecker_46: 6071463049658374744
+      Pileated Woodpecker_47: 8848090085048167596
+      Pileated Woodpecker_48: -3605666764627007221
+      Pileated Woodpecker_49: -2587309183125298827
+      Pileated Woodpecker_5: 7039817968756228758
+      Pileated Woodpecker_50: 3446268056467964806
+      Pileated Woodpecker_51: -1814661452235145344
+      Pileated Woodpecker_52: 8716899495956871642
+      Pileated Woodpecker_53: 1395888373671829728
+      Pileated Woodpecker_54: -5391636370508186968
+      Pileated Woodpecker_55: 8899513673591585111
+      Pileated Woodpecker_56: 3370820676615891393
+      Pileated Woodpecker_57: -3170799602640159871
+      Pileated Woodpecker_58: 6567945285793884456
+      Pileated Woodpecker_59: -8967387387531550338
+      Pileated Woodpecker_6: 1854197929131579360
+      Pileated Woodpecker_60: -3879991946535236921
+      Pileated Woodpecker_61: 4388608190673477446
+      Pileated Woodpecker_62: 4659226677240742417
+      Pileated Woodpecker_63: -6514998244095490631
+      Pileated Woodpecker_64: 4052196261520051122
+      Pileated Woodpecker_65: 1482351506436178736
+      Pileated Woodpecker_66: 1452491572966567643
+      Pileated Woodpecker_67: -1352945455762011984
+      Pileated Woodpecker_68: 7126333733600210657
+      Pileated Woodpecker_7: -4355279063985519474
+      Pileated Woodpecker_8: 3482173399917270410
+      Pileated Woodpecker_9: -6880039428517073845
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

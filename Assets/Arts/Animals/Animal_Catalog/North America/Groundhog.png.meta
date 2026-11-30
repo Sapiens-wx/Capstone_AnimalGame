@@ -1,0 +1,2275 @@
+fileFormatVersion: 2
+guid: a709fc4344bffeb4b830107dea0a7901
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1178686865847048993
+    second: Groundhog_0
+  - first:
+      213: -2882868451456051696
+    second: Groundhog_1
+  - first:
+      213: -3027117075101870578
+    second: Groundhog_2
+  - first:
+      213: 7323832154673987316
+    second: Groundhog_3
+  - first:
+      213: 3086059172475887326
+    second: Groundhog_4
+  - first:
+      213: -6056221683390395720
+    second: Groundhog_5
+  - first:
+      213: 9021940208771765296
+    second: Groundhog_6
+  - first:
+      213: 2391183509255278113
+    second: Groundhog_7
+  - first:
+      213: -3823457415496279137
+    second: Groundhog_8
+  - first:
+      213: 1954858775489074218
+    second: Groundhog_9
+  - first:
+      213: 3676997915198784925
+    second: Groundhog_10
+  - first:
+      213: -6084933621459355737
+    second: Groundhog_11
+  - first:
+      213: 4616732330777896842
+    second: Groundhog_12
+  - first:
+      213: 9085377339088894191
+    second: Groundhog_13
+  - first:
+      213: -7826643906931507849
+    second: Groundhog_14
+  - first:
+      213: 8874637710525518007
+    second: Groundhog_15
+  - first:
+      213: 6472223048967956602
+    second: Groundhog_16
+  - first:
+      213: -6899327505134687582
+    second: Groundhog_17
+  - first:
+      213: 8654396070509583080
+    second: Groundhog_18
+  - first:
+      213: 1034735423613823246
+    second: Groundhog_19
+  - first:
+      213: -1712662904364139085
+    second: Groundhog_20
+  - first:
+      213: -3295895074422351720
+    second: Groundhog_21
+  - first:
+      213: 4280796797263230652
+    second: Groundhog_22
+  - first:
+      213: 4601285884577246874
+    second: Groundhog_23
+  - first:
+      213: -8879002834188646634
+    second: Groundhog_24
+  - first:
+      213: 1601328624167500381
+    second: Groundhog_25
+  - first:
+      213: 1304507575877121353
+    second: Groundhog_26
+  - first:
+      213: -1622141976658947118
+    second: Groundhog_27
+  - first:
+      213: -4341923713437226681
+    second: Groundhog_28
+  - first:
+      213: 5480103870913069721
+    second: Groundhog_29
+  - first:
+      213: 7451427823351601637
+    second: Groundhog_30
+  - first:
+      213: -6243763425879035138
+    second: Groundhog_31
+  - first:
+      213: -8477834703289258062
+    second: Groundhog_32
+  - first:
+      213: 231648428128127312
+    second: Groundhog_33
+  - first:
+      213: -8307564235254033351
+    second: Groundhog_34
+  - first:
+      213: -99750782207479818
+    second: Groundhog_35
+  - first:
+      213: 3158113997884416075
+    second: Groundhog_36
+  - first:
+      213: -8298335010763725082
+    second: Groundhog_37
+  - first:
+      213: 569303203377708700
+    second: Groundhog_38
+  - first:
+      213: 5650296492009262573
+    second: Groundhog_39
+  - first:
+      213: -1283780135743375990
+    second: Groundhog_40
+  - first:
+      213: 3997757114999886840
+    second: Groundhog_41
+  - first:
+      213: 851560428421890762
+    second: Groundhog_42
+  - first:
+      213: -7150271728172273727
+    second: Groundhog_43
+  - first:
+      213: 4113792377026910017
+    second: Groundhog_44
+  - first:
+      213: -3583138955308072115
+    second: Groundhog_45
+  - first:
+      213: 8327366005335125953
+    second: Groundhog_46
+  - first:
+      213: -1557236604519066184
+    second: Groundhog_47
+  - first:
+      213: -7576198168278864780
+    second: Groundhog_48
+  - first:
+      213: 1391659925425090165
+    second: Groundhog_49
+  - first:
+      213: -7611192561668018797
+    second: Groundhog_50
+  - first:
+      213: -1732344942451024730
+    second: Groundhog_51
+  - first:
+      213: -8120474982615841743
+    second: Groundhog_52
+  - first:
+      213: -5193836727260567686
+    second: Groundhog_53
+  - first:
+      213: -7150167638139541071
+    second: Groundhog_54
+  - first:
+      213: -3216088137957842772
+    second: Groundhog_55
+  - first:
+      213: -2085571833679353216
+    second: Groundhog_56
+  - first:
+      213: -3101635837325485826
+    second: Groundhog_57
+  - first:
+      213: -1316674305750068314
+    second: Groundhog_58
+  - first:
+      213: 5062529985497384871
+    second: Groundhog_59
+  - first:
+      213: -8749176047593068206
+    second: Groundhog_60
+  - first:
+      213: -193456617683784874
+    second: Groundhog_61
+  - first:
+      213: -6411173286601375782
+    second: Groundhog_62
+  - first:
+      213: -4015824227048730971
+    second: Groundhog_63
+  - first:
+      213: 2078789304535345580
+    second: Groundhog_64
+  - first:
+      213: -3090667996462607760
+    second: Groundhog_65
+  - first:
+      213: 7704944348026466233
+    second: Groundhog_66
+  - first:
+      213: 7014974086049013993
+    second: Groundhog_67
+  - first:
+      213: -6348372689325176304
+    second: Groundhog_68
+  - first:
+      213: 4847779158068882791
+    second: Groundhog_69
+  - first:
+      213: -4985903649977543179
+    second: Groundhog_70
+  - first:
+      213: -6265763987726336661
+    second: Groundhog_71
+  - first:
+      213: -4048308602990148629
+    second: Groundhog_72
+  - first:
+      213: 732519311219874313
+    second: Groundhog_73
+  - first:
+      213: -2804605210757852196
+    second: Groundhog_74
+  - first:
+      213: 2054768240808094198
+    second: Groundhog_75
+  - first:
+      213: -3283614801425611421
+    second: Groundhog_76
+  - first:
+      213: -3892414560252394647
+    second: Groundhog_77
+  - first:
+      213: 1035068258472747948
+    second: Groundhog_78
+  - first:
+      213: -1016397885858440592
+    second: Groundhog_79
+  - first:
+      213: 3918650143068921476
+    second: Groundhog_80
+  - first:
+      213: 6764811923700978940
+    second: Groundhog_81
+  - first:
+      213: 2368592365344266586
+    second: Groundhog_82
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Groundhog_0
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 244
+        width: 197
+        height: 203
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd4a4cb5a8674afe0800000000000000
+      internalID: -1178686865847048993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_1
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 319
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01618c0ea6efdf7d0800000000000000
+      internalID: -2882868451456051696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_2
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 403
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e06980dfe058df5d0800000000000000
+      internalID: -3027117075101870578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_3
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 228
+        width: 636
+        height: 534
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fe3de59a8a73a560800000000000000
+      internalID: 7323832154673987316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_4
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 344
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eded24b7772e3da20800000000000000
+      internalID: 3086059172475887326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_5
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 530
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ba4f78577af3fba0800000000000000
+      internalID: -6056221683390395720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_6
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 299
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03497a0d1de543d70800000000000000
+      internalID: 9021940208771765296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_7
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 554
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12eceed8bb03f2120800000000000000
+      internalID: 2391183509255278113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_8
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 661
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9bd287fcb950fac0800000000000000
+      internalID: -3823457415496279137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_9
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 269
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a24d413f2bd012b10800000000000000
+      internalID: 1954858775489074218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_10
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 412
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d95864f4f12570330800000000000000
+      internalID: 3676997915198784925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_11
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 646
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a775135c19fd8ba0800000000000000
+      internalID: -6084933621459355737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_12
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 682
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a87e317289de11040800000000000000
+      internalID: 4616732330777896842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_13
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 380
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe8f6c2bd8eb51e70800000000000000
+      internalID: 9085377339088894191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_14
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 568
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77d3fdf75dc226390800000000000000
+      internalID: -7826643906931507849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_15
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 524
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b0d8265afb092b70800000000000000
+      internalID: 8874637710525518007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_16
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 422
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a78a4dc5294f1d950800000000000000
+      internalID: 6472223048967956602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_17
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 579
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2aa6d53303aa040a0800000000000000
+      internalID: -6899327505134687582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_18
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 431
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ea92488f579a1870800000000000000
+      internalID: 8654396070509583080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_19
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 613
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e09e301b26e1c5e00800000000000000
+      internalID: 1034735423613823246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_20
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 428
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bdf26d99266b38e0800000000000000
+      internalID: -1712662904364139085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_21
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 493
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 898981864e0a242d0800000000000000
+      internalID: -3295895074422351720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_22
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 353
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb63188a102786b30800000000000000
+      internalID: 4280796797263230652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_23
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 601
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9eee34222d0bdf30800000000000000
+      internalID: 4601285884577246874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_24
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 279
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 617cf7c17f177c480800000000000000
+      internalID: -8879002834188646634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_25
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 275
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5a3b2446ef093610800000000000000
+      internalID: 1601328624167500381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_26
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 532
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94536fa8aba8a1210800000000000000
+      internalID: 1304507575877121353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_27
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 539
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d35ef9777efc79e0800000000000000
+      internalID: -1622141976658947118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_28
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 505
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 749aaba13636eb3c0800000000000000
+      internalID: -4341923713437226681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_29
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 666
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992440e8f6d3d0c40800000000000000
+      internalID: 5480103870913069721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_30
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 584
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e99550402ac86760800000000000000
+      internalID: 7451427823351601637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_31
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 475
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef277eabe32b959a0800000000000000
+      internalID: -6243763425879035138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_32
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 424
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bfe6fd314ea85a80800000000000000
+      internalID: -8477834703289258062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_33
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 271
+        width: 115
+        height: 486
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 059ca5f940bf63300800000000000000
+      internalID: 231648428128127312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_34
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 605
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93491f8e75a95bc80800000000000000
+      internalID: -8307564235254033351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_35
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 585
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ffa47c213d9d9ef0800000000000000
+      internalID: -99750782207479818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_36
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 339
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b40e61cd2ffd3db20800000000000000
+      internalID: 3158113997884416075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_37
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 482
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e6ad30364466dc80800000000000000
+      internalID: -8298335010763725082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_38
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 537
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ef1d64f3296e700800000000000000
+      internalID: 569303203377708700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_39
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 458
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ded09d119b2e96e40800000000000000
+      internalID: 5650296492009262573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_40
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 603
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a85305fa4c81f2ee0800000000000000
+      internalID: -1283780135743375990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_41
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 239
+        width: 302
+        height: 559
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f3dbd14ae2ea7730800000000000000
+      internalID: 3997757114999886840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_42
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 672
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac2cdd8a2b951db00800000000000000
+      internalID: 851560428421890762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_43
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 512
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cfe5ca3fb125cc90800000000000000
+      internalID: -7150271728172273727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_44
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 497
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14716600f50271930800000000000000
+      internalID: 4113792377026910017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_45
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 392
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d438ffbba12264ec0800000000000000
+      internalID: -3583138955308072115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_46
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 683
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cfe9a6f24fb09370800000000000000
+      internalID: 8327366005335125953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_47
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 553
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b5d76c0f85936ae0800000000000000
+      internalID: -1557236604519066184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_48
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 498
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47ce5c708efebd690800000000000000
+      internalID: -7576198168278864780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_49
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 401
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57eeb1f245b205310800000000000000
+      internalID: 1391659925425090165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_50
+      rect:
+        serializedVersion: 2
+        x: 1012
+        y: 640
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39daea4e0bc9f5690800000000000000
+      internalID: -7611192561668018797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_51
+      rect:
+        serializedVersion: 2
+        x: 1018
+        y: 639
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ac13c4047975f7e0800000000000000
+      internalID: -1732344942451024730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_52
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 574
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1348cb507074e4f80800000000000000
+      internalID: -8120474982615841743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_53
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 698
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a77a142c309cbe7b0800000000000000
+      internalID: -5193836727260567686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_54
+      rect:
+        serializedVersion: 2
+        x: 1031
+        y: 369
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b9e2349a6085cc90800000000000000
+      internalID: -7150167638139541071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_55
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 382
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca0ecaac0e82e53d0800000000000000
+      internalID: -3216088137957842772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_56
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 299
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08a6bf3977f8e03e0800000000000000
+      internalID: -2085571833679353216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_57
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 718
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef8d79d93a6c4f4d0800000000000000
+      internalID: -3101635837325485826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_58
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 518
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a312e8e1bb3abde0800000000000000
+      internalID: -1316674305750068314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_59
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 464
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a7c55a0338b14640800000000000000
+      internalID: 5062529985497384871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_60
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 560
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 259ebd56dbea49680800000000000000
+      internalID: -8749176047593068206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_61
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 570
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65b628f2b34b05df0800000000000000
+      internalID: -193456617683784874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_62
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 653
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adfb6aa1ddfe607a0800000000000000
+      internalID: -6411173286601375782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_63
+      rect:
+        serializedVersion: 2
+        x: 1103
+        y: 535
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ae4a5a642de448c0800000000000000
+      internalID: -4015824227048730971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_64
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 287
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca9e5bbcbd759dc10800000000000000
+      internalID: 2078789304535345580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_65
+      rect:
+        serializedVersion: 2
+        x: 1111
+        y: 525
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0729d2015ddbb15d0800000000000000
+      internalID: -3090667996462607760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_66
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 558
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bf654edf067dea60800000000000000
+      internalID: 7704944348026466233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_67
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 271
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e0a58ba3c13a5160800000000000000
+      internalID: 7014974086049013993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_68
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 695
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01a4bf69cac06e7a0800000000000000
+      internalID: -6348372689325176304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_69
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 268
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76dec3aa575c64340800000000000000
+      internalID: 4847779158068882791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_70
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 504
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5d3cafb038ecab0800000000000000
+      internalID: -4985903649977543179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_71
+      rect:
+        serializedVersion: 2
+        x: 1227
+        y: 689
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6df221c9d88b09a0800000000000000
+      internalID: -6265763987726336661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_72
+      rect:
+        serializedVersion: 2
+        x: 1227
+        y: 569
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be34d9146c481d7c0800000000000000
+      internalID: -4048308602990148629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_73
+      rect:
+        serializedVersion: 2
+        x: 1239
+        y: 690
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90adf58be6e6a2a00800000000000000
+      internalID: 732519311219874313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_74
+      rect:
+        serializedVersion: 2
+        x: 1246
+        y: 691
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd391959b6a0419d0800000000000000
+      internalID: -2804605210757852196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_75
+      rect:
+        serializedVersion: 2
+        x: 1267
+        y: 730
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f9ee1114d0048c10800000000000000
+      internalID: 2054768240808094198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_76
+      rect:
+        serializedVersion: 2
+        x: 1283
+        y: 582
+        width: 60
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 365cfc54cb14e62d0800000000000000
+      internalID: -3283614801425611421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_77
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 561
+        width: 82
+        height: 161
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9630991949d5bf9c0800000000000000
+      internalID: -3892414560252394647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_78
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 630
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca3ec88d81d4d5e00800000000000000
+      internalID: 1035068258472747948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_79
+      rect:
+        serializedVersion: 2
+        x: 1362
+        y: 681
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07a13f6028705e1f0800000000000000
+      internalID: -1016397885858440592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_80
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 636
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48e18a01b87d16630800000000000000
+      internalID: 3918650143068921476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_81
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 259
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf416846a9071ed50800000000000000
+      internalID: 6764811923700978940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Groundhog_82
+      rect:
+        serializedVersion: 2
+        x: 1129
+        y: 256
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a591c0af43eeed020800000000000000
+      internalID: 2368592365344266586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Groundhog_0: -1178686865847048993
+      Groundhog_1: -2882868451456051696
+      Groundhog_10: 3676997915198784925
+      Groundhog_11: -6084933621459355737
+      Groundhog_12: 4616732330777896842
+      Groundhog_13: 9085377339088894191
+      Groundhog_14: -7826643906931507849
+      Groundhog_15: 8874637710525518007
+      Groundhog_16: 6472223048967956602
+      Groundhog_17: -6899327505134687582
+      Groundhog_18: 8654396070509583080
+      Groundhog_19: 1034735423613823246
+      Groundhog_2: -3027117075101870578
+      Groundhog_20: -1712662904364139085
+      Groundhog_21: -3295895074422351720
+      Groundhog_22: 4280796797263230652
+      Groundhog_23: 4601285884577246874
+      Groundhog_24: -8879002834188646634
+      Groundhog_25: 1601328624167500381
+      Groundhog_26: 1304507575877121353
+      Groundhog_27: -1622141976658947118
+      Groundhog_28: -4341923713437226681
+      Groundhog_29: 5480103870913069721
+      Groundhog_3: 7323832154673987316
+      Groundhog_30: 7451427823351601637
+      Groundhog_31: -6243763425879035138
+      Groundhog_32: -8477834703289258062
+      Groundhog_33: 231648428128127312
+      Groundhog_34: -8307564235254033351
+      Groundhog_35: -99750782207479818
+      Groundhog_36: 3158113997884416075
+      Groundhog_37: -8298335010763725082
+      Groundhog_38: 569303203377708700
+      Groundhog_39: 5650296492009262573
+      Groundhog_4: 3086059172475887326
+      Groundhog_40: -1283780135743375990
+      Groundhog_41: 3997757114999886840
+      Groundhog_42: 851560428421890762
+      Groundhog_43: -7150271728172273727
+      Groundhog_44: 4113792377026910017
+      Groundhog_45: -3583138955308072115
+      Groundhog_46: 8327366005335125953
+      Groundhog_47: -1557236604519066184
+      Groundhog_48: -7576198168278864780
+      Groundhog_49: 1391659925425090165
+      Groundhog_5: -6056221683390395720
+      Groundhog_50: -7611192561668018797
+      Groundhog_51: -1732344942451024730
+      Groundhog_52: -8120474982615841743
+      Groundhog_53: -5193836727260567686
+      Groundhog_54: -7150167638139541071
+      Groundhog_55: -3216088137957842772
+      Groundhog_56: -2085571833679353216
+      Groundhog_57: -3101635837325485826
+      Groundhog_58: -1316674305750068314
+      Groundhog_59: 5062529985497384871
+      Groundhog_6: 9021940208771765296
+      Groundhog_60: -8749176047593068206
+      Groundhog_61: -193456617683784874
+      Groundhog_62: -6411173286601375782
+      Groundhog_63: -4015824227048730971
+      Groundhog_64: 2078789304535345580
+      Groundhog_65: -3090667996462607760
+      Groundhog_66: 7704944348026466233
+      Groundhog_67: 7014974086049013993
+      Groundhog_68: -6348372689325176304
+      Groundhog_69: 4847779158068882791
+      Groundhog_7: 2391183509255278113
+      Groundhog_70: -4985903649977543179
+      Groundhog_71: -6265763987726336661
+      Groundhog_72: -4048308602990148629
+      Groundhog_73: 732519311219874313
+      Groundhog_74: -2804605210757852196
+      Groundhog_75: 2054768240808094198
+      Groundhog_76: -3283614801425611421
+      Groundhog_77: -3892414560252394647
+      Groundhog_78: 1035068258472747948
+      Groundhog_79: -1016397885858440592
+      Groundhog_8: -3823457415496279137
+      Groundhog_80: 3918650143068921476
+      Groundhog_81: 6764811923700978940
+      Groundhog_82: 2368592365344266586
+      Groundhog_9: 1954858775489074218
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,7189 @@
+fileFormatVersion: 2
+guid: 2cdd0e2184143f7429481155025e5e82
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3638679228419101534
+    second: Muskrat_0
+  - first:
+      213: 5038306761891615856
+    second: Muskrat_1
+  - first:
+      213: 2081674239387094574
+    second: Muskrat_2
+  - first:
+      213: 8208377912161803436
+    second: Muskrat_3
+  - first:
+      213: 3641585719581424721
+    second: Muskrat_4
+  - first:
+      213: 6571768032298663442
+    second: Muskrat_5
+  - first:
+      213: 5944561205247182424
+    second: Muskrat_6
+  - first:
+      213: 3685709345891471548
+    second: Muskrat_7
+  - first:
+      213: -4586814846478932808
+    second: Muskrat_8
+  - first:
+      213: -5535158051963265147
+    second: Muskrat_9
+  - first:
+      213: -7049045095761711159
+    second: Muskrat_10
+  - first:
+      213: 8657822836460217455
+    second: Muskrat_11
+  - first:
+      213: -3673235548196356878
+    second: Muskrat_12
+  - first:
+      213: -2563767558150428868
+    second: Muskrat_13
+  - first:
+      213: 2574866544643577377
+    second: Muskrat_14
+  - first:
+      213: -7484463134063878084
+    second: Muskrat_15
+  - first:
+      213: -8750497447250998336
+    second: Muskrat_16
+  - first:
+      213: 1175508691994705237
+    second: Muskrat_17
+  - first:
+      213: -3048184963179969196
+    second: Muskrat_18
+  - first:
+      213: -2935686799012475742
+    second: Muskrat_19
+  - first:
+      213: -4657906932739607577
+    second: Muskrat_20
+  - first:
+      213: -8027315052551556955
+    second: Muskrat_21
+  - first:
+      213: -5530362691369780531
+    second: Muskrat_22
+  - first:
+      213: -4644069929930918594
+    second: Muskrat_23
+  - first:
+      213: 2751006221242200281
+    second: Muskrat_24
+  - first:
+      213: 780230104507844201
+    second: Muskrat_25
+  - first:
+      213: -377859341514838626
+    second: Muskrat_26
+  - first:
+      213: 5810356255176647692
+    second: Muskrat_27
+  - first:
+      213: -5310506022393586716
+    second: Muskrat_28
+  - first:
+      213: 1069365221390118771
+    second: Muskrat_29
+  - first:
+      213: -4781388564107293305
+    second: Muskrat_30
+  - first:
+      213: -3131976719394940210
+    second: Muskrat_31
+  - first:
+      213: 7574271186565680508
+    second: Muskrat_32
+  - first:
+      213: -6357563988318217994
+    second: Muskrat_33
+  - first:
+      213: -535875464047917532
+    second: Muskrat_34
+  - first:
+      213: 1154269742127058269
+    second: Muskrat_35
+  - first:
+      213: 1255717266370596212
+    second: Muskrat_36
+  - first:
+      213: 5315234043039684065
+    second: Muskrat_37
+  - first:
+      213: 5977543672327358545
+    second: Muskrat_38
+  - first:
+      213: 910706680700045367
+    second: Muskrat_39
+  - first:
+      213: -8438270804080860587
+    second: Muskrat_40
+  - first:
+      213: 3192779270704048920
+    second: Muskrat_41
+  - first:
+      213: 6626922938335977861
+    second: Muskrat_42
+  - first:
+      213: -2943781216644775750
+    second: Muskrat_43
+  - first:
+      213: -2788333704515700261
+    second: Muskrat_44
+  - first:
+      213: 3211186859885133962
+    second: Muskrat_45
+  - first:
+      213: -245874608255402551
+    second: Muskrat_46
+  - first:
+      213: 7360148534237467694
+    second: Muskrat_47
+  - first:
+      213: 7701164982604557401
+    second: Muskrat_48
+  - first:
+      213: 7005709899921259078
+    second: Muskrat_49
+  - first:
+      213: -3540379528489145547
+    second: Muskrat_50
+  - first:
+      213: 5091411890652450372
+    second: Muskrat_51
+  - first:
+      213: 4969575309804695251
+    second: Muskrat_52
+  - first:
+      213: 5351856151664387433
+    second: Muskrat_53
+  - first:
+      213: -3197420330776864090
+    second: Muskrat_54
+  - first:
+      213: -6915439336096378426
+    second: Muskrat_55
+  - first:
+      213: 9132967066275975784
+    second: Muskrat_56
+  - first:
+      213: 4356694365560162962
+    second: Muskrat_57
+  - first:
+      213: 1052087728347513363
+    second: Muskrat_58
+  - first:
+      213: -7350639265739739357
+    second: Muskrat_59
+  - first:
+      213: -7249678764368437231
+    second: Muskrat_60
+  - first:
+      213: -5030542392259953133
+    second: Muskrat_61
+  - first:
+      213: -5369084784537389528
+    second: Muskrat_62
+  - first:
+      213: -4951010273425240849
+    second: Muskrat_63
+  - first:
+      213: 930942033040099203
+    second: Muskrat_64
+  - first:
+      213: -3818028596494487215
+    second: Muskrat_65
+  - first:
+      213: -5096388782584971959
+    second: Muskrat_66
+  - first:
+      213: -1932946455570797029
+    second: Muskrat_67
+  - first:
+      213: 3504876894385194112
+    second: Muskrat_68
+  - first:
+      213: -8658079984392764483
+    second: Muskrat_69
+  - first:
+      213: 2880898887132054926
+    second: Muskrat_70
+  - first:
+      213: 6801754320524234328
+    second: Muskrat_71
+  - first:
+      213: 5722740344895923337
+    second: Muskrat_72
+  - first:
+      213: 8774541729232652176
+    second: Muskrat_73
+  - first:
+      213: 8770663959901953640
+    second: Muskrat_74
+  - first:
+      213: -5957922452405377043
+    second: Muskrat_75
+  - first:
+      213: 8548427018415702066
+    second: Muskrat_76
+  - first:
+      213: -2443045983326470245
+    second: Muskrat_77
+  - first:
+      213: -4471214454296115557
+    second: Muskrat_78
+  - first:
+      213: 6199200005238187749
+    second: Muskrat_79
+  - first:
+      213: -3731248236155291479
+    second: Muskrat_80
+  - first:
+      213: -1314749359999582660
+    second: Muskrat_81
+  - first:
+      213: 6071849276211643875
+    second: Muskrat_82
+  - first:
+      213: 6333124622572340149
+    second: Muskrat_83
+  - first:
+      213: 345313210177357358
+    second: Muskrat_84
+  - first:
+      213: 6551375132268935788
+    second: Muskrat_85
+  - first:
+      213: -3092271341018491375
+    second: Muskrat_86
+  - first:
+      213: 7817347271252935885
+    second: Muskrat_87
+  - first:
+      213: -8462904624982377697
+    second: Muskrat_88
+  - first:
+      213: -6542798079584266770
+    second: Muskrat_89
+  - first:
+      213: -7733704442997630557
+    second: Muskrat_90
+  - first:
+      213: 1258296571663555513
+    second: Muskrat_91
+  - first:
+      213: 2389841262197482653
+    second: Muskrat_92
+  - first:
+      213: 1005563648474443524
+    second: Muskrat_93
+  - first:
+      213: 3207085395594170705
+    second: Muskrat_94
+  - first:
+      213: 8003002695149535081
+    second: Muskrat_95
+  - first:
+      213: -1803232984574876175
+    second: Muskrat_96
+  - first:
+      213: -6412351478771723936
+    second: Muskrat_97
+  - first:
+      213: -8820313883140926514
+    second: Muskrat_98
+  - first:
+      213: -4418847104250790145
+    second: Muskrat_99
+  - first:
+      213: 3658810167122699704
+    second: Muskrat_100
+  - first:
+      213: 5462837457413364854
+    second: Muskrat_101
+  - first:
+      213: 896835186574601032
+    second: Muskrat_102
+  - first:
+      213: -7095678870147704193
+    second: Muskrat_103
+  - first:
+      213: 1847109928943749487
+    second: Muskrat_104
+  - first:
+      213: 7495483784741273703
+    second: Muskrat_105
+  - first:
+      213: 5931093102836239228
+    second: Muskrat_106
+  - first:
+      213: -3244052036240097234
+    second: Muskrat_107
+  - first:
+      213: -7102138226761378161
+    second: Muskrat_108
+  - first:
+      213: -6775102653480296584
+    second: Muskrat_109
+  - first:
+      213: 4663302252117675970
+    second: Muskrat_110
+  - first:
+      213: 1454628962638854479
+    second: Muskrat_111
+  - first:
+      213: -5971642457867680919
+    second: Muskrat_112
+  - first:
+      213: 5549572289726471938
+    second: Muskrat_113
+  - first:
+      213: -9196466461847412702
+    second: Muskrat_114
+  - first:
+      213: 3096564144034116192
+    second: Muskrat_115
+  - first:
+      213: -8996297490710859378
+    second: Muskrat_116
+  - first:
+      213: 7201775114904347621
+    second: Muskrat_117
+  - first:
+      213: 2804025068787213424
+    second: Muskrat_118
+  - first:
+      213: -2661531905178266399
+    second: Muskrat_119
+  - first:
+      213: -910117714708246362
+    second: Muskrat_120
+  - first:
+      213: -5080809546194639944
+    second: Muskrat_121
+  - first:
+      213: -4938073261805920949
+    second: Muskrat_122
+  - first:
+      213: 6253417400365262858
+    second: Muskrat_123
+  - first:
+      213: 267368722441486818
+    second: Muskrat_124
+  - first:
+      213: 304030250227869557
+    second: Muskrat_125
+  - first:
+      213: -2780994490957739940
+    second: Muskrat_126
+  - first:
+      213: -1483424639838001553
+    second: Muskrat_127
+  - first:
+      213: 4596003615730084231
+    second: Muskrat_128
+  - first:
+      213: -4458746088748821267
+    second: Muskrat_129
+  - first:
+      213: -7110237157630300149
+    second: Muskrat_130
+  - first:
+      213: 8849260457342143524
+    second: Muskrat_131
+  - first:
+      213: 356094839532019758
+    second: Muskrat_132
+  - first:
+      213: -7333663926285024614
+    second: Muskrat_133
+  - first:
+      213: -8243178427598427116
+    second: Muskrat_134
+  - first:
+      213: -5543962237544987065
+    second: Muskrat_135
+  - first:
+      213: -7527226359128881656
+    second: Muskrat_136
+  - first:
+      213: 284573302197833027
+    second: Muskrat_137
+  - first:
+      213: -8407217128204087666
+    second: Muskrat_138
+  - first:
+      213: 4000252984721461785
+    second: Muskrat_139
+  - first:
+      213: -5754659444399723520
+    second: Muskrat_140
+  - first:
+      213: -676817088991321434
+    second: Muskrat_141
+  - first:
+      213: -4674446236106782800
+    second: Muskrat_142
+  - first:
+      213: -983150624307631612
+    second: Muskrat_143
+  - first:
+      213: -178593982932945798
+    second: Muskrat_144
+  - first:
+      213: -6122774653617495860
+    second: Muskrat_145
+  - first:
+      213: 5761205552776754308
+    second: Muskrat_146
+  - first:
+      213: -319741006084136319
+    second: Muskrat_147
+  - first:
+      213: 5001655683765765734
+    second: Muskrat_148
+  - first:
+      213: -7683962937332195622
+    second: Muskrat_149
+  - first:
+      213: -1483678172065585294
+    second: Muskrat_150
+  - first:
+      213: -6236123083979435213
+    second: Muskrat_151
+  - first:
+      213: 5823195617058780673
+    second: Muskrat_152
+  - first:
+      213: 7235688960652248365
+    second: Muskrat_153
+  - first:
+      213: -8730507967699505383
+    second: Muskrat_154
+  - first:
+      213: 2950157094069242842
+    second: Muskrat_155
+  - first:
+      213: 4145961289680165960
+    second: Muskrat_156
+  - first:
+      213: -4202026742640981104
+    second: Muskrat_157
+  - first:
+      213: -1933758917584004781
+    second: Muskrat_158
+  - first:
+      213: 4762006244022171698
+    second: Muskrat_159
+  - first:
+      213: 2380966249683276470
+    second: Muskrat_160
+  - first:
+      213: -8995198566053657149
+    second: Muskrat_161
+  - first:
+      213: -599997726966152343
+    second: Muskrat_162
+  - first:
+      213: 1326625668733031965
+    second: Muskrat_163
+  - first:
+      213: 551462337787867458
+    second: Muskrat_164
+  - first:
+      213: 8935613052700903200
+    second: Muskrat_165
+  - first:
+      213: 6749904767132073775
+    second: Muskrat_166
+  - first:
+      213: 7460799022476556369
+    second: Muskrat_167
+  - first:
+      213: 7355009639535900232
+    second: Muskrat_168
+  - first:
+      213: 6210014517766179369
+    second: Muskrat_169
+  - first:
+      213: 2149818397114782743
+    second: Muskrat_170
+  - first:
+      213: -9177978311120617996
+    second: Muskrat_171
+  - first:
+      213: -850441705900062704
+    second: Muskrat_172
+  - first:
+      213: 3985710644510615512
+    second: Muskrat_173
+  - first:
+      213: 6004068050288657365
+    second: Muskrat_174
+  - first:
+      213: 200229561248642698
+    second: Muskrat_175
+  - first:
+      213: 2294471758808490330
+    second: Muskrat_176
+  - first:
+      213: 7669599978350294491
+    second: Muskrat_177
+  - first:
+      213: -1163522289373770768
+    second: Muskrat_178
+  - first:
+      213: 3128455081102829504
+    second: Muskrat_179
+  - first:
+      213: -7422085188442862400
+    second: Muskrat_180
+  - first:
+      213: 3857167279542263578
+    second: Muskrat_181
+  - first:
+      213: 2493630889967449774
+    second: Muskrat_182
+  - first:
+      213: -38087858867233396
+    second: Muskrat_183
+  - first:
+      213: 2897185973773340205
+    second: Muskrat_184
+  - first:
+      213: 1054119271812073282
+    second: Muskrat_185
+  - first:
+      213: -4449615083528184319
+    second: Muskrat_186
+  - first:
+      213: 7903942859790145745
+    second: Muskrat_187
+  - first:
+      213: -1210661762467431470
+    second: Muskrat_188
+  - first:
+      213: 1234932025611432673
+    second: Muskrat_189
+  - first:
+      213: -3773168070683123910
+    second: Muskrat_190
+  - first:
+      213: -326205664051016349
+    second: Muskrat_191
+  - first:
+      213: 4778524797226979520
+    second: Muskrat_192
+  - first:
+      213: -2835693582768118861
+    second: Muskrat_193
+  - first:
+      213: -5511448113235668132
+    second: Muskrat_194
+  - first:
+      213: -901192761067648051
+    second: Muskrat_195
+  - first:
+      213: 643589804563095863
+    second: Muskrat_196
+  - first:
+      213: 8874042964321427959
+    second: Muskrat_197
+  - first:
+      213: 9042995408541379228
+    second: Muskrat_198
+  - first:
+      213: -6739165410972725868
+    second: Muskrat_199
+  - first:
+      213: -6746557241704022904
+    second: Muskrat_200
+  - first:
+      213: -3884350866633739360
+    second: Muskrat_201
+  - first:
+      213: 9110162833538686247
+    second: Muskrat_202
+  - first:
+      213: 2480547012991823668
+    second: Muskrat_203
+  - first:
+      213: -3831860599850709448
+    second: Muskrat_204
+  - first:
+      213: -6149950137428809707
+    second: Muskrat_205
+  - first:
+      213: 2238745959224527200
+    second: Muskrat_206
+  - first:
+      213: 7302274129389547083
+    second: Muskrat_207
+  - first:
+      213: 2369018585238492764
+    second: Muskrat_208
+  - first:
+      213: -9021649822257993546
+    second: Muskrat_209
+  - first:
+      213: -3528767368512742209
+    second: Muskrat_210
+  - first:
+      213: -6035898789470441142
+    second: Muskrat_211
+  - first:
+      213: -6392161525715914317
+    second: Muskrat_212
+  - first:
+      213: 2619870394659123856
+    second: Muskrat_213
+  - first:
+      213: 8192117423158235587
+    second: Muskrat_214
+  - first:
+      213: 5768462314512169732
+    second: Muskrat_215
+  - first:
+      213: -2076158003972769637
+    second: Muskrat_216
+  - first:
+      213: -3309351045097265859
+    second: Muskrat_217
+  - first:
+      213: 3316462588991651878
+    second: Muskrat_218
+  - first:
+      213: -8789708427007257962
+    second: Muskrat_219
+  - first:
+      213: 8364945545919294935
+    second: Muskrat_220
+  - first:
+      213: -6258122828811388069
+    second: Muskrat_221
+  - first:
+      213: 6246146359863847232
+    second: Muskrat_222
+  - first:
+      213: 5546617188500917959
+    second: Muskrat_223
+  - first:
+      213: 2128960639958590432
+    second: Muskrat_224
+  - first:
+      213: -5480536108049932625
+    second: Muskrat_225
+  - first:
+      213: 4239139669041388624
+    second: Muskrat_226
+  - first:
+      213: -3050443020530772078
+    second: Muskrat_227
+  - first:
+      213: 5964946570750032881
+    second: Muskrat_228
+  - first:
+      213: 8616635679569594790
+    second: Muskrat_229
+  - first:
+      213: 2702529049979898106
+    second: Muskrat_230
+  - first:
+      213: 4323336807604577740
+    second: Muskrat_231
+  - first:
+      213: 5246271700194031251
+    second: Muskrat_232
+  - first:
+      213: -7138599803957457154
+    second: Muskrat_233
+  - first:
+      213: -3109863993529797581
+    second: Muskrat_234
+  - first:
+      213: 5196030924389201679
+    second: Muskrat_235
+  - first:
+      213: 710828611690608637
+    second: Muskrat_236
+  - first:
+      213: -6870007484271320202
+    second: Muskrat_237
+  - first:
+      213: -3121621260231758224
+    second: Muskrat_238
+  - first:
+      213: 2132466281242723605
+    second: Muskrat_239
+  - first:
+      213: -7476929025271357718
+    second: Muskrat_240
+  - first:
+      213: 6249742779808196194
+    second: Muskrat_241
+  - first:
+      213: -1420816355293906271
+    second: Muskrat_242
+  - first:
+      213: 1236501665610342064
+    second: Muskrat_243
+  - first:
+      213: 633984226155187925
+    second: Muskrat_244
+  - first:
+      213: -4749078525008090185
+    second: Muskrat_245
+  - first:
+      213: -6377531183571213627
+    second: Muskrat_246
+  - first:
+      213: 6901081792683996318
+    second: Muskrat_247
+  - first:
+      213: 928497746934783771
+    second: Muskrat_248
+  - first:
+      213: 1140813416495574962
+    second: Muskrat_249
+  - first:
+      213: -9088815490598721383
+    second: Muskrat_250
+  - first:
+      213: -3880024885505295654
+    second: Muskrat_251
+  - first:
+      213: -6165985276883208072
+    second: Muskrat_252
+  - first:
+      213: -7134927643159013936
+    second: Muskrat_253
+  - first:
+      213: -2776221033546746084
+    second: Muskrat_254
+  - first:
+      213: 8629318704631461125
+    second: Muskrat_255
+  - first:
+      213: 8526445772270725496
+    second: Muskrat_256
+  - first:
+      213: -341127316537285781
+    second: Muskrat_257
+  - first:
+      213: -8246888803178818234
+    second: Muskrat_258
+  - first:
+      213: -6091974602610306669
+    second: Muskrat_259
+  - first:
+      213: 7225209181648612600
+    second: Muskrat_260
+  - first:
+      213: -6851917949693559019
+    second: Muskrat_261
+  - first:
+      213: -7590695394750876651
+    second: Muskrat_262
+  - first:
+      213: -8360074305148295704
+    second: Muskrat_263
+  - first:
+      213: 511903128169698706
+    second: Muskrat_264
+  - first:
+      213: 6635151170275453169
+    second: Muskrat_265
+  - first:
+      213: -6353057955645127465
+    second: Muskrat_266
+  - first:
+      213: -57671040021378045
+    second: Muskrat_267
+  - first:
+      213: 4547749733526185112
+    second: Muskrat_268
+  - first:
+      213: 3835215629737802244
+    second: Muskrat_269
+  - first:
+      213: -8895829223975725678
+    second: Muskrat_270
+  - first:
+      213: -5261675550793261109
+    second: Muskrat_271
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Muskrat_0
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 308
+        width: 283
+        height: 455
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2acac723580d08dc0800000000000000
+      internalID: -3638679228419101534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_1
+      rect:
+        serializedVersion: 2
+        x: 742
+        y: 744
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0749ffb4e49abe540800000000000000
+      internalID: 5038306761891615856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_2
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 729
+        width: 47
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2ecfb801b793ec10800000000000000
+      internalID: 2081674239387094574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_3
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 741
+        width: 27
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cac1194a8340ae170800000000000000
+      internalID: 8208377912161803436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_4
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 659
+        width: 129
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15c39c20be2898230800000000000000
+      internalID: 3641585719581424721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_5
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 684
+        width: 45
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21efd67e43c933b50800000000000000
+      internalID: 6571768032298663442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_6
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 677
+        width: 52
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8568358abe25f7250800000000000000
+      internalID: 5944561205247182424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_7
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 731
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb0d2335f15462330800000000000000
+      internalID: 3685709345891471548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_8
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 717
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b4a229f23c5850c0800000000000000
+      internalID: -4586814846478932808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_9
+      rect:
+        serializedVersion: 2
+        x: 1010
+        y: 697
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58f1619041b2f23b0800000000000000
+      internalID: -5535158051963265147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_10
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 661
+        width: 34
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cfe96535d2cc2e90800000000000000
+      internalID: -7049045095761711159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_11
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 691
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f64e977aff3c62870800000000000000
+      internalID: 8657822836460217455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_12
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 689
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fc3b650bbb060dc0800000000000000
+      internalID: -3673235548196356878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_13
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 697
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c37e5c14dfaab6cd0800000000000000
+      internalID: -2563767558150428868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_14
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 687
+        width: 15
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1269489ea73cbb320800000000000000
+      internalID: 2574866544643577377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_15
+      rect:
+        serializedVersion: 2
+        x: 1015
+        y: 683
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c30ad971f68d12890800000000000000
+      internalID: -7484463134063878084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_16
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 666
+        width: 25
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cb44a01fecff8680800000000000000
+      internalID: -8750497447250998336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_17
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 639
+        width: 35
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d7ab06dee305010800000000000000
+      internalID: 1175508691994705237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_18
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 667
+        width: 38
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45588fb0deba2b5d0800000000000000
+      internalID: -3048184963179969196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_19
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 675
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2acce0509685247d0800000000000000
+      internalID: -2935686799012475742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_20
+      rect:
+        serializedVersion: 2
+        x: 1115
+        y: 613
+        width: 29
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e3f935c25acb5fb0800000000000000
+      internalID: -4657906932739607577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_21
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 684
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a0b4808d7f399090800000000000000
+      internalID: -8027315052551556955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_22
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 681
+        width: 28
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcab4ddee643043b0800000000000000
+      internalID: -5530362691369780531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_23
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 674
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e35f46a0103fc8fb0800000000000000
+      internalID: -4644069929930918594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_24
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 624
+        width: 53
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d0f70035998d2620800000000000000
+      internalID: 2751006221242200281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_25
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 629
+        width: 48
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 966814e652fe3da00800000000000000
+      internalID: 780230104507844201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_26
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 667
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9de1fd4ee291caf0800000000000000
+      internalID: -377859341514838626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_27
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 668
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04e540ca3882a050800000000000000
+      internalID: 5810356255176647692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_28
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 670
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eb58ada8ea4d46b0800000000000000
+      internalID: -5310506022393586716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_29
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 671
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37f6d1cc00627de00800000000000000
+      internalID: 1069365221390118771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_30
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 662
+        width: 31
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78d054f0f6815adb0800000000000000
+      internalID: -4781388564107293305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_31
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 675
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecadba384cbf884d0800000000000000
+      internalID: -3131976719394940210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_32
+      rect:
+        serializedVersion: 2
+        x: 1201
+        y: 421
+        width: 137
+        height: 255
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7d49b393873d1960800000000000000
+      internalID: 7574271186565680508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_33
+      rect:
+        serializedVersion: 2
+        x: 1219
+        y: 668
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f81a778c3565c7a0800000000000000
+      internalID: -6357563988318217994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_34
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 665
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4268399ca103098f0800000000000000
+      internalID: -535875464047917532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_35
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 665
+        width: 20
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5d0772073ac40010800000000000000
+      internalID: 1154269742127058269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_36
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 660
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47d085063343d6110800000000000000
+      internalID: 1255717266370596212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_37
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 666
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e59179633183c940800000000000000
+      internalID: 5315234043039684065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_38
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 660
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 158c472bc4084f250800000000000000
+      internalID: 5977543672327358545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_39
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 659
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73883b5a6ea73ac00800000000000000
+      internalID: 910706680700045367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_40
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 660
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 552e53c596d35ea80800000000000000
+      internalID: -8438270804080860587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_41
+      rect:
+        serializedVersion: 2
+        x: 1143
+        y: 653
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81bab84a4d70f4c20800000000000000
+      internalID: 3192779270704048920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_42
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 661
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 581676d2d4f87fb50800000000000000
+      internalID: 6626922938335977861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_43
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 642
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab0cb6d84969527d0800000000000000
+      internalID: -2943781216644775750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_44
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 629
+        width: 26
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd9b71bd449dd49d0800000000000000
+      internalID: -2788333704515700261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_45
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 654
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a800bda7f6d609c20800000000000000
+      internalID: 3211186859885133962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_46
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 641
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cdf5a3b85a769cf0800000000000000
+      internalID: -245874608255402551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_47
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 637
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e24165d9810842660800000000000000
+      internalID: 7360148534237467694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_48
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 647
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95c62d8cfb800ea60800000000000000
+      internalID: 7701164982604557401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_49
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 655
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64a7e304908493160800000000000000
+      internalID: 7005709899921259078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_50
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 644
+        width: 28
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53be65a939b0edec0800000000000000
+      internalID: -3540379528489145547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_51
+      rect:
+        serializedVersion: 2
+        x: 1113
+        y: 649
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44e0a8b932458a640800000000000000
+      internalID: 5091411890652450372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_52
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 637
+        width: 18
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dee5711a6a77f440800000000000000
+      internalID: 4969575309804695251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_53
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 639
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 965e1f880dc954a40800000000000000
+      internalID: 5351856151664387433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_54
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 636
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aade6a562b70a3d0800000000000000
+      internalID: -3197420330776864090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_55
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 593
+        width: 93
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c1563a309c6700a0800000000000000
+      internalID: -6915439336096378426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_56
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 613
+        width: 25
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86298b28821debe70800000000000000
+      internalID: 9132967066275975784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_57
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 642
+        width: 19
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29ac8265176167c30800000000000000
+      internalID: 4356694365560162962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_58
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 644
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31283b8f634c99e00800000000000000
+      internalID: 1052087728347513363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_59
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 350
+        width: 138
+        height: 287
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32f6b8d78884df990800000000000000
+      internalID: -7350639265739739357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_60
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 602
+        width: 19
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11060220397f36b90800000000000000
+      internalID: -7249678764368437231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_61
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 629
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31e3dc1e85cef2ab0800000000000000
+      internalID: -5030542392259953133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_62
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 572
+        width: 76
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 826b1b8c5dd2d75b0800000000000000
+      internalID: -5369084784537389528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_63
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 597
+        width: 53
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feccd2d436a7a4bb0800000000000000
+      internalID: -4951010273425240849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_64
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 609
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 387c5d1c8de5bec00800000000000000
+      internalID: 930942033040099203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_65
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 606
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 151b9a36833a30bc0800000000000000
+      internalID: -3818028596494487215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_66
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 613
+        width: 21
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94dbcb0776df549b0800000000000000
+      internalID: -5096388782584971959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_67
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 606
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1e2ad9907bcc25e0800000000000000
+      internalID: -1932946455570797029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_68
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 610
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 084cd4f37f2d3a030800000000000000
+      internalID: 3504876894385194112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_69
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 607
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db3895d602258d780800000000000000
+      internalID: -8658079984392764483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_70
+      rect:
+        serializedVersion: 2
+        x: 1285
+        y: 609
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e85035136420bf720800000000000000
+      internalID: 2880898887132054926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_71
+      rect:
+        serializedVersion: 2
+        x: 1316
+        y: 603
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85e435c648fa46e50800000000000000
+      internalID: 6801754320524234328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_72
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 601
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9846157f5024b6f40800000000000000
+      internalID: 5722740344895923337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_73
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 511
+        width: 42
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09701c5963f65c970800000000000000
+      internalID: 8774541729232652176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_74
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 483
+        width: 26
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86ed64e0768a7b970800000000000000
+      internalID: 8770663959901953640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_75
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 557
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7ad019815315da0800000000000000
+      internalID: -5957922452405377043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_76
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 566
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 230050de41d12a670800000000000000
+      internalID: 8548427018415702066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_77
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 570
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9f71e93f9e881ed0800000000000000
+      internalID: -2443045983326470245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_78
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 549
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b968611b42e03f1c0800000000000000
+      internalID: -4471214454296115557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_79
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 544
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e662db5f8bf70650800000000000000
+      internalID: 6199200005238187749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_80
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 553
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a8392b8f71f73cc0800000000000000
+      internalID: -3731248236155291479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_81
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 575
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3e7d844c6211cde0800000000000000
+      internalID: -1314749359999582660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_82
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 574
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e5ce462fba834450800000000000000
+      internalID: 6071849276211643875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_83
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 565
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b344b63a47c3e750800000000000000
+      internalID: 6333124622572340149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_84
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 563
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e260fdcf88ccac400800000000000000
+      internalID: 345313210177357358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_85
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 559
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6ab73dd8f82bea50800000000000000
+      internalID: 6551375132268935788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_86
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 518
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 116d871599b0615d0800000000000000
+      internalID: -3092271341018491375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_87
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 527
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc486e4dcebcc7c60800000000000000
+      internalID: 7817347271252935885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_88
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 582
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1b3aebf419bd8a80800000000000000
+      internalID: -8462904624982377697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_89
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 568
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee59545dfcf4335a0800000000000000
+      internalID: -6542798079584266770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_90
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 584
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a91445b8cc5ca490800000000000000
+      internalID: -7733704442997630557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_91
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 558
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bb1910b01e567110800000000000000
+      internalID: 1258296571663555513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_92
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 542
+        width: 14
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d942ade47fb6a2120800000000000000
+      internalID: 2389841262197482653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_93
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 538
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40f6d528fca74fd00800000000000000
+      internalID: 1005563648474443524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_94
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 497
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 151dbb8ec2bd18c20800000000000000
+      internalID: 3207085395594170705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_95
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 495
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96fb1ecac80601f60800000000000000
+      internalID: 8003002695149535081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_96
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 499
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f5a52b8721a9f6e0800000000000000
+      internalID: -1803232984574876175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_97
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 558
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0615cdcdd40c207a0800000000000000
+      internalID: -6412351478771723936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_98
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 504
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec350fb5143f79580800000000000000
+      internalID: -8820313883140926514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_99
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 511
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe3e5288f91da2c0800000000000000
+      internalID: -4418847104250790145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_100
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 495
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b5afe73674b6c230800000000000000
+      internalID: 3658810167122699704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_101
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 590
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67c52d269b5efcb40800000000000000
+      internalID: 5462837457413364854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_102
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 538
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84ba9ddb9d2327c00800000000000000
+      internalID: 896835186574601032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_103
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 537
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7ad99089a5178d90800000000000000
+      internalID: -7095678870147704193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_104
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 530
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f690ac7a1b042a910800000000000000
+      internalID: 1847109928943749487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_105
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 541
+        width: 23
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76044391ace450860800000000000000
+      internalID: 7495483784741273703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_106
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 486
+        width: 24
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7bc254b0c97f4250800000000000000
+      internalID: 5931093102836239228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_107
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 542
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e20c60b5cdfcaf2d0800000000000000
+      internalID: -3244052036240097234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_108
+      rect:
+        serializedVersion: 2
+        x: 879
+        y: 540
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f865a2859e2207d90800000000000000
+      internalID: -7102138226761378161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_109
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 370
+        width: 102
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87f108e58000af1a0800000000000000
+      internalID: -6775102653480296584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_110
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 524
+        width: 22
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cfc0c9e0b067b040800000000000000
+      internalID: 4663302252117675970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_111
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 574
+        width: 18
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f497516a551ef2410800000000000000
+      internalID: 1454628962638854479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_112
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 568
+        width: 37
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 963082dd2d6702da0800000000000000
+      internalID: -5971642457867680919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_113
+      rect:
+        serializedVersion: 2
+        x: 968
+        y: 512
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20f5f78389a040d40800000000000000
+      internalID: 5549572289726471938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_114
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 513
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 220aac85a769f5080800000000000000
+      internalID: -9196466461847412702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_115
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 449
+        width: 75
+        height: 143
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0627d55cea439fa20800000000000000
+      internalID: 3096564144034116192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_116
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 540
+        width: 24
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e81f07cb81bb62380800000000000000
+      internalID: -8996297490710859378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_117
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 488
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e32f147f48d1f360800000000000000
+      internalID: 7201775114904347621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_118
+      rect:
+        serializedVersion: 2
+        x: 1033
+        y: 578
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0742a5691f5e9e620800000000000000
+      internalID: 2804025068787213424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_119
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 578
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e41b7965d6501bd0800000000000000
+      internalID: -2661531905178266399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_120
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 542
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a0560fa2cc9e53f0800000000000000
+      internalID: -910117714708246362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_121
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 551
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b3a7a313a65d79b0800000000000000
+      internalID: -5080809546194639944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_122
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 493
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4d143b0880787bb0800000000000000
+      internalID: -4938073261805920949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_123
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 514
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a08a40d5ef998c650800000000000000
+      internalID: 6253417400365262858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_124
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 519
+        width: 63
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e1cc2dbf62e5b300800000000000000
+      internalID: 267368722441486818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_125
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 513
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5772ec9d6e1283400800000000000000
+      internalID: 304030250227869557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_126
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 485
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c58452cae3ce769d0800000000000000
+      internalID: -2780994490957739940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_127
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 522
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f66e46b4621d96be0800000000000000
+      internalID: -1483424639838001553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_128
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 509
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 789a00610f848cf30800000000000000
+      internalID: 4596003615730084231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_129
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 494
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de4d6744e0a5f12c0800000000000000
+      internalID: -4458746088748821267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_130
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 465
+        width: 43
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b00b9ae0afc535d90800000000000000
+      internalID: -7110237157630300149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_131
+      rect:
+        serializedVersion: 2
+        x: 1111
+        y: 497
+        width: 64
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42c0ac42083eeca70800000000000000
+      internalID: 8849260457342143524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_132
+      rect:
+        serializedVersion: 2
+        x: 1122
+        y: 583
+        width: 14
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e20e7a0be5a11f400800000000000000
+      internalID: 356094839532019758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_133
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 561
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a924fa3b387993a90800000000000000
+      internalID: -7333663926285024614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_134
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 579
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41c25d2f4e85a9d80800000000000000
+      internalID: -8243178427598427116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_135
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 588
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74683f6d7b3ef03b0800000000000000
+      internalID: -5543962237544987065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_136
+      rect:
+        serializedVersion: 2
+        x: 1164
+        y: 555
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8068a20e18be98790800000000000000
+      internalID: -7527226359128881656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_137
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 565
+        width: 47
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34dcf0e19e103f300800000000000000
+      internalID: 284573302197833027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_138
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 499
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8ec0d3b090935b80800000000000000
+      internalID: -8407217128204087666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_139
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 529
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 912d40635e0c38730800000000000000
+      internalID: 4000252984721461785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_140
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 543
+        width: 12
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00c253d89b75320b0800000000000000
+      internalID: -5754659444399723520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_141
+      rect:
+        serializedVersion: 2
+        x: 1179
+        y: 511
+        width: 13
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a222c881767b96f0800000000000000
+      internalID: -676817088991321434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_142
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 487
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b7813f1ae7012fb0800000000000000
+      internalID: -4674446236106782800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_143
+      rect:
+        serializedVersion: 2
+        x: 1184
+        y: 554
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40aa07557b52b52f0800000000000000
+      internalID: -983150624307631612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_144
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 515
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a74724008b1858df0800000000000000
+      internalID: -178593982932945798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_145
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 544
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc02d5374e8870ba0800000000000000
+      internalID: -6122774653617495860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_146
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 563
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48434431de9e3ff40800000000000000
+      internalID: 5761205552776754308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_147
+      rect:
+        serializedVersion: 2
+        x: 1201
+        y: 530
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 182aa30cf3d009bf0800000000000000
+      internalID: -319741006084136319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_148
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 584
+        width: 12
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6660caf2853796540800000000000000
+      internalID: 5001655683765765734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_149
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 488
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ade1c0d7b641d5590800000000000000
+      internalID: -7683962937332195622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_150
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 538
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 277a709309ae86be0800000000000000
+      internalID: -1483678172065585294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_151
+      rect:
+        serializedVersion: 2
+        x: 1238
+        y: 538
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 333dac37817d479a0800000000000000
+      internalID: -6236123083979435213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_152
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 513
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1067664af8520d050800000000000000
+      internalID: 5823195617058780673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_153
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 589
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2584ecf5c45a6460800000000000000
+      internalID: 7235688960652248365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_154
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 543
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91fad84724107d680800000000000000
+      internalID: -8730507967699505383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_155
+      rect:
+        serializedVersion: 2
+        x: 1250
+        y: 521
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adb88971f3011f820800000000000000
+      internalID: 2950157094069242842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_156
+      rect:
+        serializedVersion: 2
+        x: 1259
+        y: 576
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84c18e3a3d9698930800000000000000
+      internalID: 4145961289680165960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_157
+      rect:
+        serializedVersion: 2
+        x: 1277
+        y: 570
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09b413cd0f66fa5c0800000000000000
+      internalID: -4202026742640981104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_158
+      rect:
+        serializedVersion: 2
+        x: 1283
+        y: 573
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 359592c8288e925e0800000000000000
+      internalID: -1933758917584004781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_159
+      rect:
+        serializedVersion: 2
+        x: 1306
+        y: 480
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2383221e27b061240800000000000000
+      internalID: 4762006244022171698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_160
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 495
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b2d09e6034ea0120800000000000000
+      internalID: 2380966249683276470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_161
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 585
+        width: 29
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c5c4421092aa2380800000000000000
+      internalID: -8995198566053657149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_162
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 575
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 963042a0f316ca7f0800000000000000
+      internalID: -599997726966152343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_163
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 452
+        width: 100
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d165fb6540f196210800000000000000
+      internalID: 1326625668733031965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_164
+      rect:
+        serializedVersion: 2
+        x: 1351
+        y: 577
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2413ade031037a700800000000000000
+      internalID: 551462337787867458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_165
+      rect:
+        serializedVersion: 2
+        x: 1351
+        y: 563
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 027c4908abca10c70800000000000000
+      internalID: 8935613052700903200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_166
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 549
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f7f988f9a7cad50800000000000000
+      internalID: 6749904767132073775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_167
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 561
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 158fb439e251a8760800000000000000
+      internalID: 7460799022476556369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_168
+      rect:
+        serializedVersion: 2
+        x: 1360
+        y: 549
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8467c147c4e321660800000000000000
+      internalID: 7355009639535900232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_169
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 549
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92ac8754d476e2650800000000000000
+      internalID: 6210014517766179369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_170
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 481
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71450a32170b5dd10800000000000000
+      internalID: 2149818397114782743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_171
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 488
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fd7a616a5541a080800000000000000
+      internalID: -9177978311120617996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_172
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 446
+        width: 21
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01846a936cf9234f0800000000000000
+      internalID: -850441705900062704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_173
+      rect:
+        serializedVersion: 2
+        x: 1079
+        y: 485
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d76c87c6b6105730800000000000000
+      internalID: 3985710644510615512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_174
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 481
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d34ab0b41cb25350800000000000000
+      internalID: 6004068050288657365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_175
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 487
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a86f1cf99bb57c200800000000000000
+      internalID: 200229561248642698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_176
+      rect:
+        serializedVersion: 2
+        x: 509
+        y: 473
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5122f278e997df10800000000000000
+      internalID: 2294471758808490330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_177
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 477
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd5b9e68b84ef6a60800000000000000
+      internalID: 7669599978350294491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_178
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 476
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fb80a574a65adfe0800000000000000
+      internalID: -1163522289373770768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_179
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 477
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c766ec22518a6b20800000000000000
+      internalID: 3128455081102829504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_180
+      rect:
+        serializedVersion: 2
+        x: 1031
+        y: 478
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cccc2258d47ff890800000000000000
+      internalID: -7422085188442862400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_181
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 478
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1f50606439678530800000000000000
+      internalID: 3857167279542263578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_182
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 457
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea6737525182b9220800000000000000
+      internalID: 2493630889967449774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_183
+      rect:
+        serializedVersion: 2
+        x: 1257
+        y: 463
+        width: 25
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8d96fd4b4fa87ff0800000000000000
+      internalID: -38087858867233396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_184
+      rect:
+        serializedVersion: 2
+        x: 1283
+        y: 479
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2e010f0b4fd43820800000000000000
+      internalID: 2897185973773340205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_185
+      rect:
+        serializedVersion: 2
+        x: 1293
+        y: 469
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 247804b84ebf0ae00800000000000000
+      internalID: 1054119271812073282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_186
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 469
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10e151718aacf32c0800000000000000
+      internalID: -4449615083528184319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_187
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 463
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d8d6c2772270bd60800000000000000
+      internalID: 7903942859790145745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_188
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 460
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dbfaf89a8dd23fe0800000000000000
+      internalID: -1210661762467431470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_189
+      rect:
+        serializedVersion: 2
+        x: 1211
+        y: 464
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e2b254622c532110800000000000000
+      internalID: 1234932025611432673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_190
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 466
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3f161d71a303abc0800000000000000
+      internalID: -3773168070683123910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_191
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 465
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36dc4864da5197bf0800000000000000
+      internalID: -326205664051016349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_192
+      rect:
+        serializedVersion: 2
+        x: 1276
+        y: 470
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c01c114cfab05240800000000000000
+      internalID: 4778524797226979520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_193
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 464
+        width: 14
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b3604be5b795a8d0800000000000000
+      internalID: -2835693582768118861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_194
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 462
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c53579454276383b0800000000000000
+      internalID: -5511448113235668132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_195
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 456
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcbc86265f15e73f0800000000000000
+      internalID: -901192761067648051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_196
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 455
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 731eb02748d7ee800800000000000000
+      internalID: 643589804563095863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_197
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 398
+        width: 29
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f1eee13f0fe62b70800000000000000
+      internalID: 8874042964321427959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_198
+      rect:
+        serializedVersion: 2
+        x: 1146
+        y: 441
+        width: 37
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9ae897896c2f7d70800000000000000
+      internalID: 9042995408541379228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_199
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 446
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49d0f5ca3cca972a0800000000000000
+      internalID: -6739165410972725868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_200
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 454
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88c7467fee96f52a0800000000000000
+      internalID: -6746557241704022904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_201
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 454
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a3b05b8773081ac0800000000000000
+      internalID: -3884350866633739360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_202
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 449
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72d1a0354dccd6e70800000000000000
+      internalID: 9110162833538686247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_203
+      rect:
+        serializedVersion: 2
+        x: 908
+        y: 450
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43fa806ad5cac6220800000000000000
+      internalID: 2480547012991823668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_204
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 453
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83e4515261f72dac0800000000000000
+      internalID: -3831860599850709448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_205
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 414
+        width: 30
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 518e0301fecf6aaa0800000000000000
+      internalID: -6149950137428809707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_206
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 441
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0694be9a69f911f10800000000000000
+      internalID: 2238745959224527200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_207
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 393
+        width: 41
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4ee9cea1a3e65560800000000000000
+      internalID: 7302274129389547083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_208
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 413
+        width: 25
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5650770ad170e020800000000000000
+      internalID: 2369018585238492764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_209
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 415
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b8a8501949acc280800000000000000
+      internalID: -9021649822257993546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_210
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 417
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbcdec846cc470fc0800000000000000
+      internalID: -3528767368512742209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_211
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 414
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a417761d70e2c3ca0800000000000000
+      internalID: -6035898789470441142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_212
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 415
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b1b8c0a5fa7a47a0800000000000000
+      internalID: -6392161525715914317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_213
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 424
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09238374e36ab5420800000000000000
+      internalID: 2619870394659123856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_214
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 407
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c192a5846f30b170800000000000000
+      internalID: 8192117423158235587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_215
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 427
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40bb9b499e1bd0050800000000000000
+      internalID: 5768462314512169732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_216
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 421
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b987e9b9b410033e0800000000000000
+      internalID: -2076158003972769637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_217
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 406
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d35e8e712c2d212d0800000000000000
+      internalID: -3309351045097265859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_218
+      rect:
+        serializedVersion: 2
+        x: 1016
+        y: 317
+        width: 65
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62048bf3721760e20800000000000000
+      internalID: 3316462588991651878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_219
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 420
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69299f861cea40680800000000000000
+      internalID: -8789708427007257962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_220
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 420
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dd610697a1461470800000000000000
+      internalID: 8364945545919294935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_221
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 396
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5b3fe3b17ea629a0800000000000000
+      internalID: -6258122828811388069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_222
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 395
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 049a8c25505cea650800000000000000
+      internalID: 6246146359863847232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_223
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 400
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ce4ca912fa89fc40800000000000000
+      internalID: 5546617188500917959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_224
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 402
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e3258d1c669b8d10800000000000000
+      internalID: 2128960639958590432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_225
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 344
+        width: 221
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fae5bf4627931f3b0800000000000000
+      internalID: -5480536108049932625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_226
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 382
+        width: 102
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05c9a7ea11374da30800000000000000
+      internalID: 4239139669041388624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_227
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 385
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29791b91c36aaa5d0800000000000000
+      internalID: -3050443020530772078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_228
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 393
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fb7dbd6d4fb7c250800000000000000
+      internalID: 5964946570750032881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_229
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 348
+        width: 39
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a9c3b76f70749770800000000000000
+      internalID: 8616635679569594790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_230
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 373
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af8c9333adf418520800000000000000
+      internalID: 2702529049979898106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_231
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 371
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc564a5abe39ffb30800000000000000
+      internalID: 4323336807604577740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_232
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 369
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 396ff3db0508ec840800000000000000
+      internalID: 5246271700194031251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_233
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 369
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efe417bdc499eec90800000000000000
+      internalID: -7138599803957457154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_234
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 367
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 334f0e5bc2b87d4d0800000000000000
+      internalID: -3109863993529797581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_235
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 375
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f07b92298920c1840800000000000000
+      internalID: 5196030924389201679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_236
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 349
+        width: 26
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df7b0003bde5dd900800000000000000
+      internalID: 710828611690608637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_237
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 345
+        width: 31
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 673abb78794d8a0a0800000000000000
+      internalID: -6870007484271320202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_238
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 349
+        width: 59
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07e249cb006cda4d0800000000000000
+      internalID: -3121621260231758224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_239
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 362
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51588f4d8ca089d10800000000000000
+      internalID: 2132466281242723605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_240
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 339
+        width: 27
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aee94ed7aac9c3890800000000000000
+      internalID: -7476929025271357718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_241
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 335
+        width: 35
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 266a70812fb8bb650800000000000000
+      internalID: 6249742779808196194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_242
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 350
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aa34ab7d0f384ce0800000000000000
+      internalID: -1420816355293906271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_243
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 340
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0be12eea6bfe82110800000000000000
+      internalID: 1236501665610342064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_244
+      rect:
+        serializedVersion: 2
+        x: 1031
+        y: 326
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5de4e217b4d5cc800800000000000000
+      internalID: 633984226155187925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_245
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 327
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bbe4724e32e71eb0800000000000000
+      internalID: -4749078525008090185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_246
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 336
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c2e24b9d257e77a0800000000000000
+      internalID: -6377531183571213627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_247
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 329
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9478d2b35195cf50800000000000000
+      internalID: 6901081792683996318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_248
+      rect:
+        serializedVersion: 2
+        x: 1087
+        y: 332
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1f5ccc08cfa2ec00800000000000000
+      internalID: 928497746934783771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_249
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 335
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bfe73d02cbf4df00800000000000000
+      internalID: 1140813416495574962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_250
+      rect:
+        serializedVersion: 2
+        x: 1111
+        y: 328
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 998abc5477a0ed180800000000000000
+      internalID: -9088815490598721383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_251
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 339
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adaf7c38ce1672ac0800000000000000
+      internalID: -3880024885505295654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_252
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 312
+        width: 23
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87876193f050e6aa0800000000000000
+      internalID: -6165985276883208072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_253
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 330
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d5546b6c15abfc90800000000000000
+      internalID: -7134927643159013936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_254
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 330
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c177a75dda1e879d0800000000000000
+      internalID: -2776221033546746084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_255
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 326
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 505313b44af71c770800000000000000
+      internalID: 8629318704631461125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_256
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 329
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 879e3dc3145045670800000000000000
+      internalID: 8526445772270725496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_257
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 323
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b63ec925382144bf0800000000000000
+      internalID: -341127316537285781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_258
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 325
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6455160d35a2d8d80800000000000000
+      internalID: -8246888803178818234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_259
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 321
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39116b62065f47ba0800000000000000
+      internalID: -6091974602610306669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_260
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 329
+        width: 17
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fc6e0c4879154460800000000000000
+      internalID: 7225209181648612600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_261
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 318
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51f74628de819e0a0800000000000000
+      internalID: -6851917949693559019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_262
+      rect:
+        serializedVersion: 2
+        x: 1095
+        y: 323
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5143ea571ce68a690800000000000000
+      internalID: -7590695394750876651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_263
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 331
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e5e3c986bc0bfb80800000000000000
+      internalID: -8360074305148295704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_264
+      rect:
+        serializedVersion: 2
+        x: 1136
+        y: 321
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29557f1de25aa1700800000000000000
+      internalID: 511903128169698706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_265
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 317
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f82947b5dac41c50800000000000000
+      internalID: 6635151170275453169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_266
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 315
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d48d44037765d7a0800000000000000
+      internalID: -6353057955645127465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_267
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 317
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30cc2b1ae7c133ff0800000000000000
+      internalID: -57671040021378045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_268
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 321
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 894a432a94adc1f30800000000000000
+      internalID: 4547749733526185112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_269
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 316
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40a3c8f9b4c693530800000000000000
+      internalID: 3835215629737802244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_270
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 308
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2955362f37aab8480800000000000000
+      internalID: -8895829223975725678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Muskrat_271
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 312
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcf1c9fc6f5caf6b0800000000000000
+      internalID: -5261675550793261109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Muskrat_0: -3638679228419101534
+      Muskrat_1: 5038306761891615856
+      Muskrat_10: -7049045095761711159
+      Muskrat_100: 3658810167122699704
+      Muskrat_101: 5462837457413364854
+      Muskrat_102: 896835186574601032
+      Muskrat_103: -7095678870147704193
+      Muskrat_104: 1847109928943749487
+      Muskrat_105: 7495483784741273703
+      Muskrat_106: 5931093102836239228
+      Muskrat_107: -3244052036240097234
+      Muskrat_108: -7102138226761378161
+      Muskrat_109: -6775102653480296584
+      Muskrat_11: 8657822836460217455
+      Muskrat_110: 4663302252117675970
+      Muskrat_111: 1454628962638854479
+      Muskrat_112: -5971642457867680919
+      Muskrat_113: 5549572289726471938
+      Muskrat_114: -9196466461847412702
+      Muskrat_115: 3096564144034116192
+      Muskrat_116: -8996297490710859378
+      Muskrat_117: 7201775114904347621
+      Muskrat_118: 2804025068787213424
+      Muskrat_119: -2661531905178266399
+      Muskrat_12: -3673235548196356878
+      Muskrat_120: -910117714708246362
+      Muskrat_121: -5080809546194639944
+      Muskrat_122: -4938073261805920949
+      Muskrat_123: 6253417400365262858
+      Muskrat_124: 267368722441486818
+      Muskrat_125: 304030250227869557
+      Muskrat_126: -2780994490957739940
+      Muskrat_127: -1483424639838001553
+      Muskrat_128: 4596003615730084231
+      Muskrat_129: -4458746088748821267
+      Muskrat_13: -2563767558150428868
+      Muskrat_130: -7110237157630300149
+      Muskrat_131: 8849260457342143524
+      Muskrat_132: 356094839532019758
+      Muskrat_133: -7333663926285024614
+      Muskrat_134: -8243178427598427116
+      Muskrat_135: -5543962237544987065
+      Muskrat_136: -7527226359128881656
+      Muskrat_137: 284573302197833027
+      Muskrat_138: -8407217128204087666
+      Muskrat_139: 4000252984721461785
+      Muskrat_14: 2574866544643577377
+      Muskrat_140: -5754659444399723520
+      Muskrat_141: -676817088991321434
+      Muskrat_142: -4674446236106782800
+      Muskrat_143: -983150624307631612
+      Muskrat_144: -178593982932945798
+      Muskrat_145: -6122774653617495860
+      Muskrat_146: 5761205552776754308
+      Muskrat_147: -319741006084136319
+      Muskrat_148: 5001655683765765734
+      Muskrat_149: -7683962937332195622
+      Muskrat_15: -7484463134063878084
+      Muskrat_150: -1483678172065585294
+      Muskrat_151: -6236123083979435213
+      Muskrat_152: 5823195617058780673
+      Muskrat_153: 7235688960652248365
+      Muskrat_154: -8730507967699505383
+      Muskrat_155: 2950157094069242842
+      Muskrat_156: 4145961289680165960
+      Muskrat_157: -4202026742640981104
+      Muskrat_158: -1933758917584004781
+      Muskrat_159: 4762006244022171698
+      Muskrat_16: -8750497447250998336
+      Muskrat_160: 2380966249683276470
+      Muskrat_161: -8995198566053657149
+      Muskrat_162: -599997726966152343
+      Muskrat_163: 1326625668733031965
+      Muskrat_164: 551462337787867458
+      Muskrat_165: 8935613052700903200
+      Muskrat_166: 6749904767132073775
+      Muskrat_167: 7460799022476556369
+      Muskrat_168: 7355009639535900232
+      Muskrat_169: 6210014517766179369
+      Muskrat_17: 1175508691994705237
+      Muskrat_170: 2149818397114782743
+      Muskrat_171: -9177978311120617996
+      Muskrat_172: -850441705900062704
+      Muskrat_173: 3985710644510615512
+      Muskrat_174: 6004068050288657365
+      Muskrat_175: 200229561248642698
+      Muskrat_176: 2294471758808490330
+      Muskrat_177: 7669599978350294491
+      Muskrat_178: -1163522289373770768
+      Muskrat_179: 3128455081102829504
+      Muskrat_18: -3048184963179969196
+      Muskrat_180: -7422085188442862400
+      Muskrat_181: 3857167279542263578
+      Muskrat_182: 2493630889967449774
+      Muskrat_183: -38087858867233396
+      Muskrat_184: 2897185973773340205
+      Muskrat_185: 1054119271812073282
+      Muskrat_186: -4449615083528184319
+      Muskrat_187: 7903942859790145745
+      Muskrat_188: -1210661762467431470
+      Muskrat_189: 1234932025611432673
+      Muskrat_19: -2935686799012475742
+      Muskrat_190: -3773168070683123910
+      Muskrat_191: -326205664051016349
+      Muskrat_192: 4778524797226979520
+      Muskrat_193: -2835693582768118861
+      Muskrat_194: -5511448113235668132
+      Muskrat_195: -901192761067648051
+      Muskrat_196: 643589804563095863
+      Muskrat_197: 8874042964321427959
+      Muskrat_198: 9042995408541379228
+      Muskrat_199: -6739165410972725868
+      Muskrat_2: 2081674239387094574
+      Muskrat_20: -4657906932739607577
+      Muskrat_200: -6746557241704022904
+      Muskrat_201: -3884350866633739360
+      Muskrat_202: 9110162833538686247
+      Muskrat_203: 2480547012991823668
+      Muskrat_204: -3831860599850709448
+      Muskrat_205: -6149950137428809707
+      Muskrat_206: 2238745959224527200
+      Muskrat_207: 7302274129389547083
+      Muskrat_208: 2369018585238492764
+      Muskrat_209: -9021649822257993546
+      Muskrat_21: -8027315052551556955
+      Muskrat_210: -3528767368512742209
+      Muskrat_211: -6035898789470441142
+      Muskrat_212: -6392161525715914317
+      Muskrat_213: 2619870394659123856
+      Muskrat_214: 8192117423158235587
+      Muskrat_215: 5768462314512169732
+      Muskrat_216: -2076158003972769637
+      Muskrat_217: -3309351045097265859
+      Muskrat_218: 3316462588991651878
+      Muskrat_219: -8789708427007257962
+      Muskrat_22: -5530362691369780531
+      Muskrat_220: 8364945545919294935
+      Muskrat_221: -6258122828811388069
+      Muskrat_222: 6246146359863847232
+      Muskrat_223: 5546617188500917959
+      Muskrat_224: 2128960639958590432
+      Muskrat_225: -5480536108049932625
+      Muskrat_226: 4239139669041388624
+      Muskrat_227: -3050443020530772078
+      Muskrat_228: 5964946570750032881
+      Muskrat_229: 8616635679569594790
+      Muskrat_23: -4644069929930918594
+      Muskrat_230: 2702529049979898106
+      Muskrat_231: 4323336807604577740
+      Muskrat_232: 5246271700194031251
+      Muskrat_233: -7138599803957457154
+      Muskrat_234: -3109863993529797581
+      Muskrat_235: 5196030924389201679
+      Muskrat_236: 710828611690608637
+      Muskrat_237: -6870007484271320202
+      Muskrat_238: -3121621260231758224
+      Muskrat_239: 2132466281242723605
+      Muskrat_24: 2751006221242200281
+      Muskrat_240: -7476929025271357718
+      Muskrat_241: 6249742779808196194
+      Muskrat_242: -1420816355293906271
+      Muskrat_243: 1236501665610342064
+      Muskrat_244: 633984226155187925
+      Muskrat_245: -4749078525008090185
+      Muskrat_246: -6377531183571213627
+      Muskrat_247: 6901081792683996318
+      Muskrat_248: 928497746934783771
+      Muskrat_249: 1140813416495574962
+      Muskrat_25: 780230104507844201
+      Muskrat_250: -9088815490598721383
+      Muskrat_251: -3880024885505295654
+      Muskrat_252: -6165985276883208072
+      Muskrat_253: -7134927643159013936
+      Muskrat_254: -2776221033546746084
+      Muskrat_255: 8629318704631461125
+      Muskrat_256: 8526445772270725496
+      Muskrat_257: -341127316537285781
+      Muskrat_258: -8246888803178818234
+      Muskrat_259: -6091974602610306669
+      Muskrat_26: -377859341514838626
+      Muskrat_260: 7225209181648612600
+      Muskrat_261: -6851917949693559019
+      Muskrat_262: -7590695394750876651
+      Muskrat_263: -8360074305148295704
+      Muskrat_264: 511903128169698706
+      Muskrat_265: 6635151170275453169
+      Muskrat_266: -6353057955645127465
+      Muskrat_267: -57671040021378045
+      Muskrat_268: 4547749733526185112
+      Muskrat_269: 3835215629737802244
+      Muskrat_27: 5810356255176647692
+      Muskrat_270: -8895829223975725678
+      Muskrat_271: -5261675550793261109
+      Muskrat_28: -5310506022393586716
+      Muskrat_29: 1069365221390118771
+      Muskrat_3: 8208377912161803436
+      Muskrat_30: -4781388564107293305
+      Muskrat_31: -3131976719394940210
+      Muskrat_32: 7574271186565680508
+      Muskrat_33: -6357563988318217994
+      Muskrat_34: -535875464047917532
+      Muskrat_35: 1154269742127058269
+      Muskrat_36: 1255717266370596212
+      Muskrat_37: 5315234043039684065
+      Muskrat_38: 5977543672327358545
+      Muskrat_39: 910706680700045367
+      Muskrat_4: 3641585719581424721
+      Muskrat_40: -8438270804080860587
+      Muskrat_41: 3192779270704048920
+      Muskrat_42: 6626922938335977861
+      Muskrat_43: -2943781216644775750
+      Muskrat_44: -2788333704515700261
+      Muskrat_45: 3211186859885133962
+      Muskrat_46: -245874608255402551
+      Muskrat_47: 7360148534237467694
+      Muskrat_48: 7701164982604557401
+      Muskrat_49: 7005709899921259078
+      Muskrat_5: 6571768032298663442
+      Muskrat_50: -3540379528489145547
+      Muskrat_51: 5091411890652450372
+      Muskrat_52: 4969575309804695251
+      Muskrat_53: 5351856151664387433
+      Muskrat_54: -3197420330776864090
+      Muskrat_55: -6915439336096378426
+      Muskrat_56: 9132967066275975784
+      Muskrat_57: 4356694365560162962
+      Muskrat_58: 1052087728347513363
+      Muskrat_59: -7350639265739739357
+      Muskrat_6: 5944561205247182424
+      Muskrat_60: -7249678764368437231
+      Muskrat_61: -5030542392259953133
+      Muskrat_62: -5369084784537389528
+      Muskrat_63: -4951010273425240849
+      Muskrat_64: 930942033040099203
+      Muskrat_65: -3818028596494487215
+      Muskrat_66: -5096388782584971959
+      Muskrat_67: -1932946455570797029
+      Muskrat_68: 3504876894385194112
+      Muskrat_69: -8658079984392764483
+      Muskrat_7: 3685709345891471548
+      Muskrat_70: 2880898887132054926
+      Muskrat_71: 6801754320524234328
+      Muskrat_72: 5722740344895923337
+      Muskrat_73: 8774541729232652176
+      Muskrat_74: 8770663959901953640
+      Muskrat_75: -5957922452405377043
+      Muskrat_76: 8548427018415702066
+      Muskrat_77: -2443045983326470245
+      Muskrat_78: -4471214454296115557
+      Muskrat_79: 6199200005238187749
+      Muskrat_8: -4586814846478932808
+      Muskrat_80: -3731248236155291479
+      Muskrat_81: -1314749359999582660
+      Muskrat_82: 6071849276211643875
+      Muskrat_83: 6333124622572340149
+      Muskrat_84: 345313210177357358
+      Muskrat_85: 6551375132268935788
+      Muskrat_86: -3092271341018491375
+      Muskrat_87: 7817347271252935885
+      Muskrat_88: -8462904624982377697
+      Muskrat_89: -6542798079584266770
+      Muskrat_9: -5535158051963265147
+      Muskrat_90: -7733704442997630557
+      Muskrat_91: 1258296571663555513
+      Muskrat_92: 2389841262197482653
+      Muskrat_93: 1005563648474443524
+      Muskrat_94: 3207085395594170705
+      Muskrat_95: 8003002695149535081
+      Muskrat_96: -1803232984574876175
+      Muskrat_97: -6412351478771723936
+      Muskrat_98: -8820313883140926514
+      Muskrat_99: -4418847104250790145
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

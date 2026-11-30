@@ -177,10 +177,8 @@
                                     <ui:VisualElement name="distribution-section" class="catalog-section">
                                         <archive:CatalogHeadingElement name="distribution-heading" text="Distribution" flip="true" />
                                         <ui:VisualElement name="distribution-frame">
-                                            <ui:Image name="distribution-map" scale-mode="ScaleToFit" style="display: none;" />
                                             <ui:Label name="distribution-unidentified" text="More Photos Required" />
                                         </ui:VisualElement>
-                                        <ui:Label name="distribution" />
                                     </ui:VisualElement>
                                     <ui:VisualElement name="habitat-section" class="catalog-section">
                                         <archive:CatalogHeadingElement text="Habitat" flip="true" />

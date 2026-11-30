@@ -10,7 +10,7 @@ namespace AnimalGame.Animals.UI
         // Shared frame proportions match the American bison reference (1445 x 965).
         private const float FrameAspectRatio = 1445f / 965f;
         private readonly Image illustration;
-        private readonly Label shoulder, length, mass;
+        private readonly Label heightCaption, length, mass;
         private CatalogHeadingElement heading;
         private VisualElement viewport;
         private float heightRatio = .38f;
@@ -27,7 +27,7 @@ namespace AnimalGame.Animals.UI
             AddToClassList("catalog-ruler");
             illustration = new Image { name = "catalog-illustration", scaleMode = ScaleMode.ScaleToFit };
             illustration.AddToClassList("ruler-illustration"); Add(illustration);
-            shoulder = Caption("ruler-shoulder");
+            heightCaption = Caption("ruler-height");
             length = Caption("ruler-length");
             mass = Caption("ruler-mass");
             generateVisualContent += DrawRuler;
@@ -53,7 +53,8 @@ namespace AnimalGame.Animals.UI
                 heading.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
             }
             illustration.image = info.Illustration;
-            shoulder.text = $"Shoulder Height: {info.ShoulderHeight}";
+            CatalogView.ApplyImageTransform(illustration, info);
+            heightCaption.text = $"Height: {info.Height}";
             length.text = $"Total Length: {info.TotalLength}";
             mass.text = $"Body Mass: {info.BodyMass}";
             Resize();

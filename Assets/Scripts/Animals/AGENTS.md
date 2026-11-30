@@ -39,9 +39,11 @@
 - Catalog 物种页与 Photos 侧栏列表上下各有 LT Previous Species / RT Next Species，复用同一切换逻辑；LT 顶边位于原列表顶边，列表下移 42 像素，保持六格条目高度。
 - Main Catalog 与 Photo Index 共用 `ArchiveColumnWave`：卡片按列以 4.8 秒周期、±4 像素浮动，各列错开相位；只改变视觉位移，离开页面或关闭时停止调度。
 - 标签选中黄线位于内容背景上方，中心叠加与标签边框同色同宽的横线，避免跨越标签底边时被内容背景遮挡。
-- Species 页的 `CatalogRulerElement` 按屏幕高度与统一的美洲野牛参考比例（1445:965）绘制所有物种标尺，不依赖是否配置插图；读取 `AnimalInfo.ShoulderHeight/TotalLength/BodyMass`。
+- Species 页的 `CatalogRulerElement` 按屏幕高度与统一的美洲野牛参考比例（1445:965）绘制所有物种标尺，不依赖是否配置插图；读取 `AnimalInfo.Height/TotalLength/BodyMass`。
+- 图鉴缩略图和详情插图共用物种的缩放、旋转和垂直偏移；正角度为顺时针，正偏移向下。
 - Species 页详情使用普通容器；学名、Physical Characteristics 和 Distribution 顶部对齐，LT/RT 条贴齐页面右上角，其左端距动物名称 Label 右缘为屏幕宽度的 3%。
 - Description 自然排在 Classification 与 Physical Characteristics 两栏下方；Distribution 等区块使用独立右栏。
+- Distribution 共用一个右对齐的地图框；解锁后，已配置的地图替换默认底图。
 - Conservation Status 下方的 `CatalogConservationMeter` 绘制五档白色刻度；二级解锁后，按 `AnimalInfo.ConservationStatus` 显示黄色指针，从 Least Concern 到 Critically Endangered。
 - 已保存照片来自 `SaveSystem.Current.photos`；`AnimalPhotoRecord` 保存原图标识、效果与裁剪参数，界面监听 `SaveSystem.Changed` 刷新；`PhotoDeleteHold` 管理长按 X 1.5 秒删除，`ArchiveHoldCircleElement` 显示环形进度，删除通过 `SaveSystem.DeletePhoto` 持久化。
 

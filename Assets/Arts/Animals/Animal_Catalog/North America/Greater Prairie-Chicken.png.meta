@@ -1,0 +1,2093 @@
+fileFormatVersion: 2
+guid: 984735988c7270146aab3d1887fff646
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5262227858034003559
+    second: Greater Prairie-Chicken_0
+  - first:
+      213: -1973274001656757710
+    second: Greater Prairie-Chicken_1
+  - first:
+      213: -3838959367852113610
+    second: Greater Prairie-Chicken_2
+  - first:
+      213: 4766362727560690311
+    second: Greater Prairie-Chicken_3
+  - first:
+      213: 8400348844599812681
+    second: Greater Prairie-Chicken_4
+  - first:
+      213: 3924061228378455661
+    second: Greater Prairie-Chicken_5
+  - first:
+      213: 6368186397609041576
+    second: Greater Prairie-Chicken_6
+  - first:
+      213: 7461416670237211234
+    second: Greater Prairie-Chicken_7
+  - first:
+      213: -4634396423166842634
+    second: Greater Prairie-Chicken_8
+  - first:
+      213: -8713941938521661540
+    second: Greater Prairie-Chicken_9
+  - first:
+      213: -7807399775346683847
+    second: Greater Prairie-Chicken_10
+  - first:
+      213: 7152210044921651934
+    second: Greater Prairie-Chicken_11
+  - first:
+      213: 1508315744385878187
+    second: Greater Prairie-Chicken_12
+  - first:
+      213: 692008519945204582
+    second: Greater Prairie-Chicken_13
+  - first:
+      213: -6197914858237767658
+    second: Greater Prairie-Chicken_14
+  - first:
+      213: -1270452311917163745
+    second: Greater Prairie-Chicken_15
+  - first:
+      213: 8996533596399619378
+    second: Greater Prairie-Chicken_16
+  - first:
+      213: 7986840370095819276
+    second: Greater Prairie-Chicken_17
+  - first:
+      213: -8363677907854848023
+    second: Greater Prairie-Chicken_18
+  - first:
+      213: -4979419614578136633
+    second: Greater Prairie-Chicken_19
+  - first:
+      213: 6623760858949083291
+    second: Greater Prairie-Chicken_20
+  - first:
+      213: 6350867736799718955
+    second: Greater Prairie-Chicken_21
+  - first:
+      213: -335304873099598422
+    second: Greater Prairie-Chicken_22
+  - first:
+      213: 540336468158281272
+    second: Greater Prairie-Chicken_23
+  - first:
+      213: 2175872837277306883
+    second: Greater Prairie-Chicken_24
+  - first:
+      213: 2024405759722079105
+    second: Greater Prairie-Chicken_25
+  - first:
+      213: 3612926683304965688
+    second: Greater Prairie-Chicken_26
+  - first:
+      213: -692807152169363427
+    second: Greater Prairie-Chicken_27
+  - first:
+      213: -8118933705184077216
+    second: Greater Prairie-Chicken_28
+  - first:
+      213: -133556441901024748
+    second: Greater Prairie-Chicken_29
+  - first:
+      213: -3703683350956795020
+    second: Greater Prairie-Chicken_30
+  - first:
+      213: 1221199989421806146
+    second: Greater Prairie-Chicken_31
+  - first:
+      213: 3497441152160563079
+    second: Greater Prairie-Chicken_32
+  - first:
+      213: 6011771209311064338
+    second: Greater Prairie-Chicken_33
+  - first:
+      213: 695234125723942025
+    second: Greater Prairie-Chicken_34
+  - first:
+      213: 5937906779197731574
+    second: Greater Prairie-Chicken_35
+  - first:
+      213: 1306923977872138629
+    second: Greater Prairie-Chicken_36
+  - first:
+      213: -3335112948256368964
+    second: Greater Prairie-Chicken_37
+  - first:
+      213: 4255165699694630330
+    second: Greater Prairie-Chicken_38
+  - first:
+      213: -6279623467382767338
+    second: Greater Prairie-Chicken_39
+  - first:
+      213: -5739157933634822038
+    second: Greater Prairie-Chicken_40
+  - first:
+      213: -8915410970327672105
+    second: Greater Prairie-Chicken_41
+  - first:
+      213: 692219311566695190
+    second: Greater Prairie-Chicken_42
+  - first:
+      213: -7330127247553283143
+    second: Greater Prairie-Chicken_43
+  - first:
+      213: 2741756199113110643
+    second: Greater Prairie-Chicken_44
+  - first:
+      213: 6492694417514762205
+    second: Greater Prairie-Chicken_45
+  - first:
+      213: 9196516045575083601
+    second: Greater Prairie-Chicken_46
+  - first:
+      213: 1077108699883314454
+    second: Greater Prairie-Chicken_47
+  - first:
+      213: 289930519337266157
+    second: Greater Prairie-Chicken_48
+  - first:
+      213: 1570992000213077153
+    second: Greater Prairie-Chicken_49
+  - first:
+      213: 8400612684030666531
+    second: Greater Prairie-Chicken_50
+  - first:
+      213: 5839208359610949257
+    second: Greater Prairie-Chicken_51
+  - first:
+      213: 1998470835869990395
+    second: Greater Prairie-Chicken_52
+  - first:
+      213: -7834439180512492835
+    second: Greater Prairie-Chicken_53
+  - first:
+      213: -8938908634688111329
+    second: Greater Prairie-Chicken_54
+  - first:
+      213: 4706193770168176727
+    second: Greater Prairie-Chicken_55
+  - first:
+      213: -2745167730639727187
+    second: Greater Prairie-Chicken_56
+  - first:
+      213: 4025123511933412292
+    second: Greater Prairie-Chicken_57
+  - first:
+      213: -713919650549931319
+    second: Greater Prairie-Chicken_58
+  - first:
+      213: -4904324177085834013
+    second: Greater Prairie-Chicken_59
+  - first:
+      213: 6080325597641921153
+    second: Greater Prairie-Chicken_60
+  - first:
+      213: 1456734529662004621
+    second: Greater Prairie-Chicken_61
+  - first:
+      213: -8157830250191144845
+    second: Greater Prairie-Chicken_62
+  - first:
+      213: -354515520411157528
+    second: Greater Prairie-Chicken_63
+  - first:
+      213: 2017838835585599480
+    second: Greater Prairie-Chicken_64
+  - first:
+      213: 7110640975894918314
+    second: Greater Prairie-Chicken_65
+  - first:
+      213: -2348388417932351874
+    second: Greater Prairie-Chicken_66
+  - first:
+      213: -1378184480379261053
+    second: Greater Prairie-Chicken_67
+  - first:
+      213: -2929222684206286060
+    second: Greater Prairie-Chicken_68
+  - first:
+      213: -3347998352962287219
+    second: Greater Prairie-Chicken_69
+  - first:
+      213: 7819466377237059894
+    second: Greater Prairie-Chicken_70
+  - first:
+      213: 3266214384670425392
+    second: Greater Prairie-Chicken_71
+  - first:
+      213: -4492153437738795321
+    second: Greater Prairie-Chicken_72
+  - first:
+      213: -1842212412694700259
+    second: Greater Prairie-Chicken_73
+  - first:
+      213: 2560551573693899892
+    second: Greater Prairie-Chicken_74
+  - first:
+      213: 7785817855747900610
+    second: Greater Prairie-Chicken_75
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_0
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 324
+        width: 219
+        height: 548
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76e084d3b50370940800000000000000
+      internalID: 5262227858034003559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_1
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 605
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2324cb610c58d94e0800000000000000
+      internalID: -1973274001656757710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_2
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 558
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 631440c6bc649bac0800000000000000
+      internalID: -3838959367852113610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_3
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 767
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78abaeeb5a5852240800000000000000
+      internalID: 4766362727560690311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_4
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 407
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9422cb764c8049470800000000000000
+      internalID: 8400348844599812681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_5
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 457
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6e716a85e0157630800000000000000
+      internalID: 3924061228378455661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_6
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 472
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ae16fcd9c7506850800000000000000
+      internalID: 6368186397609041576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_7
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 660
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26abaa6ede64c8760800000000000000
+      internalID: 7461416670237211234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_8
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 607
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f8acc8d1015fafb0800000000000000
+      internalID: -4634396423166842634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_9
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 441
+        width: 76
+        height: 215
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9f9901b9fbd11780800000000000000
+      internalID: -8713941938521661540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_10
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 501
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9301ffa054b86a390800000000000000
+      internalID: -7807399775346683847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_11
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 322
+        width: 28
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed2298e4421c14360800000000000000
+      internalID: 7152210044921651934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_12
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 383
+        width: 37
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba8cf399d2d9ee410800000000000000
+      internalID: 1508315744385878187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_13
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 414
+        width: 30
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 663b0ec15128a9900800000000000000
+      internalID: 692008519945204582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_14
+      rect:
+        serializedVersion: 2
+        x: 511
+        y: 460
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6105f9e36459cf9a0800000000000000
+      internalID: -6197914858237767658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_15
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 181
+        width: 150
+        height: 437
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1b8a1c7a527e5ee0800000000000000
+      internalID: -1270452311917163745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_16
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 568
+        width: 31
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23d4447e3ab1adc70800000000000000
+      internalID: 8996533596399619378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_17
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 130
+        width: 289
+        height: 532
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0a8f412005f6de60800000000000000
+      internalID: 7986840370095819276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_18
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 468
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ef8786614f3eeb80800000000000000
+      internalID: -8363677907854848023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_19
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 569
+        width: 23
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c9257d1e3c85eab0800000000000000
+      internalID: -4979419614578136633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_20
+      rect:
+        serializedVersion: 2
+        x: 669
+        y: 343
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90ebc238635ceb50800000000000000
+      internalID: 6623760858949083291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_21
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 447
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2eaf6bee80d22850800000000000000
+      internalID: 6350867736799718955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_22
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 448
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa5e0739ef1c85bf0800000000000000
+      internalID: -335304873099598422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_23
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 455
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83673cba729af7700800000000000000
+      internalID: 540336468158281272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_24
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 491
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 300d55631d0423e10800000000000000
+      internalID: 2175872837277306883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_25
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 469
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1834d7d0052281c10800000000000000
+      internalID: 2024405759722079105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_26
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 483
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8363ce52da1b32230800000000000000
+      internalID: 3612926683304965688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_27
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 468
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d185815d097a266f0800000000000000
+      internalID: -692807152169363427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_28
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 493
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06a9e83afc0c35f80800000000000000
+      internalID: -8118933705184077216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_29
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 517
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41a360baf13852ef0800000000000000
+      internalID: -133556441901024748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_30
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 512
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47b11b18d9fd99cc0800000000000000
+      internalID: -3703683350956795020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_31
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 357
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24292319be292f010800000000000000
+      internalID: 1221199989421806146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_32
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 602
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78ffc599238698030800000000000000
+      internalID: 3497441152160563079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_33
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 372
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21118e9201a1e6350800000000000000
+      internalID: 6011771209311064338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_34
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 349
+        width: 267
+        height: 565
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98c318bf0c7f5a900800000000000000
+      internalID: 695234125723942025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_35
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 545
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f2f67b51cea76250800000000000000
+      internalID: 5937906779197731574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_36
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 570
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5816289fe60232210800000000000000
+      internalID: 1306923977872138629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_37
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 352
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb69f59917c47b1d0800000000000000
+      internalID: -3335112948256368964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_38
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 666
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab599b6b8a26d0b30800000000000000
+      internalID: 4255165699694630330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_39
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 707
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 611817f2abb4ad8a0800000000000000
+      internalID: -6279623467382767338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_40
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 621
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a60e4d7444a6a50b0800000000000000
+      internalID: -5739157933634822038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_41
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 728
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7da9ff655f8164480800000000000000
+      internalID: -8915410970327672105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_42
+      rect:
+        serializedVersion: 2
+        x: 1031
+        y: 443
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61b299cdbc14b9900800000000000000
+      internalID: 692219311566695190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_43
+      rect:
+        serializedVersion: 2
+        x: 1049
+        y: 638
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bbbc23ea18264a90800000000000000
+      internalID: -7330127247553283143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_44
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 572
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 374bcd49cbcac0620800000000000000
+      internalID: 2741756199113110643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_45
+      rect:
+        serializedVersion: 2
+        x: 1069
+        y: 645
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddf01274c2faa1a50800000000000000
+      internalID: 6492694417514762205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_46
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 720
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 156dea34e9690af70800000000000000
+      internalID: 9196516045575083601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_47
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 800
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61d1701e7a8a2fe00800000000000000
+      internalID: 1077108699883314454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_48
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 712
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deb64ae654a060400800000000000000
+      internalID: 289930519337266157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_49
+      rect:
+        serializedVersion: 2
+        x: 1106
+        y: 795
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ac4ea596e84dc510800000000000000
+      internalID: 1570992000213077153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_50
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 783
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 327e94f4ab8f49470800000000000000
+      internalID: 8400612684030666531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_51
+      rect:
+        serializedVersion: 2
+        x: 1108
+        y: 780
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98e1a1cc019090150800000000000000
+      internalID: 5839208359610949257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_52
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 585
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfd320a03aefbbb10800000000000000
+      internalID: 1998470835869990395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_53
+      rect:
+        serializedVersion: 2
+        x: 1146
+        y: 731
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd2862fe21b764390800000000000000
+      internalID: -7834439180512492835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_54
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 726
+        width: 42
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1d3eb505fd92f380800000000000000
+      internalID: -8938908634688111329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_55
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 749
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 750d70bac42cf4140800000000000000
+      internalID: 4706193770168176727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_56
+      rect:
+        serializedVersion: 2
+        x: 1171
+        y: 699
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da59a565e7437e9d0800000000000000
+      internalID: -2745167730639727187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_57
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 689
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c32dd1128c1cd730800000000000000
+      internalID: 4025123511933412292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_58
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 674
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c2ecce3cd5a716f0800000000000000
+      internalID: -713919650549931319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_59
+      rect:
+        serializedVersion: 2
+        x: 1181
+        y: 726
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ec5079252750fbb0800000000000000
+      internalID: -4904324177085834013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_60
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 714
+        width: 22
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18259268ae7a16450800000000000000
+      internalID: 6080325597641921153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_61
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 706
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8dac8c265c573410800000000000000
+      internalID: 1456734529662004621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_62
+      rect:
+        serializedVersion: 2
+        x: 1196
+        y: 667
+        width: 37
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 378bb670c9099ce80800000000000000
+      internalID: -8157830250191144845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_63
+      rect:
+        serializedVersion: 2
+        x: 1202
+        y: 712
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ebb7823302841bf0800000000000000
+      internalID: -354515520411157528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_64
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 324
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f74111eabdc00c10800000000000000
+      internalID: 2017838835585599480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_65
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 309
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa4bd853b421ea260800000000000000
+      internalID: 7110640975894918314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_66
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 305
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e76208a1d29d86fd0800000000000000
+      internalID: -2348388417932351874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_67
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 281
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38fa90c5484bfdce0800000000000000
+      internalID: -1378184480379261053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_68
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 272
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41b3ed70d7f4957d0800000000000000
+      internalID: -2929222684206286060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_69
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 276
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8907178c358981d0800000000000000
+      internalID: -3347998352962287219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_70
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 250
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6395354ad33548c60800000000000000
+      internalID: 7819466377237059894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_71
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 217
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0314d8e7dace35d20800000000000000
+      internalID: 3266214384670425392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_72
+      rect:
+        serializedVersion: 2
+        x: 789
+        y: 190
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ce7703bf3aa8a1c0800000000000000
+      internalID: -4492153437738795321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_73
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 158
+        width: 53
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1f548432952f66e0800000000000000
+      internalID: -1842212412694700259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_74
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 171
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474a7130718e88320800000000000000
+      internalID: 2560551573693899892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Greater Prairie-Chicken_75
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 135
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c44fb9b618cc0c60800000000000000
+      internalID: 7785817855747900610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Greater Prairie-Chicken_0: 5262227858034003559
+      Greater Prairie-Chicken_1: -1973274001656757710
+      Greater Prairie-Chicken_10: -7807399775346683847
+      Greater Prairie-Chicken_11: 7152210044921651934
+      Greater Prairie-Chicken_12: 1508315744385878187
+      Greater Prairie-Chicken_13: 692008519945204582
+      Greater Prairie-Chicken_14: -6197914858237767658
+      Greater Prairie-Chicken_15: -1270452311917163745
+      Greater Prairie-Chicken_16: 8996533596399619378
+      Greater Prairie-Chicken_17: 7986840370095819276
+      Greater Prairie-Chicken_18: -8363677907854848023
+      Greater Prairie-Chicken_19: -4979419614578136633
+      Greater Prairie-Chicken_2: -3838959367852113610
+      Greater Prairie-Chicken_20: 6623760858949083291
+      Greater Prairie-Chicken_21: 6350867736799718955
+      Greater Prairie-Chicken_22: -335304873099598422
+      Greater Prairie-Chicken_23: 540336468158281272
+      Greater Prairie-Chicken_24: 2175872837277306883
+      Greater Prairie-Chicken_25: 2024405759722079105
+      Greater Prairie-Chicken_26: 3612926683304965688
+      Greater Prairie-Chicken_27: -692807152169363427
+      Greater Prairie-Chicken_28: -8118933705184077216
+      Greater Prairie-Chicken_29: -133556441901024748
+      Greater Prairie-Chicken_3: 4766362727560690311
+      Greater Prairie-Chicken_30: -3703683350956795020
+      Greater Prairie-Chicken_31: 1221199989421806146
+      Greater Prairie-Chicken_32: 3497441152160563079
+      Greater Prairie-Chicken_33: 6011771209311064338
+      Greater Prairie-Chicken_34: 695234125723942025
+      Greater Prairie-Chicken_35: 5937906779197731574
+      Greater Prairie-Chicken_36: 1306923977872138629
+      Greater Prairie-Chicken_37: -3335112948256368964
+      Greater Prairie-Chicken_38: 4255165699694630330
+      Greater Prairie-Chicken_39: -6279623467382767338
+      Greater Prairie-Chicken_4: 8400348844599812681
+      Greater Prairie-Chicken_40: -5739157933634822038
+      Greater Prairie-Chicken_41: -8915410970327672105
+      Greater Prairie-Chicken_42: 692219311566695190
+      Greater Prairie-Chicken_43: -7330127247553283143
+      Greater Prairie-Chicken_44: 2741756199113110643
+      Greater Prairie-Chicken_45: 6492694417514762205
+      Greater Prairie-Chicken_46: 9196516045575083601
+      Greater Prairie-Chicken_47: 1077108699883314454
+      Greater Prairie-Chicken_48: 289930519337266157
+      Greater Prairie-Chicken_49: 1570992000213077153
+      Greater Prairie-Chicken_5: 3924061228378455661
+      Greater Prairie-Chicken_50: 8400612684030666531
+      Greater Prairie-Chicken_51: 5839208359610949257
+      Greater Prairie-Chicken_52: 1998470835869990395
+      Greater Prairie-Chicken_53: -7834439180512492835
+      Greater Prairie-Chicken_54: -8938908634688111329
+      Greater Prairie-Chicken_55: 4706193770168176727
+      Greater Prairie-Chicken_56: -2745167730639727187
+      Greater Prairie-Chicken_57: 4025123511933412292
+      Greater Prairie-Chicken_58: -713919650549931319
+      Greater Prairie-Chicken_59: -4904324177085834013
+      Greater Prairie-Chicken_6: 6368186397609041576
+      Greater Prairie-Chicken_60: 6080325597641921153
+      Greater Prairie-Chicken_61: 1456734529662004621
+      Greater Prairie-Chicken_62: -8157830250191144845
+      Greater Prairie-Chicken_63: -354515520411157528
+      Greater Prairie-Chicken_64: 2017838835585599480
+      Greater Prairie-Chicken_65: 7110640975894918314
+      Greater Prairie-Chicken_66: -2348388417932351874
+      Greater Prairie-Chicken_67: -1378184480379261053
+      Greater Prairie-Chicken_68: -2929222684206286060
+      Greater Prairie-Chicken_69: -3347998352962287219
+      Greater Prairie-Chicken_7: 7461416670237211234
+      Greater Prairie-Chicken_70: 7819466377237059894
+      Greater Prairie-Chicken_71: 3266214384670425392
+      Greater Prairie-Chicken_72: -4492153437738795321
+      Greater Prairie-Chicken_73: -1842212412694700259
+      Greater Prairie-Chicken_74: 2560551573693899892
+      Greater Prairie-Chicken_75: 7785817855747900610
+      Greater Prairie-Chicken_8: -4634396423166842634
+      Greater Prairie-Chicken_9: -8713941938521661540
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

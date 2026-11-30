@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: MountainGoatInfo
   m_EditorClassIdentifier: 
   Region: Rocky Mountains
-  ShoulderHeight:
-  TotalLength:
-  BodyMass:
-  Classification: 
-  Distribution: 
-  Habitat: 
-  ConservationStatus: 
-  Lifespan: 
-  Description: 
-  ActivityPattern: 
-  Diet: 
-  SocialBehavior: 
-  Illustration: {fileID: 0}
+  Height: 1.0 m
+  TotalLength: "1.3\u20132.0 m"
+  BodyMass: "57\u201382 kg"
+  Classification: "Mammalia Class\nArtiodactyla Order\nBovidae Family\nOreamnos Genus"
+  Distribution: Mountains of northwestern North America; introduced to some other western ranges
+  Habitat: Alpine cliffs and meadows
+  ConservationStatus: Least Concern
+  Lifespan: "12\u201315 years"
+  Description: The mountain goat is a sure-footed mountain herbivore with a thick white coat and slender black horns. Specialized hooves help it grip narrow ledges and steep rock faces. Females and their young often stay close to rugged escape terrain, where few predators can follow.
+  ActivityPattern: Diurnal
+  Diet: Herbivorous
+  SocialBehavior: Gregarious
+  Illustration: {fileID: 2800000, guid: 639463d1a28730745bee3c15fbb70838, type: 3}
   DistributionMap: {fileID: 0}
+  CatalogPreview: {fileID: 2800000, guid: 639463d1a28730745bee3c15fbb70838, type: 3}

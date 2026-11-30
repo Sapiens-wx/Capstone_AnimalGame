@@ -93,12 +93,11 @@ Button:disabled { opacity: 0.35; }
 .catalog-ruler { position: absolute; flex-shrink: 0; color: #858585; overflow: visible; }
 .catalog-ruler > .ruler-illustration { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .catalog-ruler > Label { position: absolute; font-size: 22px; color: white; white-space: nowrap; margin: 0; padding: 0; }
-.catalog-ruler > .ruler-shoulder { left: -40px; top: 50%; translate: -50% -50%; rotate: -90deg; transform-origin: 50% 50%; }
+.catalog-ruler > .ruler-height { left: -40px; top: 50%; translate: -50% -50%; rotate: -90deg; transform-origin: 50% 50%; }
 .catalog-ruler > .ruler-length { top: 100%; left: 0; width: 100%; margin-top: 18px; -unity-text-align: upper-center; }
 .catalog-ruler > .ruler-mass { left: 10px; bottom: 8px; height: 32px; -unity-text-align: middle-left; }
 #distribution-frame { height: 225px; width: 300px; max-width: 100%; align-self: flex-end; background-image: url("/Assets/Arts/Animals/Animal_Catalog/DistributionBison.png"); -unity-background-scale-mode: scale-to-fit; }
-#distribution-map, #distribution-unidentified { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-#distribution-unidentified { -unity-text-align: middle-center; }
+#distribution-unidentified { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-text-align: middle-center; }
 #description-section { width: 110%; padding: 0; }
 #conservation-meter { width: 54%; height: 37.8px; flex-shrink: 0; margin-top: 0; margin-bottom: 0; }
 #description-section > .catalog-heading { margin-top: 4px; }
