@@ -13,6 +13,8 @@ namespace AnimalGame.World
         [SerializeField] private Vector2[] upperInset;
         [Tooltip("In order: main lift lower, main lift upper, east lift upper, east lift lower.")]
         [SerializeField] private Vector2[] liftDoorCenters;
+        [Tooltip("Clear opening at each landing, in the same order as the door centers. Zero uses the platform span.")]
+        [SerializeField] private Vector4 liftDoorWidths;
 
         private enum Landing { MainLower, MainUpper, EastUpper, EastLower }
         private static readonly int RequirePlayerDisk = Shader.PropertyToID("_RequirePlayerUiClip");
@@ -32,6 +34,7 @@ namespace AnimalGame.World
         private readonly float[] landingDoorProgress = new float[4];
         private WeatherTowerSiteLines doorLines;
         private WeatherTowerSiteLines deckLines;
+        private Vector3 mainPromptHome, exitPromptHome;
         private StationLogConsole logConsole;
         private CheckpointRefitTerminal repairTerminal;
         private CommunicationsStation communicationsConsole;
@@ -73,6 +76,8 @@ namespace AnimalGame.World
             AddDoorBarrier(Landing.MainUpper, roofView.transform);
             AddDoorBarrier(Landing.EastUpper, roofView.transform);
             AddDoorBarrier(Landing.EastLower, exteriorView.transform);
+            mainPromptHome = liftPrompt.transform.localPosition;
+            exitPromptHome = exitLiftPrompt.transform.localPosition;
             WorldInteractionHint.ReplaceLegacyPrompt(liftPrompt);
             WorldInteractionHint.ReplaceLegacyPrompt(exitLiftPrompt);
         }
@@ -83,18 +88,39 @@ namespace AnimalGame.World
             barrier.SetActive(false);
             barrier.transform.SetParent(floor, false);
             barrier.transform.position = transform.TransformPoint(liftDoorCenters[(int)landing]);
+            Vector2 tangent = DoorTangent(landing);
+            barrier.transform.rotation = transform.rotation * Quaternion.FromToRotation(Vector3.up, tangent);
             var interaction = barrier.AddComponent<WorldInteraction>();
             interaction.RequiresQueryScope = floor != exteriorView.transform;
             interaction.SetKind(WorldInteractionKind.Collision);
             interaction.ColliderType = ColliderType.Custom;
             interaction.ColliderShape = WorldInteractionColliderShape.Box;
-            interaction.LocalSize = new Vector2(DoorThickness, liftSize.y + DoorThickness);
+            interaction.LocalSize = new Vector2(DoorThickness, DoorWidth(landing) + DoorThickness);
             landingBarriers[(int)landing] = barrier;
         }
 
         private LiftParking Parking(Landing landing) => IsEast(landing) ? eastParking : mainParking;
         private static bool IsEast(Landing landing) => landing == Landing.EastLower || landing == Landing.EastUpper;
         private static bool IsUpper(Landing landing) => landing == Landing.MainUpper || landing == Landing.EastUpper;
+
+        private Transform LiftAt(Landing landing) => IsEast(landing) ? exitLift : lift;
+
+        private Vector2 DoorNormal(Landing landing)
+        {
+            // A jamb may sit off-centre on its face of the rectangular shaft.
+            Vector2 offset = liftDoorCenters[(int)landing] - (Vector2)LiftAt(landing).localPosition;
+            return Mathf.Abs(offset.x) > Mathf.Abs(offset.y)
+                ? Vector2.right * Mathf.Sign(offset.x) : Vector2.up * Mathf.Sign(offset.y);
+        }
+
+        private Vector2 DoorTangent(Landing landing) =>
+            DoorNormal(landing).x == 0f ? Vector2.right : Vector2.up;
+
+        private float DoorWidth(Landing landing)
+        {
+            float width = liftDoorWidths[(int)landing];
+            return width > 0f ? width : Vector2.Dot(liftSize, DoorTangent(landing));
+        }
 
         private bool IsLiftDockedAt(Landing landing)
         {
@@ -142,8 +168,8 @@ namespace AnimalGame.World
 
         private void DockRiddenLift(bool upstairs) => (ridingExitLift ? eastParking : mainParking).Dock(upstairs);
 
-        private Landing MainLanding => Phase == WeatherTowerPhase.Outdoor ? Landing.MainUpper : Landing.MainLower;
-        private Landing EastLanding => Phase == WeatherTowerPhase.Outdoor ? Landing.EastUpper : Landing.EastLower;
+        private Landing MainLanding => OnUpperView ? Landing.MainUpper : Landing.MainLower;
+        private Landing EastLanding => OnUpperView ? Landing.EastUpper : Landing.EastLower;
 
         private Landing? AvailableLiftCall()
         {
@@ -158,14 +184,12 @@ namespace AnimalGame.World
         {
             LiftParking parking = Parking(landing);
             if (parking.IsCalling || parking.AtUpper == IsUpper(landing)) return false;
-            Vector2 door = liftDoorCenters[(int)landing];
-            float approachDistance = (local.x - door.x) * ApproachSide(landing);
+            Vector2 delta = local - liftDoorCenters[(int)landing];
+            Vector2 tangent = DoorTangent(landing);
+            float approachDistance = Vector2.Dot(delta, DoorNormal(landing));
             return approachDistance >= 0f && approachDistance <= CallReach
-                && Mathf.Abs(local.y - door.y) + Clearance(transform, Vector2.up) < liftSize.y * .5f;
+                && Mathf.Abs(Vector2.Dot(delta, tangent)) + Clearance(transform, tangent) < DoorWidth(landing) * .5f;
         }
-
-        private static float ApproachSide(Landing landing) =>
-            landing == Landing.MainLower || landing == Landing.EastUpper ? -1f : 1f;
 
         private void StartLiftCall(Landing landing)
         {
@@ -176,22 +200,28 @@ namespace AnimalGame.World
 
         private bool ClearOfLiftDoors(Transform anchor)
         {
-            int west = anchor == lift ? (int)Landing.MainLower : (int)Landing.EastUpper;
-            float x = transform.InverseTransformPoint(player.transform.position).x;
-            float margin = Clearance(transform, Vector2.right) + DoorThickness * .5f;
-            return x > liftDoorCenters[west].x + margin && x < liftDoorCenters[west + 1].x - margin;
+            Vector2 local = transform.InverseTransformPoint(player.transform.position);
+            return anchor == lift
+                ? InsideDoor(Landing.MainLower, local) && InsideDoor(Landing.MainUpper, local)
+                : InsideDoor(Landing.EastLower, local) && InsideDoor(Landing.EastUpper, local);
+        }
+
+        private bool InsideDoor(Landing landing, Vector2 local)
+        {
+            Vector2 outward = DoorNormal(landing);
+            float margin = Clearance(transform, outward) + DoorThickness * .5f;
+            return Vector2.Dot(liftDoorCenters[(int)landing] - local, outward) > margin;
         }
 
         private void PositionLiftPrompt(GameObject prompt, Transform anchor, Landing? call)
         {
-            float offset = 0f;
+            Vector3 position = anchor == lift ? mainPromptHome : exitPromptHome;
             if (call.HasValue)
             {
                 Landing landing = call.Value;
-                offset = liftDoorCenters[(int)landing].x - anchor.localPosition.x + .43f * ApproachSide(landing);
+                Vector2 callPoint = liftDoorCenters[(int)landing] + .43f * DoorNormal(landing);
+                position += anchor.InverseTransformPoint(transform.TransformPoint(callPoint));
             }
-            Vector3 position = prompt.transform.localPosition;
-            position.x = offset;
             prompt.transform.localPosition = position;
         }
 
@@ -272,9 +302,10 @@ namespace AnimalGame.World
             float offset = Time.time * -.76f;
             doorLines.Begin();
             if (below > 0f)
-                doorLines.Door(groundDoor.localPosition, groundDoorWidth, 1f, offset, below);
+                doorLines.Door(groundDoor.localPosition, Vector2.Perpendicular(groundDoor.localRotation * Vector3.up),
+                    groundDoorWidth, 1f, offset, below);
             for (int index = 0; index < landingDoorProgress.Length; index++)
-                doorLines.Door(liftDoorCenters[index], liftSize.y,
+                doorLines.Door(liftDoorCenters[index], DoorTangent((Landing)index), DoorWidth((Landing)index),
                     Mathf.SmoothStep(0f, 1f, landingDoorProgress[index]), offset);
             DrawLiftControls(WeatherTowerSocket.MainNorth, WeatherTowerSocket.MainSouth, dim);
             DrawLiftControls(WeatherTowerSocket.EastNorth, WeatherTowerSocket.EastSouth, dim);
@@ -309,8 +340,9 @@ namespace AnimalGame.World
 
         private void DrawLiftControls(WeatherTowerSocket north, WeatherTowerSocket south, float dim)
         {
-            doorLines.SocketIndicator(LiftSocketPosition(north), SocketIsLit(north) ? 0f : dim);
-            doorLines.SocketIndicator(LiftSocketPosition(south), SocketIsLit(south) ? 0f : dim);
+            Vector2 along = Vector2.Perpendicular(InsertionAxis(north));
+            doorLines.SocketIndicator(LiftSocketPosition(north), along, SocketIsLit(north) ? 0f : dim);
+            doorLines.SocketIndicator(LiftSocketPosition(south), along, SocketIsLit(south) ? 0f : dim);
         }
     }
 }

@@ -540,7 +540,7 @@ namespace AnimalGame.RobotMap
             if (Time.deltaTime <= 0f) return;
             if (!IgnoreCollisionAndTerrain && animalCombat != null && animalCombat.IsDisplaced)
             { ClearMotionForExternalControl(); return; }
-            if (!IgnoreCollisionAndTerrain && (MovementMode != RobotMovementMode.Driven
+            if (GoalModuleReprogramming.LocksMovement(this) || !IgnoreCollisionAndTerrain && (MovementMode != RobotMovementMode.Driven
                 || (armController != null && (armController.StationPlugActive
                     || (armController.CaseSearchActive && !armController.CaseCarryReady)))
                 || FieldSampleCaseInteractor.BlocksDriving))

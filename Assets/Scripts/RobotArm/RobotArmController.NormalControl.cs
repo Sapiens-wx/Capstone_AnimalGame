@@ -51,7 +51,7 @@ namespace AnimalGame.RobotArm
             return Mathf.Sign(axis) * Mathf.Pow(amount, normalSpeedExponent);
         }
 
-        private void UpdateNormalArmTarget()
+        private void UpdateNormalArmTarget(Vector2 actual, bool caseGrip = false)
         {
             if (!normalManualActive)
             {
@@ -62,7 +62,6 @@ namespace AnimalGame.RobotArm
                 return;
             }
 
-            Vector2 actual = NormalHandCentre;
             targetLocal = actual;
             if (normalHoldPose || stepDelta <= 0f || mover.GrabMovementMultiplier <= 0f)
             {
@@ -72,8 +71,9 @@ namespace AnimalGame.RobotArm
 
             float radius = actual.magnitude;
             float angle = radius > .000001f ? Vector2.SignedAngle(Vector2.up, actual) : 0f;
-            float minimum = armLength * staticArmLengthPercent;
-            float linearSpeed = Mathf.Max(0f, MaximumCommonReach() - minimum)
+            float ordinaryMinimum = armLength * staticArmLengthPercent;
+            float minimum = caseGrip ? marker.VisualBodyDiameter * .42f : ordinaryMinimum;
+            float linearSpeed = Mathf.Max(0f, MaximumCommonReach() - ordinaryMinimum)
                 / Mathf.Max(.01f, normalFullTravelDuration);
             // Both stick axes control hand movement in the current radial/tangential frame.
             // Only the body motion after reaching an angle limit uses the player's turn speed.
@@ -94,16 +94,17 @@ namespace AnimalGame.RobotArm
             Vector2 direction = Direction(nextAngle);
             // The two sockets have different reach limits when aiming off-centre.
             // Clip to their common workspace instead of leaving an unreachable target ahead.
-            float maximum = Mathf.Min(NormalReachAt(left, direction), NormalReachAt(right, direction));
+            float maximum = caseGrip && caseEdgeGripCentre.HasValue ? NormalReachAt(caseArm, direction, true)
+                : Mathf.Min(NormalReachAt(left, direction, caseGrip), NormalReachAt(right, direction, caseGrip));
             nextRadius = Mathf.Min(nextRadius, maximum);
             Vector2 desired = direction * nextRadius;
-            if (!CommonTargetReachable(desired))
+            if (!CommonTargetReachable(desired, caseGrip))
             {
                 float low = 0f, high = 1f;
                 for (int i = 0; i < 18; i++)
                 {
                     float t = (low + high) * .5f;
-                    if (CommonTargetReachable(Vector2.Lerp(actual, desired, t))) low = t; else high = t;
+                    if (CommonTargetReachable(Vector2.Lerp(actual, desired, t), caseGrip)) low = t; else high = t;
                 }
                 desired = Vector2.Lerp(actual, desired, low);
             }
@@ -111,12 +112,12 @@ namespace AnimalGame.RobotArm
             normalHoldPose = (desired - actual).sqrMagnitude < 1e-12f;
         }
 
-        private float NormalReachAt(Arm arm, Vector2 direction)
+        private float NormalReachAt(Arm arm, Vector2 direction, bool caseGrip)
         {
-            Vector2 offset = arm.Socket - Vector2.right * arm.Side * handSpacing * .5f;
+            Vector2 offset = arm.Socket - GripOffset(arm, caseGrip);
             float along = Vector2.Dot(offset, direction);
             float acrossSquared = Mathf.Max(0f, offset.sqrMagnitude - along * along);
-            float length = arm.UpperLength + arm.LowerLength - armLength * .005f;
+            float length = arm.UpperLength + arm.LowerLength + (caseGrip ? caseJawReach : 0f) - armLength * .005f;
             return Mathf.Max(0f, along + Mathf.Sqrt(Mathf.Max(0f, length * length - acrossSquared)));
         }
 
@@ -127,7 +128,7 @@ namespace AnimalGame.RobotArm
             if (normalManualActive) targetLocal = NormalHandCentre;
         }
 
-        private void TurnBodyForLocalInput()
+        private void TurnBodyForLocalInput(Vector2 controlledCenter)
         {
             if (!normalManualActive || Mathf.Abs(normalBoundaryTurnDelta) < .000001f
                 || Mathf.Abs(inputLocal.x) <= normalFollowExitMagnitude)
@@ -135,7 +136,7 @@ namespace AnimalGame.RobotArm
                 normalBodyFollowActive = false;
                 return;
             }
-            float actualAngle = Vector2.SignedAngle(Vector2.up, NormalHandCentre);
+            float actualAngle = Vector2.SignedAngle(Vector2.up, controlledCenter);
             bool atBoundary = normalBoundaryTurnDelta > 0f ? actualAngle >= followAngle - .05f
                 : actualAngle <= -followAngle + .05f;
             if (!atBoundary)

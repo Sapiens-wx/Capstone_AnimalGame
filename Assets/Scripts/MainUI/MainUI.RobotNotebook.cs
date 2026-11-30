@@ -1,6 +1,7 @@
 using AnimalGame.AnimalDebug;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,6 +11,9 @@ namespace AnimalGame.MainUI
     {
         private RobotNotebookView robotNotebookView;
         private bool robotNotebookOpen;
+        private bool goalModuleReprogramming;
+        private string appendedNotebookEntry;
+        private float goalModuleRewriteElapsed;
         private VisualElement openingGoalHint;
         private DpadGlyphElement openingGoalHintGlyph;
         private Label openingGoalHintAction;
@@ -19,10 +23,12 @@ namespace AnimalGame.MainUI
         private bool GoalTabDamaged => openingRepairStation == null || openingRepairStation.HasPendingInteraction;
 
         internal bool HasRobotNotebook { get; private set; }
+        internal bool GoalModuleReprogrammingPanelOpen =>
+            goalModuleReprogramming && robotNotebookView.IsFullyOpen;
 
         internal void EnableRobotGoalModule(Rect lessonArea)
         {
-            openingGoalHintArea = lessonArea;
+            openingGoalHintArea = SaveSystem.HasReprogrammedGoalModule ? null : lessonArea;
             HasRobotNotebook = true;
             BindRobotNotebook();
             RefreshRobotNotebook(0f);
@@ -32,6 +38,37 @@ namespace AnimalGame.MainUI
         {
             if (slideProgress > 0f || showTab) EnsureRobotNotebookView();
             robotNotebookView?.SetPresentation(slideProgress, showTab, showControls: false, tabDamaged: GoalTabDamaged);
+        }
+
+        internal void BeginGoalModuleReprogramming(string appendedEntry = null)
+        {
+            EnsureRobotNotebookView();
+            goalModuleRewriteElapsed = 0f;
+            appendedNotebookEntry = appendedEntry;
+            goalModuleReprogramming = true;
+        }
+
+        internal bool AdvanceGoalModuleRewrite(float deltaTime)
+        {
+            goalModuleRewriteElapsed += deltaTime;
+            return robotNotebookView.ApplyRewrite(goalModuleRewriteElapsed, appendedNotebookEntry);
+        }
+
+        internal void EndGoalModuleReprogramming()
+        {
+            goalModuleReprogramming = false;
+            appendedNotebookEntry = null;
+            robotNotebookOpen = true;
+            openingGoalHintPending = false;
+            openingGoalHintArea = null;
+            robotNotebookView.SetReprogrammed(true, SaveSystem.NotebookEntries);
+        }
+
+        internal void CancelGoalModuleReprogramming()
+        {
+            goalModuleReprogramming = false;
+            appendedNotebookEntry = null;
+            robotNotebookView.SetReprogrammed(SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
         }
 
         private void BindOpeningGoalHint()
@@ -48,7 +85,10 @@ namespace AnimalGame.MainUI
 
         private void EnsureRobotNotebookView()
         {
-            if (stage != null && robotNotebookView?.Root != root) robotNotebookView = new RobotNotebookView(root);
+            if (stage == null || robotNotebookView?.Root == root) return;
+            robotNotebookView = new RobotNotebookView(root, SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
+            if (goalModuleReprogramming && goalModuleRewriteElapsed > 0f)
+                robotNotebookView.ApplyRewrite(goalModuleRewriteElapsed, appendedNotebookEntry);
         }
 
         private bool CanShowRobotNotebook()
@@ -62,7 +102,7 @@ namespace AnimalGame.MainUI
         // A right press that puts the notebook away belongs to it until the button is released.
         private bool UpdateRobotNotebookInput()
         {
-            if (!HasRobotNotebook || !CanShowRobotNotebook()) return false;
+            if (!HasRobotNotebook || goalModuleReprogramming || !CanShowRobotNotebook()) return false;
 
             if (openingGoalHintArea is Rect area && area.Contains(openingHintRobot.MapPosition))
             {
@@ -85,10 +125,11 @@ namespace AnimalGame.MainUI
         private void RefreshRobotNotebook(float deltaTime)
         {
             if (!HasRobotNotebook) return;
-            bool canShow = CanShowRobotNotebook();
-            robotNotebookView?.Tick(robotNotebookOpen, canShow, deltaTime,
-                showControls: !openingGoalHintArea.HasValue, tabDamaged: canShow && GoalTabDamaged);
-            RefreshOpeningGoalHint(canShow, deltaTime);
+            bool canShow = goalModuleReprogramming || CanShowRobotNotebook();
+            robotNotebookView?.Tick(robotNotebookOpen || goalModuleReprogramming, canShow, deltaTime,
+                showControls: !goalModuleReprogramming && !openingGoalHintArea.HasValue,
+                tabDamaged: goalModuleReprogramming || GoalTabDamaged);
+            RefreshOpeningGoalHint(!goalModuleReprogramming && canShow, deltaTime);
         }
 
         private void RefreshOpeningGoalHint(bool canShow, float deltaTime)

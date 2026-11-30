@@ -22,6 +22,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         private const int RepairCost = 3;
         private const float RepairAmount = .30f;
         private const float RepairHoldSeconds = 1f;
+        private const float ReprogramHoldSeconds = 2f;
+        private const float ReprogramBarFadeSeconds = .2f;
 
         [SerializeField] private GameObject uiPrefab;
         [SerializeField] private string checkpointName = "Weather Tower";
@@ -53,6 +55,10 @@ namespace AnimalGame.Demos.CheckpointRefit
         private bool previousInteract, previousCancel, previousInspection;
         private bool previousShoulderLeft, previousShoulderRight;
         private bool repairRequiresRelease;
+        private Func<bool> isGoalModuleReprogrammed;
+        private Action beginGoalReprogramming;
+        private bool reprogramAfterClose;
+        private float reprogramBarFadeElapsed;
         private float repairHoldElapsed;
         private RobotCameraShake repairCameraShake;
         private int previousNavigationX, previousNavigationY;
@@ -110,6 +116,12 @@ namespace AnimalGame.Demos.CheckpointRefit
         }
 
         public void ConfigureRepairMaterial(InventoryItem item) => metalScrap = item;
+
+        internal void ConfigureGoalReprogramming(Func<bool> isComplete, Action begin)
+        {
+            isGoalModuleReprogrammed = isComplete;
+            beginGoalReprogramming = begin;
+        }
 
         private void BindCameraEquipment()
         {
@@ -201,6 +213,13 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
 
             if (IsOpen && (view == null || !view.isActiveAndEnabled)) { ForceClose(); return; }
+            if (IsOpen && reprogramAfterClose)
+            {
+                reprogramBarFadeElapsed += Time.unscaledDeltaTime;
+                view.SetGoalHoldBarOpacity(1f - Mathf.Clamp01(reprogramBarFadeElapsed / ReprogramBarFadeSeconds));
+                if (reprogramBarFadeElapsed >= ReprogramBarFadeSeconds) FinishClose();
+                return;
+            }
             if (transition != null && transition.BlocksInput)
             {
                 transition.Tick(Time.unscaledDeltaTime);
@@ -209,10 +228,16 @@ namespace AnimalGame.Demos.CheckpointRefit
 
             if (releasing)
             {
-                if (!interact && !cancel && !inspection && !pageInputHeld)
+                bool inputsReleased = !interact && !cancel && !inspection && !pageInputHeld;
+                if (inputsReleased || reprogramAfterClose)
                 {
                     ReleaseLease();
-                    inputArmed = true;
+                    inputArmed = inputsReleased;
+                    if (reprogramAfterClose)
+                    {
+                        reprogramAfterClose = false;
+                        beginGoalReprogramming();
+                    }
                 }
                 UpdatePrompt(false);
                 return;
@@ -222,10 +247,16 @@ namespace AnimalGame.Demos.CheckpointRefit
             {
                 inputArmed = !interact && !cancel && !inspection;
                 if (!inputArmed) { UpdatePrompt(false); return; }
+                if (IsOpen && view.IsGoalReprogrammingRequired) view.FocusGoalReprogramming();
             }
 
             if (IsOpen)
             {
+                if (view.IsGoalReprogrammingRequired)
+                {
+                    UpdateRepair(interact);
+                    return;
+                }
                 if (cancelPressed)
                 {
                     if (!view.CloseInspection()) Close();
@@ -327,7 +358,9 @@ namespace AnimalGame.Demos.CheckpointRefit
             float after = float.IsNaN(integrity) ? float.NaN : Mathf.Min(1f, integrity + RepairAmount);
             view.SetRepairStatus(integrity, power, after, cargo, null, RepairCost,
                 metalScrap != null ? metalScrap.Image : null, message == null, message,
-                metalScrap != null && repairReceiver != null && HasPendingInteraction);
+                metalScrap != null && repairReceiver != null && HasPendingInteraction,
+                isGoalModuleReprogrammed != null && SaveSystem.IsRepairTutorialComplete(checkpointId)
+                    && !isGoalModuleReprogrammed());
         }
 
         private void UpdateRepair(bool interact)
@@ -341,7 +374,8 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
             if (repairRequiresRelease) return;
 
-            if (ReadRepairStatus().message != null)
+            bool reprogramming = view.IsGoalReprogrammingRequired;
+            if (!reprogramming && ReadRepairStatus().message != null)
             {
                 ResetRepairHold();
                 RefreshRepairStatus();
@@ -349,17 +383,24 @@ namespace AnimalGame.Demos.CheckpointRefit
                 return;
             }
 
-            repairHoldElapsed = Mathf.Min(RepairHoldSeconds, repairHoldElapsed + Time.unscaledDeltaTime);
-            view.SetRepairHoldProgress(repairHoldElapsed / RepairHoldSeconds);
-            if (repairHoldElapsed < RepairHoldSeconds)
+            float holdSeconds = reprogramming ? ReprogramHoldSeconds : RepairHoldSeconds;
+            repairHoldElapsed = Mathf.Min(holdSeconds, repairHoldElapsed + Time.unscaledDeltaTime);
+            view.SetRepairHoldProgress(repairHoldElapsed / holdSeconds);
+            if (repairHoldElapsed < holdSeconds)
             {
-                if (interact) ApplyRepairFeedback();
+                if (interact && !reprogramming) ApplyRepairFeedback();
                 else StopRepairFeedback();
                 return;
             }
 
             StopRepairFeedback();
             repairRequiresRelease = true;
+            if (reprogramming)
+            {
+                reprogramAfterClose = true;
+                reprogramBarFadeElapsed = 0f;
+                return;
+            }
             if (repairReceiver.TryRepairIntegrity(metalScrap, RepairCost, RepairAmount) && HasPendingInteraction)
             {
                 try { SaveSystem.CompleteRepairTutorial(checkpointId); }
@@ -406,14 +447,20 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void CancelRepairHold()
         {
+            if (reprogramAfterClose) return;
             repairRequiresRelease = true;
             ResetRepairHold();
         }
 
         public void Close()
         {
-            if (!IsOpen) return;
+            if (!IsOpen || view.IsGoalReprogrammingRequired) return;
             ResetRepairHold();
+            CloseView();
+        }
+
+        private void CloseView()
+        {
             if (transition != null) transition.Close(FinishClose);
             else FinishClose();
         }
@@ -423,10 +470,11 @@ namespace AnimalGame.Demos.CheckpointRefit
             transition?.Dispose();
             transition = null;
             IsOpen = false;
+            ResetRepairHold();
             view?.Hide();
             SetPrompt(false);
             ClearPlayerPreview();
-            // Keep gameplay isolated until maintenance inputs are released.
+            // Return control after inputs are released or hand it to the reprogramming sequence.
             releasing = true;
             inputArmed = false;
             nextPromptCheck = 0f;
@@ -434,6 +482,7 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void ForceClose()
         {
+            reprogramAfterClose = false;
             ResetRepairHold();
             transition?.Dispose();
             transition = null;

@@ -118,9 +118,9 @@ namespace AnimalGame.RobotArm
             }
         }
         public bool IsRecycleReady { get; private set; }
-        internal bool UseUnscaledHatchTime => inventoryPresentationActive || caseInspecting;
+        internal bool UseUnscaledHatchTime => inventoryPresentationActive || caseInspecting || CaseUsesClosingCargoTime;
         public bool ShouldOpenBodyHatches => inventoryPresentationActive ? inventoryPresentationOpen
-            : CaseSearchActive ? caseInspecting
+            : CaseSearchActive ? CaseHatchOpen
             : State == RobotArmState.Recycling || (IsArmModeActive && IsRecycleReady);
         public bool IsBlocked { get; private set; }
         public WorldInteraction HeldObject => heldObject;
@@ -242,6 +242,9 @@ namespace AnimalGame.RobotArm
             armWidth = diameter * collisionWidthOfBodyDiameter;
             left = BindArm("Left Mechanical Arm", -1f);
             right = BindArm("Right Mechanical Arm", 1f);
+            var gripSprite = robotHandClosedSprite != null ? robotHandClosedSprite : left.OpenHandSprite;
+            // The middle of the grasp in the closed-claw artwork is 72% up the sprite.
+            caseJawReach = (gripSprite.rect.height * .72f - gripSprite.pivot.y) * handScale / gripSprite.pixelsPerUnit;
             upperLength = Mathf.Max(left.UpperLength, right.UpperLength);
             lowerLength = Mathf.Max(left.LowerLength, right.LowerLength);
             armLength = Mathf.Max(left.UpperLength + left.LowerLength, right.UpperLength + right.LowerLength);
@@ -257,10 +260,11 @@ namespace AnimalGame.RobotArm
             bool armButtonHeld = Input.GetKey(keyboardArmKey) || AdaptiveLegacyGamepadInput.IsLeftStickButtonHeld();
             bool gamepadGrabHeld = AdaptiveLegacyGamepadInput.IsSouthFaceButtonHeld();
             bool keyboardGrabHeld = Input.GetKey(keyboardGrabKey);
-            // A held through the plug interaction belongs to the station until it is released.
-            stationGrabRequiresRelease = gamepadGrabHeld && (StationPlugActive || stationGrabRequiresRelease);
+            // A held through an insertion sequence belongs to that sequence until released.
+            stationGrabRequiresRelease = gamepadGrabHeld
+                && (StationPlugActive || GoalReprogrammingPlugActive || stationGrabRequiresRelease);
             caseGrabRequiresRelease = (keyboardGrabHeld || gamepadGrabHeld) && (CaseSearchActive || caseGrabRequiresRelease);
-            if (StationPlugActive || CaseSearchActive)
+            if (StationPlugActive || CaseSearchActive || GoalReprogrammingPlugActive)
             {
                 previousArmButtonHeld = armButtonHeld;
                 armRequiresFreshPress = armButtonHeld;
@@ -386,7 +390,7 @@ namespace AnimalGame.RobotArm
                 UpdateTarget();
                 AdvanceArms(armHeld);
                 CompleteNormalArmMotion();
-                TurnBodyForLocalInput();
+                TurnBodyForLocalInput(NormalHandCentre);
             }
             FollowHeldObject();
             UpdateReady();
@@ -434,9 +438,14 @@ namespace AnimalGame.RobotArm
             bool tryDeferredGrab = deferredStationGrab;
             deferredStationGrab = false;
             if (!initialized || openingArmPresentation) return;
+            if (GoalReprogrammingPlugActive)
+            {
+                StepGoalReprogrammingPlug(Time.deltaTime);
+                return;
+            }
             if (CaseSearchActive)
             {
-                StepCaseSearch(Time.deltaTime);
+                StepCaseSearch(CaseUsesClosingCargoTime ? Time.unscaledDeltaTime : Time.deltaTime);
                 return;
             }
             if (StationPlugActive)
@@ -495,18 +504,23 @@ namespace AnimalGame.RobotArm
                     targetLocal = marker.MarkerVisualRoot.InverseTransformPoint(pull.GripAnchorWorld);
                 return;
             }
-            UpdateNormalArmTarget();
+            UpdateNormalArmTarget(NormalHandCentre);
         }
-        private bool CommonTargetReachable(Vector2 target)
+        private Vector2 GripOffset(Arm arm, bool caseGrip) => caseGrip
+            ? CaseGripOffset(arm) : Vector2.right * (arm.Side * handSpacing * .5f);
+
+        private bool CommonTargetReachable(Vector2 target, bool caseGrip = false)
         {
-            Vector2 leftDelta = target - Vector2.right * handSpacing * .5f - left.Socket;
-            Vector2 rightDelta = target + Vector2.right * handSpacing * .5f - right.Socket;
-            return TargetReachable(left, leftDelta) && TargetReachable(right, rightDelta);
+            float jaw = caseGrip ? caseJawReach : 0f;
+            if (caseGrip && caseEdgeGripCentre.HasValue)
+                return TargetReachable(caseArm, target + CaseGripOffset(caseArm) - caseArm.Socket, jaw);
+            return TargetReachable(left, target + GripOffset(left, caseGrip) - left.Socket, jaw)
+                && TargetReachable(right, target + GripOffset(right, caseGrip) - right.Socket, jaw);
         }
-        private bool TargetReachable(Arm arm, Vector2 delta)
+        private bool TargetReachable(Arm arm, Vector2 delta, float jaw)
         {
-            float minimum = Mathf.Abs(arm.UpperLength - arm.LowerLength) + .00002f;
-            float maximum = arm.UpperLength + arm.LowerLength - armLength * .005f;
+            float minimum = Mathf.Abs(arm.UpperLength + jaw - arm.LowerLength) + .00002f;
+            float maximum = arm.UpperLength + jaw + arm.LowerLength - armLength * .005f;
             return delta.sqrMagnitude >= minimum * minimum && delta.sqrMagnitude <= maximum * maximum;
         }
         private float MaximumCommonReach()
@@ -1114,6 +1128,14 @@ namespace AnimalGame.RobotArm
             }
         }
 
+        internal void PlayCaseStowLatchFeedback()
+        {
+            ResolveRecycleFeedback();
+            if (grabFeedback == null) return;
+            grabFeedback.PlayMediumRecycleImpact(this, 3, -transform.up);
+            grabFeedback.FinishMediumRecycleFeedback(this);
+        }
+
         private void EndMediumRecyclePresentation()
         {
             mediumRecycleClip?.Dispose(); mediumRecycleClip = null;
@@ -1269,6 +1291,7 @@ namespace AnimalGame.RobotArm
             arm.LoopSprite.enabled = arm.DeployedLoopScale > 0f && visualPose.LowerLength > 0f;
             arm.HandSprite.enabled = visualPose.Hand > 0f;
             arm.HandSprite.sortingOrder = (inventoryPresentationActive && arm.Side > 0f) || (caseInspecting && arm == caseArm)
+                || (CaseCarryActive && CaseHatchOpen)
                 ? 3 : arm.HandSortingOrder;
             arm.Hand.localRotation = Quaternion.Euler(0f, 0f, visualPose.UpperAngle
                 + (mediumRecycleActive ? arm.Side * handShakeRoll : 0f));
@@ -1317,6 +1340,7 @@ namespace AnimalGame.RobotArm
         {
             CancelCaseSearch();
             CancelStationPlug();
+            CancelGoalReprogrammingPlug();
             EndOpeningPresentation();
             inventoryPresentationActive = inventoryPresentationOpen = false;
             ManualRetractRequestedThisFrame = false;

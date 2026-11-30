@@ -25,6 +25,7 @@ namespace AnimalGame.World
         private static StationLogUI active;
         private static int closedFrame = -1;
         public static bool BlocksGameplay => active != null || closedFrame == Time.frameCount;
+        internal static event Action<StationLogConsole> Closed;
 
         private StationLogConsole station;
         internal StationLogConsole Station => station;
@@ -43,7 +44,7 @@ namespace AnimalGame.World
         private CursorLockMode previousCursorLock;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() { active = null; closedFrame = -1; }
+        private static void ResetStatics() { active = null; closedFrame = -1; Closed = null; }
 
         // Each physical console retains its reading position between visits.
         internal static bool Open(StationLogConsole source, Vector3? socketWorld)
@@ -397,8 +398,14 @@ namespace AnimalGame.World
         {
             ReleaseSyncPointer();
             ResetSyncHold();
-            if (transition != null) transition.Close(CloseImmediately);
-            else CloseImmediately();
+            if (transition != null) transition.Close(FinishClose);
+            else FinishClose();
+        }
+
+        private void FinishClose()
+        {
+            CloseImmediately();
+            Closed?.Invoke(station);
         }
 
         private void CloseImmediately() => gameObject.SetActive(false);

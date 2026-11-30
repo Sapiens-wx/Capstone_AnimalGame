@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using AnimalGame.Animals.UI;
 using AnimalGame.Interaction;
 using AnimalGame.MapTest;
@@ -22,6 +23,7 @@ namespace AnimalGame.Animals.Communication
     [RequireComponent(typeof(UIDocument))]
     public sealed partial class EarthlineUI : MonoBehaviour
     {
+        private const float ElynReadDwellSeconds = .75f;
         public Contacts contacts;
         public static bool BlocksGameplay { get; private set; }
         internal bool IsOpen => isOpen;
@@ -38,6 +40,7 @@ namespace AnimalGame.Animals.Communication
         private ScrollView chatScroll;
         private readonly List<Button> contactItems = new();
         private float savedTimeScale, nextMove;
+        private float elynReadElapsed;
         private CursorLockMode savedCursorLock;
         private Vector2 previousDirection;
         private bool isOpen;
@@ -138,6 +141,7 @@ namespace AnimalGame.Animals.Communication
 
         public void Close()
         {
+            if (isOpen && transition?.BlocksInput != true && CanRecordElynRead) RecordElynRead();
             feedback?.Stop();
             if (transition != null) transition.Close(FinishInteraction);
             else FinishInteraction();
@@ -188,6 +192,7 @@ namespace AnimalGame.Animals.Communication
 
         private void OpenConversation()
         {
+            elynReadElapsed = 0f;
             bool deliveredMessages = SaveSystem.OpenConversation(SelectedContact, GameTime, out bool firstVisit);
             if (!deliveredMessages) Refresh();
             if (firstVisit) conversation.JumpToStart();
@@ -360,6 +365,7 @@ namespace AnimalGame.Animals.Communication
                 return;
             }
             if (!isOpen || openedFrame == Time.frameCount || feedback.IsWaitingForAction) return;
+            UpdateElynReadDwell();
             bool confirm = Input.GetKeyDown(KeyCode.Return), back = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B);
             bool y = Input.GetKeyDown(KeyCode.Y), x = Input.GetKeyDown(KeyCode.X);
             Vector2 direction = AdaptiveLegacyGamepadInput.ReadLeftStick();
@@ -419,6 +425,33 @@ namespace AnimalGame.Animals.Communication
             if (direction == previousDirection && Time.unscaledTime < nextMove) return;
             nextMove = Time.unscaledTime + (direction == previousDirection ? .15f : .35f); previousDirection = direction;
             Navigate((int)direction.x, (int)direction.y);
+        }
+
+        private bool CanRecordElynRead => !SaveSystem.HasReadElynConversation
+            && SelectedContact.contact == ContactId.Elyn && Application.isFocused
+            && Focus != EarthlineFocus.Dates && Focus != EarthlineFocus.Photos
+            && conversation.IsHistoryEndVisible;
+
+        private void UpdateElynReadDwell()
+        {
+            if (!CanRecordElynRead)
+            {
+                elynReadElapsed = 0f;
+                return;
+            }
+            if (elynReadElapsed >= ElynReadDwellSeconds) return;
+
+            elynReadElapsed += Time.unscaledDeltaTime;
+            if (elynReadElapsed >= ElynReadDwellSeconds) RecordElynRead();
+        }
+
+        private void RecordElynRead()
+        {
+            try { SaveSystem.MarkElynConversationRead(); }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                Debug.LogException(error, this);
+            }
         }
 
         private void OnDisable() => FinishClose();

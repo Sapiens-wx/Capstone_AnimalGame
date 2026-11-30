@@ -834,7 +834,7 @@ namespace AnimalGame.RobotMap
             float armFadeDuration = indicatorHiddenByMode
                 ? indicatorArmModeFadeOutDuration
                 : indicatorArmModeFadeInDuration;
-            indicatorArmModeVisibility = Mathf.MoveTowards(
+            indicatorArmModeVisibility = GoalModuleReprogramming.LocksMovement(mover) ? 0f : Mathf.MoveTowards(
                 indicatorArmModeVisibility,
                 armVisibilityTarget,
                 Mathf.Max(0f, dt)
@@ -1004,12 +1004,14 @@ namespace AnimalGame.RobotMap
             ClearMediumRecycleVisualRecoil();
             ResetPhotoInnerRing();
             ResetScanInnerRing();
+            HideGoalReprogrammingWaveform();
             CloseBodyHatchesImmediately();
         }
 
         private void OnDestroy()
         {
             DisposeBodyHatches();
+            DisposeGoalReprogrammingWaveform();
             UnbindScanInnerRing();
             if (photoMode != null) photoMode.PhotoCaptured -= HandleInnerRingPhotoCaptured;
             if (innerRingMaterial != null)

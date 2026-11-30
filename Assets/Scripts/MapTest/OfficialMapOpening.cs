@@ -337,6 +337,9 @@ namespace AnimalGame.MapTest
                 map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters));
             CommunicationsStation.SignalReceived += OnCommunicationsSignalReceived;
             var firstTower = signalTower.GetComponent<WeatherTower>();
+            gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
+                firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
+                firstTower.GetComponentInChildren<StationLogConsole>(true), robot, arms, hud, cameraShake);
             var scanInput = GetComponent<HeightMapPlayerSceneBootstrap>().scanChargeUi;
             gameObject.AddComponent<OpeningInterestScanLesson>().Bind(firstTower, robot, hud, scanInput,
                 map.MapPositionToWorld(interestScanHintLineSouth), map.MapPositionToWorld(interestScanHintLineNorth));

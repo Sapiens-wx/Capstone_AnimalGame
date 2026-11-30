@@ -661,7 +661,7 @@ namespace AnimalGame.Editor
             // Establish an already-deployed legal starting pose independently of the input under test.
             public void Place(Vector2 centre)
             {
-                Require((bool)Call(Arms, "CommonTargetReachable", centre), "Unreachable fixture pose: " + centre);
+                Require((bool)Call(Arms, "CommonTargetReachable", centre, false), "Unreachable fixture pose: " + centre);
                 Set(Arms, "targetLocal", centre);
                 Set(Arms, "deploymentTime", (float)typeof(RobotArmController).GetProperty("TotalDeploymentTime", Instance).GetValue(Arms));
                 SetProperty(Arms, "State", RobotArmState.OuterOperating); SetProperty(Arms, "IsArmModeActive", true);
@@ -684,14 +684,14 @@ namespace AnimalGame.Editor
             public Vector2 At(float angle, float preferredRadius)
             {
                 Vector2 preferred = Direction(angle) * Length * preferredRadius;
-                if ((bool)Call(Arms, "CommonTargetReachable", preferred)) return preferred;
+                if ((bool)Call(Arms, "CommonTargetReachable", preferred, false)) return preferred;
                 Vector2 best = Vector2.zero; float closest = float.PositiveInfinity;
                 for (int i = 0; i <= 100; i++)
                 {
                     float fraction = Mathf.Lerp((float)Get(Arms, "staticArmLengthPercent"), .98f, i / 100f);
                     Vector2 candidate = Direction(angle) * Length * fraction;
                     float distance = Mathf.Abs(fraction - preferredRadius);
-                    if (distance >= closest || !(bool)Call(Arms, "CommonTargetReachable", candidate)) continue;
+                    if (distance >= closest || !(bool)Call(Arms, "CommonTargetReachable", candidate, false)) continue;
                     best = candidate; closest = distance;
                 }
                 Require(!float.IsPositiveInfinity(closest), "No reachable fixture radius at " + angle + " degrees");

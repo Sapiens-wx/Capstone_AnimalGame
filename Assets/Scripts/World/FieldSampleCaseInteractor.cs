@@ -15,8 +15,8 @@ namespace AnimalGame.World
     public sealed class FieldSampleCaseInteractor : MonoBehaviour
     {
         private enum Stage { Idle, Choosing, Deploying, Opening, Inserting, Browsing, Withdrawing, Closing,
-            Carrying, AwaitingCargoClose, Placing, Returning }
-        private const float HoldDuration = .4f, LidDuration = .24f;
+            Carrying, Retrieving, Placing, Stowing, Returning }
+        private const float LidDuration = .24f;
         [SerializeField] private FieldSampleCase casePrefab;
         private static FieldSampleCaseInteractor active;
         private static int closedFrame = -1;
@@ -26,12 +26,13 @@ namespace AnimalGame.World
 
         private RobotMover player;
         private RobotArmController arms;
+        private RobotMarkerView marker;
         private FieldSampleCase nearby, target;
         private readonly List<WorldInteraction> matches = new();
         private FieldSampleCaseView view;
         private Stage stage;
-        private float elapsed, lid, previousTimeScale;
-        private bool wasHeld;
+        private float lid, previousTimeScale;
+        private bool wasHeld, nearbyShowsCarry;
         private Pose pickupPose;
         private Transform pickupParent;
         private bool pickupScoped;
@@ -45,9 +46,12 @@ namespace AnimalGame.World
         {
             player = GetComponent<RobotMover>();
             arms = GetComponent<RobotArmController>();
+            marker = GetComponent<RobotMarkerView>();
         }
 
         private static bool ConfirmHeld() => WorldStationInteraction.IsInteractHeld() || Input.GetKey(KeyCode.Space);
+        private static bool ConfirmPressed() => AdaptiveLegacyGamepadInput.WasSouthFaceButtonPressedThisFrame()
+            || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
         private void OnEnable() => wasHeld = ConfirmHeld();
 
         private void Update() => Step(ConfirmHeld(), Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B)
@@ -55,44 +59,52 @@ namespace AnimalGame.World
 
         private void Step(bool interactHeld, bool cancelPressed, float dt)
         {
-            bool pressed = interactHeld && !wasHeld;
+            bool pressed = !wasHeld && (interactHeld || ConfirmPressed());
+            bool released = !interactHeld && wasHeld;
             wasHeld = interactHeld;
             if (stage == Stage.Idle)
             {
                 SetNearby(FindNearby());
-                if (nearby != null && pressed && !Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene))
-                {
-                    target = nearby;
-                    SetNearby(null);
-                    active = this;
-                    elapsed = 0f;
-                    stage = Stage.Choosing;
-                }
+                if (nearby == null || !pressed || cancelPressed || Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene)) return;
+                Vector2 point = nearby.ReachPoint(transform.position);
+                // Only a press begun with both arms fully out can become a whole-case pickup.
+                bool choose = nearbyShowsCarry && interactHeld;
+                bool started = choose ? arms.TryApproachGroundCase(point, nearby.transform.position)
+                    : arms.TryBeginCaseSearch(point);
+                if (!started) return;
+                target = nearby;
+                SetNearby(null);
+                active = this;
+                stage = choose ? Stage.Choosing : Stage.Deploying;
                 return;
             }
 
             if (Hud.Active == null || !Hud.Active.isActiveAndEnabled || !player.isActiveAndEnabled)
             { Abort(); return; }
-            if (stage == Stage.AwaitingCargoClose)
-            {
-                if (cancelPressed) Abort();
-                else if (!Hud.Active.IsInventoryOpen && !arms.IsInventoryPresentationActive && Time.timeScale > 0f)
-                    BeginPlacement();
-                return;
-            }
             if (stage == Stage.Returning)
             {
-                if (!arms.CaseSearchActive) Finish();
+                if (!arms.CaseSearchActive && !marker.CaseStowLatchPending) Finish();
                 return;
+            }
+            if (stage == Stage.Retrieving)
+            {
+                if (!arms.CaseCarryActive || placementCargo.CaseAt(placementSlot) != placementContents) { Abort(); return; }
+                if (!arms.CaseCarryGripped)
+                {
+                    if (cancelPressed) ReturnArms(retractArms: true);
+                    return;
+                }
+                CreatePlacementCase();
+                stage = Stage.Placing;
             }
             if (target == null || !target.isActiveAndEnabled) { Abort(); return; }
             if (stage == Stage.Choosing)
             {
                 Vector2 point = target.ReachPoint(transform.position);
-                if (cancelPressed || !arms.CanReachCase(point)) { Finish(); return; }
-                elapsed += dt;
-                if (interactHeld && elapsed >= HoldDuration && arms.TryBeginCaseCarry(point, target.transform.position))
+                if (cancelPressed || !arms.TrackApproachedCase(point, target.transform.position, dt)) { ReturnArms(); return; }
+                if (arms.CasePickupReached)
                 {
+                    arms.GripApproachedCase();
                     pickupPose = new Pose(target.transform.position, target.transform.rotation);
                     pickupParent = target.transform.parent;
                     pickupScoped = target.Body.RequiresQueryScope;
@@ -102,34 +114,33 @@ namespace AnimalGame.World
                 }
                 else if (!interactHeld)
                 {
-                    if (arms.TryBeginCaseSearch(point)) stage = Stage.Deploying;
-                    else Finish();
+                    OpenApproachedCase(point);
+                    return;
                 }
-                return;
+                else return;
             }
-            if (stage == Stage.Carrying || stage == Stage.Placing)
+            if (stage == Stage.Carrying || stage == Stage.Placing || stage == Stage.Stowing)
             {
                 if (!arms.CaseCarryActive) { Abort(); return; }
-                if (cancelPressed)
+                if (stage == Stage.Stowing)
                 {
-                    if (stage == Stage.Placing || !arms.CaseCarryReady) { Abort(); return; }
-                    TrySetDown();
+                    if (arms.CaseStowAtDock) CompleteStow();
                 }
-                else if (arms.CaseCarryReady)
+                else if (stage == Stage.Placing)
                 {
-                    if (!target.PromptVisible)
-                        SetCarryHint(stage == Stage.Placing ? "PLACE" : "STOW IN CARGO");
-                    if (pressed)
+                    if (cancelPressed) BeginStow();
+                    else if (arms.CaseCarryReady)
                     {
-                        if (stage == Stage.Placing) TrySetDown();
-                        else if (Hud.Active.Inventory.TryAddCase(target.Definition, target.Contents))
-                        {
-                            Destroy(target.gameObject);
-                            ReturnArms();
-                        }
-                        else SetCarryHint("CARGO FULL");
+                        if (!target.PromptVisible) target.ShowPrompt("PLACE", "B", "CANCEL", ownsInput: true);
+                        if (pressed) TrySetDown();
                     }
                 }
+                else if (released || cancelPressed)
+                {
+                    if (released && arms.CaseCarryAtInlet) BeginStow();
+                    else TrySetDown(retractArms: cancelPressed);
+                }
+                else if (pressed && target.PromptVisible) target.ShowPrompt(null);
                 return;
             }
 
@@ -175,6 +186,12 @@ namespace AnimalGame.World
         private static MapTestSceneController Map => HeightMapPlayerSceneBootstrap.inst != null
             ? HeightMapPlayerSceneBootstrap.inst.map : null;
 
+        private void OpenApproachedCase(Vector2 point)
+        {
+            arms.OpenApproachedCase(point);
+            stage = Stage.Deploying;
+        }
+
         private FieldSampleCase FindNearby()
         {
             var map = Map;
@@ -198,47 +215,71 @@ namespace AnimalGame.World
 
         private void SetNearby(FieldSampleCase next)
         {
-            if (nearby == next) return;
-            if (nearby != null) nearby.ShowPrompt(null);
+            bool showCarry = next != null && arms.CanCarryGroundCase;
+            if (nearby == next && nearbyShowsCarry == showCarry) return;
+            if (nearby != null && nearby != next) nearby.ShowPrompt(null);
             nearby = next;
-            if (nearby != null) nearby.ShowPrompt("OPEN", "A", "HOLD TO CARRY");
-        }
-
-        private void SetCarryHint(string message)
-        {
-            target.ShowPrompt(message, "B", stage == Stage.Placing ? "CANCEL" : "SET DOWN", ownsInput: true);
+            nearbyShowsCarry = showCarry;
+            if (nearby != null)
+                nearby.ShowPrompt("OPEN", showCarry ? "A" : null, showCarry ? "HOLD TO CARRY" : null);
         }
 
         public bool TryPlaceFromCargo(InventoryStore cargo, int slot)
         {
             if (stage != Stage.Idle || active != null || !isActiveAndEnabled || player.IsMovementLocked
-                || arms.StationPlugActive || (uint)slot >= cargo.Capacity || cargo.CaseAt(slot) == null) return false;
+                || arms.StationPlugActive || (uint)slot >= cargo.Capacity || cargo.CaseAt(slot) == null
+                || !arms.TryBeginCaseRetrieval(casePrefab.ForwardExtent(marker.MarkerVisualRoot, transform.rotation))) return false;
             placementCargo = cargo;
             placementSlot = slot;
             placementContents = cargo.CaseAt(slot);
             SetNearby(null);
             active = this;
-            stage = Stage.AwaitingCargoClose;
+            stage = Stage.Retrieving;
             return true;
         }
 
-        private void BeginPlacement()
+        private void CreatePlacementCase()
         {
             Vector2 point = arms.CaseCarryCenterWorld;
-            if (placementCargo.CaseAt(placementSlot) != placementContents || !arms.TryBeginCaseCarry(point, point))
-            { Finish(); return; }
             target = Instantiate(casePrefab, new Vector3(point.x, point.y, transform.position.z), transform.rotation);
             SceneManager.MoveGameObjectToScene(target.gameObject, gameObject.scene);
             target.BindContents(placementContents);
             target.SetCarrier(arms);
-            stage = Stage.Placing;
         }
 
-        private void TrySetDown()
+        private void BeginStow()
         {
-            if (!TryGetDropPosition(out var position))
+            if (placementCargo == null && System.Array.IndexOf(Hud.Active.Inventory.Items, null) < 0)
             {
-                SetCarryHint("MOVE TO CLEAR GROUND");
+                target.ShowPrompt("CARGO FULL", ownsInput: true, showKey: false);
+                return;
+            }
+            target.ShowPrompt(null);
+            arms.BeginCaseStow(target.ForwardExtent(marker.MarkerVisualRoot, target.transform.rotation));
+            stage = Stage.Stowing;
+        }
+
+        private void CompleteStow()
+        {
+            // USE keeps ownership in the original slot until the player actually places the box.
+            if (placementCargo == null && !Hud.Active.Inventory.TryAddCase(target.Definition, target.Contents))
+            {
+                arms.BringCaseBackOut();
+                stage = Stage.Carrying;
+                target.ShowPrompt("CARGO FULL", ownsInput: true, showKey: false);
+                return;
+            }
+            marker.ArmCaseStowLatchFeedback();
+            Destroy(target.gameObject);
+            ReturnArms();
+        }
+
+        private void TrySetDown(bool retractArms = false)
+        {
+            if (!CanSetDownHere())
+            {
+                if (stage == Stage.Placing) target.ShowPrompt("PLACE ON CLEAR GROUND", "B", "CANCEL", ownsInput: true);
+                else target.ShowPrompt("MOVE TO CLEAR GROUND", ownsInput: true, showKey: false);
                 return;
             }
             if (stage == Stage.Placing)
@@ -246,8 +287,8 @@ namespace AnimalGame.World
                 if (placementCargo.CaseAt(placementSlot) != placementContents) { Abort(); return; }
                 placementCargo.RemoveCase(placementSlot);
             }
-            GroundCase(position, target.transform.rotation, player.TowerCollisionRoot, player.TowerCollisionRoot != null);
-            ReturnArms();
+            GroundCase(target.transform.position, target.transform.rotation, player.TowerCollisionRoot, player.TowerCollisionRoot != null);
+            ReturnArms(retractArms);
         }
 
         private void GroundCase(Vector3 position, Quaternion rotation, Transform parent, bool scoped)
@@ -259,39 +300,29 @@ namespace AnimalGame.World
             target.GetComponent<HeightMapPlacedObject>().CaptureCurrentTransform();
         }
 
-        private bool TryGetDropPosition(out Vector3 position)
+        private bool CanSetDownHere()
         {
             var map = Map;
-            var body = player.GetCollisionShape(map);
             var box = target.Body.GetShape(map);
-            Vector2 units = InteractionShape.WorldUnitsPerQueryUnit(map);
-            Vector2 direction = ((Vector2)transform.up / units).normalized;
-            float bodyFront = 0f;
-            for (int i = 0; i < (body.IsBox ? 4 : 2); i++)
-                bodyFront = Mathf.Max(bodyFront, Vector2.Dot(body.Vertex(i) - body.Center, direction) + body.Radius);
-            float boxBack = 0f;
-            for (int i = 0; i < 4; i++)
-                boxBack = Mathf.Max(boxBack, Vector2.Dot(box.Center - box.Vertex(i), direction));
-            Vector2 gap = body.Center + direction * (bodyFront + boxBack + player.BodyRadiusInQuery(map) * .12f) - box.Center;
-            position = target.transform.position + (Vector3)(gap * units);
-            var placed = box.Translated(gap);
+            if (WorldInteractionQuery.Penetration(box, player.GetCollisionShape(map)) > .00001f) return false;
             if (map != null && map.HasGeneratedMap)
             {
+                Vector2 units = InteractionShape.WorldUnitsPerQueryUnit(map);
                 for (int i = 0; i < 4; i++)
                 {
-                    Vector2 corner = (Vector2)map.WorldBounds.min + placed.Vertex(i) * units;
+                    Vector2 corner = (Vector2)map.WorldBounds.min + box.Vertex(i) * units;
                     if (!map.TrySampleWorldPosition(corner, out _, out _)) return false;
                 }
             }
-            return !WorldInteractionQuery.Query(placed, InteractionPushPlan.Solids, map, gameObject.scene,
+            return !WorldInteractionQuery.Query(box, InteractionPushPlan.Solids, map, gameObject.scene,
                 ignore: transform, ignoreHeld: target.transform, restrictTo: player.TowerCollisionRoot);
         }
 
-        private void ReturnArms()
+        private void ReturnArms(bool retractArms = false)
         {
-            target.ShowPrompt(null);
+            if (target != null) target.ShowPrompt(null);
             target = null;
-            arms.EndCaseSearch();
+            arms.EndCaseSearch(retractArms);
             stage = Stage.Returning;
         }
 
@@ -327,14 +358,15 @@ namespace AnimalGame.World
 
         private void Abort()
         {
+            marker.CancelCaseStowLatchFeedback();
             RestorePanel();
             if (target != null)
             {
-                if (stage == Stage.Placing) Destroy(target.gameObject);
-                else if (stage == Stage.Carrying)
+                if (placementCargo != null) Destroy(target.gameObject);
+                else if (stage == Stage.Carrying || stage == Stage.Stowing)
                 {
-                    if (arms.CaseCarryReady && TryGetDropPosition(out var drop))
-                        GroundCase(drop, target.transform.rotation, player.TowerCollisionRoot, player.TowerCollisionRoot != null);
+                    if (arms.CaseCarryGripped && CanSetDownHere())
+                        GroundCase(target.transform.position, target.transform.rotation, player.TowerCollisionRoot, player.TowerCollisionRoot != null);
                     else GroundCase(pickupPose.position, pickupPose.rotation, pickupParent, pickupScoped);
                 }
                 else target.SetLid(0f);

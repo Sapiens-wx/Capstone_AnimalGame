@@ -25,7 +25,8 @@ namespace AnimalGame.RobotArm
 
         public bool StationPlugActive => stationPlugArm != null;
         public bool StationPlugSeated => StationPlugActive && !pullingStationPlug && stationPlugTime >= PlugSeatedTime;
-        internal bool CanStartStationPlug => isActiveAndEnabled && initialized && !StationPlugActive && !CaseSearchActive
+        internal bool CanStartStationPlug => isActiveAndEnabled && initialized
+            && !StationPlugActive && !CaseSearchActive && !GoalReprogrammingPlugActive
             && CanOperate && Upright && !openingArmPresentation && !inventoryPresentationActive
             && !IsTumbleArmLayoutActive && State != RobotArmState.Recycling
             && (deploymentTime <= 0f || HandsReady);
@@ -187,7 +188,7 @@ namespace AnimalGame.RobotArm
             float alignment = Mathf.SmoothStep(0f, 1f, (stationPlugTime - PlugExtendTime) / PlugAlignTime);
             float insertion = Mathf.SmoothStep(0f, 1f, (stationPlugTime - PlugPressStart) / PlugInsertTime);
             Vector2 delta = StationWristDelta(arm, localSocket, axis, insertion);
-            SetStationPlugLip(alignment >= 1f);
+            SetStationPlugLip(arm, alignment >= 1f);
             Pose pose = stationPlugFromDeployedPose ? ReachWithDeployedArm(arm, delta, extension)
                 : DeployStationArm(arm, delta * extension, extension, deployment);
             ApplyVisuals(arm, pose, stationPlugFromDeployedPose || extension > 0f);

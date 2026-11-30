@@ -418,6 +418,7 @@ namespace AnimalGame.MainUI
             private readonly Label titleLabel, percentage, nextTestLabel, nextTestEllipsis, standbyLabel, standbyEllipsis;
             private readonly RestartMeter meter;
             private readonly Label[] logLabels;
+            private readonly LogPart[][] logs;
             private readonly StringBuilder typed = new StringBuilder(128);
             private readonly Dictionary<float, float> keywordStartedAt = new();
             private int typedLogCharacters, nextTestTypedCharacters;
@@ -448,7 +449,7 @@ namespace AnimalGame.MainUI
                 }
             }
 
-            private static readonly LogPart[][] Logs =
+            private static LogPart[][] CreateLogs(bool reprogrammed) => new[]
             {
                 new[] { new LogPart(PowerMessage, PowerStart, PowerTypingInterval, true) },
                 new[] { new LogPart("QUERYING SYSTEM LOG...", SystemLogStart, .031f),
@@ -464,8 +465,10 @@ namespace AnimalGame.MainUI
                 new[] { new LogPart("TESTING AUDIO RECEIVER.......", AudioTest, .030f), new LogPart(" FUNCTIONING", AudioResult, accent: true) },
                 new[] { new LogPart("ARM TESTING...", ArmLog, .031f), new LogPart(" ...", ArmLog + .57f),
                     new LogPart(" ...", ArmLog + .79f), new LogPart("BASICALLY FUNCTIONING", ArmEnd, accent: true) },
-                new[] { new LogPart(GoalModuleMessage, GoalModuleLogStart, GoalModuleTypingInterval) },
-                new[] { new LogPart("MODULE SYSTEM FAULT.", GoalModuleFault, accent: true) },
+                new[] { new LogPart(reprogrammed ? $"RESTARTING {RobotNotebookView.ReprogrammedTitle}......" : GoalModuleMessage,
+                    GoalModuleLogStart, GoalModuleTypingInterval) },
+                new[] { new LogPart(reprogrammed ? "MODULE ONLINE." : "MODULE SYSTEM FAULT.",
+                    GoalModuleFault, accent: true) },
                 new[] { new LogPart(SensorMessage, SensorLogStart, SensorTypingInterval, true) }
             };
 
@@ -520,8 +523,9 @@ namespace AnimalGame.MainUI
                 meter.style.marginBottom = 10f;
                 terminal.Add(meter);
 
-                logLabels = new Label[Logs.Length];
-                for (int i = 0; i < Logs.Length; i++)
+                logs = CreateLogs(SaveSystem.HasReprogrammedGoalModule);
+                logLabels = new Label[logs.Length];
+                for (int i = 0; i < logs.Length; i++)
                 {
                     Label label = MakeLabel(string.Empty, 20f, new Color32(201, 205, 208, 255));
                     label.enableRichText = true;
@@ -681,10 +685,10 @@ namespace AnimalGame.MainUI
             private bool TypeLog(float elapsed, float now)
             {
                 int revealedCharacters = 0;
-                for (int i = 0; i < Logs.Length; i++)
+                for (int i = 0; i < logs.Length; i++)
                 {
                     typed.Clear();
-                    foreach (LogPart part in Logs[i])
+                    foreach (LogPart part in logs[i])
                     {
                         if (elapsed < part.Start) continue;
                         int count = TypedCharacterCount(part.Text, part.Start, part.Interval, elapsed);

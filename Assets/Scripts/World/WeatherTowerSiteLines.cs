@@ -45,14 +45,14 @@ namespace AnimalGame.World
             }
         }
 
-        public void Door(Vector2 center, float width, float openness, float offset, float alpha = 1f)
+        public void Door(Vector2 center, Vector2 tangent, float width, float openness, float offset, float alpha = 1f)
         {
-            Vector2 half = Vector2.up * (.5f * width);
+            Vector2 half = tangent * (.5f * width);
             Vector2 opening = half * openness;
             float panelLength = .5f * width * (1f - openness);
             if (openness < 1f)
             {
-                Vector2 rail = Vector2.right * .07f;
+                Vector2 rail = Vector2.Perpendicular(tangent) * .07f;
                 var white = new Color(1f, 1f, 1f, alpha);
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -61,7 +61,7 @@ namespace AnimalGame.World
                     Strip(jamb - rail, edge - rail, .037f, white);
                     Strip(jamb + rail, edge + rail, .037f, white);
                     float lipWidth = Mathf.Min(.037f, panelLength);
-                    Vector2 lip = edge + Vector2.up * (side * lipWidth * .5f);
+                    Vector2 lip = edge + tangent * (side * lipWidth * .5f);
                     Strip(lip - rail, lip + rail, lipWidth, white);
                 }
             }
@@ -73,9 +73,9 @@ namespace AnimalGame.World
             }
         }
 
-        public void SocketIndicator(Vector2 center, float dim)
+        public void SocketIndicator(Vector2 center, Vector2 along, float dim)
         {
-            Vector2 half = Vector2.right * .22f;
+            Vector2 half = along * .22f;
             Strip(center - half, center + half, .098f, Color.Lerp(accent, Color.black, dim));
         }
 
