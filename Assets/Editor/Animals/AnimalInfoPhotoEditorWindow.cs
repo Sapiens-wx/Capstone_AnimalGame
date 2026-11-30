@@ -7,12 +7,14 @@ namespace AnimalGame.Editor
     public sealed class AnimalInfoPhotoEditorWindow : EditorWindow
     {
         private const string LibraryPath = "Assets/Data/Animals/AnimalInfoLibrary.asset";
+        private const float SidebarWidth = 235f;
+        private const float EditButtonWidth = 46f;
         private const float HandleSize = 8f;
         private static readonly Color CropColor = new Color32(212, 184, 84, 255);
+        private static float RowHeight => EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
         private AnimalInfoLibrary library;
         [SerializeField] private AnimalInfo selected;
-        private Vector2 animalScroll;
         private Rect startCrop, dragCrop;
         private Vector2 startMouse, resizeDirection;
 
@@ -22,11 +24,16 @@ namespace AnimalGame.Editor
         private void OnEnable()
         {
             library = AssetDatabase.LoadAssetAtPath<AnimalInfoLibrary>(LibraryPath);
-            minSize = new Vector2(540, 350);
+            UpdateMinimumSize();
             Undo.undoRedoPerformed += Repaint;
         }
 
         private void OnDisable() => Undo.undoRedoPerformed -= Repaint;
+
+        private void OnProjectChange() => UpdateMinimumSize();
+
+        private void UpdateMinimumSize() =>
+            minSize = new Vector2(570, Mathf.Max(350, (library != null ? library.Animals.Count : 0) * RowHeight + 20));
 
         private void OnGUI()
         {
@@ -38,19 +45,17 @@ namespace AnimalGame.Editor
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(205), GUILayout.ExpandHeight(true)))
+                using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(SidebarWidth), GUILayout.ExpandHeight(true)))
                 {
-                    animalScroll = EditorGUILayout.BeginScrollView(animalScroll);
                     foreach (var animal in library.Animals)
                     {
-                        using (new EditorGUILayout.HorizontalScope())
-                        {
-                            string name = animal.photo != null ? animal.photo.DisplayName : ObjectNames.NicifyVariableName(animal.Species.ToString());
-                            EditorGUILayout.LabelField(name);
-                            if (GUILayout.Button("Edit", GUILayout.Width(42))) selected = animal.info;
-                        }
+                        Rect row = GUILayoutUtility.GetRect(0, RowHeight, GUILayout.ExpandWidth(true));
+                        var edit = new Rect(row.xMax - EditButtonWidth, row.y, EditButtonWidth, EditorGUIUtility.singleLineHeight);
+                        var label = new Rect(row.x, row.y, edit.xMin - row.x - 4, edit.height);
+                        string name = animal.photo != null ? animal.photo.DisplayName : ObjectNames.NicifyVariableName(animal.Species.ToString());
+                        EditorGUI.LabelField(label, name);
+                        if (GUI.Button(edit, "Edit")) selected = animal.info;
                     }
-                    EditorGUILayout.EndScrollView();
                 }
 
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)))
