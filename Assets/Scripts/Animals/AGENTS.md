@@ -20,6 +20,7 @@
 - 资产位于 `Assets/Data/Animals/`：父目录放 `AnimalInfoLibrary.asset`，`Photo/`、`Behaviour/`、`Info/`、`Spawn/` 分别存放对应资产；生成配置脚本位于 `Spawning/`。
 - 游戏启动时由 List 建立 Dictionary，通过 `AnimalInfoLibrary.Active.BySpecies[species]` 获取条目；新增动物需在此注册完整引用。
 - `AnimalInfoLibrary.TryChoosePhoto()` 委托普通辅助类 `AnimalPhotoSelector` 处理选图、裁剪和近期去重；`AnimalPhotoSubject` 的物种身份仍独立配置。
+- `Animal Game/Animals/Info Photo Editor` 从 `AnimalInfoLibrary.asset` 载入物种，在 `AnimalInfo` 中保存 `Illustration` 的正方形裁剪框。中心以原图左下角为像素坐标原点；未配置时用居中最大正方形。
 
 # AnimalUI 结构（Photos / Catalog）
 
@@ -27,7 +28,7 @@
 - 拍照立即自动保存；结果页 X 直接打开本次拍摄物种的 Catalog 详情、Y 打开本次拍摄物种的 Photos 分类，相册覆盖结果页，关闭后回到结果页。仅由照片结算页直接进入物种 Catalog 时，Species Recognition 按本次快照的 RecognitionBefore/After，用非缩放时间播放 1 秒 SmoothStep 增长，百分比文字随每根 1% 刻度逐级增加，慢帧也不跳过整数；Photos 相册等其他入口直接显示实际进度。切页/关闭取消旧动画。
 - `AnimalArchiveUI` 统一管理输入、页面切换及打开界面时的游戏暂停；仅保留上一个界面，B 返回一次后再次按 B 关闭；页面包含 Photos、照片全屏查看、Catalog 和物种详情。
 - `Photos/PhotoCollection` 管理照片筛选、排序和选择；`PhotosView` 渲染照片，`PhotosSidebarView` 复用 `CatalogSidebarView` 的六格列表、黄色选框与滚动动画；All Collection 置顶，其余按英文名称 A–Z 排序。Photos 顶部共用 Catalog 翻页栏样式，LT/RT 显示相邻集合并首尾循环；左摇杆和 D-pad 导航 Photo Index，右摇杆也可选择照片。
-- 主 Catalog 使用 `MainCatalogView`（位于 `CatalogView.cs`）显示物种进度树及四列、两行可见网格，左摇杆 / D-pad 导航、A 进入详情；越界目标行移至顶部。物种详情保留 `CatalogSidebarView` 六格侧栏及 LT/RT 切换，RB 返回主 Catalog、Y 查看该物种照片；`CatalogView` 填充详情。拍到物种即解锁一级并在图鉴可见；网格预览由 `AnimalInfo.CatalogPreview` 配置，三级圆标和百分比读取 `SpeciesProgress`。
+- 主 Catalog 使用 `MainCatalogView`（位于 `CatalogView.cs`）显示物种进度树及四列、两行可见网格，左摇杆 / D-pad 导航、A 进入详情；越界目标行移至顶部。物种详情保留 `CatalogSidebarView` 六格侧栏及 LT/RT 切换，RB 返回主 Catalog、Y 查看该物种照片；`CatalogView` 填充详情。拍到物种即解锁一级并在图鉴可见；网格显示 `Illustration` 的裁剪区域，三级圆标和百分比读取 `SpeciesProgress`。
 - UXML、USS、Prefab 和 PanelSettings 位于 `Assets/Prefabs/Resources/UI/AnimalCatalog/`；自定义 VisualElement 负责网格、标题线、学名边框及照片尺寸等表现。
 - Photos 和 Catalog 共用外框、标签栏、侧栏、内容边框及底栏尺寸；公共布局直接定义在共享样式中，不按页面切换尺寸。
 - 背景网格由 `ArchiveGridElement` 复用照片结算页的 `PhotoResultGridElement`，统一为 56 像素间距、纯白、Alpha 3%；相册网格放在当前内容页的最底层，按内容边框裁切。
@@ -40,7 +41,7 @@
 - Main Catalog 与 Photo Index 共用 `ArchiveColumnWave`：卡片按列以 4.8 秒周期、±4 像素浮动，各列错开相位；只改变视觉位移，离开页面或关闭时停止调度。
 - 标签选中黄线位于内容背景上方，中心叠加与标签边框同色同宽的横线，避免跨越标签底边时被内容背景遮挡。
 - Species 页的 `CatalogRulerElement` 按屏幕高度与统一的美洲野牛参考比例（1445:965）绘制所有物种标尺，不依赖是否配置插图；读取 `AnimalInfo.Height/TotalLength/BodyMass`。
-- 图鉴缩略图和详情插图共用物种的缩放、旋转和垂直偏移；正角度为顺时针，正偏移向下。
+- 详情插图使用物种的缩放、旋转和垂直偏移；正角度为顺时针，正偏移向下。
 - Species 页详情使用普通容器；学名、Physical Characteristics 和 Distribution 顶部对齐，LT/RT 条贴齐页面右上角，其左端距动物名称 Label 右缘为屏幕宽度的 3%。
 - Description 自然排在 Classification 与 Physical Characteristics 两栏下方；Distribution 等区块使用独立右栏。
 - Distribution 共用一个右对齐的地图框；解锁后，已配置的地图替换默认底图。

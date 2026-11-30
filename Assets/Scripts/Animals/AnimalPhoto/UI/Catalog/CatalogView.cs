@@ -53,9 +53,20 @@ namespace AnimalGame.Animals.UI
                     var progress = SaveSystem.Current.Progress(animal);
                     int tier = progress?.Tier ?? 0;
                     var info = AnimalArchiveAssets.Active.Info[animal];
-                    var preview = new Image { image = info.CatalogPreview, scaleMode = ScaleMode.ScaleToFit };
-                    CatalogView.ApplyImageTransform(preview, info);
-                    preview.AddToClassList("catalog-card-preview"); square.Add(preview);
+                    if (info.Illustration != null)
+                    {
+                        var crop = info.GetIllustrationCrop();
+                        var imageSize = new Vector2(info.Illustration.width, info.Illustration.height);
+                        var preview = new Image
+                        {
+                            image = info.Illustration,
+                            uv = new Rect(crop.position / imageSize, crop.size / imageSize),
+                            scaleMode = ScaleMode.StretchToFill,
+                            pickingMode = PickingMode.Ignore
+                        };
+                        preview.AddToClassList("catalog-card-preview");
+                        square.Add(preview);
+                    }
                     var name = new Label(AnimalArchiveAssets.Active.Photos[animal].DisplayName);
                     name.AddToClassList("catalog-card-name"); tile.Add(name);
                     var status = new VisualElement(); status.AddToClassList("catalog-card-status");

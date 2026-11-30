@@ -16,18 +16,29 @@ MonoBehaviour:
   Height: "0.30\u20130.40 m"
   TotalLength: "0.40\u20130.49 m"
   BodyMass: "0.25\u20130.35 kg"
-  Classification: "Aves Class\nPiciformes Order\nPicidae Family\nDryocopus Genus"
+  Classification: 'Aves Class
+
+    Piciformes Order
+
+    Picidae Family
+
+    Dryocopus
+    Genus'
   Distribution: Forested regions of Canada and the United States
   Habitat: Mature forests
   ConservationStatus: Least Concern
   Lifespan: "9\u201313 years"
-  Description: The pileated woodpecker is a large forest bird with a prominent crest and a strong, chisel-shaped bill. It excavates rectangular feeding holes in decaying wood to reach insects. Its abandoned nesting cavities provide shelter for many other forest animals.
+  Description: The pileated woodpecker is a large forest bird with a prominent crest
+    and a strong, chisel-shaped bill. It excavates rectangular feeding holes in decaying
+    wood to reach insects. Its abandoned nesting cavities provide shelter for many
+    other forest animals.
   ActivityPattern: Diurnal
   Diet: Omnivorous
   SocialBehavior: Solitary
   Illustration: {fileID: 2800000, guid: d86883cb9a150584b9ec13e87f64e89a, type: 3}
   DistributionMap: {fileID: 0}
-  CatalogPreview: {fileID: 2800000, guid: d86883cb9a150584b9ec13e87f64e89a, type: 3}
+  illustrationCropCenter: {x: 512.5, y: 945.017}
+  illustrationCropSize: {x: 1025, y: 1025}
   CatalogImageScale: 1.2
   CatalogImageRotation: 30
   CatalogImageOffsetY: 12
