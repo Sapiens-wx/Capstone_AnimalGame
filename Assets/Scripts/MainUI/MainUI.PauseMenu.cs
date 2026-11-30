@@ -1,0 +1,222 @@
+using System.Collections.Generic;
+using AnimalGame.AnimalDebug;
+using AnimalGame.MapTest;
+using AnimalGame.Tutorial;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace AnimalGame.MainUI
+{
+    public sealed partial class MainUI
+    {
+        private const float PauseStickThreshold = .55f;
+        private const float PauseNavigationDelay = .35f;
+        private const float PauseNavigationRepeat = .13f;
+        private const float PauseRowStagger = .1f;
+        private const float PauseRowDuration = .2f;
+        private const float PauseRowEntryDistance = 48f;
+        private const float PauseRowExitDistance = 144f;
+        private const float PauseRowRingGap = 40f;
+        private const float PauseRowRightOffset = 28f;
+        private const string SelectedPauseOption = "pause-menu-item--selected";
+
+        private VisualElement pauseMenu;
+        private VisualElement pauseWorldShade;
+        private Vector2 pauseShadeCenter;
+        private float pauseShadeRadius;
+        private List<Label> pauseOptions;
+        private readonly List<(VisualElement element, StyleFloat inlineOpacity, float resolvedOpacity)> pauseHud = new();
+        private bool pauseMenuOpen;
+        private float pauseMenuProgress;
+        private float pauseCloseStartProgress;
+        private int pauseSelection, pauseDirection;
+        private float nextPauseRepeat;
+
+        internal bool IsPauseMenuActive => pauseMenuOpen || pauseMenuProgress > 0f;
+        internal float PauseWorldShadeProgress => IsPauseMenuActive
+            ? EasePanel(pauseMenuProgress, pauseMenuOpen) : 0f;
+        internal float PauseHudOpacity => 1f - Mathf.SmoothStep(0f, 1f, pauseMenuProgress);
+        private float PauseTransitionDuration =>
+            Mathf.Max(animationDuration, (pauseOptions.Count - 1) * PauseRowStagger + PauseRowDuration);
+
+        private void BindPauseMenu()
+        {
+            RestorePauseHud();
+            if (pauseWorldShade != null) pauseWorldShade.generateVisualContent -= DrawPauseWorldShade;
+            pauseWorldShade = stage.Q("PauseWorldShade");
+            pauseWorldShade.generateVisualContent += DrawPauseWorldShade;
+            pauseMenu = stage.Q("PauseMenu");
+            pauseOptions = pauseMenu.Query<Label>().ToList();
+            if (IsPauseMenuActive)
+            {
+                ShowPauseMenu();
+                RefreshPauseSelection();
+            }
+        }
+
+        private void UpdatePauseMenuInput()
+        {
+            Gamepad pad = Gamepad.current;
+            if (pad == null) { pauseDirection = 0; return; }
+            if (!IsPauseMenuActive)
+            {
+                if (pad.startButton.wasPressedThisFrame && CanOpenPauseMenu())
+                {
+                    pauseMenuOpen = true;
+                    pauseSelection = 0;
+                    pauseDirection = 0;
+                    AcquirePause();
+                    ShowPauseMenu();
+                    RefreshPauseSelection();
+                }
+                return;
+            }
+
+            if (!pauseMenuOpen) return;
+            Vector2 stick = pad.leftStick.ReadValue();
+            float vertical = pad.dpad.ReadValue().y;
+            if (vertical == 0f && Mathf.Abs(stick.y) > Mathf.Abs(stick.x)) vertical = stick.y;
+            int direction = vertical > PauseStickThreshold ? -1 : vertical < -PauseStickThreshold ? 1 : 0;
+            float now = Time.unscaledTime;
+            if (direction != 0 && (direction != pauseDirection || now >= nextPauseRepeat))
+            {
+                pauseSelection = (pauseSelection + direction + pauseOptions.Count) % pauseOptions.Count;
+                RefreshPauseSelection();
+                nextPauseRepeat = now + (direction != pauseDirection ? PauseNavigationDelay : PauseNavigationRepeat);
+            }
+            pauseDirection = direction;
+
+            bool continuePressed = pauseSelection == 0 && pad.buttonSouth.wasPressedThisFrame;
+            if (pad.buttonEast.wasPressedThisFrame || continuePressed)
+            {
+                if (continuePressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                pauseCloseStartProgress = pauseMenuProgress;
+                pauseMenuOpen = false;
+                if (pauseMenuProgress == 0f) ResetPauseMenu();
+            }
+        }
+
+        private bool CanOpenPauseMenu()
+        {
+            if (BlocksGameplay || Time.timeScale <= 0f || DebugUI.BlocksOtherPanels
+                || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput
+                || TutorialTipOverLesson.BlocksGameplayForReading(gameObject)
+                || !TryGetRingScreenGeometry(out _, out _)) return false;
+
+            var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+            return bootstrap == null || ((bootstrap.photoMode == null
+                || (!bootstrap.photoMode.IsActive && !bootstrap.photoMode.IsInputLocked))
+                && (bootstrap.photoResultView == null || !bootstrap.photoResultView.IsShowing));
+        }
+
+        private void RefreshPauseSelection()
+        {
+            for (int i = 0; i < pauseOptions.Count; i++)
+                pauseOptions[i].EnableInClassList(SelectedPauseOption, i == pauseSelection);
+        }
+
+        private void ApplyPauseMenuLayout(float settledRingDisplacement)
+        {
+            if (!Positive(pauseMenu.layout.height)) return;
+
+            Vector2 center = viewportOffset + GetAuthoredRingCenter(outerRing) * fit;
+            center.x += settledRingDisplacement * fit;
+            float radius = (outerRing.Radius + outerRing.lineWidth * .5f) * fit * discoveryScanDiscScale;
+            float duration = PauseTransitionDuration;
+            float elapsed = pauseMenuProgress * duration;
+            float entryElapsed = pauseMenuOpen ? elapsed : pauseCloseStartProgress * duration;
+            float exitMotion = pauseMenuOpen ? 0f : Mathf.SmoothStep(0f, 1f,
+                Mathf.InverseLerp(0f, Mathf.Min(entryElapsed, PauseRowDuration), entryElapsed - elapsed));
+
+            for (int i = 0; i < pauseOptions.Count; i++)
+            {
+                Label option = pauseOptions[i];
+                float lineY = pauseMenu.layout.y + option.layout.yMax;
+                float vertical = lineY - center.y;
+                float edgeX = center.x + Mathf.Sqrt(Mathf.Max(0f, radius * radius - vertical * vertical));
+                float entryMotion = Mathf.SmoothStep(0f, 1f, (entryElapsed - i * PauseRowStagger) / PauseRowDuration);
+                float slide = PauseRowEntryDistance * (entryMotion - 1f) + PauseRowExitDistance * exitMotion;
+                option.style.opacity = entryMotion * (1f - exitMotion);
+                option.style.fontSize = 62f * fit;
+                option.style.translate = new Translate(
+                    edgeX - pauseMenu.layout.x + (PauseRowRingGap + slide) * fit + PauseRowRightOffset, 0f);
+            }
+        }
+
+        private void RefreshPauseWorldShade(float motion)
+        {
+            pauseWorldShade.style.opacity = motion;
+            if (!TryGetOuterRingScreenGeometry(out Vector2 center, out float radius)) return;
+
+            center.y = Screen.height - center.y;
+            Vector2 localCenter = pauseWorldShade.WorldToLocal(RuntimePanelUtils.ScreenToPanel(root.panel, center));
+            Vector2 localEdge = pauseWorldShade.WorldToLocal(
+                RuntimePanelUtils.ScreenToPanel(root.panel, center + Vector2.right * radius));
+            float localRadius = Vector2.Distance(localCenter, localEdge);
+            if (localCenter == pauseShadeCenter && Mathf.Approximately(localRadius, pauseShadeRadius)) return;
+            pauseShadeCenter = localCenter;
+            pauseShadeRadius = localRadius;
+            pauseWorldShade.MarkDirtyRepaint();
+        }
+
+        private void DrawPauseWorldShade(MeshGenerationContext context)
+        {
+            if (pauseShadeRadius <= 0f) return;
+            Vector2 size = pauseWorldShade.contentRect.size;
+            Painter2D painter = context.painter2D;
+            painter.fillColor = new Color(0f, 0f, 0f, .94f);
+            painter.BeginPath();
+            painter.MoveTo(Vector2.zero);
+            painter.LineTo(new Vector2(size.x, 0f));
+            painter.LineTo(size);
+            painter.LineTo(new Vector2(0f, size.y));
+            painter.ClosePath();
+            painter.MoveTo(pauseShadeCenter + Vector2.right * pauseShadeRadius);
+            for (int degrees = 2; degrees < 360; degrees += 2)
+                painter.LineTo(pauseShadeCenter + HudDrawing.Radial(degrees) * pauseShadeRadius);
+            painter.ClosePath();
+            painter.Fill(FillRule.OddEven);
+        }
+
+        private void ShowPauseMenu()
+        {
+            foreach (VisualElement child in stage.Children())
+                if (child != view && child != frame && child != pauseMenu && child != pauseWorldShade)
+                    CapturePauseHud(child);
+            foreach (VisualElement child in root.Children())
+                if (child != stage && !child.Contains(stage)) CapturePauseHud(child);
+            CapturePauseHud(inventory);
+            pauseWorldShade.style.opacity = 0f;
+            pauseWorldShade.style.display = DisplayStyle.Flex;
+            foreach (Label option in pauseOptions) option.style.opacity = 0f;
+            pauseMenu.style.display = DisplayStyle.Flex;
+        }
+
+        private void CapturePauseHud(VisualElement element)
+        {
+            pauseHud.Add((element, element.style.opacity, element.resolvedStyle.opacity));
+        }
+
+        private void RefreshPauseHud()
+        {
+            float opacity = PauseHudOpacity;
+            foreach (var item in pauseHud) item.element.style.opacity = item.resolvedOpacity * opacity;
+        }
+
+        private void RestorePauseHud()
+        {
+            foreach (var item in pauseHud) item.element.style.opacity = item.inlineOpacity;
+            pauseHud.Clear();
+        }
+
+        private void ResetPauseMenu()
+        {
+            pauseMenuOpen = false;
+            pauseMenuProgress = 0f;
+            if (pauseWorldShade != null) pauseWorldShade.style.display = DisplayStyle.None;
+            if (pauseMenu != null) pauseMenu.style.display = DisplayStyle.None;
+            RestorePauseHud();
+        }
+    }
+}

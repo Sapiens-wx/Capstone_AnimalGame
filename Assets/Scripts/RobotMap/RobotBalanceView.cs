@@ -161,13 +161,15 @@ namespace AnimalGame.RobotMap
             hasDisplayedScreenPositions = false;
             float openingStatusOpacity = markerView != null ? markerView.OpeningStatusOpacity : 1f;
             GameHud hud = GameHud.Active;
+            float pauseOpacity = hud != null && hud.gameObject.scene == gameObject.scene ? hud.PauseHudOpacity : 1f;
             bool readingItemInfo = WarehouseUI.IsItemInfoOpen
                 || (hud != null && hud.IsInventoryOpen && hud.InteractionState == InventoryInteractionState.Info);
             if (!showBalanceDisplay
                 || readingItemInfo
                 || balance == null
                 || graphic == null
-                || openingStatusOpacity <= 0f)
+                || openingStatusOpacity <= 0f
+                || pauseOpacity <= 0f)
             {
                 if (canvasObject != null)
                     canvasObject.SetActive(false);
@@ -225,7 +227,7 @@ namespace AnimalGame.RobotMap
                                              && tumble.HasTumbleBalanceState
                 ? tumbleBalanceOpacityMultiplier
                 : 1f;
-            float opacityMultiplier = tumbleOpacityMultiplier * openingStatusOpacity;
+            float opacityMultiplier = tumbleOpacityMultiplier * openingStatusOpacity * pauseOpacity;
             bool showFallenPointCross = (selfRighting != null
                                          && selfRighting.HasBalancePresentation
                     ? selfRighting.ShowBalancePointAsCross

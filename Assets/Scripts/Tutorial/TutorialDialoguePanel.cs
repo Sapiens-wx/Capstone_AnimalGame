@@ -585,18 +585,22 @@ namespace AnimalGame.Tutorial
                 && gameObject.scene.path == TutorialDrivingLesson.ScenePath && recovery.OwnsInertiaPause;
             var inventoryLesson = showDuringInventory ? GetComponentInParent<TutorialRecyclingLesson>() : null;
             var mainUi = AnimalGame.MainUI.MainUI.Active;
+            bool menuPause = mainUi != null && mainUi.gameObject.scene == gameObject.scene && mainUi.IsPauseMenuActive;
             bool inventoryPause = inventoryLesson != null && inventoryLesson.IsInventoryTeaching
                 && inventoryLesson.gameObject.scene == gameObject.scene && mainUi != null
                 && mainUi.gameObject.scene == gameObject.scene && AnimalGame.MainUI.MainUI.BlocksGameplay
+                && !menuPause
                 && !TutorialTipOverLesson.BlocksMainline(gameObject);
-            bool obscured = (Time.timeScale <= 0f && !tutorialPause && !inventoryPause)
-                || (AnimalGame.MainUI.MainUI.BlocksGameplay && !inventoryPause)
+            bool obscured = (!menuPause && ((Time.timeScale <= 0f && !tutorialPause && !inventoryPause)
+                || (AnimalGame.MainUI.MainUI.BlocksGameplay && !inventoryPause)))
                 || ((tutorialPause || inventoryPause) && AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels);
             HeightMapPlayerSceneBootstrap bootstrap = HeightMapPlayerSceneBootstrap.inst;
             if (bootstrap != null)
                 obscured |= ((!showDuringPhotoMode || tutorialPause) && bootstrap.photoMode != null && bootstrap.photoMode.IsActive)
                     || (bootstrap.photoResultView != null && bootstrap.photoResultView.IsShowing);
-            root.style.display = visible && !obscured ? DisplayStyle.Flex : DisplayStyle.None;
+            float pauseOpacity = menuPause ? mainUi.PauseHudOpacity : 1f;
+            root.style.opacity = pauseOpacity;
+            root.style.display = visible && !obscured && pauseOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             expanded.style.display = collapsed ? DisplayStyle.None : DisplayStyle.Flex;
             collapsedTab.style.display = collapsed ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshRecoveryDirectionGuide();

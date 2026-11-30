@@ -284,7 +284,7 @@ namespace AnimalGame.MainUI
 
         internal void AdvanceOpeningRepairHint(Camera camera, float deltaTime)
         {
-            if (openingRepairStation == null) return;
+            if (openingRepairStation == null || IsPauseMenuActive) return;
             bool blocked = OpeningHudPresentationBlocked || InventoryProgress > .001f;
             if (blocked || !openingRepairStation.CanGuideRepair(openingHintRobot)
                 || !TryPlaceInteractionHint(openingRepairHint,

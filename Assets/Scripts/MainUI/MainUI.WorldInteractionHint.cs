@@ -11,7 +11,10 @@ namespace AnimalGame.MainUI
         internal bool TryPlaceInteractionHint(VisualElement prompt, Vector3 screenPoint, Vector2 designOffset,
             bool ownsGameplayInput = false, bool bottomCentered = false)
         {
-            if ((BlocksGameplay && !ownsGameplayInput) || stage == null || stage.panel == null || screenPoint.z <= 0f
+            // Leave existing hints in place so their pause fade can finish without changing their layout.
+            if (IsPauseMenuActive) return prompt.parent == stage;
+            if ((BlocksGameplay && !ownsGameplayInput)
+                || stage == null || stage.panel == null || screenPoint.z <= 0f
                 || !TryGetRingScreenGeometry(out Vector2 center, out float radius)
                 || ((Vector2)screenPoint - center).sqrMagnitude > radius * radius)
                 return false;

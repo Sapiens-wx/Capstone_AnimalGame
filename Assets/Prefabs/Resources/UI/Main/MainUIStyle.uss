@@ -30,6 +30,43 @@ Label {
     transform-origin: 50% 50%;
 }
 
+.pause-world-shade {
+    position: absolute;
+    display: none;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.pause-menu {
+    position: absolute;
+    display: none;
+    left: 0;
+    right: 0;
+    top: 13%;
+    bottom: 29%;
+    align-items: flex-start;
+}
+
+.pause-menu-item {
+    flex-basis: 0;
+    flex-grow: 1;
+    width: 24%;
+    padding-left: 10px;
+    white-space: nowrap;
+    border-bottom-width: 1.5px;
+    border-bottom-color: rgba(255, 255, 255, 0.3);
+    -unity-font-definition: resource('UI/Font/Orbitron-Regular');
+    -unity-text-align: middle-left;
+}
+
+.pause-menu-item--selected {
+    color: #D4B854;
+    border-bottom-color: white;
+    -unity-font-definition: resource('UI/Font/Orbitron-Medium');
+}
+
 .map-frame-active > #CompassHost,
 .map-frame-active > #LevelIndicator {
     visibility: hidden;

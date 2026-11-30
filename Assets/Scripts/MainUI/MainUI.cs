@@ -115,13 +115,15 @@ namespace AnimalGame.MainUI
             || AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay
             || AnimalGame.World.StationLogUI.BlocksGameplay
             || AnimalGame.World.WarehouseUI.BlocksGameplay
-            || FieldSampleCaseInteractor.BlocksGameplay;
+            || FieldSampleCaseInteractor.BlocksGameplay
+            || (Active != null && Active.IsPauseMenuActive);
         public static bool BlocksGameplay => OfficialMapOpening.IsPlaying || WorldPanelOpen
             || (Active != null && Active.isActiveAndEnabled && Active.pauseOwned);
         public bool IsInventoryOpen => inventoryOpen;
         public bool IsCargoLocked { get; private set; }
         public event Action<bool> InventoryOpenChanged;
         public float InventoryProgress => progress;
+        internal bool HasViewDisplacement => inventoryOpen || progress > 0f || IsPauseMenuActive;
         public int SelectedIndex => InventoryController.SelectedIndex;
         public float Power { get => power; set => power = Mathf.Clamp01(value); }
         public float Integrity { get => integrity; set => integrity = Mathf.Clamp01(value); }
@@ -247,6 +249,7 @@ namespace AnimalGame.MainUI
             if (stage == null || view == null || innerRing == null || grid == null) return;
 
             BindOpeningGoalHint();
+            BindPauseMenu();
             root.pickingMode = PickingMode.Ignore;
             foreach (VisualElement element in root.Query<VisualElement>().ToList())
                 element.pickingMode = PickingMode.Ignore;
@@ -367,6 +370,12 @@ namespace AnimalGame.MainUI
             if (!started || document == null) return;
             if (root != document.rootVisualElement || stage == null) Init();
             if (stage == null) return;
+            UpdatePauseMenuInput();
+            if (IsPauseMenuActive)
+            {
+                AdvancePanelAnimations(Time.unscaledDeltaTime);
+                return;
+            }
             if (unstuckFailureUntil > 0f && (BlocksGameplay || Time.unscaledTime >= unstuckFailureUntil))
             {
                 if (unstuckFailure != null) unstuckFailure.style.display = DisplayStyle.None;
@@ -377,7 +386,7 @@ namespace AnimalGame.MainUI
             AdvanceOpeningCargoSlide(Time.unscaledDeltaTime);
             if (UpdateRobotNotebookInput()) InventoryController.ConsumeOpenHold();
             if (!IsCargoLocked && !OfficialMapOpening.IsPlaying) InventoryController.Tick();
-            AdvanceInventoryAnimation(Time.unscaledDeltaTime);
+            AdvancePanelAnimations(Time.unscaledDeltaTime);
             if (openingPresentation == null) UpdatePowerRingFlicker(Time.unscaledDeltaTime);
         }
 
@@ -401,6 +410,7 @@ namespace AnimalGame.MainUI
 
         private void LateUpdate()
         {
+            if (IsPauseMenuActive) return;
             RefreshLatePresentation();
             AdvanceNavigationTelemetryReveal(Time.unscaledDeltaTime);
             RefreshDpadHoldHint();
@@ -433,14 +443,23 @@ namespace AnimalGame.MainUI
                 ? -slope : 0f;
         }
 
-        private void AdvanceInventoryAnimation(float deltaTime)
+        private void AdvancePanelAnimations(float deltaTime)
         {
-            progress = Mathf.MoveTowards(progress, inventoryOpen ? 1 : 0,
-                Mathf.Max(0, deltaTime) / Mathf.Max(.05f, animationDuration));
+            if (IsPauseMenuActive)
+            {
+                float step = Mathf.Max(0, deltaTime) / PauseTransitionDuration;
+                pauseMenuProgress = Mathf.MoveTowards(pauseMenuProgress, pauseMenuOpen ? 1f : 0f, step);
+                if (!IsPauseMenuActive) ResetPauseMenu();
+            }
+            else
+            {
+                float step = Mathf.Max(0, deltaTime) / Mathf.Max(.05f, animationDuration);
+                progress = Mathf.MoveTowards(progress, inventoryOpen ? 1f : 0f, step);
+            }
             ApplyLayout();
-            UpdateStatus();
+            if (!IsPauseMenuActive) UpdateStatus();
             TryGetRingScreenGeometry(out _, out _);
-            if (!inventoryOpen && progress == 0) ReleasePause();
+            if (!HasViewDisplacement) ReleasePause();
         }
 
         private void UpdateCargoVisibility()
@@ -448,13 +467,13 @@ namespace AnimalGame.MainUI
             if (inventory != null) inventory.style.opacity = IsCargoLocked ? 0f : StyleKeyword.Null;
         }
 
-        private float EaseInventory(float value)
+        private float EasePanel(float value, bool opening)
         {
             float normalized = Mathf.Clamp01(value);
             if (inventoryEasing == null)
                 return normalized;
 
-            return inventoryOpen
+            return opening
                 ? Mathf.Clamp01(inventoryEasing.Evaluate(normalized))
                 : Mathf.Clamp01(1f - inventoryEasing.Evaluate(1f - normalized));
         }
@@ -466,18 +485,28 @@ namespace AnimalGame.MainUI
             if (!Positive(size.x) || !Positive(size.y)) return;
             fit = Mathf.Min(size.x / DesignWidth, size.y / DesignHeight);
             viewportOffset = (size - new Vector2(DesignWidth, DesignHeight) * fit) * .5f;
-            UpdateOpeningDrivingHint();
+            bool paused = IsPauseMenuActive;
+            if (!paused) UpdateOpeningDrivingHint();
             // Keep authored layout coordinates intact; apply screen fitting through transforms only.
             Vector2 viewOffset = viewportOffset + view.layout.position * (fit - 1);
             view.style.translate = new Translate(viewOffset.x, viewOffset.y);
             view.style.scale = new Scale(new Vector3(fit, fit, 1));
 
-            float motion = EaseInventory(progress);
-            float openCircleX = (size.x * (2f / 3) - viewportOffset.x) / fit;
-            if (!Positive(ring.layout.width) || !Positive(inventory.layout.width)) return;
-            float authoredRingX = view.layout.x + ring.layout.x + innerRing.layout.x + innerRing.contentRect.center.x;
-            ringDisplacement = new Vector2((openCircleX - authoredRingX) * motion, 0);
+            float motion = paused ? PauseWorldShadeProgress : EasePanel(progress, inventoryOpen);
+            float openCircleX = (size.x * (paused ? 1f / 3f : 2f / 3f) - viewportOffset.x) / fit;
+            if (!Positive(ring.layout.width)) return;
+            float settledRingDisplacement = openCircleX - GetAuthoredRingCenter(innerRing).x;
+            ringDisplacement = new Vector2(settledRingDisplacement * motion, 0);
             ApplyRingTransform();
+            if (paused)
+            {
+                RefreshPauseWorldShade(motion);
+                RefreshPauseHud();
+                ApplyPauseMenuLayout(settledRingDisplacement);
+                ApplyPhotoTransform();
+                return;
+            }
+            if (!Positive(inventory.layout.width)) return;
             // Scale each element around its own screen corner, including its authored edge offsets.
             MoveTopHudOffscreen(status, false, motion);
             MoveTopHudOffscreen(time, true, motion);
@@ -611,6 +640,13 @@ namespace AnimalGame.MainUI
         internal bool TryGetOuterRingScreenGeometry(out Vector2 center, out float radius) =>
             TryMeasureRingScreenGeometry(outerRing, true, out center, out radius);
 
+        private Vector2 GetAuthoredRingCenter(ViewRingElement element)
+        {
+            Vector2 pivot = innerRing.layout.position + innerRing.contentRect.center;
+            Vector2 elementCenter = element.layout.position + element.contentRect.center;
+            return view.layout.position + ring.layout.position + pivot + (elementCenter - pivot) * discoveryScanDiscScale;
+        }
+
         private bool TryMeasureRingScreenGeometry(ViewRingElement element, bool outerEdge,
             out Vector2 center, out float radius)
         {
@@ -620,11 +656,7 @@ namespace AnimalGame.MainUI
                 && Positive(element.Radius) && Positive(root.layout.width) && Positive(root.layout.height))
             {
                 // Use the current animation pose rather than last frame's deferred transform-style resolution.
-                Vector2 ringPivot = innerRing.layout.position + innerRing.contentRect.center;
-                Vector2 elementCenter = element.layout.position + element.contentRect.center;
-                Vector2 authoredCenter = view.layout.position + ring.layout.position + ringPivot
-                    + (elementCenter - ringPivot) * discoveryScanDiscScale;
-                Vector2 panelPoint = viewportOffset + (authoredCenter + ringDisplacement) * fit;
+                Vector2 panelPoint = viewportOffset + (GetAuthoredRingCenter(element) + ringDisplacement) * fit;
                 Vector2 panelCenter = stage.layout.size * .5f;
                 panelPoint = panelCenter + (panelPoint - panelCenter) * photoScale + photoOffset * fit;
                 if (openingScreenRoll != 0f)
@@ -764,6 +796,7 @@ namespace AnimalGame.MainUI
 
         private void OnDisable()
         {
+            ResetPauseMenu();
             if (navigationRevealAge > 0f) HideNavigationReveal();
             EndOpeningPresentation();
             HideDriveDamageWarning();

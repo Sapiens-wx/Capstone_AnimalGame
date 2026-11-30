@@ -18,6 +18,7 @@ namespace AnimalGame.MapTest
         private const float OverlaySurfaceFadeInLeadTime = .7f;
         private static readonly int OpeningMapScanId = Shader.PropertyToID("_OpeningMapScan");
         private static readonly int OverlaySurfaceVisibilityId = Shader.PropertyToID("_OverlaySurfaceVisibility");
+        private static readonly int OutsideRevealDarkeningId = Shader.PropertyToID("_OutsideRevealDarkening");
 
         public const float OpeningContourStart = 3.79f;
         public const float OpeningContourReady = 4.58f;
@@ -742,7 +743,7 @@ namespace AnimalGame.MapTest
             contourMaterial.SetColor("_ContourColor", contourColor);
             contourMaterial.SetFloat("_DashSubmergedContours", dashSubmergedContours ? 1f : 0f);
             contourMaterial.SetFloat("_SmoothContourEdges", smoothContourEdges ? 1f : 0f);
-            contourMaterial.SetFloat("_OutsideRevealDarkening", Mathf.Clamp01(outsideRevealDarkening));
+            contourMaterial.SetFloat(OutsideRevealDarkeningId, Mathf.Clamp01(outsideRevealDarkening));
             contourMaterial.SetFloat("_MinimumLineWidth", minimumContourWidth);
             contourMaterial.SetFloat("_MaximumLineWidth", maximumContourWidth);
             contourMaterial.SetFloat("_MaximumCoverage", maximumContourCoverage);
@@ -790,6 +791,9 @@ namespace AnimalGame.MapTest
             float radius = surfaceRevealUi != null ? surfaceRevealUi.GetUiRingScreenRadiusPixels() : DefaultSurfaceRevealRadiusPixels;
             contourMaterial.SetVector("_SurfaceRevealCenterPixels", new Vector4(center.x, center.y, 0, 0));
             contourMaterial.SetFloat("_SurfaceRevealRadiusPixels", Mathf.Max(1, radius));
+            // The pause overlay dims the whole world. Fade out the map-only dimming so the two do not stack.
+            float pauseShade = surfaceRevealUi != null ? surfaceRevealUi.PauseWorldShadeProgress : 0f;
+            contourMaterial.SetFloat(OutsideRevealDarkeningId, Mathf.Clamp01(outsideRevealDarkening) * (1f - pauseShade));
         }
 
 

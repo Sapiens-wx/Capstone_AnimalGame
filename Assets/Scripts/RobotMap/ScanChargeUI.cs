@@ -241,6 +241,8 @@ namespace AnimalGame.RobotMap
         /// </summary>
         public event Action FullyChargedBiologicalScanReleased;
 
+        internal float PauseWorldShadeProgress => mainUI != null ? mainUI.PauseWorldShadeProgress : 0f;
+
         public float GetUiRingScreenRadiusPixels()
         {
             if (mainUI != null)
