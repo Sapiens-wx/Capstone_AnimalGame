@@ -528,9 +528,18 @@ namespace AnimalGame.Save
             if (options == null || options.NodeCount == 0) return false;
             Initialize();
             var conversation = Current.conversations.Find(c => c.contact == contact.contact);
-            int current = options.GetCurrentNodeId(conversation);
-            int first = options.FirstIncomingNode(current);
-            return first != 0 && first != current && !CurrentIncomingTurn(options, conversation).Contains(first);
+            int current = options.GetCurrentNodeId(conversation, out DateTime previousSendTime);
+            var edge = GetReadyIncomingEdge(options, current, CurrentGameTime - previousSendTime);
+            return edge != null && !CurrentIncomingTurn(options, conversation).Contains(edge.ChildId);
+        }
+
+        internal static IEnumerable<int> GetAvailableReplyNodeIds(ContactDefinition contact, DateTime time)
+        {
+            var options = contact.options;
+            if (options == null) return Array.Empty<int>();
+            var conversation = Current.conversations.Find(c => c.contact == contact.contact);
+            int current = options.GetCurrentNodeId(conversation, out DateTime previousSendTime);
+            return options.GetReplyNodeIds(current, time - previousSendTime);
         }
 
         internal static bool OpenConversation(ContactDefinition contact, DateTime time, out bool firstVisit)
@@ -549,36 +558,53 @@ namespace AnimalGame.Save
             var options = contact.options;
             if (options == null) return false;
             var conversation = Current.conversations.Find(c => c.contact == contact.contact);
-            int currentId = options.GetCurrentNodeId(conversation);
+            int currentId = options.GetCurrentNodeId(conversation, out DateTime previousSendTime);
+            var sentAt = new DateTime(time.Ticks - time.Ticks % TimeSpan.TicksPerSecond);
             var pending = new List<ChatMessage>();
             var visited = new HashSet<int>();
-            var sentAt = new DateTime(time.Ticks - time.Ticks % TimeSpan.TicksPerSecond);
 
             if (replyId != 0)
             {
-                if (!options.GetReplyNodeIds(currentId).Contains(replyId)) return false;
+                if (!options.GetReplyNodeIds(currentId, time - previousSendTime).Contains(replyId)) return false;
                 currentId = replyId;
                 while (options.GetNode(currentId).IsArchiveGap)
                 {
                     visited.Add(currentId);
                     AddText(currentId);
-                    currentId = options.GetNode(currentId).Children[0];
+                    currentId = options.GetNode(currentId).OutgoingEdges[0].ChildId;
                 }
                 AddText(currentId);
             }
-            else visited.UnionWith(CurrentIncomingTurn(options, conversation));
-
+            var edge = GetReadyIncomingEdge(options, currentId, time - previousSendTime);
+            if (replyId == 0)
+            {
+                if (edge == null) return false;
+                visited.UnionWith(CurrentIncomingTurn(options, conversation));
+            }
             visited.Add(currentId);
-            for (int nextId = options.FirstIncomingNode(currentId); nextId != 0 && visited.Add(nextId);
-                nextId = options.FirstIncomingNode(nextId))
-                AddText(nextId);
+            while (edge != null && visited.Add(edge.ChildId))
+            {
+                currentId = edge.ChildId;
+                AddText(currentId);
+                edge = GetReadyIncomingEdge(options, currentId, time - previousSendTime);
+            }
 
             if (pending.Count == 0) return false;
             AppendMessages(contact.contact, pending);
             Changed?.Invoke();
             return true;
 
-            void AddText(int id) => pending.Add(new ChatMessage { kind = MessageKind.Text, nodeId = id, sentAt = sentAt });
+            void AddText(int id)
+            {
+                pending.Add(new ChatMessage { kind = MessageKind.Text, nodeId = id, sentAt = sentAt });
+                if (!options.GetNode(id).IsArchiveGap) previousSendTime = time;
+            }
+        }
+
+        private static ContactEdge GetReadyIncomingEdge(ContactOptions options, int current, TimeSpan elapsed)
+        {
+            var edge = options.FirstIncomingEdge(current);
+            return edge != null && edge.ChildId != current && edge.ConditionsMet(elapsed) ? edge : null;
         }
 
         private static IEnumerable<int> CurrentIncomingTurn(ContactOptions options, ContactConversation conversation)

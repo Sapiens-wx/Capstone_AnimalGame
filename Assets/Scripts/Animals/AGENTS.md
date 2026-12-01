@@ -20,6 +20,7 @@
 - 资产位于 `Assets/Data/Animals/`：父目录放 `AnimalInfoLibrary.asset`，`Photo/`、`Behaviour/`、`Info/`、`Spawn/` 分别存放对应资产；生成配置脚本位于 `Spawning/`。
 - 游戏启动时由 List 建立 Dictionary，通过 `AnimalInfoLibrary.Active.BySpecies[species]` 获取条目；新增动物需在此注册完整引用。
 - `AnimalInfoLibrary.TryChoosePhoto()` 委托普通辅助类 `AnimalPhotoSelector` 处理选图、裁剪和近期去重；`AnimalPhotoSubject` 的物种身份仍独立配置。
+- `Animal Game/Animals/Info Photo Editor` 从 `AnimalInfoLibrary.asset` 载入物种，在 `AnimalInfo` 中保存 `Illustration` 的正方形裁剪框。中心以原图左下角为像素坐标原点；未配置时用居中最大正方形。
 
 # AnimalUI 结构（Photos / Catalog）
 
@@ -27,7 +28,7 @@
 - 拍照立即自动保存；结果页 X 直接打开本次拍摄物种的 Catalog 详情、Y 打开本次拍摄物种的 Photos 分类，相册覆盖结果页，关闭后回到结果页。仅由照片结算页直接进入物种 Catalog 时，Species Recognition 按本次快照的 RecognitionBefore/After，用非缩放时间播放 1 秒 SmoothStep 增长，百分比文字随每根 1% 刻度逐级增加，慢帧也不跳过整数；Photos 相册等其他入口直接显示实际进度。切页/关闭取消旧动画。
 - `AnimalArchiveUI` 统一管理输入、页面切换及打开界面时的游戏暂停；仅保留上一个界面，B 返回一次后再次按 B 关闭；页面包含 Photos、照片全屏查看、Catalog 和物种详情。
 - `Photos/PhotoCollection` 管理照片筛选、排序和选择；`PhotosView` 渲染照片，`PhotosSidebarView` 复用 `CatalogSidebarView` 的六格列表、黄色选框与滚动动画；All Collection 置顶，其余按英文名称 A–Z 排序。Photos 顶部共用 Catalog 翻页栏样式，LT/RT 显示相邻集合并首尾循环；左摇杆和 D-pad 导航 Photo Index，右摇杆也可选择照片。
-- 主 Catalog 使用 `MainCatalogView`（位于 `CatalogView.cs`）显示物种进度树及四列、两行可见网格，左摇杆 / D-pad 导航、A 进入详情；越界目标行移至顶部。物种详情保留 `CatalogSidebarView` 六格侧栏及 LT/RT 切换，RB 返回主 Catalog、Y 查看该物种照片；`CatalogView` 填充详情。拍到物种即解锁一级并在图鉴可见；网格预览由 `AnimalInfo.CatalogPreview` 配置，三级圆标和百分比读取 `SpeciesProgress`。
+- 主 Catalog 使用 `MainCatalogView`（位于 `CatalogView.cs`）显示物种进度树及四列、两行可见网格，左摇杆 / D-pad 导航、A 进入详情；越界目标行移至顶部。物种详情保留 `CatalogSidebarView` 六格侧栏及 LT/RT 切换，RB 返回主 Catalog、Y 查看该物种照片；`CatalogView` 填充详情。拍到物种即解锁一级并在图鉴可见；网格显示 `Illustration` 的裁剪区域，三级圆标和百分比读取 `SpeciesProgress`。
 - UXML、USS、Prefab 和 PanelSettings 位于 `Assets/Prefabs/Resources/UI/AnimalCatalog/`；自定义 VisualElement 负责网格、标题线、学名边框及照片尺寸等表现。
 - Photos 和 Catalog 共用外框、标签栏、侧栏、内容边框及底栏尺寸；公共布局直接定义在共享样式中，不按页面切换尺寸。
 - 背景网格由 `ArchiveGridElement` 复用照片结算页的 `PhotoResultGridElement`，统一为 56 像素间距、纯白、Alpha 3%；相册网格放在当前内容页的最底层，按内容边框裁切。
@@ -40,7 +41,7 @@
 - Main Catalog 与 Photo Index 共用 `ArchiveColumnWave`：卡片按列以 4.8 秒周期、±4 像素浮动，各列错开相位；只改变视觉位移，离开页面或关闭时停止调度。
 - 标签选中黄线位于内容背景上方，中心叠加与标签边框同色同宽的横线，避免跨越标签底边时被内容背景遮挡。
 - Species 页的 `CatalogRulerElement` 按屏幕高度与统一的美洲野牛参考比例（1445:965）绘制所有物种标尺，不依赖是否配置插图；读取 `AnimalInfo.Height/TotalLength/BodyMass`。
-- 图鉴缩略图和详情插图共用物种的缩放、旋转和垂直偏移；正角度为顺时针，正偏移向下。
+- 详情插图使用物种的缩放、旋转和垂直偏移；正角度为顺时针，正偏移向下。
 - Species 页详情使用普通容器；学名、Physical Characteristics 和 Distribution 顶部对齐，LT/RT 条贴齐页面右上角，其左端距动物名称 Label 右缘为屏幕宽度的 3%。
 - Description 自然排在 Classification 与 Physical Characteristics 两栏下方；Distribution 等区块使用独立右栏。
 - Distribution 共用一个右对齐的地图框；解锁后，已配置的地图替换默认底图。
@@ -56,14 +57,14 @@
 - `AnimalPhoto/Communication/` 管理联系人、对话、方向键焦点与 4 列 × 3 行选照片窗口；L 开关，A 确认，Y 分享/全选，X 发送，B 返回。
 - Prefab/UXML/USS 位于 `Assets/Prefabs/Resources/UI/Communication/`；`Assets/Data/Communication/Contacts.asset` 配置联系人枚举、职业和 Sprite 头像。
 - `GameSave.conversations` 以节点 ID 和秒精度的游戏时间保存文字消息，当前节点从最后一条有效文字消息恢复；第 5 版存档迁移会移除旧版无节点 ID 的文字。第 13 版统一保存照片消息的时分秒和相册索引；读取旧档时保留 main 第 9 版已有的秒数，其他旧格式补 0。Earthline 界面显示到分钟。删除相册照片时同步移除和调整消息索引。
-- Earthline 先显示联系人的预设历史，再显示存档消息。每个频道首次打开从顶部阅读，再次打开定位到最新消息；存档中的频道会话记录首次访问，包括只有预设历史的频道。打开对话或发送回复后，连续发送首个 NPC 子节点，遇到玩家回复分支时显示前三个选项。照片分享不推进对话。
+- Earthline 先显示联系人的预设历史，再显示存档消息。每个频道首次打开从顶部阅读，再次打开定位到最新消息；存档中的频道会话记录首次访问，包括只有预设历史的频道。无等待条件的连续 NPC 消息一次发完。Earthline 打开时玩法暂停，游戏时钟照常推进，每现实秒检查当前频道的待发消息和回复。计时从上一条文字消息（含预设历史）开始，单位为游戏秒。玩家回复按连线顺序取前三条玩家分支，再检查条件。照片分享不推进对话。
 - 通讯窗口右上角的 Dates 按时间从早到晚列出当前联系人的消息日期和 Archive Gap。X 打开，上下选择，A 跳转，B 保留阅读位置，置顶的 Latest message 回到末尾。第 15 版存档记录新照片的发送日期，旧照片保留原顺序与时分秒。
 - `SaveSystem.SharePhotos` 持久化消息、全局 sent 标记和已发送数量；上传不再增加认知度或解锁等级。
 - 通过通讯终端打开的窗口在玩家主动关闭并恢复场景后报告该次交互完成。第 11 版存档按站点 ID 记录首次查看，并停止该站的广播和提醒波。WX-04 渡鸦过场在实际开始时单独记录。
 
 # Contact Options
 
-- `Animal Game/Communication/OptionEditor` 从 `Contacts.asset` 加载联系人，为缺失配置的联系人在 `Data/Communication/Options/` 创建同名资产。节点 ID 为列表索引加一，连接存于各节点的 `children`，允许多个节点指向同一目标。交换删除时同步入口与连接引用。
+- `Animal Game/Communication/OptionEditor` 从 `Contacts.asset` 加载联系人，为缺失配置的联系人在 `Data/Communication/Options/` 创建同名资产。节点 ID 为列表索引加一，各节点按顺序保存出边的目标 ID 与条件。选中边后在 Inspector 编辑 `Duration`，格式为 `yyyy-MM-dd HH:mm:ss`，`0001-01-01 00:00:00` 表示零时长。旧 `children` 迁移为空条件的出边，交换删除时同步入口与连接引用。
 - 每份 `ContactOptions` 独立保存普通入口、历史入口和按显示顺序排列的日期。历史沿第一个子节点前进，到达普通入口、没有子节点或即将重复访问时停止。缺少历史入口时不显示预设历史，缺少日期时使用游戏初始时间。发送者可以自由连接。
 - 在 OptionEditor 的连线上选 `Insert Archive Gap` 可插入独立的档案缺失提示。缺失区间按节点保存起止日期，普通消息的历史日期和节点编号保持原顺序。游戏内在相应位置显示系统提示；插入某个可选回复分支的提示随该分支送达。
 - History 的消息时间和 Archive Gap 的起止时间以分钟为单位。单独输入 `9:05` 沿用该字段原有的日期，也可直接填写日期或日期加时分。

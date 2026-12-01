@@ -139,4 +139,31 @@ namespace AnimalGame.Editor
             AssetDatabase.SaveAssetIfDirty(asset);
         }
     }
+
+    internal static class ContactDurationInput
+    {
+        public const string DateFormat = "yyyy-MM-dd HH:mm:ss";
+        private static readonly string[] InputFormats = { DateFormat, "yyyy-MM-dd HH:mm" };
+
+        public static void Bind(TextField field, Label error, Func<DateTime> read, Action<DateTime> write)
+        {
+            field.isDelayed = true;
+            field.tooltip = DateFormat;
+            field.SetValueWithoutNotify(Format(read()));
+            error.text = $"Use {DateFormat}.";
+            error.style.whiteSpace = WhiteSpace.Normal;
+            error.style.display = DisplayStyle.None;
+            field.RegisterValueChangedCallback(evt =>
+            {
+                DateTime previous = read();
+                bool valid = DateTime.TryParseExact(evt.newValue, InputFormats, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime time);
+                field.SetValueWithoutNotify(Format(valid ? time : previous));
+                error.style.display = valid ? DisplayStyle.None : DisplayStyle.Flex;
+                if (valid && time != previous) write(time);
+            });
+        }
+
+        private static string Format(DateTime time) => time.ToString(DateFormat, CultureInfo.InvariantCulture);
+    }
 }
