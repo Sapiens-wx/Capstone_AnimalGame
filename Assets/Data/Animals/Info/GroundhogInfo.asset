@@ -16,15 +16,30 @@ MonoBehaviour:
   Height: "0.20\u20130.30 m"
   TotalLength: "0.42\u20130.68 m"
   BodyMass: "2\u20136 kg"
-  Classification: "Mammalia Class\nRodentia Order\nSciuridae Family\nMarmota Genus"
-  Distribution: Eastern and central North America, extending northwest across Canada into Alaska
+  Classification: 'Mammalia Class
+
+    Rodentia Order
+
+    Sciuridae Family
+
+    Marmota
+    Genus'
+  Distribution: Eastern and central North America, extending northwest across Canada
+    into Alaska
   Habitat: Fields and woodland edges
   ConservationStatus: Least Concern
   Lifespan: "4\u20136 years"
-  Description: The groundhog, also called the woodchuck, is a large ground-dwelling squirrel. It digs branching burrows used for shelter, raising young and winter hibernation. Groundhogs feed heavily during the warmer months to build the fat reserves needed to survive their long winter sleep.
+  Description: The groundhog, also called the woodchuck, is a large ground-dwelling
+    squirrel. It digs branching burrows used for shelter, raising young and winter
+    hibernation. Groundhogs feed heavily during the warmer months to build the fat
+    reserves needed to survive their long winter sleep.
   ActivityPattern: Diurnal
   Diet: Herbivorous
   SocialBehavior: Solitary
   Illustration: {fileID: 2800000, guid: a709fc4344bffeb4b830107dea0a7901, type: 3}
   DistributionMap: {fileID: 0}
-  CatalogPreview: {fileID: 2800000, guid: a709fc4344bffeb4b830107dea0a7901, type: 3}
+  illustrationCropCenter: {x: 1193.4117, y: 631.2157}
+  illustrationCropSize: {x: 514.50977, y: 514.50977}
+  CatalogImageScale: 1
+  CatalogImageRotation: 0
+  CatalogImageOffsetY: 0

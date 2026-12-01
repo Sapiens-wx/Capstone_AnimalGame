@@ -16,15 +16,30 @@ MonoBehaviour:
   Height: 0.87 m
   TotalLength: 1.5 m
   BodyMass: "35\u201370 kg"
-  Classification: "Mammalia Class\nArtiodactyla Order\nAntilocapridae Family\nAntilocapra Genus"
-  Distribution: Western and central North America, from southern Canada to northern Mexico
+  Classification: 'Mammalia Class
+
+    Artiodactyla Order
+
+    Antilocapridae Family
+
+    Antilocapra
+    Genus'
+  Distribution: Western and central North America, from southern Canada to northern
+    Mexico
   Habitat: Grasslands and sagebrush plains
   ConservationStatus: Least Concern
   Lifespan: "7\u201310 years"
-  Description: The pronghorn is a swift, long-legged herbivore of open North American landscapes. Its keen eyesight helps it detect danger at a distance. Males have branched horn sheaths that are shed and regrown, while the white rump patch becomes conspicuous when an animal is alarmed.
+  Description: The pronghorn is a swift, long-legged herbivore of open North American
+    landscapes. Its keen eyesight helps it detect danger at a distance. Males have
+    branched horn sheaths that are shed and regrown, while the white rump patch becomes
+    conspicuous when an animal is alarmed.
   ActivityPattern: Diurnal
   Diet: Herbivorous
   SocialBehavior: Gregarious
   Illustration: {fileID: 2800000, guid: c9a22877388133f44a7a17f3f5465afb, type: 3}
   DistributionMap: {fileID: 0}
-  CatalogPreview: {fileID: 2800000, guid: c9a22877388133f44a7a17f3f5465afb, type: 3}
+  illustrationCropCenter: {x: 1086.7451, y: 765.4902}
+  illustrationCropSize: {x: 496.94116, y: 496.94116}
+  CatalogImageScale: 1
+  CatalogImageRotation: 0
+  CatalogImageOffsetY: 0

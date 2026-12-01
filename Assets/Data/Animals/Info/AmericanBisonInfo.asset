@@ -37,8 +37,8 @@ MonoBehaviour:
   SocialBehavior: Gregarious
   Illustration: {fileID: 2800000, guid: 19bfc200862f97b45a07ec8184110c91, type: 3}
   DistributionMap: {fileID: 0}
-  illustrationCropCenter: {x: 1022.151, y: 512.0467}
-  illustrationCropSize: {x: 787.71985, y: 787.71985}
+  illustrationCropCenter: {x: 1092.4596, y: 584.06055}
+  illustrationCropSize: {x: 676.7476, y: 676.7476}
   CatalogImageScale: 1
   CatalogImageRotation: 0
   CatalogImageOffsetY: 0

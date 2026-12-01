@@ -37,8 +37,8 @@ MonoBehaviour:
   SocialBehavior: Solitary
   Illustration: {fileID: 2800000, guid: d86883cb9a150584b9ec13e87f64e89a, type: 3}
   DistributionMap: {fileID: 0}
-  illustrationCropCenter: {x: 512.5, y: 945.017}
-  illustrationCropSize: {x: 1025, y: 1025}
+  illustrationCropCenter: {x: 557.7205, y: 1221.3651}
+  illustrationCropSize: {x: 612.99023, y: 612.99023}
   CatalogImageScale: 1.2
   CatalogImageRotation: 30
   CatalogImageOffsetY: 12
