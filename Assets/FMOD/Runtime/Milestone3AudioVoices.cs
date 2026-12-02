@@ -45,7 +45,10 @@ namespace Capstone.Audio
         // At -3 semitones the 1.673 s source lasts about 1.99 s. Include
         // the 0.1 s release poll and event-before-poll frame boundary.
         private const int ScanHitVoiceCount = 15;
+        // Up to three consecutive 1 s repairs can overlap the full 2.53 s sound.
+        private const int RepairVoiceCount = 3;
         private readonly Slot[] slots;
+        private readonly int repairTailStart;
         private readonly Slot waterSecond;
         private Slot waterCurrent;
         private WaterPhase waterPhase;
@@ -73,11 +76,12 @@ namespace Capstone.Audio
         {
             this.settings = settings;
             int extraScanVoices = settings.HasDirectCue(Milestone3Cue.ScanHit) ? ScanHitVoiceCount - 1 : 0;
-            slots = new Slot[Milestone3AudioCatalog.CueCount + extraScanVoices];
-            for (int i = 0; i < slots.Length; i++) slots[i] = new Slot
-            {
-                Cue = i < Milestone3AudioCatalog.CueCount ? (Milestone3Cue)i : Milestone3Cue.ScanHit
-            };
+            repairTailStart = Milestone3AudioCatalog.CueCount + extraScanVoices;
+            int extraRepairVoices = settings.HasDirectCue(Milestone3Cue.ScrapRepair) ? RepairVoiceCount - 1 : 0;
+            slots = new Slot[repairTailStart + extraRepairVoices];
+            for (int i = 0; i < Milestone3AudioCatalog.CueCount; i++) slots[i] = new Slot { Cue = (Milestone3Cue)i };
+            for (int i = Milestone3AudioCatalog.CueCount; i < repairTailStart; i++) slots[i] = new Slot { Cue = Milestone3Cue.ScanHit };
+            for (int i = repairTailStart; i < slots.Length; i++) slots[i] = new Slot { Cue = Milestone3Cue.ScrapRepair };
             if (settings.HasDirectCue(Milestone3Cue.WaterMove))
                 waterSecond = new Slot { Cue = Milestone3Cue.WaterMove };
         }
@@ -89,9 +93,23 @@ namespace Capstone.Audio
             pitch = Mathf.Clamp(pitch, 0.01f, 100f);
             Slot first = slots[(int)Milestone3Cue.ScanHit];
             if (!first.Active) return Start(first, 1f, pitch: pitch);
-            for (int i = Milestone3AudioCatalog.CueCount; i < slots.Length; i++)
+            for (int i = Milestone3AudioCatalog.CueCount; i < repairTailStart; i++)
                 if (!slots[i].Active) return Start(slots[i], 1f, pitch: pitch);
             return false;
+        }
+
+        internal void PlayRepair()
+        {
+            Slot slot = slots[(int)Milestone3Cue.ScrapRepair];
+            if (!slot.Active) { Start(slot, 1f, reportSoundUI: false); return; }
+            for (int i = repairTailStart; i < slots.Length; i++)
+                if (!slots[i].Active) { Start(slots[i], 1f, reportSoundUI: false); return; }
+        }
+
+        private void TickRepairVoices(float deltaTime)
+        {
+            TickSlot(slots[(int)Milestone3Cue.ScrapRepair], deltaTime);
+            for (int i = repairTailStart; i < slots.Length; i++) TickSlot(slots[i], deltaTime);
         }
 
         internal bool Play(Milestone3Cue cue, float intensity = 1f)
@@ -130,14 +148,23 @@ namespace Capstone.Audio
         internal bool PlayBodyGarbageImpact(float intensity, bool medium) =>
             Start(slots[(int)Milestone3Cue.BigGarbageImpact], intensity, gainScale: medium ? 1.2f : 1f);
 
-        // Both sizes own one intake instance. Pauses preserve the suction phase;
-        // only an observed feed-to-processing transition releases the close tail.
         internal void StartLiftMotor(bool braking, bool rejoined)
         {
             Start(braking ? Milestone3Cue.LiftRun : Milestone3Cue.LiftStart, 1f,
                 startPositionMs: rejoined && !braking ? 1650 : 0);
         }
 
+        // The incoming instrument has a matching fade on the FMOD timeline.
+        internal void FadeLiftMotor(Milestone3Cue cue, float seconds)
+        {
+            Slot slot = slots[(int)cue];
+            if (!slot.Active) return;
+            slot.FadeOutRate = slot.Envelope / seconds;
+            slot.Fading = true;
+        }
+
+        // Both sizes own one intake instance. Pauses preserve the suction phase;
+        // only an observed feed-to-processing transition releases the close tail.
         internal bool BeginRecycleFeed() => Start(Milestone3Cue.RecycleMediumStep, 1f, true);
 
         internal void SetRecycleFeedPaused(bool paused)
@@ -148,9 +175,16 @@ namespace Capstone.Audio
         }
 
         // Pause the existing source cursor when observed gameplay progress stalls.
-        internal void SetPaused(Milestone3Cue cue, bool paused)
+        internal void SetPaused(Milestone3Cue cue, bool paused) => SetPaused(slots[(int)cue], paused);
+
+        internal void SetWaterPaused(bool paused)
         {
-            Slot slot = slots[(int)cue];
+            SetPaused(slots[(int)Milestone3Cue.WaterMove], paused);
+            if (waterSecond != null) SetPaused(waterSecond, paused);
+        }
+
+        private void SetPaused(Slot slot, bool paused)
+        {
             if (!slot.Active || slot.Paused == paused) return;
             try
             {
@@ -465,7 +499,7 @@ namespace Capstone.Audio
                 return;
             }
             if (cue == Milestone3Cue.ScanHit)
-                for (int i = Milestone3AudioCatalog.CueCount; i < slots.Length; i++) StopSlot(slots[i], immediate);
+                for (int i = Milestone3AudioCatalog.CueCount; i < repairTailStart; i++) StopSlot(slots[i], immediate);
             if (cue == Milestone3Cue.TumbleImpact)
             {
                 StopSlot(slots[(int)Milestone3Cue.TumbleImpact02], immediate);
@@ -489,8 +523,12 @@ namespace Capstone.Audio
             if (waterSecond != null) TickSlot(waterSecond, deltaTime);
         }
 
-        internal void TickStationPlug(float unscaledDeltaTime)
-            => TickSlot(slots[(int)Milestone3Cue.StationPlugSeat], unscaledDeltaTime);
+        internal void TickStationUI(float unscaledDeltaTime)
+        {
+            TickSlot(slots[(int)Milestone3Cue.StationPlugSeat], unscaledDeltaTime);
+            TickSlot(slots[(int)Milestone3Cue.StationPopupStart], unscaledDeltaTime);
+            TickRepairVoices(unscaledDeltaTime);
+        }
 
         private void TickSlot(Slot slot, float deltaTime)
         {
@@ -529,12 +567,13 @@ namespace Capstone.Audio
             if (applied == RESULT.OK) slot.LastVolume = volume;
             else Fail(slot, applied.ToString());
         }
-        internal void StopAllImmediately(bool keepPlugTail = false)
+        internal void StopAllImmediately(bool keepStationAudio = false)
         {
             StopWaterImmediately();
             foreach (Slot slot in slots)
             {
-                if (keepPlugTail && slot.Cue == Milestone3Cue.StationPlugSeat) continue;
+                if (keepStationAudio && slot.Cue is Milestone3Cue.StationPlugSeat
+                    or Milestone3Cue.StationPopupStart or Milestone3Cue.ScrapRepair) continue;
                 Release(slot);
                 for (int i = 0; i < slot.Parameters.Length; i++) slot.Parameters[i] = default;
             }

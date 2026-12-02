@@ -2,6 +2,7 @@ using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using AnimalGame.World;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Capstone.Audio
 {
@@ -9,14 +10,20 @@ namespace Capstone.Audio
     {
         private readonly Milestone3AudioVoices voices;
         private readonly Milestone3TowerSignalAudio broadcasts;
-        private readonly bool hearSignal, hearLift, hearPlug;
+        private readonly bool hearSignal, hearLift, hearPlug, hearPopup;
         private RobotMover mover;
         private RobotArmController arm;
         private WeatherTower tower;
         private WeatherTowerPhase rideDirection;
         private Transform boardingFloor;
         private float liftHeight, previousLiftSpeed;
-        private bool riding, motorRunning, braking, rejoined, plugSeated;
+        private bool riding, motorRunning, braking, rejoined, plugContactPlayed;
+        private static readonly int SocketPlane = Shader.PropertyToID("_SocketPlane");
+        private SpriteRenderer leftHand, rightHand, plugHand;
+        private MaterialPropertyBlock plugProperties;
+        private Vector4 socketPlane;
+        private Vector2 localPlugTip;
+        private VisualElement pendingPopupFrame;
 
         internal Milestone3StationAudio(Milestone3AudioSettings settings, Milestone3AudioVoices voices)
         {
@@ -25,6 +32,7 @@ namespace Capstone.Audio
             hearSignal = settings.HasCue(Milestone3Cue.TowerSignalReceive);
             hearLift = settings.HasLiftEvents;
             hearPlug = settings.HasCue(Milestone3Cue.StationPlugSeat);
+            hearPopup = settings.HasCue(Milestone3Cue.StationPopupStart);
         }
 
         internal void Bind(RobotMover player, RobotArmController arms)
@@ -48,7 +56,8 @@ namespace Capstone.Audio
             if (!ReferenceEquals(arm, arms))
             {
                 arm = arms;
-                plugSeated = hearPlug && arm != null && arm.StationPlugSeated;
+                leftHand = rightHand = plugHand = null;
+                plugContactPlayed = hearPlug && arm != null && arm.StationPlugActive && PlugHasEnteredPort();
             }
         }
 
@@ -67,9 +76,73 @@ namespace Capstone.Audio
         internal void ObservePlug()
         {
             if (!hearPlug) return;
-            bool seated = arm != null && arm.isActiveAndEnabled && arm.StationPlugSeated;
-            if (seated && !plugSeated) voices.Play(Milestone3Cue.StationPlugSeat);
-            plugSeated = seated;
+            if (arm == null || !arm.isActiveAndEnabled || !arm.StationPlugActive)
+            {
+                plugHand = null;
+                plugContactPlayed = false;
+                return;
+            }
+            if (!plugContactPlayed && PlugHasEnteredPort())
+            {
+                plugContactPlayed = true;
+                voices.Play(Milestone3Cue.StationPlugSeat);
+            }
+        }
+
+        internal void WatchSeatedPlugPopup()
+        {
+            if (!hearPopup || arm == null || !arm.StationPlugSeated) return;
+            // All four plugged-in screens create this visual. The lift and directly opened
+            // screens do not. The refit terminal marks its live document DontSave, so include
+            // hidden documents and restrict the one-time lookup to this player's active scene UI.
+            foreach (var document in Resources.FindObjectsOfTypeAll<UIDocument>())
+            {
+                if (document.gameObject.scene != arm.gameObject.scene || !document.isActiveAndEnabled) continue;
+                pendingPopupFrame = document.rootVisualElement?.Q("facility-window-frame");
+                if (pendingPopupFrame != null) return;
+            }
+        }
+
+        internal void ObservePopupExpansion()
+        {
+            if (pendingPopupFrame == null) return;
+            if (pendingPopupFrame.panel != null)
+            {
+                // FacilityWindowTransition sets this inline on the first frame of expansion,
+                // after the socket's loading indicator finishes.
+                if (pendingPopupFrame.style.display != DisplayStyle.Flex) return;
+                voices.Play(Milestone3Cue.StationPopupStart);
+            }
+            pendingPopupFrame = null;
+        }
+
+        internal void ForgetPopup() => pendingPopupFrame = null;
+
+        private bool PlugHasEnteredPort()
+        {
+            if (plugHand == null)
+            {
+                // An active plug guarantees that the arm has built its two visual hands.
+                if (leftHand == null)
+                {
+                    Transform frame = arm.GetComponent<RobotMarkerView>().MarkerVisualRoot;
+                    leftHand = frame.Find("Left Mechanical Arm/Mechanical Hand").GetComponent<SpriteRenderer>();
+                    rightHand = frame.Find("Right Mechanical Arm/Mechanical Hand").GetComponent<SpriteRenderer>();
+                }
+                if (leftHand.sharedMaterial.HasProperty(SocketPlane)) plugHand = leftHand;
+                else if (rightHand.sharedMaterial.HasProperty(SocketPlane)) plugHand = rightHand;
+                else return false; // The insertion-axis alignment has not finished.
+
+                // The animation clips this sprite against the socket mouth as its tip enters.
+                plugProperties ??= new MaterialPropertyBlock();
+                plugHand.GetPropertyBlock(plugProperties);
+                socketPlane = plugProperties.GetVector(SocketPlane);
+                Sprite sprite = plugHand.sprite;
+                Vector2 tipPixel = new Vector2(sprite.rect.width * .5f, sprite.rect.height - 1.5f);
+                localPlugTip = (tipPixel - sprite.pivot) / sprite.pixelsPerUnit;
+            }
+            Vector3 tip = plugHand.transform.TransformPoint(localPlugTip);
+            return (tip.x - socketPlane.x) * socketPlane.z + (tip.y - socketPlane.y) * socketPlane.w >= 0f;
         }
 
         internal void ObserveLift()
@@ -98,7 +171,7 @@ namespace Capstone.Audio
                         || (rejoined && previousLiftSpeed > 0f && speed < previousLiftSpeed - .001f);
                     if (!motorRunning || (!braking && slowing))
                     {
-                        if (motorRunning) voices.Stop(Milestone3Cue.LiftStart);
+                        if (motorRunning) voices.FadeLiftMotor(Milestone3Cue.LiftStart, .16f);
                         braking = slowing;
                         voices.StartLiftMotor(braking, rejoined);
                     }
@@ -109,7 +182,7 @@ namespace Capstone.Audio
                 return;
             }
             if (!riding) return;
-            if (motorRunning) voices.Stop(braking ? Milestone3Cue.LiftRun : Milestone3Cue.LiftStart);
+            if (motorRunning) voices.FadeLiftMotor(braking ? Milestone3Cue.LiftRun : Milestone3Cue.LiftStart, .10f);
             if ((motorRunning || previousLiftSpeed > 0f) && tower != null && tower.isActiveAndEnabled && mover.isActiveAndEnabled
                 && tower.Player == mover && !mover.IgnoreCollisionAndTerrain && mover.MovementMode == RobotMovementMode.Driven)
             {

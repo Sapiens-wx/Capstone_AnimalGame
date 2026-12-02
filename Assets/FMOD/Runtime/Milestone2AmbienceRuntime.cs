@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using AnimalGame.MapTest;
+using AnimalGame.World;
 using FMODUnity;
 using UnityEngine;
 
@@ -11,13 +13,24 @@ namespace Capstone.Audio
     {
         public const string SourceRelativePath = "FMOD/SourceAudio/Milestone2/NatureAmbience";
         public const string StreamingRelativePath = "Milestone2/NatureAmbience";
+        public const string TowerSourceRelativePath = "FMOD/SourceAudio/Milestone3/Ambience/Tower_Ambience.wav";
+        public const string TowerStreamingFile = "Interior/Tower_Ambience.wav";
+        private const float CrossfadeSeconds = .46f;
+        // Calibrated to 5% above the equally weighted outdoor tracks in integrated level.
+        private const float TowerGain = 1.04735f;
+        private static readonly int EnclosedRoomFade = Shader.PropertyToID("_EnclosedRoomSurfaceFade");
 
         [SerializeField, Range(0f, 1f)] private float volume = 1f;
 
         private static Milestone2AmbienceRuntime instance;
-        private FMOD.Sound sound;
-        private FMOD.Channel channel;
+        private StreamVoice outdoor, indoor;
+        private string outdoorFile, towerFile;
+        private Transform observedFloor;
+        private WeatherTower tower;
+        private float interiorMix;
+        private bool targetInside;
         private FMOD.Studio.Bus masterBus;
+        private FMOD.ChannelGroup group;
         private bool busLocked;
         private bool shuttingDown;
 
@@ -37,7 +50,7 @@ namespace Capstone.Audio
             {
                 instance = existing;
                 existing.shuttingDown = false;
-                if (!existing.channel.hasHandle())
+                if (!existing.busLocked)
                     existing.PlayRandomAmbience();
                 return;
             }
@@ -87,25 +100,34 @@ namespace Capstone.Audio
             StopAmbience();
 
 #if UNITY_EDITOR
-            string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "..", SourceRelativePath));
+            string project = Path.Combine(Application.dataPath, "..");
+            string directory = Path.GetFullPath(Path.Combine(project, SourceRelativePath));
+            towerFile = Path.GetFullPath(Path.Combine(project, TowerSourceRelativePath));
 #else
             string directory = Path.Combine(Application.streamingAssetsPath, StreamingRelativePath);
+            towerFile = Path.Combine(directory, TowerStreamingFile);
 #endif
 
             string[] files;
             try
             {
-                if (!Directory.Exists(directory))
-                    return;
-                files = Directory.GetFiles(directory).Where(IsAudioFile).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+                files = Directory.Exists(directory)
+                    ? Directory.GetFiles(directory).Where(IsAudioFile).OrderBy(path => path, StringComparer.Ordinal).ToArray()
+                    : Array.Empty<string>();
+                if (files.Length == 0 && !File.Exists(towerFile)) return;
+                masterBus = RuntimeManager.GetBus("bus:/");
+                Check(masterBus.lockChannelGroup(), "Lock master bus");
+                busLocked = true;
+                Check(RuntimeManager.StudioSystem.flushCommands(), "Flush master bus creation");
+                Check(masterBus.getChannelGroup(out group), "Get master bus channel group");
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[Milestone 2 Audio] Cannot read nature ambience: " + exception.Message);
+                StopAmbience();
+                Debug.LogWarning("[Ambience] " + exception.Message);
                 return;
             }
 
-            // No placeholder sound is needed while the source folder is empty.
             if (files.Length == 0)
                 return;
 
@@ -113,29 +135,98 @@ namespace Capstone.Audio
             for (int offset = 0; offset < files.Length; ++offset)
             {
                 string file = files[(first + offset) % files.Length];
+                if (!outdoor.TryOpen(file, group, volume)) continue;
+                outdoorFile = file;
+                SelectedFile = Path.GetFileName(file);
+                return;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!busLocked || shuttingDown) return;
+            var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+            var mover = bootstrap != null ? bootstrap.robot : null;
+            var floor = mover != null ? mover.TowerCollisionRoot : null;
+            if (floor != observedFloor)
+            {
+                observedFloor = floor;
+                tower = floor != null ? floor.GetComponentInParent<WeatherTower>() : null;
+            }
+
+            // Ground is enclosed. On a moving lift the game's room fade also distinguishes
+            // the indoor shaft from the east lift, whose lower landing is outdoors.
+            bool inside = floor != null && tower != null && (tower.Phase == WeatherTowerPhase.Ground ||
+                ((tower.Phase == WeatherTowerPhase.Ascending || tower.Phase == WeatherTowerPhase.Descending)
+                 && Shader.GetGlobalFloat(EnclosedRoomFade) >= .5f));
+            if (inside != targetInside)
+            {
+                targetInside = inside;
+                if (inside && !indoor.IsOpen) indoor.TryOpen(towerFile, group, 0f);
+                if (!inside && !outdoor.IsOpen && outdoorFile != null) outdoor.TryOpen(outdoorFile, group, 0f);
+                SelectedFile = inside && indoor.IsOpen ? Path.GetFileName(towerFile)
+                    : outdoor.IsOpen ? Path.GetFileName(outdoorFile) : null;
+            }
+            float target = targetInside && indoor.IsOpen ? 1f : 0f;
+            if (interiorMix != target)
+            {
+                interiorMix = Mathf.MoveTowards(interiorMix, target, Time.unscaledDeltaTime / CrossfadeSeconds);
+                ApplyMix();
+            }
+            if (interiorMix == 1f && outdoor.IsOpen) outdoor.Close();
+            if (interiorMix == 0f && !targetInside && indoor.IsOpen) indoor.Close();
+        }
+
+        private void ApplyMix()
+        {
+            outdoor.SetVolume(volume * (1f - interiorMix));
+            indoor.SetVolume(volume * interiorMix * TowerGain);
+        }
+
+        private struct StreamVoice
+        {
+            private FMOD.Sound sound;
+            private FMOD.Channel channel;
+            private uint positionMs;
+            public bool IsOpen => channel.hasHandle();
+
+            public bool TryOpen(string file, FMOD.ChannelGroup route, float gain)
+            {
                 try
                 {
-                    var core = RuntimeManager.CoreSystem;
-                    // This file stream needs bus metadata, not other events' sample data.
-                    masterBus = RuntimeManager.GetBus("bus:/");
-                    Check(masterBus.lockChannelGroup(), "Lock master bus");
-                    busLocked = true;
-                    Check(RuntimeManager.StudioSystem.flushCommands(), "Flush master bus creation");
-                    Check(masterBus.getChannelGroup(out FMOD.ChannelGroup group), "Get master bus channel group");
-
-                    Check(core.createStream(file, FMOD.MODE.LOOP_NORMAL | FMOD.MODE._2D, out sound), "Open " + Path.GetFileName(file));
-                    Check(core.playSound(sound, group, true, out channel), "Create ambience channel");
-                    Check(channel.setVolume(volume), "Set ambience volume");
+                    Check(RuntimeManager.CoreSystem.createStream(file, FMOD.MODE.LOOP_NORMAL | FMOD.MODE._2D, out sound), "Open " + file);
+                    Check(RuntimeManager.CoreSystem.playSound(sound, route, true, out channel), "Create ambience channel");
+                    if (positionMs > 0) Check(channel.setPosition(positionMs, FMOD.TIMEUNIT.MS), "Resume ambience");
+                    Check(channel.setVolume(gain), "Set ambience volume");
                     Check(channel.setPaused(false), "Start ambience");
-                    SelectedFile = Path.GetFileName(file);
-                    Debug.Log("[Milestone 2 Audio] Looping nature ambience: " + SelectedFile);
-                    return;
+                    return true;
                 }
                 catch (Exception exception)
                 {
-                    StopAmbience();
-                    Debug.LogWarning("[Milestone 2 Audio] " + exception.Message);
+                    Close();
+                    Debug.LogWarning("[Ambience] " + exception.Message);
+                    return false;
                 }
+            }
+
+            public void SetVolume(float gain)
+            {
+                if (IsOpen) channel.setVolume(gain);
+            }
+
+            public void Close()
+            {
+                if (RuntimeManager.IsInitialized)
+                {
+                    if (IsOpen)
+                    {
+                        channel.getPosition(out positionMs, FMOD.TIMEUNIT.MS);
+                        channel.stop();
+                    }
+                    if (sound.hasHandle()) sound.release();
+                }
+                channel.clearHandle();
+                sound.clearHandle();
             }
         }
 
@@ -148,27 +239,24 @@ namespace Capstone.Audio
         private void StopAmbience()
         {
             // FMOD may already have been destroyed when Unity shuts down.
-            if (RuntimeManager.IsInitialized)
-            {
-                if (channel.hasHandle())
-                    channel.stop();
-                if (sound.hasHandle())
-                    sound.release();
-                if (busLocked && masterBus.isValid())
-                    masterBus.unlockChannelGroup();
-            }
-
-            channel.clearHandle();
-            sound.clearHandle();
+            outdoor.Close();
+            indoor.Close();
+            outdoor = indoor = default;
+            if (RuntimeManager.IsInitialized && busLocked && masterBus.isValid()) masterBus.unlockChannelGroup();
+            group.clearHandle();
             masterBus.clearHandle();
             busLocked = false;
+            observedFloor = null;
+            tower = null;
+            targetInside = false;
+            interiorMix = 0f;
+            outdoorFile = null;
             SelectedFile = null;
         }
 
         private void OnValidate()
         {
-            if (RuntimeManager.IsInitialized && channel.hasHandle())
-                channel.setVolume(volume);
+            if (RuntimeManager.IsInitialized) ApplyMix();
         }
 
         private void OnDisable()

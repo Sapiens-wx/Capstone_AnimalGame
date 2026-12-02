@@ -568,6 +568,18 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 0
     soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -1010641855, Data2: 1127509226, Data3: -1199014523, Data4: 1003278546}
+      Path: event:/Robot/Station/ScrapRepair
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 1617919253, Data2: 1145348552, Data3: 914728843, Data4: 2001906167}
+      Path: event:/Robot/Station/PopupStart
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
   fadeOutSeconds: 0.05
   parameterEpsilon: 0.005
   tumbleMotionThreshold: 0.01

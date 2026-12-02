@@ -35,6 +35,8 @@ namespace Capstone.Audio.Editor
             string projectRoot = Directory.GetParent(Application.dataPath).FullName;
             string source = Path.GetFullPath(Path.Combine(projectRoot,
                 Milestone2AmbienceRuntime.SourceRelativePath));
+            string towerSource = Path.Combine(projectRoot, Milestone2AmbienceRuntime.TowerSourceRelativePath);
+            bool hasTower = File.Exists(towerSource);
             string destination = Path.GetFullPath(Path.Combine(Application.streamingAssetsPath,
                 Milestone2AmbienceRuntime.StreamingRelativePath));
             string expectedDestination = Path.GetFullPath(Path.Combine(projectRoot,
@@ -54,10 +56,9 @@ namespace Capstone.Audio.Editor
                     if (Milestone2AmbienceRuntime.IsAudioFile(file))
                         files.Add(file);
 
-            if (files.Count > 0 && !IsDesktop(target))
+            if ((files.Count > 0 || hasTower) && !IsDesktop(target))
                 throw new BuildFailedException("[Milestone 2 Ambience] Raw ambience audio currently supports "
-                    + "Desktop builds only. Remove the audio from "
-                    + Milestone2AmbienceRuntime.SourceRelativePath + " before building for " + target + ".");
+                    + "Desktop builds only. Unsupported build target: " + target + ".");
 
             Directory.CreateDirectory(destination);
             var currentNames = new HashSet<string>(Path.DirectorySeparatorChar == '\\'
@@ -85,6 +86,20 @@ namespace Capstone.Audio.Editor
                     if (Milestone2AmbienceRuntime.IsAudioFile(audioName) && !currentNames.Contains(audioName))
                         DeleteGeneratedFile(file);
                 }
+            }
+            string towerFile = Path.Combine(destination, Milestone2AmbienceRuntime.TowerStreamingFile);
+            string towerDirectory = Path.GetDirectoryName(towerFile);
+            VerifyDirectory(towerDirectory, projectRoot, comparison);
+            if (hasTower)
+            {
+                Directory.CreateDirectory(towerDirectory);
+                VerifyFile(towerFile);
+                File.Copy(towerSource, towerFile, true);
+            }
+            else
+            {
+                DeleteGeneratedFile(towerFile);
+                DeleteGeneratedFile(towerFile + ".meta");
             }
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
