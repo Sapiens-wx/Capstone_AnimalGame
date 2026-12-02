@@ -130,7 +130,7 @@ namespace Capstone.Audio
                     slot.Parameters[index].Resolved = 0;
                     slot.Parameters[index].HasValue = false;
                     if (slot.Parameters[index].HasDesiredValue)
-                        ApplyParameter(slot, (ActionAudioParameter)index);
+                        ApplyParameter(cue, slot, (ActionAudioParameter)index);
                 }
                 result = slot.Instance.start();
                 if (result != RESULT.OK) throw new InvalidOperationException(result.ToString());
@@ -188,7 +188,7 @@ namespace Capstone.Audio
                     else
                         SetPitch(cue, slot.DesiredPitch);
                     for (int index = 0; index < slot.Parameters.Length; index++)
-                        if (slot.Parameters[index].HasDesiredValue) ApplyParameter(slot, (ActionAudioParameter)index);
+                        if (slot.Parameters[index].HasDesiredValue) ApplyParameter(cue, slot, (ActionAudioParameter)index);
                 }
                 SetGain(cue, gain);
             }
@@ -283,6 +283,14 @@ namespace Capstone.Audio
             }
         }
 
+        internal void SetTerrainPaused(Milestone2ActionCue cue, bool paused)
+        {
+            Slot slot = slots[(int)cue];
+            // A departing material's exit fade has no ground contact to return to.
+            if (paused && slot.Fading) Release(slot);
+            else SetPaused(cue, paused);
+        }
+
         internal void SetPaused(Milestone2ActionCue cue, bool paused)
         {
             Slot slot = slots[(int)cue];
@@ -335,7 +343,7 @@ namespace Capstone.Audio
         {
             Slot slot = slots[(int)cue];
             StoreDesiredParameter(slot, parameter, value);
-            ApplyParameter(slot, parameter);
+            ApplyParameter(cue, slot, parameter);
         }
 
         private static void StoreDesiredParameter(Slot slot, ActionAudioParameter parameter, float value)
@@ -346,15 +354,16 @@ namespace Capstone.Audio
                 ? Mathf.Clamp(value, -1f, 1f) : Mathf.Clamp01(value);
         }
 
-        private void ApplyParameter(Slot slot, ActionAudioParameter parameter)
+        private void ApplyParameter(Milestone2ActionCue cue, Slot slot, ActionAudioParameter parameter)
         {
             if (!slot.Active || slot.Fading || !slot.Instance.isValid()) return;
             int index = (int)parameter;
             ParameterState state = slot.Parameters[index];
             if (state.Resolved == 0)
             {
-                RESULT result = slot.Description.getParameterDescriptionByName(
-                    Milestone2ActionCatalog.ParameterName(parameter), out PARAMETER_DESCRIPTION description);
+                string name = cue == Milestone2ActionCue.GrassRoll && parameter == ActionAudioParameter.Progress
+                    ? "M3_GrassRoll_Progress" : Milestone2ActionCatalog.ParameterName(parameter);
+                RESULT result = slot.Description.getParameterDescriptionByName(name, out PARAMETER_DESCRIPTION description);
                 const PARAMETER_FLAGS unsupported = PARAMETER_FLAGS.GLOBAL | PARAMETER_FLAGS.READONLY
                                                    | PARAMETER_FLAGS.DISCRETE | PARAMETER_FLAGS.LABELED;
                 state.Resolved = result == RESULT.OK && description.type == PARAMETER_TYPE.GAME_CONTROLLED

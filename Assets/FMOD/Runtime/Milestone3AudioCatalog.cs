@@ -17,7 +17,7 @@ namespace Capstone.Audio
         WaterMove, BushCrush, DeadTreeImpact, LiveTreeImpact, ReedRustle, RuinImpact,
         BigGarbageImpact, HatchOpen, HatchClose,
         TowerSignalReceive, TowerSignalEmit, LiftStart, LiftRun, LiftArrive, LiftDoorOpen, LiftDoorClose,
-        DamagedDriveImpact, StationPlugSeat, Count
+        DamagedDriveImpact, StationPlugSeat, ScrapRepair, StationPopupStart, Count
     }
 
     internal enum Milestone3Parameter { Speed, Progress, Effort, Impact, Count }
@@ -61,7 +61,8 @@ namespace Capstone.Audio
             "event:/Robot/Station/SignalReceive", "event:/Robot/Station/SignalEmit",
             "event:/Robot/Station/LiftStart", "event:/Robot/Station/LiftRun", "event:/Robot/Station/LiftArrive",
             "event:/Robot/Station/LiftDoorOpen", "event:/Robot/Station/LiftDoorClose",
-            "event:/Robot/Move/DamagedDriveImpact", "event:/Robot/Arm/StationPlugSeat"
+            "event:/Robot/Move/DamagedDriveImpact", "event:/Robot/Arm/StationPlugSeat",
+            "event:/Robot/Station/ScrapRepair", "event:/Robot/Station/PopupStart"
         };
 
         private static readonly string[] Files =
@@ -94,7 +95,8 @@ namespace Capstone.Audio
             "Scan/S07_Scan_Hit.wav", "World/Tower_Signal_Emit.wav",
             "World/Lift_Run.wav", "World/Lift_Run.wav", "World/Lift_Run.wav",
             "World/Lift_Door_Open.wav", "World/Lift_Door_Close.wav",
-            "World/Damage_Drive.wav", "Arm/Station_Plug_Set.wav"
+            "World/Damage_Drive.wav", "Arm/Station_Plug_Set.wav",
+            "World/Scrap_repair_120pct.wav", "Arm/Start_Up_Layer.wav"
         };
 
         private static readonly string[,] ParameterNames = CreateParameterNames();

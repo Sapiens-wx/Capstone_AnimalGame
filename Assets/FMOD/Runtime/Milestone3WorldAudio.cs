@@ -46,7 +46,8 @@ namespace Capstone.Audio
         private float previousAngle, bodyRadius, previousProgress, discoveryRemaining;
         private int heightLandingFrame = -1, climbLandingFrame = -1;
         private bool slideEpisode;
-        private bool waterMoving;
+        private TerrainAudioFall terrainFall;
+        private float waterTargetFlow;
         private float waterPitch;
 
         internal bool NeedsMotionSampling => observeLoose;
@@ -115,12 +116,29 @@ namespace Capstone.Audio
         private void TickTerrain(float travelSpeed, float rimSpeed, bool first, float deltaTime)
         {
             bool airborne = Usable(height) && height.IsAirborne;
-            bool unavailable = airborne || mover.IgnoreCollisionAndTerrain || mover.MovementMode != RobotMovementMode.Driven;
+            bool unavailable = mover.IgnoreCollisionAndTerrain || mover.MovementMode != RobotMovementMode.Driven;
             if (unavailable)
             {
                 if (observeWater) voices.Stop(Milestone3Cue.WaterMove, true);
                 if (reeds != null) voices.Stop(Milestone3Cue.ReedRustle, true);
-                waterMoving = false;
+                waterTargetFlow = 0f;
+                terrainFall = default;
+                return;
+            }
+            if (observeWater && terrainFall.Update(height, airborne))
+            {
+                if (!terrainFall.Paused && mover.CurrentWaterSpeedMultiplier >= 1f)
+                {
+                    voices.Stop(Milestone3Cue.WaterMove, true);
+                    waterTargetFlow = 0f;
+                }
+                else voices.SetWaterPaused(terrainFall.Paused);
+            }
+            if (airborne)
+            {
+                if (observeWater && !terrainFall.Paused)
+                    voices.SetWaterMove(waterTargetFlow, waterPitch, Time.unscaledDeltaTime);
+                if (reeds != null) voices.Stop(Milestone3Cue.ReedRustle, true);
                 return;
             }
             bool movingInWater = !first && mover.CurrentWaterSpeedMultiplier < 1f && travelSpeed > settings.WorldMotionThreshold;
@@ -140,11 +158,11 @@ namespace Capstone.Audio
                     float target = Mathf.Lerp(settings.WaterMinimumPitch, 1f, strength);
                     float blend = settings.WaterPitchSmoothingSeconds > 0f
                         ? 1f - Mathf.Exp(-deltaTime / settings.WaterPitchSmoothingSeconds) : 1f;
-                    waterPitch = waterMoving ? Mathf.Lerp(waterPitch, target, blend) : target;
+                    waterPitch = waterTargetFlow > 0f ? Mathf.Lerp(waterPitch, target, blend) : target;
                     if (Mathf.Abs(waterPitch - target) < 0.0001f) waterPitch = target;
                 }
                 voices.SetWaterMove(strength, waterPitch, Time.unscaledDeltaTime);
-                waterMoving = strength > 0f;
+                waterTargetFlow = strength;
             }
             if (reeds != null)
             {
@@ -472,7 +490,8 @@ namespace Capstone.Audio
             for (int cue = (int)Milestone3Cue.WaterMove; cue <= (int)Milestone3Cue.RuinImpact; cue++)
                 voices.Stop((Milestone3Cue)cue, true);
             reeds?.Clear();
-            waterMoving = false;
+            waterTargetFlow = 0f;
+            terrainFall = default;
             for (int i = 0; i < tracked.Length; i++) tracked[i] = default;
             nearby.Clear();
             heavyItem = surfaceItem = null;

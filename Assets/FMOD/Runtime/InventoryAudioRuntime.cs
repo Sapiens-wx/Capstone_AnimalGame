@@ -11,6 +11,7 @@ namespace Capstone.Audio
         private static InventoryAudioRuntime instance;
         private InventoryAudioVoices voices;
         private InventoryAudioObserver observer;
+        private GoalNotebookAudio notebook;
         private InventoryUI source;
         private bool initialized, applicationPaused, shuttingDown;
 
@@ -42,6 +43,7 @@ namespace Capstone.Audio
             if (config == null || !config.Enabled || !config.HasAssignedEvents) { enabled = false; return; }
             voices = new InventoryAudioVoices(config);
             observer = new InventoryAudioObserver(voices);
+            notebook = new GoalNotebookAudio(voices, Resources.Load<OpeningAudioSettings>(OpeningAudioSettings.ResourceName));
             initialized = true;
             enabled = true;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
@@ -54,13 +56,15 @@ namespace Capstone.Audio
             InventoryUI next = InventoryUI.Active;
             if (next != null && (!next.isActiveAndEnabled || !next.gameObject.scene.IsValid()
                 || !next.gameObject.scene.isLoaded)) next = null;
-            if (!ReferenceEquals(next, source)) { source = next; observer.Bind(source); }
+            if (!ReferenceEquals(next, source)) { source = next; observer.Bind(source); notebook.Reset(); }
             observer.Tick();
+            notebook.Tick(source);
             voices.Tick(Time.unscaledTime);
         }
         private void ReleaseBindings()
         {
             observer?.Bind(null);
+            notebook?.Reset();
             voices?.StopAll();
             source = null;
         }

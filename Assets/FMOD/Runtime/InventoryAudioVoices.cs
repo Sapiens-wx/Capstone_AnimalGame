@@ -15,10 +15,11 @@ namespace Capstone.Audio
         private float nextPoll;
         internal InventoryAudioVoices(InventoryAudioSettings settings) { this.settings = settings; }
 
-        internal bool Play(InventoryCue cue)
+        internal bool Play(InventoryCue cue) => Play(cue, settings.GetCue(cue));
+
+        internal bool Play(InventoryCue cue, AudioCueSettings config)
         {
             int index = (int)cue;
-            AudioCueSettings config = settings.GetCue(cue);
             if (failed[index] || !InventoryAudioCatalog.HasObservableTrigger(index) || config.EventReference.Guid.IsNull)
                 return false;
             Stop(cue);

@@ -1,7 +1,10 @@
+using AnimalGame.Animals.UI;
+using AnimalGame.Demos.CheckpointRefit;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace Capstone.Audio
 {
@@ -29,6 +32,8 @@ namespace Capstone.Audio
         private ScanChargeUI scanSource;
         private BioScanController hitSource;
         private bool initialized, applicationPaused, timePaused, shuttingDown;
+        private ArchiveHoldCircleElement repairHold;
+        private bool checkedRepairView, repairWasHeld;
         private bool needsScanChargeSource, needsScanHitSource;
         private float nextDiscovery;
 
@@ -67,7 +72,8 @@ namespace Capstone.Audio
             hatch = config.HasCue(Milestone3Cue.HatchOpen) || config.HasCue(Milestone3Cue.HatchClose)
                 ? new Milestone3HatchAudio(voices) : null;
             station = config.HasCue(Milestone3Cue.TowerSignalReceive) || config.HasCue(Milestone3Cue.TowerSignalEmit) || config.HasLiftEvents
-                || config.HasCue(Milestone3Cue.StationPlugSeat) ? new Milestone3StationAudio(config, voices) : null;
+                || config.HasCue(Milestone3Cue.StationPlugSeat) || config.HasCue(Milestone3Cue.StationPopupStart)
+                ? new Milestone3StationAudio(config, voices) : null;
             // Unbound extensions do not discover world objects or scan UI.
             world = config.HasWorldEvents ? new Milestone3WorldAudio(config, voices) : null;
             if (world != null && world.NeedsMotionSampling)
@@ -103,8 +109,12 @@ namespace Capstone.Audio
             {
                 timePaused = nowPaused;
                 // An equipment screen can pause the world as the plug seats.
-                if (timePaused) station?.ObservePlug();
-                ReleaseBindings(preserveScanHitState: true, keepPlugTail: true);
+                if (timePaused)
+                {
+                    station?.ObservePlug();
+                    station?.WatchSeatedPlugPopup();
+                }
+                ReleaseBindings(preserveScanHitState: true, keepStationAudio: true);
                 if (!timePaused) Discover();
             }
             if (timePaused) return;
@@ -119,7 +129,9 @@ namespace Capstone.Audio
             station?.ObservePlug();
             if (timePaused || Time.timeScale <= 0f)
             {
-                if (station != null) voices.TickStationPlug(Time.unscaledDeltaTime);
+                ObserveRepairHold();
+                station?.ObservePopupExpansion();
+                voices.TickStationUI(Time.unscaledDeltaTime);
                 return;
             }
             if (openingRightingLanding != null && ReferenceEquals(openingRightingLanding, mover))
@@ -134,6 +146,30 @@ namespace Capstone.Audio
             terrainCollision?.Tick(Time.deltaTime);
             scan?.Tick(Time.deltaTime);
             voices.Tick(Time.unscaledDeltaTime);
+        }
+
+        private void ObserveRepairHold()
+        {
+            if (!checkedRepairView)
+            {
+                checkedRepairView = true;
+                if (!settings.HasCue(Milestone3Cue.ScrapRepair)) return;
+                // The terminal owns the pause and its DontSave view. Resolve it once on opening.
+                foreach (var terminal in FindObjectsByType<CheckpointRefitTerminal>(FindObjectsSortMode.None))
+                {
+                    if (!terminal.IsOpen) continue;
+                    repairHold = terminal.View.Document.rootVisualElement.Q<ArchiveHoldCircleElement>("repair-hold");
+                    // Resuming the application mid-hold must not repeat the start.
+                    repairWasHeld = repairHold.Progress > 0f;
+                    break;
+                }
+            }
+            if (repairHold == null) return;
+            // The game advances this ring only after its repair eligibility checks.
+            // Goal reprogramming uses a separate ring.
+            bool holding = repairHold.Progress > 0f;
+            if (holding && !repairWasHeld) voices.PlayRepair();
+            repairWasHeld = holding;
         }
         private void Discover()
         {
@@ -218,11 +254,14 @@ namespace Capstone.Audio
         internal static bool SuppressesOrdinaryLanding(RobotMover source) => instance != null
             && instance.isActiveAndEnabled && !instance.shuttingDown && !instance.applicationPaused
             && !instance.timePaused && instance.balance != null && instance.balance.SuppressesOrdinaryLanding(source);
-        private void ReleaseBindings(bool preserveScanHitState = false, bool keepPlugTail = false)
+        private void ReleaseBindings(bool preserveScanHitState = false, bool keepStationAudio = false)
         {
+            checkedRepairView = repairWasHeld = false;
+            repairHold = null;
             balance?.Bind(null, null, null);
             garbage?.Bind(null, null);
             hatch?.Bind(null);
+            if (!keepStationAudio || !timePaused) station?.ForgetPopup();
             station?.Bind(null, null);
             world?.Bind(null, null);
             worldMotionSampler?.Bind(null);
@@ -230,7 +269,7 @@ namespace Capstone.Audio
             terrainMotionSampler?.Bind(null);
             if (preserveScanHitState) scan?.Suspend();
             else scan?.Bind(null);
-            voices?.StopAllImmediately(keepPlugTail);
+            voices?.StopAllImmediately(keepStationAudio);
             mover = null; arm = null; tumble = null; righting = null; scanSource = null; hitSource = null;
             nextDiscovery = 0f;
         }

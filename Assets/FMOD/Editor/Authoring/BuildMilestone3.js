@@ -53,12 +53,12 @@
             trimStart: 0.46, trimEnd: 3.65, spatialRange: [12, 65], volumeDb: -9, stream: false },
         // One recording, kept at its original pitch. The floor change starts braking;
         // the first docking transient (peaking near 5.8 s) waits for the actual arrival.
-        { path: "event:/Robot/Station/LiftStart", file: "World/Lift_Run.wav", trimEnd: 3.4,
+        { path: "event:/Robot/Station/LiftStart", file: "World/Lift_Run.wav", trimEnd: 3.4, stream: false,
             loop: true, loopStart: 1.65, loopEnd: 3.32, crossfade: 0.05 },
-        { path: "event:/Robot/Station/LiftRun", file: "World/Lift_Run.wav", trimStart: 3.4, trimEnd: 5.58,
-            fadeIn: 0.045, loop: true, loopStart: 0.50, loopEnd: 2.11, crossfade: 0.05 },
-        { path: "event:/Robot/Station/LiftArrive", file: "World/Lift_Run.wav", trimStart: 5.58, trimEnd: 8.0,
-            fadeIn: 0.015 },
+        { path: "event:/Robot/Station/LiftRun", file: "World/Lift_Run.wav", trimStart: 3.4, trimEnd: 5.58, stream: false,
+            fadeIn: 0.16, loop: true, loopStart: 0.50, loopEnd: 2.11, crossfade: 0.05 },
+        { path: "event:/Robot/Station/LiftArrive", file: "World/Lift_Run.wav", trimStart: 5.58, trimEnd: 8.0, stream: false,
+            fadeIn: 0.10 },
         { path: "event:/Robot/Station/LiftDoorOpen", file: "World/Lift_Door_Open.wav", reserved: true },
         { path: "event:/Robot/Station/LiftDoorClose", file: "World/Lift_Door_Close.wav", reserved: true },
         // The old impact retains its full ring. Only the damaged-drive texture is sliced.
@@ -67,15 +67,23 @@
                 randomSlice: true, stream: false, fadeIn: 0.006, fadeOut: 0.012, volumeDb: 3.25 },
             { track: "Metal impact", file: "Terrain/T06_Ruin_Metal_Impact.wav", trimEnd: 1.600, volumeDb: -4.0 }
         ] },
-        { path: "event:/Robot/Arm/StationPlugSeat", file: "Arm/Station_Plug_Set.wav", trimEnd: 2.4 },
+        // Begin just before the contact transient; the earlier approach is voiced by the arm movement.
+        { path: "event:/Robot/Arm/StationPlugSeat", file: "Arm/Station_Plug_Set.wav",
+            trimStart: 0.430, trimEnd: 0.900, fadeIn: 0.003, stream: false },
+        // This pitch-preserving 1.2x render avoids a live time-stretch DSP on each repair.
+        { path: "event:/Robot/Station/ScrapRepair", file: "World/Scrap_repair_120pct.wav",
+            fadeOut: 0.10, stream: false },
+        { path: "event:/Robot/Station/PopupStart", file: "Arm/Start_Up_Layer.wav",
+            trimEnd: 1.947, fadeOut: 0.015, stream: false },
         // Both original recordings share the six-second loop. The wet recording ends at 6.0982 s.
         { path: "event:/Robot/Terrain/GrassRoll", loop: true, loopStart: 0, loopEnd: 6.0, crossfade: 0.095,
             limiterCeilingDb: -12, outputGainDb: -2.4, layers: [
-                { track: "Grass", file: "Terrain/TE01_Grass_Roll_Loop.wav", trimEnd: 6.108, volumeDb: 8.2 },
-                { track: "Wet ground", file: "Terrain/TE01_Grass_Roll_Loop_Wetlayer.wav", volumeDb: 1.1 }
+                { track: "Grass", file: "Terrain/TE01_Grass_Roll_Loop.wav", trimEnd: 6.108, volumeDb: -5.7794 },
+                { track: "Wet ground", file: "Terrain/TE01_Grass_Roll_Loop_Wetlayer.wav", volumeDb: -0.8382 }
             ] },
         // Play the full acceleration pass; its ending is shared by both speed cases.
-        { path: "event:/Robot/Terrain/GrassRollAccel", file: "Terrain/TE01_Grass_Roll_Accel.wav", fadeOut: 0.50 },
+        { path: "event:/Robot/Terrain/GrassRollAccel", file: "Terrain/TE01_Grass_Roll_Accel.wav",
+            volumeDb: -13.9794, fadeOut: 0.50 },
         { path: "event:/Robot/Terrain/SandRoll", loop: true, loopStart: 2.5, loopEnd: 7.66, crossfade: 0.10,
             layers: [
                 { track: "Sand grains", file: "Terrain/TE02_Sand_Grains_Loop.wav" },
@@ -397,6 +405,26 @@
             return name;
         });
     }
+    function configureGrassIntro(event, definition) {
+        // During the dry acceleration one-shot, play just the wet track of the same continuous loop.
+        var progress = event.getParameterPresets().map(normalizeParameter).filter(function (p) {
+            return p.presetOwner.name === parameterName(definition, "Progress");
+        })[0];
+        var dry = event.groupTracks[0].mixerGroup;
+        var automator = dry.automators.filter(function (a) { return a.nameOfPropertyBeingAutomated === "volume"; })[0]
+            || dry.addAutomator("volume");
+        requireCondition(automator.automationCurves.length <= 1, "Unexpected grass track automation curves");
+        var curve = automator.automationCurves[0] || automator.addAutomationCurve(progress);
+        requireCondition(curve.parameter.id === progress.id && curve.automationPoints.length <= 2,
+            "Unexpected grass track volume automation");
+        var points = curve.automationPoints.slice().sort(function (a, b) { return a.position - b.position; });
+        var rolling = points[0] || curve.addAutomationPoint(0, 0);
+        var starting = points[1] || curve.addAutomationPoint(1, -80);
+        rolling.position = 0;
+        rolling.value = 0;
+        starting.position = 1;
+        starting.value = -80;
+    }
     function configureHold(event, loop, name) {
         var matches = event.getParameterPresets().map(normalizeParameter).filter(function (parameter) {
             return parameter.presetOwner && parameter.presetOwner.name === name;
@@ -645,6 +673,7 @@
         }
         if (definition.variantParameter) configureOpeningTakes(event, definition, authored);
         var parameters = configureParameters(event, definition);
+        if (definition.path === "event:/Robot/Terrain/GrassRoll") configureGrassIntro(event, definition);
         requireCondition(sound.isValid && event.is3D() === !!definition.spatialRange,
             "Unexpected event spatialization in " + definition.path);
         requireCondition(event.isOneShot() === !definition.loop, "Unexpected one-shot state in " + definition.path);
