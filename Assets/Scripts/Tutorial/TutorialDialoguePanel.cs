@@ -1,6 +1,7 @@
 using System;
 using AnimalGame.MainUI;
 using AnimalGame.MapTest;
+using AnimalGame.RobotMap;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static AnimalGame.MainUI.SideHudCard;
@@ -289,6 +290,7 @@ namespace AnimalGame.Tutorial
             && !float.IsNaN(value.y) && !float.IsInfinity(value.y);
 
         public void ToggleCollapsed() => SetCollapsed(!collapsed);
+        internal static bool WasCollapsePressedThisFrame() => AdaptiveLegacyGamepadInput.WasDpadDownPressedThisFrame();
 
         public void SetCollapsed(bool value)
         {
@@ -369,7 +371,7 @@ namespace AnimalGame.Tutorial
             expanded.Add(header);
             headerLabel = AddLabel(header, panelText.Header, 11, 27, 244, 41, 27, Gold, true);
             headerLabel.name = "TutorialHeader";
-            collapseDpad = new DpadGlyphElement { Direction = Vector2.right };
+            collapseDpad = new DpadGlyphElement { Direction = Vector2.down };
             SetRect(collapseDpad, 283, 17, 35, 35);
             header.Add(collapseDpad);
             // The existing space below the header fits a single optional reminder without moving
@@ -440,7 +442,7 @@ namespace AnimalGame.Tutorial
             progressFill.style.backgroundColor = Gold;
             progressTrack.Add(progressFill);
             // This help has its own persistent row; lesson status/feedback never replaces it.
-            toggleHintDpad = new DpadGlyphElement { name = "TutorialToggleDpad", Direction = Vector2.right };
+            toggleHintDpad = new DpadGlyphElement { name = "TutorialToggleDpad", Direction = Vector2.down };
             SetRect(toggleHintDpad, 23, 535, 28, 28);
             expanded.Add(toggleHintDpad);
             toggleHintLabel = AddLabel(expanded, panelText.CollapseHint, 52, 538, 276, 22, 15, Muted);
@@ -456,7 +458,7 @@ namespace AnimalGame.Tutorial
             var tabFrame = new PanelFrame { IsTab = true };
             FillParent(tabFrame);
             collapsedTab.Add(tabFrame);
-            var tabDpad = new DpadGlyphElement { name = "TutorialTabToggleDpad", Direction = Vector2.right };
+            var tabDpad = new DpadGlyphElement { name = "TutorialTabToggleDpad", Direction = Vector2.down };
             SetRect(tabDpad, 13, 6, 32, 32);
             collapsedTab.Add(tabDpad);
             tabHintLabel = AddLabel(collapsedTab, panelText.ExpandHint, 9, 36, 40, 20, 12, Muted);

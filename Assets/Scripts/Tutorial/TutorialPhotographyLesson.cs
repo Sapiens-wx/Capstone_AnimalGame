@@ -107,10 +107,8 @@ namespace AnimalGame.Tutorial
                 return;
             }
             if (modal) { progress.Suspend(); return; }
-#if ENABLE_INPUT_SYSTEM
-            if (!justStarted && !resultVisible && Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame)
+            if (!justStarted && !resultVisible && TutorialDialoguePanel.WasCollapsePressedThisFrame())
                 Panel.ToggleCollapsed();
-#endif
             if (!resultVisible && acceptedSnapshot == null && !progress.IsComplete && !targets.IsAnimalReady
                 && !targets.IsAnimalDeparting && !targets.HasAnimalDeparted)
             { targets.EnsureTargets(); BindCamera(); }

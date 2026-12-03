@@ -408,6 +408,20 @@ namespace AnimalGame.Editor
                     hud.SelectedIndex == 0 && hud.Items[0] == metal && hud.Inventory.Quantity(0) == 1,
                     "Gamepad A at the source completes MOVE in place");
                 Input(default);
+                var left = new GamepadState().WithButton(GamepadButton.DpadLeft);
+                Input(left); Input(left);
+                Check(hud.IsInventoryOpen, "Holding D-pad left leaves Cargo open");
+                Input(default);
+                var right = new GamepadState().WithButton(GamepadButton.DpadRight);
+                Input(right);
+                Check(!hud.IsInventoryOpen, "D-pad right closes Cargo on the press");
+                Input(right);
+                Check(!hud.IsInventoryOpen, "Holding the closing press does not reopen Cargo");
+                Input(default); Input(right);
+                Check(hud.IsInventoryOpen, "A fresh D-pad right press reopens Cargo");
+                Input(default); Input(new GamepadState().WithButton(GamepadButton.East));
+                Check(!hud.IsInventoryOpen, "B closes Cargo from the item grid");
+                Input(default); Input(right); Call(hud, "AdvanceInventoryAnimation", 1f); Layout(root);
                 }
 #endif
                 hud.Inventory.Set(0, metal, 2);

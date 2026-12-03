@@ -90,7 +90,7 @@ namespace AnimalGame.MainUI
 
             header = AddLegacyText(panel, "GOAL MODULE", 27, 31, 254, 49, 27, Gold, true);
             header.name = "RobotNotebookHeader";
-            closeGlyph = new DpadGlyphElement { Direction = Vector2.right };
+            closeGlyph = new DpadGlyphElement { Direction = Vector2.left };
             SetRect(closeGlyph, 291f, 31f, 34f, 34f);
             panel.Add(closeGlyph);
 

@@ -255,12 +255,12 @@ namespace AnimalGame.Editor
                         break;
                     case Phase.Hide:
                         if (!Settled(4)) return;
-                        Require(lesson.Panel.IsCollapsed, "One right D-pad tap must hide the new chapter exactly once.");
+                        Require(lesson.Panel.IsCollapsed, "One D-pad down tap must hide the new chapter exactly once.");
                         Begin(Phase.Show); break;
                     case Phase.Show:
                         if (!Settled(4)) return;
                         Require(!lesson.Panel.IsCollapsed && !AnimalGame.MainUI.MainUI.BlocksGameplay,
-                            "One right D-pad tap must show discovery without a previous chapter stealing ownership.");
+                            "One D-pad down tap must show discovery without a previous chapter stealing ownership.");
                         Record("The discovery chapter owns the shared panel and responds once to each D-pad tap.");
                         Begin(Phase.ShortTaps); break;
                     case Phase.ShortTaps:
@@ -471,7 +471,7 @@ namespace AnimalGame.Editor
             if (gamepad == null) return;
             var state = new GamepadState();
             if ((phase == Phase.Hide || phase == Phase.Show) && lastTapPhase != (int)phase)
-            { state = state.WithButton(GamepadButton.DpadRight); lastTapPhase = (int)phase; }
+            { state = state.WithButton(GamepadButton.DpadDown); lastTapPhase = (int)phase; }
             if (phase == Phase.ShortTaps && (shortTapCount == 0
                 || (shortTapCount == 1 && Time.frameCount - firstShortTapFrame >= 3)) && lastTapFrame != Time.frameCount)
             {

@@ -144,7 +144,7 @@ namespace AnimalGame.Editor
                     case Phase.RightHide:
                         if (!Settled(5)) return;
                         Require(lesson.Panel.IsCollapsed && lesson.Progress.Step == ArmTutorialStep.Deploy,
-                            "One right D-pad tap must hide the arms panel exactly once without advancing its step.");
+                            "One D-pad down tap must hide the arms panel exactly once without advancing its step.");
                         Begin(Phase.RightRelease); break;
                     case Phase.RightRelease:
                         if (Settled(4)) Begin(Phase.RightShow);
@@ -152,8 +152,8 @@ namespace AnimalGame.Editor
                     case Phase.RightShow:
                         if (!Settled(5)) return;
                         Require(!lesson.Panel.IsCollapsed && !AnimalGame.MainUI.MainUI.BlocksGameplay,
-                            "One right D-pad tap must reopen the arms panel without terrain toggling it back or opening inventory.");
-                        Record("D-pad right toggles the panel once per press after the terrain chapter releases ownership.");
+                            "One D-pad down tap must reopen the arms panel without terrain toggling it back or opening inventory.");
+                        Record("D-pad down toggles the panel once per press after the terrain chapter releases ownership.");
                         Begin(Phase.Deploying); break;
                     case Phase.Deploying:
                         if (lesson.Progress.Step == ArmTutorialStep.Deploy) return;
@@ -252,7 +252,7 @@ namespace AnimalGame.Editor
                 && lastTapPhase != (int)phase)
             {
                 state = state.WithButton(phase == Phase.RightHide || phase == Phase.RightShow
-                    ? GamepadButton.DpadRight : GamepadButton.LeftStick);
+                    ? GamepadButton.DpadDown : GamepadButton.LeftStick);
                 lastTapPhase = (int)phase;
             }
             if (phase == Phase.Paused) { state.leftStick = Vector2.up; state = state.WithButton(GamepadButton.LeftStick); }

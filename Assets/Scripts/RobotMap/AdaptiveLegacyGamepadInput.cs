@@ -251,9 +251,8 @@ namespace AnimalGame.RobotMap
             return Input.GetKeyDown(KeyCode.JoystickButton3);
         }
 
-        private enum DpadDirection { Left, Right, Down }
+        private enum DpadDirection { Left, Down }
         public static bool WasDpadLeftPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Left);
-        public static bool WasDpadRightPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Right);
         public static bool WasDpadDownPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Down);
 
         private static bool WasDpadPressedThisFrame(DpadDirection direction)
@@ -265,7 +264,6 @@ namespace AnimalGame.RobotMap
                 var button = direction switch
                 {
                     DpadDirection.Left => gamepad.dpad.left,
-                    DpadDirection.Right => gamepad.dpad.right,
                     _ => gamepad.dpad.down
                 };
                 if (button.wasPressedThisFrame) return true;

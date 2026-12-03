@@ -103,6 +103,18 @@ namespace AnimalGame.MainUI
     [UxmlElement]
     public partial class ViewRingElement : VisualElement
     {
+        private float interiorCover;
+        internal float InteriorCover
+        {
+            get => interiorCover;
+            set
+            {
+                if (interiorCover == value) return;
+                interiorCover = value;
+                MarkDirtyRepaint();
+            }
+        }
+
         private bool ticksValue;
         [UxmlAttribute]
         public bool ticks
@@ -183,6 +195,11 @@ namespace AnimalGame.MainUI
             Vector2 center = contentRect.center;
             float radius = Radius;
             if (radius <= 0) return;
+            if (interiorCover > 0f)
+            {
+                p.fillColor = new Color(0f, 0f, 0f, interiorCover);
+                HudDrawing.Arc(p, center, radius, radius, 0, 360, fill: true);
+            }
             float fillDepth = Mathf.Min(fillInset, radius);
             if (fillDepth > 0)
             {
@@ -198,7 +215,8 @@ namespace AnimalGame.MainUI
                 p.ClosePath(); p.Fill();
             }
             HudDrawing.Arc(p, center, radius, radius, 0, 360);
-            if (!ticks) return;
+            if (!ticks || interiorCover >= 1f) return;
+            p.strokeColor = new Color(1f, 1f, 1f, 1f - interiorCover);
             float depth = Mathf.Clamp(tickLength, 0, radius);
             for (int i = 0; i < 12 && depth > 0; i++)
             {

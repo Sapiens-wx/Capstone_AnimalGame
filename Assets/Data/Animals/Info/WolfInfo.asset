@@ -16,15 +16,29 @@ MonoBehaviour:
   Height: "0.60\u20130.90 m"
   TotalLength: "1.30\u20132.05 m"
   BodyMass: "23\u201380 kg"
-  Classification: "Mammalia Class\nCarnivora Order\nCanidae Family\nCanis Genus"
+  Classification: 'Mammalia Class
+
+    Carnivora Order
+
+    Canidae Family
+
+    Canis
+    Genus'
   Distribution: Parts of North America, Europe and Asia
   Habitat: Forests and tundra
   ConservationStatus: Least Concern
   Lifespan: "5\u20136 years"
-  Description: The gray wolf is a large, adaptable carnivore that usually lives in family packs. Pack members cooperate to raise pups, defend territories and hunt prey. Wolves communicate through scent marks, body language and howls that can carry over long distances.
+  Description: The gray wolf is a large, adaptable carnivore that usually lives in
+    family packs. Pack members cooperate to raise pups, defend territories and hunt
+    prey. Wolves communicate through scent marks, body language and howls that can
+    carry over long distances.
   ActivityPattern: Nocturnal
   Diet: Carnivorous
   SocialBehavior: Gregarious
   Illustration: {fileID: 2800000, guid: 89d52129d1e94ad4bb1b25e300f65605, type: 3}
   DistributionMap: {fileID: 0}
-  CatalogPreview: {fileID: 2800000, guid: 89d52129d1e94ad4bb1b25e300f65605, type: 3}
+  illustrationCropCenter: {x: 1209.7255, y: 737.8823}
+  illustrationCropSize: {x: 471.84314, y: 471.84314}
+  CatalogImageScale: 1
+  CatalogImageRotation: 0
+  CatalogImageOffsetY: 0

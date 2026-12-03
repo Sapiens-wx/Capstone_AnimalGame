@@ -334,7 +334,7 @@ namespace AnimalGame.Editor
                         Require(chapter.FindPropertyRelative(field.Name) != null, "Inspector exposes recycling field " + field.Name + ".");
                 }
                 var tokens = new TutorialTextTokens().Add("confirm", "A").Add("distance", 3.5f)
-                    .Add("inventoryRight", "→").Add("inventoryLeft", "←").Add("cancel", "B")
+                    .Add("inventoryRight", "→").Add("cancel", "B")
                     .Add("materials", "Metal Scrap × 1");
                 foreach (RecyclingTutorialStep step in Enum.GetValues(typeof(RecyclingTutorialStep)))
                 {

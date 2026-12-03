@@ -23,9 +23,9 @@ namespace AnimalGame.Editor
         private const string RunSessionKey = "AnimalGame.TutorialDrivingPlaySmoke.CurrentRun";
         private const string KnownMissingStaticAnimal = "Prefab instance problem: 'Static_Animal (Missing Prefab with guid: 2645e53e76c8ec846b09ee78b13275be)'. 2 instances are missing the same Prefab Asset with guid 2645e53e76c8ec846b09ee78b13275be.";
         private const string KnownSceneHeader = "Problem detected while opening the Scene file: 'Assets/Scenes/GameMaps/TutorialTemporaryMap.unity'.\nCheck the following logs for more details.";
-        private enum Phase { Starting, Ready, LeftWhileExpanded, RightCollapsed, LeftWhileCollapsed, RightReleased,
-            RightExpanded, BeforeRightHold, RightHold, Paused, Resumed, Driving, Complete,
-            TerrainStarting, TerrainRightCollapsed, TerrainRightReleased, TerrainRightExpanded,
+        private enum Phase { Starting, Ready, LeftWhileExpanded, DownCollapsed, LeftWhileCollapsed, DownReleased,
+            DownExpanded, BeforeCargoTap, CargoTap, Paused, Resumed, Driving, Complete,
+            TerrainStarting, TerrainDownCollapsed, TerrainDownReleased, TerrainDownExpanded,
             TerrainTravel, TerrainAtSurvey, TerrainLongPress, TerrainCancelledCharge,
             TerrainScan, TerrainRead, TerrainReadPaused, TerrainReadResumed, TerrainRescan, TerrainRoute,
             TerrainComplete, Capturing, Removed, Cleanup, Finishing }
@@ -157,49 +157,50 @@ namespace AnimalGame.Editor
                         Require(lesson.Panel.Root.Q<Label>("TutorialHeader")?.text == "TUTORIAL",
                             "The saved tutorial scene still displays its former support header.");
                         Require(lesson.Panel.Root.Q<Label>("TutorialToggleHint")?.text == "Hide"
-                            && lesson.Panel.Root.Q<DpadGlyphElement>("TutorialToggleDpad")?.Direction == Vector2.right,
-                            "The task panel must display permanent D-pad right help.");
+                            && lesson.Panel.Root.Q<DpadGlyphElement>("TutorialToggleDpad")?.Direction == Vector2.down,
+                            "The task panel must display permanent D-pad down help.");
                         Record("Saved tutorial scene starts with the existing robot, HUD and a separate readable right-side lesson.");
                         BeginCapture("driving-start.png", Phase.LeftWhileExpanded); break;
                     case Phase.LeftWhileExpanded:
                         if (!Settled(4)) return;
                         Require(!lesson.Panel.IsCollapsed, "D-pad left collapsed the panel.");
-                        Begin(Phase.RightCollapsed); break;
-                    case Phase.RightCollapsed:
+                        Begin(Phase.DownCollapsed); break;
+                    case Phase.DownCollapsed:
                         if (!Settled(4)) return;
                         Require(lesson.Panel.IsCollapsed && !AnimalGame.MainUI.MainUI.BlocksGameplay,
-                            "A short D-pad right press did not hide the panel or incorrectly opened inventory.");
-                        Require(lesson.Panel.Root.Q<DpadGlyphElement>("TutorialTabToggleDpad")?.Direction == Vector2.right
+                            "A D-pad down press did not hide the panel or incorrectly opened inventory.");
+                        Require(lesson.Panel.Root.Q<DpadGlyphElement>("TutorialTabToggleDpad")?.Direction == Vector2.down
                             && lesson.Panel.Root.Q<Label>("TutorialTabToggleHint")?.text == "Show",
-                            "The collapsed panel must show its D-pad right reopening hint.");
+                            "The collapsed panel must show its D-pad down reopening hint.");
                         BeginCapture("driving-collapsed.png", Phase.LeftWhileCollapsed); break;
                     case Phase.LeftWhileCollapsed:
                         if (!Settled(4)) return;
                         Require(lesson.Panel.IsCollapsed, "D-pad left reopened the panel.");
-                        Begin(Phase.RightReleased); break;
-                    case Phase.RightReleased:
-                        if (Settled(4)) Begin(Phase.RightExpanded);
+                        Begin(Phase.DownReleased); break;
+                    case Phase.DownReleased:
+                        if (Settled(4)) Begin(Phase.DownExpanded);
                         break;
-                    case Phase.RightExpanded:
+                    case Phase.DownExpanded:
                         if (!Settled(4)) return;
                         Require(!lesson.Panel.IsCollapsed && !AnimalGame.MainUI.MainUI.BlocksGameplay,
-                            "A short D-pad right press did not reopen the panel.");
-                        Record("D-pad right hides and reopens the tutorial panel. D-pad left leaves it in its current state.");
-                        Begin(Phase.BeforeRightHold); break;
-                    case Phase.BeforeRightHold:
-                        if (Settled(4)) Begin(Phase.RightHold);
+                            "A D-pad down press did not reopen the panel.");
+                        Record("D-pad down hides and reopens the tutorial panel. D-pad left leaves it in its current state.");
+                        Begin(Phase.BeforeCargoTap); break;
+                    case Phase.BeforeCargoTap:
+                        if (Settled(4)) Begin(Phase.CargoTap);
                         break;
-                    case Phase.RightHold:
-                        if (!AnimalGame.MainUI.MainUI.BlocksGameplay) return;
-                        Require(lesson.Panel.IsCollapsed, "A held right D-pad input toggled the tutorial more than once.");
-                        Record("The existing long right-D-pad hold still opens inventory; the tutorial does not consume the inventory binding.");
+                    case Phase.CargoTap:
+                        if (!Settled(4)) return;
+                        Require(bootstrap.mainUiObject.GetComponent<AnimalGame.MainUI.MainUI>().IsInventoryOpen
+                            && !lesson.Panel.IsCollapsed, "A right tap must open Cargo without collapsing the lesson.");
+                        Record("One D-pad right tap opens Cargo and leaves the tutorial panel's state alone.");
                         Begin(Phase.Paused); break;
                     case Phase.Paused:
                         if (!Settled(10)) return;
                         Require(Time.timeScale == 0f && lesson.Progress.Value == 0f,
                             "Paused input advanced the lesson or failed to pause.");
                         Require(lesson.Panel.Root.resolvedStyle.display == DisplayStyle.None, "Lesson covers the inventory.");
-                        Require(lesson.Panel.IsCollapsed, "Inventory navigation toggles the hidden tutorial panel.");
+                        Require(!lesson.Panel.IsCollapsed, "Inventory navigation toggles the hidden tutorial panel.");
                         bootstrap.mainUiObject.GetComponent<AnimalGame.MainUI.MainUI>().CloseInventory();
                         Begin(Phase.Resumed); break;
                     case Phase.Resumed:
@@ -256,19 +257,19 @@ namespace AnimalGame.Editor
                             && !terrain.Waypoint.Image.raycastTarget, "Target_0 sprite binding or input isolation failed.");
                         Record("Driving completion hands the same panel to English chapter 02/09 and the distant target appears on the circular rim.");
                         ScreenCapture.CaptureScreenshot(Path.Combine(outputDirectory, "terrain-waypoint-edge.png"));
-                        lastTerrainStep = terrain.Progress.Step; Begin(Phase.TerrainRightCollapsed); break;
-                    case Phase.TerrainRightCollapsed:
+                        lastTerrainStep = terrain.Progress.Step; Begin(Phase.TerrainDownCollapsed); break;
+                    case Phase.TerrainDownCollapsed:
                         if (!Settled(4)) return;
-                        Require(lesson.Panel.IsCollapsed, "D-pad right does not hide the terrain chapter panel.");
-                        Begin(Phase.TerrainRightReleased); break;
-                    case Phase.TerrainRightReleased:
-                        if (Settled(4)) Begin(Phase.TerrainRightExpanded);
+                        Require(lesson.Panel.IsCollapsed, "D-pad down does not hide the terrain chapter panel.");
+                        Begin(Phase.TerrainDownReleased); break;
+                    case Phase.TerrainDownReleased:
+                        if (Settled(4)) Begin(Phase.TerrainDownExpanded);
                         break;
-                    case Phase.TerrainRightExpanded:
+                    case Phase.TerrainDownExpanded:
                         if (!Settled(4)) return;
                         Require(!lesson.Panel.IsCollapsed && terrain.Progress.Step == TerrainTutorialStep.ReachSurvey,
-                            "Right D-pad failed to reopen terrain teaching or advanced the navigation task.");
-                        Record("D-pad right toggles the terrain panel without advancing its destination task.");
+                            "D-pad down failed to reopen terrain teaching or advanced the navigation task.");
+                        Record("D-pad down toggles the terrain panel without advancing its destination task.");
                         Begin(Phase.TerrainTravel); break;
                     case Phase.TerrainTravel:
                         CheckNavigationProgress();
@@ -412,18 +413,21 @@ namespace AnimalGame.Editor
             var gamepad = InputSystem.GetDeviceById(gamepadId) as Gamepad;
             if (gamepad == null) return;
             var state = new GamepadState();
-            if (phase == Phase.RightHold)
-                state = state.WithButton(GamepadButton.DpadRight);
-            else if ((phase == Phase.LeftWhileExpanded || phase == Phase.LeftWhileCollapsed
-                || phase == Phase.RightCollapsed || phase == Phase.RightExpanded
-                || phase == Phase.TerrainRightCollapsed || phase == Phase.TerrainRightExpanded) && lastShortDpadTap != phase)
+            if ((phase == Phase.LeftWhileExpanded || phase == Phase.LeftWhileCollapsed
+                || phase == Phase.DownCollapsed || phase == Phase.DownExpanded || phase == Phase.CargoTap
+                || phase == Phase.TerrainDownCollapsed || phase == Phase.TerrainDownExpanded) && lastShortDpadTap != phase)
             {
                 // Emit a true short tap, independent of variable batch-editor frame durations.
-                state = state.WithButton(phase == Phase.LeftWhileExpanded || phase == Phase.LeftWhileCollapsed
-                    ? GamepadButton.DpadLeft : GamepadButton.DpadRight);
+                GamepadButton button = phase switch
+                {
+                    Phase.LeftWhileExpanded or Phase.LeftWhileCollapsed => GamepadButton.DpadLeft,
+                    Phase.CargoTap => GamepadButton.DpadRight,
+                    _ => GamepadButton.DpadDown
+                };
+                state = state.WithButton(button);
                 lastShortDpadTap = phase;
             }
-            if (phase == Phase.Paused) { state.rightTrigger = 1f; state = state.WithButton(GamepadButton.DpadLeft); }
+            if (phase == Phase.Paused) { state.rightTrigger = 1f; state = state.WithButton(GamepadButton.DpadDown); }
             if (phase == Phase.Driving && lesson != null && lesson.Progress != null)
                 switch (lesson.Progress.Step)
                 {

@@ -87,12 +87,9 @@ namespace AnimalGame.Tutorial
                 return;
             }
 
-#if ENABLE_INPUT_SYSTEM
             // The D-pad remains available while an achieved step waits for A confirmation.
-            if (!AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels && Gamepad.current != null
-                && Gamepad.current.dpad.right.wasPressedThisFrame)
+            if (TutorialDialoguePanel.WasCollapsePressedThisFrame())
                 panel.ToggleCollapsed();
-#endif
             RobotMover robot = bootstrap.robot;
             bool valid = robot.isActiveAndEnabled && !robot.IsMovementLocked
                 && !robot.IsPhotoModeInputLocked

@@ -10,6 +10,7 @@ namespace AnimalGame.Animals
     public sealed class AnimalSpawner : MonoBehaviour
     {
         internal const float OuterRadiusMultiplier = 5f;
+        private const float SpawnCheckInterval = 9f;
         private const int Scale = 10000;
         [SerializeField, Min(0)] private int maximumAnimals = 30;
 
@@ -25,22 +26,27 @@ namespace AnimalGame.Animals
         private IEnumerator Start()
         {
             yield return new WaitForSeconds(3f + Random.value);
-            var interval = new WaitForSeconds(3f);
             while (true)
             {
+                double nextCheckAt = Time.timeAsDouble + SpawnCheckInterval;
                 var level = HeightMapPlayerSceneBootstrap.inst;
-                if (level != null && level.InitialViewRadiusMeters > 0f && level.map.HasGeneratedMap
+                if (level != null && level.robot != null && level.map != null && level.InitialViewRadiusMeters > 0f && level.map.HasGeneratedMap
                     && !level.map.HasPendingHeightLoads && level.map.LevelAsset.AnimalSpawnRegions != null)
-                    Check(level.map, InteractionShape.ToQuery(level.robot.transform.position, level.map), level.InitialViewRadiusMeters);
-                yield return interval;
+                    yield return Check(level);
+                yield return new WaitForSeconds(Mathf.Max(0f, (float)(nextCheckAt - Time.timeAsDouble)));
             }
         }
 
-        public void Check(MapTestSceneController map, Vector2 center, float radius)
+        private IEnumerator Check(HeightMapPlayerSceneBootstrap level)
         {
-            if (AnimalAgent.ActiveAgentCount >= maximumAnimals) return;
+            if (AnimalAgent.ActiveAgentCount >= maximumAnimals) yield break;
 
+            var map = level.map;
+            Vector2 center = InteractionShape.ToQuery(level.robot.transform.position, map);
+            float radius = level.InitialViewRadiusMeters;
             float outer = radius * OuterRadiusMultiplier;
+            Vector2 extent = Vector2.one * outer;
+            Vector2 boundsMin = center - extent, boundsMax = center + extent;
             var origin = ToPoint(center);
             const int sides = 128;
             // Circumscribe the exclusion circle so every sampled point is at least 2R away.
@@ -56,12 +62,17 @@ namespace AnimalGame.Animals
 
                 var info = AnimalInfoLibrary.Active.BySpecies[species.species].spawnInfo;
                 if (info == null || info.Prefab == null || info.BaseSpawnProbability <= 0f) continue;
+                yield return NextSpawnFrame();
+                if (!CanContinueCheck(level, map)) yield break;
+
                 var paths = new Paths64();
                 foreach (var polygon in species.polygons)
                 {
+                    if (!OverlapsBounds(polygon.vertices, boundsMin, boundsMax)) continue;
                     paths.Add(Path(polygon.vertices, false));
                     foreach (var h in polygon.holes) paths.Add(Path(h.vertices, true));
                 }
+                if (paths.Count == 0) continue;
                 var region = Clipper.Intersect(paths, ring, FillRule.NonZero);
                 if (region.Count == 0) continue;
                 var candidate = new Candidate { Info = info, Region = region, Probability = info.BaseSpawnProbability };
@@ -74,18 +85,12 @@ namespace AnimalGame.Animals
                             map, gameObject.scene, vegetation);
                     }
                     foreach (var item in vegetation)
-                        if (item is Vegetation plant && plant.vegetationKind == info.BoundVegetation)
+                        if (item is Vegetation plant && plant != null && plant.isActiveAndEnabled && plant.vegetationKind == info.BoundVegetation)
                         {
                             var shape = plant.GetShape(map);
                             if (Contains(region, shape.Center)) candidate.Plants.Add(plant);
                         }
                     if (candidate.Plants.Count == 0) continue;
-                }
-                else
-                {
-                    if (Clipper.Triangulate(region, out candidate.Triangles) != TriangulateResult.success) continue;
-                    foreach (var t in candidate.Triangles) candidate.Area += System.Math.Abs(Clipper.Area(t));
-                    if (candidate.Area == 0) continue;
                 }
                 candidates.Add(candidate);
             }
@@ -101,8 +106,19 @@ namespace AnimalGame.Animals
                 foreach (var c in candidates)
                 {
                     if (c.Probability <= 0f) continue;
-                    if ((c.Probability >= 1f || Random.value < c.Probability) && TrySpawn(c, map))
-                        if (AnimalAgent.ActiveAgentCount >= maximumAnimals) return;
+                    if (c.Probability >= 1f || Random.value < c.Probability)
+                    {
+                        yield return NextSpawnFrame();
+                        if (!CanContinueCheck(level, map)) yield break;
+                        if (c.Plants.Count == 0 && c.Triangles == null && !Triangulate(c))
+                        {
+                            c.Probability = 0f;
+                            continue;
+                        }
+                        Vector2 currentCenter = InteractionShape.ToQuery(level.robot.transform.position, map);
+                        SpawnCandidate(c, map, currentCenter, radius * 2f, outer);
+                        if (AnimalAgent.ActiveAgentCount >= maximumAnimals) yield break;
+                    }
                     float next = c.Probability - c.Info.ProbabilityReduction;
                     c.Probability = next < c.Probability ? next : 0f;
                     remaining |= c.Probability > 0f;
@@ -110,18 +126,49 @@ namespace AnimalGame.Animals
             } while (remaining);
         }
 
-        private static bool TrySpawn(Candidate c, MapTestSceneController map)
+        private bool CanContinueCheck(HeightMapPlayerSceneBootstrap level, MapTestSceneController map) =>
+            level != null && level.robot != null && map != null && level.map == map
+            && map.HasGeneratedMap && !map.HasPendingHeightLoads
+            && AnimalAgent.ActiveAgentCount < maximumAnimals;
+
+        private static IEnumerator NextSpawnFrame()
+        {
+            do { yield return null; } while (Time.timeScale <= 0f);
+        }
+
+        private static bool OverlapsBounds(Vector2[] vertices, Vector2 min, Vector2 max)
+        {
+            if (vertices.Length < 3) return false;
+            Vector2 polygonMin = vertices[0], polygonMax = vertices[0];
+            for (int i = 1; i < vertices.Length; i++)
+            {
+                polygonMin = Vector2.Min(polygonMin, vertices[i]);
+                polygonMax = Vector2.Max(polygonMax, vertices[i]);
+            }
+            return polygonMin.x <= max.x && polygonMax.x >= min.x &&
+                   polygonMin.y <= max.y && polygonMax.y >= min.y;
+        }
+
+        private static bool Triangulate(Candidate candidate)
+        {
+            if (Clipper.Triangulate(candidate.Region, out candidate.Triangles) != TriangulateResult.success) return false;
+            foreach (var triangle in candidate.Triangles) candidate.Area += System.Math.Abs(Clipper.Area(triangle));
+            return candidate.Area > 0;
+        }
+
+        private static void SpawnCandidate(Candidate c, MapTestSceneController map, Vector2 center, float inner, float outer)
         {
             Vector2 point;
             Vegetation vegetation = null;
             if (c.Plants.Count > 0)
             {
                 vegetation = c.Plants[Random.Range(0, c.Plants.Count)];
+                if (vegetation == null || !vegetation.isActiveAndEnabled) return;
                 var plant = vegetation.GetShape(map);
                 float angle = Random.value * Mathf.PI * 2f;
                 point = plant.Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle))
                     * (plant.Radius + c.Info.Prefab.Config.BodyRadiusMeters + .01f);
-                if (!Contains(c.Region, point)) return false;
+                if (!Contains(c.Region, point)) return;
             }
             else
             {
@@ -133,18 +180,19 @@ namespace AnimalGame.Animals
                 float u = Mathf.Sqrt(Random.value);
                 point = Vector2.Lerp(InMeters(t[0]), Vector2.Lerp(InMeters(t[1]), InMeters(t[2]), Random.value), u);
             }
+            float distanceSquared = (point - center).sqrMagnitude;
+            if (distanceSquared < inner * inner || distanceSquared > outer * outer) return;
             if ((c.Info.MinimumAltitude > 0 || c.Info.MaximumAltitude < int.MaxValue)
                 && (!map.TrySampleMapPosition(point, out float altitude)
                     || altitude < c.Info.MinimumAltitude || altitude > c.Info.MaximumAltitude))
-                return false;
+                return;
 
             var animal = Instantiate(c.Info.Prefab, map.MapPositionToWorld(point), c.Info.Prefab.transform.rotation, map.transform);
             if (vegetation != null && animal.Behaviour is TreeBirdBehaviour bird)
                 bird.BindBirthTree(vegetation.GetComponentInParent<TreeHabitat>(), false);
-            if (animal.TryInitialize(spawnedAtRuntime: true)) return true;
+            if (animal.TryInitialize(spawnedAtRuntime: true)) return;
             animal.gameObject.SetActive(false);
             Destroy(animal.gameObject);
-            return false;
         }
 
         private static Point64 ToPoint(Vector2 p) => new Point64((double)p.x * Scale, (double)p.y * Scale);

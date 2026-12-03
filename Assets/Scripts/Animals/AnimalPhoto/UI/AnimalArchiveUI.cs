@@ -19,9 +19,6 @@ namespace AnimalGame.Animals.UI
     {
         public Shader compositeShader;
         public static bool BlocksGameplay { get; private set; }
-        private const float OpenHoldSeconds = .5f;
-        public static float OpenHoldProgress { get; private set; }
-        public static float OpenHoldElapsed => OpenHoldProgress * OpenHoldSeconds;
         private enum Page { Photos, Inspection, Catalog, Species }
         private sealed class Location
         {
@@ -47,9 +44,9 @@ namespace AnimalGame.Animals.UI
         private CatalogView catalogView;
         private MainCatalogView mainCatalogView;
         private CatalogSidebarView catalogSidebar;
-        private float savedTimeScale, holdTime, nextMove;
+        private float savedTimeScale, nextMove;
         private CursorLockMode cursorLock;
-        private bool holdLatched, triggerLeft, triggerRight, leftShoulder;
+        private bool suppressOpeningUpNavigation, triggerLeft, triggerRight, leftShoulder;
         private Vector2 previousDirection;
         private int openedFrame;
 
@@ -126,6 +123,7 @@ namespace AnimalGame.Animals.UI
             if (!BlocksGameplay) return;
             root.Q<CatalogRecognitionElement>("recognition").FinishAnimation();
             BlocksGameplay = false;
+            suppressOpeningUpNavigation = false;
             buttonFeedback.Stop(); deleteWasHeld = false;
             deleteHold.Cancel(); photosView.SetDeleteProgress(0);
             if (Time.timeScale == 0) Time.timeScale = savedTimeScale;
@@ -340,19 +338,29 @@ namespace AnimalGame.Animals.UI
         private void Update()
         {
             if (AnimalGame.World.StationLogUI.BlocksGameplay || AnimalGame.World.WarehouseUI.BlocksGameplay
-                || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput)
+                || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput
+                || root == null || AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay
+                || (BlocksGameplay && Time.frameCount == openedFrame)) return;
+            bool openWithDpad = false;
+#if ENABLE_INPUT_SYSTEM
+            var pad = Gamepad.current;
+            openWithDpad = pad != null && pad.dpad.up.wasPressedThisFrame;
+            if (pad == null || !pad.dpad.up.isPressed) suppressOpeningUpNavigation = false;
+#endif
+            if (!BlocksGameplay)
             {
-                holdLatched = true;
-                holdTime = OpenHoldProgress = 0f;
+                if (openWithDpad || Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.V))
+                {
+                    Open();
+                    suppressOpeningUpNavigation = openWithDpad && BlocksGameplay;
+                }
                 return;
             }
-            if (root == null || AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay
-                || (BlocksGameplay && Time.frameCount == openedFrame)) return;
-            if (BlocksGameplay && page == Page.Species)
+            if (page == Page.Species)
                 root.Q<CatalogRecognitionElement>("recognition").Tick(Time.unscaledDeltaTime);
             Vector2 direction = AdaptiveLegacyGamepadInput.ReadLeftStick();
             Vector2 right = AdaptiveLegacyGamepadInput.ReadRightStick();
-            bool upHeld = Input.GetKey(KeyCode.G), confirm = Input.GetKeyDown(KeyCode.Return),
+            bool confirm = Input.GetKeyDown(KeyCode.Return),
                 back = Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.Escape),
                 y = Input.GetKeyDown(KeyCode.Y),
                 lb = Input.GetKeyDown(KeyCode.Q), rb = Input.GetKeyDown(KeyCode.E),
@@ -362,11 +370,11 @@ namespace AnimalGame.Animals.UI
             if (Input.GetKey(KeyCode.UpArrow)) direction.y = 1;
             if (Input.GetKey(KeyCode.DownArrow)) direction.y = -1;
 #if ENABLE_INPUT_SYSTEM
-            var pad = Gamepad.current;
             if (pad != null)
             {
-                upHeld |= pad.dpad.up.isPressed;
-                if (pad.dpad.ReadValue().sqrMagnitude > .1f) direction = pad.dpad.ReadValue();
+                Vector2 dpad = pad.dpad.ReadValue();
+                if (suppressOpeningUpNavigation) dpad.y = Mathf.Min(0, dpad.y);
+                if (dpad.sqrMagnitude > .1f) direction = dpad;
                 confirm |= pad.buttonSouth.wasPressedThisFrame; back |= pad.buttonEast.wasPressedThisFrame;
                 y |= pad.buttonNorth.wasPressedThisFrame;
                 lb |= pad.leftShoulder.wasPressedThisFrame; rb |= pad.rightShoulder.wasPressedThisFrame;
@@ -382,19 +390,6 @@ namespace AnimalGame.Animals.UI
                 rb |= AdaptiveLegacyGamepadInput.WasRightShoulderPressedThisFrame();
                 bool shoulder = Input.GetKey(KeyCode.JoystickButton4); lb |= shoulder && !leftShoulder; leftShoulder = shoulder;
             }
-            if (!upHeld) { holdTime = 0; holdLatched = false; }
-            OpenHoldProgress = Mathf.Clamp01(holdTime / OpenHoldSeconds);
-            if (!BlocksGameplay)
-            {
-                if (Input.GetKeyDown(KeyCode.V)) { Open(); return; }
-                if (upHeld && !holdLatched)
-                {
-                    holdTime += Time.unscaledDeltaTime;
-                    OpenHoldProgress = Mathf.Clamp01(holdTime / OpenHoldSeconds);
-                    if (holdTime >= OpenHoldSeconds) { holdLatched = true; Open(); }
-                }
-                return;
-            }
             bool deleteHeld = Input.GetKey(KeyCode.X) || AdaptiveLegacyGamepadInput.IsWestFaceButtonHeld();
             string deleteTarget = page == Page.Photos || page == Page.Inspection ? photos.Current?.id : null;
             if (deleteHeld && !deleteWasHeld && deleteTarget != null) buttonFeedback.Run("photo-delete", null, emitRipple: false);
@@ -407,7 +402,6 @@ namespace AnimalGame.Animals.UI
                 buttonFeedback.RunAfterSuccess("photo-delete", () => SaveSystem.DeletePhoto(deleteTarget));
                 return;
             }
-            if (holdLatched && upHeld) return;
             if (buttonFeedback.IsWaitingForAction) return;
             if (back) { buttonFeedback.Run("back", Back); return; }
             if (rb) { buttonFeedback.Run(page == Page.Species ? "main-catalog" : "catalog-tab", () => Navigate(Page.Catalog)); return; }
@@ -451,7 +445,7 @@ namespace AnimalGame.Animals.UI
             }
         }
 
-        private void OnDisable() { OpenHoldProgress = 0; if (root != null) Close(); }
+        private void OnDisable() { if (root != null) Close(); }
         private void OnDestroy() { SaveSystem.Changed -= Refresh; photosView?.Dispose(); }
     }
 }

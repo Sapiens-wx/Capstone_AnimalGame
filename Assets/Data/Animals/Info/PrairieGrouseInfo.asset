@@ -16,15 +16,30 @@ MonoBehaviour:
   Height: "0.30\u20130.40 m"
   TotalLength: 0.43 m
   BodyMass: "0.90\u20131.02 kg"
-  Classification: "Aves Class\nGalliformes Order\nPhasianidae Family\nTympanuchus Genus"
+  Classification: 'Aves Class
+
+    Galliformes Order
+
+    Phasianidae Family
+
+    Tympanuchus
+    Genus'
   Distribution: Remaining prairie regions of the central United States
   Habitat: Tallgrass and mixed-grass prairies
   ConservationStatus: Near Threatened
   Lifespan: "2\u20133 years"
-  Description: The greater prairie-chicken is a ground-dwelling grouse known for its spring courtship displays. Males gather on traditional display grounds, raise their neck feathers and inflate orange air sacs while making low booming calls. The species depends on large, connected areas of prairie for feeding, nesting and shelter.
+  Description: The greater prairie-chicken is a ground-dwelling grouse known for
+    its spring courtship displays. Males gather on traditional display grounds, raise
+    their neck feathers and inflate orange air sacs while making low booming calls.
+    The species depends on large, connected areas of prairie for feeding, nesting
+    and shelter.
   ActivityPattern: Diurnal
   Diet: Omnivorous
   SocialBehavior: Gregarious
   Illustration: {fileID: 2800000, guid: 984735988c7270146aab3d1887fff646, type: 3}
   DistributionMap: {fileID: 0}
-  CatalogPreview: {fileID: 2800000, guid: 984735988c7270146aab3d1887fff646, type: 3}
+  illustrationCropCenter: {x: 1075.4509, y: 698.98035}
+  illustrationCropSize: {x: 459.29413, y: 459.29413}
+  CatalogImageScale: 1
+  CatalogImageRotation: 0
+  CatalogImageOffsetY: 0

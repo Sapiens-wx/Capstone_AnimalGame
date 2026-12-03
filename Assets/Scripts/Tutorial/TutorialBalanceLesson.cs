@@ -1,9 +1,6 @@
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace AnimalGame.Tutorial
 {
@@ -81,10 +78,8 @@ namespace AnimalGame.Tutorial
             }
             Panel.SetVisible(!modal);
             if (modal) { progress.Suspend(); Panel.SetContinuePrompt(false); return; }
-#if ENABLE_INPUT_SYSTEM
-            if (!justStarted && Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame)
+            if (!justStarted && TutorialDialoguePanel.WasCollapsePressedThisFrame())
                 Panel.ToggleCollapsed();
-#endif
             bool valid = CanPractice();
             RobotBalanceState state = bootstrap.balance != null ? bootstrap.balance.CurrentState : default;
             progress.Sample(new BalanceTutorialSample(Time.deltaTime, valid, !Panel.IsCollapsed,

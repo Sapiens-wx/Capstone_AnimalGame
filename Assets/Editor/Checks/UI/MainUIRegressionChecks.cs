@@ -574,7 +574,6 @@ namespace AnimalGame.Editor
             Gamepad gamepad = null;
             var started = typeof(Hud).GetField("started", Flags);
             var open = typeof(Hud).GetField("robotNotebookOpen", Flags);
-            var cargoElapsed = typeof(InventoryController).GetField("openHoldElapsed", Flags);
             try
             {
                 testSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -669,26 +668,24 @@ namespace AnimalGame.Editor
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.Flex && tab.style.display.value == DisplayStyle.None,
                     "The panel slides fully out and replaces its tab");
-                Assert(lesson.Q<DpadGlyphElement>().Direction == Vector2.right && lesson.Q<Label>().text == "CLOSE GOAL MODULE",
-                    "Opening the module teaches the right press");
+                Assert(lesson.Q<DpadGlyphElement>().Direction == Vector2.left
+                    && panelDpad.Direction == Vector2.left && lesson.Q<Label>().text == "CLOSE GOAL MODULE",
+                    "Opening the module teaches the same left press to close it");
+                Input(left);
+                Assert(IsOpen(), "Holding the opening press cannot close the notebook");
                 Input(default);
-                Input(right);
-                Assert(!IsOpen(), "A right press closes the notebook");
+                Input(left);
+                Assert(!IsOpen(), "A fresh left press closes the notebook");
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.None && tab.style.display.value == DisplayStyle.Flex,
                     "The panel slides back to its tab");
                 Assert(lesson.style.display.value == DisplayStyle.None, "Closing the module completes the lesson");
 
-                // Place the held gesture at its threshold without waiting on the editor frame clock.
-                cargoElapsed.SetValue(hud.InventoryController, 1f);
-                Input(right);
-                Assert(!hud.IsInventoryOpen, "Keeping the notebook's closing press held cannot open Cargo");
+                Input(left);
+                Assert(!IsOpen() && !hud.IsInventoryOpen, "Holding the closing press leaves both panels closed");
                 Input(default);
-                Assert(hud.InventoryController.OpenHoldElapsed == 0, "Releasing right clears the Cargo hold timer");
                 Input(right);
-                cargoElapsed.SetValue(hud.InventoryController, 1f);
-                Input(right);
-                Assert(hud.IsInventoryOpen, "A fresh right hold opens Cargo");
+                Assert(hud.IsInventoryOpen, "A fresh right tap opens Cargo on its first input frame");
 
                 Input(default);
                 Input(left);
