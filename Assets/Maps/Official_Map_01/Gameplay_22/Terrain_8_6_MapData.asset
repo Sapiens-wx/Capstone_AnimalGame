@@ -45,7 +45,7 @@ MonoBehaviour:
   staticWaterDataResolution: 512
   maximumStaticWaterDepthMeters: 22
   maximumPassableStaticWaterDepthMeters: 1.2
-  staticWaterDepthMap: 030101000100000000000000
+  staticWaterDepthMap: 020101000100000000000000
   staticWaterFlowAngleMap: 000000000000000000000000
   staticWaterFlowSpeedMap: 000000000000000000000000
   staticWaterEditorTexture: {fileID: 0}
@@ -64,7 +64,7 @@ MonoBehaviour:
   staticWaterWaveDistortion: 0.03
   staticWaterWaveSpeed: 0.8
   staticWaterWaveLengthMeters: 12
-  staticWaterMaskBakeRevision: 2
+  staticWaterMaskBakeRevision: 3
   staticWaterEditorTint: {r: 0.18, g: 0.72, b: 1, a: 1}
   staticWaterMaskBakeGeneratorVersion: 3
   surfacePalette: []

@@ -19,7 +19,7 @@
     },
     "tileSizeMeters": 250.0,
     "worldUnitsPerMeter": 0.2730666697025299,
-    "minimumHeightMeters": 52.167545318603519,
+    "minimumHeightMeters": 52.210269927978516,
     "maximumHeightMeters": 184.8188018798828,
     "encodingMinimumHeightMeters": 0.0,
     "encodingMaximumHeightMeters": 350.0,
@@ -53,7 +53,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_0_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_0_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_0_MapData.asset",
-            "quantizedSamplesSha256": "77301c6acab11324094dbfd1cbf768c9b5d9061290ef87e17f98fb3a4a7821f9",
+            "quantizedSamplesSha256": "3bf56f65cf6aaaa74bc38beb2ca654f6049fd12dd8d0c2164adaa6bf6dcfc6bf",
             "coordinate": {
                 "x": 6,
                 "y": 0
@@ -185,7 +185,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_1_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_1_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_1_MapData.asset",
-            "quantizedSamplesSha256": "202f228c1946f7de0d27db6f94884f2ee39d814dfa501dd48925d244dedce314",
+            "quantizedSamplesSha256": "cc93263ae300d56281ecd2efb34b23029cf5a926c52652d403edeab98747b662",
             "coordinate": {
                 "x": 6,
                 "y": 1
@@ -199,7 +199,7 @@
                 "x": 1500.0,
                 "y": 250.0
             },
-            "minimumHeightMeters": 64.17868041992188,
+            "minimumHeightMeters": 65.22545623779297,
             "maximumHeightMeters": 114.86152648925781
         },
         {
@@ -207,7 +207,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_9_1_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_1_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_1_MapData.asset",
-            "quantizedSamplesSha256": "787961737057f9caef3b1cfbe6164cd7d2613fcadcedb4a5fdbf20f23876fe29",
+            "quantizedSamplesSha256": "a1a26c3d80cf03da3a07fb4edaf01018155e25b784d8d37083beb856dea05278",
             "coordinate": {
                 "x": 7,
                 "y": 1
@@ -221,15 +221,15 @@
                 "x": 1750.0,
                 "y": 250.0
             },
-            "minimumHeightMeters": 57.935455322265628,
-            "maximumHeightMeters": 96.05172729492188
+            "minimumHeightMeters": 59.83138656616211,
+            "maximumHeightMeters": 96.0517349243164
         },
         {
             "name": "Plains_10_1",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_10_1_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_1_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_1_MapData.asset",
-            "quantizedSamplesSha256": "753d4df51373e2686d0ddc26fd2f6d3dfaa8e190c7c864ac464a790185ed41d9",
+            "quantizedSamplesSha256": "63355989bdd6c2154e55ad33606e381af458a91a2ba1408e47d95230c936c631",
             "coordinate": {
                 "x": 8,
                 "y": 1
@@ -243,8 +243,8 @@
                 "x": 2000.0,
                 "y": 250.0
             },
-            "minimumHeightMeters": 62.234683990478519,
-            "maximumHeightMeters": 99.60860443115235
+            "minimumHeightMeters": 65.62065887451172,
+            "maximumHeightMeters": 99.60861206054688
         },
         {
             "name": "South_5_2",
@@ -295,7 +295,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_2_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_2_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_2_MapData.asset",
-            "quantizedSamplesSha256": "c070a4d80dc982b7be2f690f40eee22b325581bea2e733eab705ff5a70dcf2ef",
+            "quantizedSamplesSha256": "40ee9f35506bc1e4bbcfeb97509160db81324f1e1f347bbc42b281aef326011d",
             "coordinate": {
                 "x": 5,
                 "y": 2
@@ -309,7 +309,7 @@
                 "x": 1250.0,
                 "y": 500.0
             },
-            "minimumHeightMeters": 64.6700210571289,
+            "minimumHeightMeters": 64.94773864746094,
             "maximumHeightMeters": 112.87480163574219
         },
         {
@@ -317,7 +317,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_2_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_2_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_2_MapData.asset",
-            "quantizedSamplesSha256": "6d5a998dec1201a2e08f9bce57d62c2d07e0676345b194eb6517933faf7b13b7",
+            "quantizedSamplesSha256": "0e8e618f6ad5e03a45da022be410d0af4d933e47db4d61ebc8f7cfd103f3ac19",
             "coordinate": {
                 "x": 6,
                 "y": 2
@@ -331,15 +331,15 @@
                 "x": 1500.0,
                 "y": 500.0
             },
-            "minimumHeightMeters": 62.55512237548828,
-            "maximumHeightMeters": 100.82627868652344
+            "minimumHeightMeters": 66.42176055908203,
+            "maximumHeightMeters": 100.8262710571289
         },
         {
             "name": "Plains_9_2",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_9_2_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_2_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_2_MapData.asset",
-            "quantizedSamplesSha256": "01a943c1579d736f1d6c2554038072c4f2848cf38c8ffb475b068e007cab004c",
+            "quantizedSamplesSha256": "f692e0b19df8215078d67cc8ccf7493d7f2e743b87bb128932d288ad2a5e1885",
             "coordinate": {
                 "x": 7,
                 "y": 2
@@ -353,7 +353,7 @@
                 "x": 1750.0,
                 "y": 500.0
             },
-            "minimumHeightMeters": 52.295719146728519,
+            "minimumHeightMeters": 56.23712921142578,
             "maximumHeightMeters": 106.51941680908203
         },
         {
@@ -361,7 +361,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_10_2_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_2_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_2_MapData.asset",
-            "quantizedSamplesSha256": "0da3a80fa0a0b06d4d53a1fa200f889001c3153f1726f45b8c99b98934b0b1d3",
+            "quantizedSamplesSha256": "20c8e856b699eb63d6a2c772d7e81b151cc33047a4864ed1c59ee7e245d241e7",
             "coordinate": {
                 "x": 8,
                 "y": 2
@@ -375,15 +375,15 @@
                 "x": 2000.0,
                 "y": 500.0
             },
-            "minimumHeightMeters": 65.844970703125,
-            "maximumHeightMeters": 107.74776458740235
+            "minimumHeightMeters": 67.45784759521484,
+            "maximumHeightMeters": 107.74777221679688
         },
         {
             "name": "Mountains_4_3",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Mountains/data/Mountains_4_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_2_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_2_3_MapData.asset",
-            "quantizedSamplesSha256": "436e5d2c46d34d93599296ef7c5d6497a9503b9c6505ec524015b283809a8d9f",
+            "quantizedSamplesSha256": "bc04400d9888bf2a9d42c7083593dbbc1d0d76bde85db8508c2cf55197f4bfeb",
             "coordinate": {
                 "x": 2,
                 "y": 3
@@ -405,7 +405,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Mountains/data/Mountains_5_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_3_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_3_3_MapData.asset",
-            "quantizedSamplesSha256": "b802670dc7cee8b5f3a32e168dd66978ef42bb13022117a22e4bb5610ff0e750",
+            "quantizedSamplesSha256": "f97b979d63a841ef5d85bda6e68b7e69ac9dc9c70ee39ce3366ddae4535c5be3",
             "coordinate": {
                 "x": 3,
                 "y": 3
@@ -420,14 +420,14 @@
                 "y": 750.0
             },
             "minimumHeightMeters": 81.40764617919922,
-            "maximumHeightMeters": 160.39596557617188
+            "maximumHeightMeters": 160.39598083496094
         },
         {
             "name": "Plains_6_3",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_6_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_4_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_4_3_MapData.asset",
-            "quantizedSamplesSha256": "ee830ca98625eaf03733932982241ce2bd5b1904f03a3078fa4959aaeda188b7",
+            "quantizedSamplesSha256": "a07c65966af1e7df77cce82202f8b8c36cf87ca9c61ebb2787453ac67c9f71b9",
             "coordinate": {
                 "x": 4,
                 "y": 3
@@ -441,15 +441,15 @@
                 "x": 1000.0,
                 "y": 750.0
             },
-            "minimumHeightMeters": 59.01960754394531,
-            "maximumHeightMeters": 163.65377807617188
+            "minimumHeightMeters": 68.47257232666016,
+            "maximumHeightMeters": 163.6537628173828
         },
         {
             "name": "Plains_7_3",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_3_MapData.asset",
-            "quantizedSamplesSha256": "8c11c4213e7478124da068346a7208515c7d86559eb154920c4662e59d39e507",
+            "quantizedSamplesSha256": "61ceede039a54e2b90ed0c7a415cb35360e809bc17c2f1a3736f7da18efa234b",
             "coordinate": {
                 "x": 5,
                 "y": 3
@@ -463,7 +463,7 @@
                 "x": 1250.0,
                 "y": 750.0
             },
-            "minimumHeightMeters": 62.79011154174805,
+            "minimumHeightMeters": 63.943695068359375,
             "maximumHeightMeters": 142.00274658203126
         },
         {
@@ -471,7 +471,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_3_MapData.asset",
-            "quantizedSamplesSha256": "7cc44edac7cf516f98cced4e798c386c1349ec77e24b305ae7d6fb10a4cb03dd",
+            "quantizedSamplesSha256": "279e0f0b59c0b5a259e9db5ac77852c76e70bf631173c98f1e6ea99166671b55",
             "coordinate": {
                 "x": 6,
                 "y": 3
@@ -485,15 +485,15 @@
                 "x": 1500.0,
                 "y": 750.0
             },
-            "minimumHeightMeters": 70.28839874267578,
-            "maximumHeightMeters": 103.4966049194336
+            "minimumHeightMeters": 71.78378295898438,
+            "maximumHeightMeters": 103.49659729003906
         },
         {
             "name": "Plains_9_3",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_9_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_3_MapData.asset",
-            "quantizedSamplesSha256": "2c6ca519bd5b95cdc1bce2086140604d77da4f6a028d99e7126ce7b6da62f4ef",
+            "quantizedSamplesSha256": "7a0038572e1e03a2609e63fe218de03fc8538604268c614b9572b2cdcdc0a830",
             "coordinate": {
                 "x": 7,
                 "y": 3
@@ -507,7 +507,7 @@
                 "x": 1750.0,
                 "y": 750.0
             },
-            "minimumHeightMeters": 58.7952995300293,
+            "minimumHeightMeters": 58.9234733581543,
             "maximumHeightMeters": 104.54337310791016
         },
         {
@@ -515,7 +515,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_10_3_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_3_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_3_MapData.asset",
-            "quantizedSamplesSha256": "a1a7eb32e4b99efbab0041d4b485d20ce6f4b621b9f2dee82250f9a7d942940e",
+            "quantizedSamplesSha256": "25d61a1a2525cf0298bd450e99d250ae01e85e9d6c7f35cdf7aae7c03655deac",
             "coordinate": {
                 "x": 8,
                 "y": 3
@@ -529,7 +529,7 @@
                 "x": 2000.0,
                 "y": 750.0
             },
-            "minimumHeightMeters": 58.7952995300293,
+            "minimumHeightMeters": 59.10506057739258,
             "maximumHeightMeters": 101.77691650390625
         },
         {
@@ -559,7 +559,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Mountains/data/Mountains_4_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_2_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_2_4_MapData.asset",
-            "quantizedSamplesSha256": "80efb5a70e57a2f60ae5ad8858b9d16d5ce25bc8b1a549672366e0af4f440581",
+            "quantizedSamplesSha256": "3174edca1b5be62cc79267c3c50770fae2342a952d0e7e472e13b953b9047e36",
             "coordinate": {
                 "x": 2,
                 "y": 4
@@ -573,15 +573,15 @@
                 "x": 500.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 94.24658203125,
-            "maximumHeightMeters": 163.71786499023438
+            "minimumHeightMeters": 94.24658966064453,
+            "maximumHeightMeters": 163.7178497314453
         },
         {
             "name": "Mountains_5_4",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Mountains/data/Mountains_5_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_3_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_3_4_MapData.asset",
-            "quantizedSamplesSha256": "e337406da59b19096062662c249164022afa763d2d9903eb71905034c611e8c4",
+            "quantizedSamplesSha256": "2103efdf84f5d3b3b18dc6c997fc13d6d6f8a2a764d30198128a414459d812be",
             "coordinate": {
                 "x": 3,
                 "y": 4
@@ -595,7 +595,7 @@
                 "x": 750.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 103.31502532958985,
+            "minimumHeightMeters": 103.32569885253906,
             "maximumHeightMeters": 170.1373291015625
         },
         {
@@ -603,7 +603,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_6_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_4_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_4_4_MapData.asset",
-            "quantizedSamplesSha256": "18389ea0404c0258224ea05bc85a5f36dbb536e2a5b86380ba34fc6dd70ca3fe",
+            "quantizedSamplesSha256": "d0d13a4d16b71a4b909b88b51c7a7446e25db970fdc5176229c7271cd7dbb79c",
             "coordinate": {
                 "x": 4,
                 "y": 4
@@ -617,7 +617,7 @@
                 "x": 1000.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 90.28382110595703,
+            "minimumHeightMeters": 90.2838134765625,
             "maximumHeightMeters": 164.8607635498047
         },
         {
@@ -625,7 +625,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_4_MapData.asset",
-            "quantizedSamplesSha256": "3470fa3a2c8c847986bf6a4a362f1868accfb85ee43fa80b00d6424e1c2e962f",
+            "quantizedSamplesSha256": "1c952be6e22f855ca1e2333f69a5390777631ef9f820505b016b14cfed844d86",
             "coordinate": {
                 "x": 5,
                 "y": 4
@@ -639,7 +639,7 @@
                 "x": 1250.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 67.73555755615235,
+            "minimumHeightMeters": 67.54329681396484,
             "maximumHeightMeters": 149.554443359375
         },
         {
@@ -647,7 +647,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_4_MapData.asset",
-            "quantizedSamplesSha256": "ab461b6d758deff2d15b1bbc0e7f8130d76bf05f278298bec6d995bdc246ee2a",
+            "quantizedSamplesSha256": "479c70fb140c6d8a3f1e65e414ce17794c72eb82c844d1008507495988e7cc85",
             "coordinate": {
                 "x": 6,
                 "y": 4
@@ -661,7 +661,7 @@
                 "x": 1500.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 67.7035140991211,
+            "minimumHeightMeters": 72.99076843261719,
             "maximumHeightMeters": 100.09994506835938
         },
         {
@@ -669,7 +669,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_9_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_4_MapData.asset",
-            "quantizedSamplesSha256": "c427313ec1d38a133b4f880a210056695b4a7315d8aa4ac19ff7c85d8da997b7",
+            "quantizedSamplesSha256": "04032c0aca2e111a729172987bc035c3a41bf4d6c12e7b6261ab5e4aff43a2ac",
             "coordinate": {
                 "x": 7,
                 "y": 4
@@ -683,15 +683,15 @@
                 "x": 1750.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 53.69497299194336,
-            "maximumHeightMeters": 114.70130157470703
+            "minimumHeightMeters": 58.76325607299805,
+            "maximumHeightMeters": 114.70130920410156
         },
         {
             "name": "Plains_10_4",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_10_4_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_4_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_4_MapData.asset",
-            "quantizedSamplesSha256": "5902ab51e14472b195b64f08483a77e10e5f535beb9efe8ce27d610aaa50ec3f",
+            "quantizedSamplesSha256": "3de7ac8c1573daf20e469ce5b86255fc3b48881e7933f213afe665722ca3cf4f",
             "coordinate": {
                 "x": 8,
                 "y": 4
@@ -705,7 +705,7 @@
                 "x": 2000.0,
                 "y": 1000.0
             },
-            "minimumHeightMeters": 54.442665100097659,
+            "minimumHeightMeters": 57.358665466308594,
             "maximumHeightMeters": 103.97726440429688
         },
         {
@@ -779,7 +779,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_6_5_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_4_5_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_4_5_MapData.asset",
-            "quantizedSamplesSha256": "e305de3328ac7f297af0d01d74bb93890b67f70ed65b07ffe3c5b4a495f2f6fc",
+            "quantizedSamplesSha256": "8c7488283835cebafc0aaf39757258ac91080cc231e4006e97ce34ec56a275a5",
             "coordinate": {
                 "x": 4,
                 "y": 5
@@ -793,7 +793,7 @@
                 "x": 1000.0,
                 "y": 1250.0
             },
-            "minimumHeightMeters": 95.91287231445313,
+            "minimumHeightMeters": 95.9128646850586,
             "maximumHeightMeters": 157.35179138183595
         },
         {
@@ -801,7 +801,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_5_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_5_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_5_MapData.asset",
-            "quantizedSamplesSha256": "52595a05d6d0f21a5a02cabba9c192c888bb022459eb01f95f97b77867e7fbda",
+            "quantizedSamplesSha256": "c5b1bde9ffc533300f663cb8d91d378c1d0fee8c9f356bfec1b356ede4280aee",
             "coordinate": {
                 "x": 5,
                 "y": 5
@@ -815,7 +815,7 @@
                 "x": 1250.0,
                 "y": 1250.0
             },
-            "minimumHeightMeters": 74.51819610595703,
+            "minimumHeightMeters": 79.4636459350586,
             "maximumHeightMeters": 137.1427459716797
         },
         {
@@ -823,7 +823,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_5_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_5_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_5_MapData.asset",
-            "quantizedSamplesSha256": "0cd34ab8d3a1b0f47e7ea61ca178086544f83de4622a327eadad370062499e83",
+            "quantizedSamplesSha256": "d8f7b49d8caa21f812ba3c48cf1fad841562ed0fdebcbefdcecc5f3685d85541",
             "coordinate": {
                 "x": 6,
                 "y": 5
@@ -837,15 +837,15 @@
                 "x": 1500.0,
                 "y": 1250.0
             },
-            "minimumHeightMeters": 57.64706039428711,
-            "maximumHeightMeters": 107.20301818847656
+            "minimumHeightMeters": 64.86228942871094,
+            "maximumHeightMeters": 107.2030258178711
         },
         {
             "name": "Plains_9_5",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_9_5_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_5_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_5_MapData.asset",
-            "quantizedSamplesSha256": "0409c9bce10e53a1e9aa0ae5170c176ede7146b3c0ac908eb33529e79f8930a2",
+            "quantizedSamplesSha256": "e0af172e4cecf275c0713bd6caca95d99006dc311b8aa2c2acc91cc1c70d75fc",
             "coordinate": {
                 "x": 7,
                 "y": 5
@@ -859,15 +859,15 @@
                 "x": 1750.0,
                 "y": 1250.0
             },
-            "minimumHeightMeters": 64.6486587524414,
-            "maximumHeightMeters": 96.75669860839844
+            "minimumHeightMeters": 68.70755767822266,
+            "maximumHeightMeters": 96.5644302368164
         },
         {
             "name": "Plains_10_5",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_10_5_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_5_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_5_MapData.asset",
-            "quantizedSamplesSha256": "af2747e5d764a61b97befd19ed01124bb5384dc6f89c39694f3442b384ae54d0",
+            "quantizedSamplesSha256": "c3333322fb9d198fa3316f59e4d29f5ec5afa29dfc84374acda4a251d058c375",
             "coordinate": {
                 "x": 8,
                 "y": 5
@@ -881,15 +881,15 @@
                 "x": 2000.0,
                 "y": 1250.0
             },
-            "minimumHeightMeters": 61.50835418701172,
-            "maximumHeightMeters": 94.69519805908203
+            "minimumHeightMeters": 68.6968765258789,
+            "maximumHeightMeters": 94.69520568847656
         },
         {
             "name": "Plains_11_5",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_11_5_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_9_5_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_9_5_MapData.asset",
-            "quantizedSamplesSha256": "d6f8295a22ff7677f201f1c463cf410b74047d915b551bdab351cd3eb69451d7",
+            "quantizedSamplesSha256": "9c3ee546688814435cd9d48d1c0eac1d7e5017e21de7a4711f08f707ebb41c5e",
             "coordinate": {
                 "x": 9,
                 "y": 5
@@ -903,7 +903,7 @@
                 "x": 2250.0,
                 "y": 1250.0
             },
-            "minimumHeightMeters": 70.39521026611328,
+            "minimumHeightMeters": 75.78927612304688,
             "maximumHeightMeters": 85.7869873046875
         },
         {
@@ -999,7 +999,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_6_6_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_4_6_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_4_6_MapData.asset",
-            "quantizedSamplesSha256": "3ca1c0dd03b292fdbafdb4be45452fc887e3dc71cc23419258ee1f3abd4524f4",
+            "quantizedSamplesSha256": "b6c294c2b42710ed034386c62ae0bcefe65a9a3ce11525ceafee9d4ecaadb498",
             "coordinate": {
                 "x": 4,
                 "y": 6
@@ -1013,7 +1013,7 @@
                 "x": 1000.0,
                 "y": 1500.0
             },
-            "minimumHeightMeters": 111.18714904785156,
+            "minimumHeightMeters": 112.51164245605469,
             "maximumHeightMeters": 161.33592224121095
         },
         {
@@ -1021,7 +1021,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_6_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_6_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_6_MapData.asset",
-            "quantizedSamplesSha256": "b7ace052206f36b09191dda5d354635d85a64b15a625b489e0418dd36c8defac",
+            "quantizedSamplesSha256": "847a4d4f629287d3f681b1d658c5dfeb385a546b08c4af79ee8ea93ee3d11866",
             "coordinate": {
                 "x": 5,
                 "y": 6
@@ -1035,7 +1035,7 @@
                 "x": 1250.0,
                 "y": 1500.0
             },
-            "minimumHeightMeters": 69.8291015625,
+            "minimumHeightMeters": 70.09613037109375,
             "maximumHeightMeters": 161.3893280029297
         },
         {
@@ -1043,7 +1043,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_6_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_6_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_6_MapData.asset",
-            "quantizedSamplesSha256": "6ee6ac3b4d89400cde82ca3bfb0b4b8bf9156c88cbac828e4323c19c2f3a8c2a",
+            "quantizedSamplesSha256": "4530ef4dc1db13d08b6e3abc7f74c8a97ca559f09286da9830493ed03e743e81",
             "coordinate": {
                 "x": 6,
                 "y": 6
@@ -1057,7 +1057,7 @@
                 "x": 1500.0,
                 "y": 1500.0
             },
-            "minimumHeightMeters": 65.87701416015625,
+            "minimumHeightMeters": 67.99191284179688,
             "maximumHeightMeters": 119.23017883300781
         },
         {
@@ -1065,7 +1065,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_9_6_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_6_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_6_MapData.asset",
-            "quantizedSamplesSha256": "60d0e046856752076c902698aed7b75c3381086a420e16f699f5d0d34cf53975",
+            "quantizedSamplesSha256": "65f681368875302cbec7231892e4c8989be1f8509f6a009e3d0cdfa9051c2563",
             "coordinate": {
                 "x": 7,
                 "y": 6
@@ -1079,7 +1079,7 @@
                 "x": 1750.0,
                 "y": 1500.0
             },
-            "minimumHeightMeters": 52.167545318603519,
+            "minimumHeightMeters": 52.210269927978516,
             "maximumHeightMeters": 97.08781433105469
         },
         {
@@ -1087,7 +1087,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_10_6_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_6_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_6_MapData.asset",
-            "quantizedSamplesSha256": "92756ce9fd0160f9d0b6e6f4ab39b09a733377ba66e1f985b52a13ce0cf4d8a8",
+            "quantizedSamplesSha256": "8d8763b4fce3b1aae4cdf1a05915279a79e3b72297d27260ab070a090dda87cc",
             "coordinate": {
                 "x": 8,
                 "y": 6
@@ -1102,7 +1102,7 @@
                 "y": 1500.0
             },
             "minimumHeightMeters": 67.88510131835938,
-            "maximumHeightMeters": 88.32913970947266
+            "maximumHeightMeters": 88.32913208007812
         },
         {
             "name": "Plains_11_6",
@@ -1241,7 +1241,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_7_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_7_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_7_MapData.asset",
-            "quantizedSamplesSha256": "c1c1debb3311a5b478230db39962ef4a22d909fef365690a0e3ec956f04c9026",
+            "quantizedSamplesSha256": "59c5bd779576a98badadf7f76f52aca02da71c6a71d39c43a146b48eb3e3bff4",
             "coordinate": {
                 "x": 5,
                 "y": 7
@@ -1255,7 +1255,7 @@
                 "x": 1250.0,
                 "y": 1750.0
             },
-            "minimumHeightMeters": 78.17120361328125,
+            "minimumHeightMeters": 79.3568344116211,
             "maximumHeightMeters": 157.4692840576172
         },
         {
@@ -1263,7 +1263,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_7_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_7_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_7_MapData.asset",
-            "quantizedSamplesSha256": "acd0e045c69fba6fa8f47203b52063819eb60974aa38e382db12672cf4b270fd",
+            "quantizedSamplesSha256": "02f1a16c3145db40d0982e61d9c2f86b8cca003bd938d8fba12dc2191b691c3f",
             "coordinate": {
                 "x": 6,
                 "y": 7
@@ -1439,7 +1439,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Mountains/data/Mountains_6_8_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_4_8_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_4_8_MapData.asset",
-            "quantizedSamplesSha256": "395cc5db3bed3d11b941c38fa1edc0932070abc88c3b0c0a2c3021f2252cd68d",
+            "quantizedSamplesSha256": "d40418a92b17ccca19468ffee70379be8e43440933d2d84bca6a7f58b1f0a802",
             "coordinate": {
                 "x": 4,
                 "y": 8
@@ -1453,15 +1453,15 @@
                 "x": 1000.0,
                 "y": 2000.0
             },
-            "minimumHeightMeters": 155.62142944335938,
-            "maximumHeightMeters": 157.53338623046876
+            "minimumHeightMeters": 157.28770446777344,
+            "maximumHeightMeters": 157.39451599121094
         },
         {
             "name": "Plains_7_8",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_7_8_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_8_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_8_MapData.asset",
-            "quantizedSamplesSha256": "585628cbe201198d64ea1caacb5f9d7eddf337b9af0b7a121bbeec60529c5f79",
+            "quantizedSamplesSha256": "e1d480423e06301619955413658bcbb70f6897e02ba104297971350ba4909d21",
             "coordinate": {
                 "x": 5,
                 "y": 8
@@ -1475,15 +1475,15 @@
                 "x": 1250.0,
                 "y": 2000.0
             },
-            "minimumHeightMeters": 110.32196807861328,
-            "maximumHeightMeters": 184.45562744140626
+            "minimumHeightMeters": 110.32196044921875,
+            "maximumHeightMeters": 184.4556427001953
         },
         {
             "name": "Plains_8_8",
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Plains/data/Plains_8_8_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_6_8_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_6_8_MapData.asset",
-            "quantizedSamplesSha256": "0b9896e17ce71000f78bbee1f916b09053a6a29c164eb7e4035e85cc8e40bb23",
+            "quantizedSamplesSha256": "ab01ea98e2463540577efec80e274f98d8e4d429b1bf5abe48683439b0f4414c",
             "coordinate": {
                 "x": 6,
                 "y": 8
@@ -1505,7 +1505,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/FoothillsExtension/data/Foothills_9_8_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_7_8_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_7_8_MapData.asset",
-            "quantizedSamplesSha256": "52147b0cccbe8da11e9bc7d9aa86575cc445792ee74a779e206e0ab2f41badc2",
+            "quantizedSamplesSha256": "3c2aff15168998310a3d4cc43daf3823e32357c21eaf42da252744088543ac56",
             "coordinate": {
                 "x": 7,
                 "y": 8
@@ -1747,7 +1747,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/FoothillsExtension/data/Foothills_10_9_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_8_9_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_8_9_MapData.asset",
-            "quantizedSamplesSha256": "c3cfc8c87b14a60c48efd2eeba893af2f2604b1384b2cfc41497ef9bce81e112",
+            "quantizedSamplesSha256": "00e3e9c137fae582cdce928ea9eda11ee05a00b94cd3c3b0c7f422c62a63ee06",
             "coordinate": {
                 "x": 8,
                 "y": 9
@@ -1762,7 +1762,7 @@
                 "y": 2250.0
             },
             "minimumHeightMeters": 74.03753662109375,
-            "maximumHeightMeters": 110.85603332519531
+            "maximumHeightMeters": 110.85602569580078
         },
         {
             "name": "Foothills_11_9",
@@ -2099,7 +2099,7 @@
             "sourceTerrainData": "Assets/Maps/Official_Map_01/Mountains/data/Mountains_7_11_TerrainData.asset",
             "heightMapAsset": "Assets/Maps/Official_Map_01/Gameplay_22/data/Terrain_5_11_height_R16.png",
             "mapDataAsset": "Assets/Maps/Official_Map_01/Gameplay_22/Terrain_5_11_MapData.asset",
-            "quantizedSamplesSha256": "b9124710e76a4720bc248b9690367a9d92c74f3bbd2747c803f62fbc47faa689",
+            "quantizedSamplesSha256": "24a901eb84f7dea238f9d0f459022f081d9d0195991afbefe12a163899f25a16",
             "coordinate": {
                 "x": 5,
                 "y": 11
@@ -2113,7 +2113,7 @@
                 "x": 1250.0,
                 "y": 2750.0
             },
-            "minimumHeightMeters": 95.96627807617188,
+            "minimumHeightMeters": 95.96627044677734,
             "maximumHeightMeters": 160.18234252929688
         },
         {

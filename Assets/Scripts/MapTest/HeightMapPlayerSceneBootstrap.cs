@@ -38,6 +38,8 @@ namespace AnimalGame.MapTest
 
         [Header("Interest Scan")]
         [SerializeField] private bool interestScanDetectsAnimals = true;
+        [Tooltip("Reveal the animal's known appearance when an interest scan hits it.")]
+        [SerializeField] private bool interestScanRevealsAnimalAppearance = true;
 
         [Header("Performance Display")]
         [SerializeField] private bool showFrameRate = true;
@@ -214,7 +216,7 @@ namespace AnimalGame.MapTest
             marker.BindScanInnerRing(scanChargeUi);
             vegetationDeformation = new VegetationSpriteDeformation.Driver(this, marker);
             mainUiObject.GetComponent<AnimalGame.MainUI.MainUIProjection>()?.Initialize(mapCamera);
-            bioScan.Initialize(scanChargeUi, mapCamera, interestScanDetectsAnimals);
+            bioScan.Initialize(scanChargeUi, mapCamera, interestScanDetectsAnimals, interestScanRevealsAnimalAppearance);
             photoModeUi.Initialize(photoMode, mapCamera);
             if (animalInfoLibrary != null) photoResultUi.Library = animalInfoLibrary;
             photoResultUi.Initialize(photoMode, photoModeUi, mapCamera, map);

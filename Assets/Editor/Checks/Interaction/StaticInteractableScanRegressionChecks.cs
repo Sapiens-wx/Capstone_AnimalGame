@@ -282,6 +282,20 @@ namespace AnimalGame.Editor
                 RequireNear(near.RevealRemaining, 7f, "A subsequent wave must refresh an existing reveal.");
 
                 CheckSampleCaseEcho(f, controller, animals);
+
+                var waveHits = (HashSet<int>)Get(controller, "revealedEntityIds");
+                controller.Initialize(f.View, f.Camera, revealsAnimalAppearance: false);
+                waveHits.Clear();
+                Call(controller, "RevealTargetsCrossedByWave", 0f, 3f);
+                Require(animalDetected && animals.TryGetScanStatus(animal, out _, out _, out float remaining)
+                    && remaining > 0f && !animal.IsDiscovered,
+                    "The scan must mark the animal without revealing its known appearance.");
+
+                controller.Initialize(f.View, f.Camera);
+                waveHits.Clear();
+                Call(controller, "RevealTargetsCrossedByWave", 0f, 3f);
+                Require(animal.IsDiscovered, "A scan using the default settings must still reveal the animal.");
+
                 Call(animals, "OnDisable");
                 Canvas animalCanvas = (Canvas)Get(animals, "markerCanvas");
                 if (animalCanvas != null) Object.DestroyImmediate(animalCanvas.gameObject);

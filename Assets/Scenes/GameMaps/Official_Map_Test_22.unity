@@ -24623,11 +24623,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400001, guid: 143e10f169104b57a2fbca23be43ed5f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -28.74
+      value: -28.35
       objectReference: {fileID: 0}
     - target: {fileID: 400001, guid: 143e10f169104b57a2fbca23be43ed5f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -168.39
+      value: -170.16
       objectReference: {fileID: 0}
     - target: {fileID: 400001, guid: 143e10f169104b57a2fbca23be43ed5f, type: 3}
       propertyPath: m_LocalPosition.z
@@ -36651,7 +36651,8 @@ MonoBehaviour:
   showRobotTerrainData: 0
   animalInfoLibrary: {fileID: 0}
   initialPhotoCamera: {fileID: 0}
-  interestScanDetectsAnimals: 0
+  interestScanDetectsAnimals: 1
+  interestScanRevealsAnimalAppearance: 1
   showFrameRate: 0
   frameRateRefreshInterval: 0.25
   map: {fileID: 1318709439}

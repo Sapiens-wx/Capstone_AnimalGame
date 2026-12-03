@@ -106,6 +106,7 @@ namespace AnimalGame.RobotMap
         private BioScanStaticAreaUI staticAreaMarkers;
         private ScanChargeUI scanInput;
         private bool detectsAnimals = true;
+        private bool revealsAnimalAppearance = true;
         private Transform scannerRoot;
         private Transform armRevealRoot;
         private Transform radarTransform;
@@ -180,9 +181,11 @@ namespace AnimalGame.RobotMap
             SubscribeToInput();
         }
 
-        public void Initialize(ScanChargeUI input, Camera worldCamera = null, bool detectsAnimals = true)
+        public void Initialize(ScanChargeUI input, Camera worldCamera = null, bool detectsAnimals = true,
+            bool revealsAnimalAppearance = true)
         {
             this.detectsAnimals = detectsAnimals;
+            this.revealsAnimalAppearance = revealsAnimalAppearance;
             if (animalMarkers == null)
                 animalMarkers = GetComponent<BioScanAnimalMarkerUI>();
             animalMarkers.Initialize(input, worldCamera);
@@ -648,7 +651,7 @@ namespace AnimalGame.RobotMap
                 revealedEntityIds.Add(entityId);
                 if (isAnimal)
                 {
-                    entity.SetDiscovered(true);
+                    if (revealsAnimalAppearance) entity.SetDiscovered(true);
                     animalMarkers?.ShowScannedAnimal(entity);
                     AnimalDetected?.Invoke(scanSequence, entity);
                 }
