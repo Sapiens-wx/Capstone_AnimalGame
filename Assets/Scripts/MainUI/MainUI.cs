@@ -441,6 +441,8 @@ namespace AnimalGame.MainUI
             {
                 float step = Mathf.Max(0, deltaTime) / PauseTransitionDuration;
                 pauseMenuProgress = Mathf.MoveTowards(pauseMenuProgress, pauseMenuOpen ? 1f : 0f, step);
+                pauseControlsProgress = Mathf.MoveTowards(pauseControlsProgress, pauseControlsOpen ? 1f : 0f,
+                    Mathf.Max(0, deltaTime) / PauseControlsFadeSeconds);
                 if (!IsPauseMenuActive) ResetPauseMenu();
             }
             else
@@ -493,6 +495,7 @@ namespace AnimalGame.MainUI
             if (paused)
             {
                 RefreshPauseWorldShade(motion);
+                ApplyPauseControlsPresentation();
                 RefreshPauseHud();
                 ApplyPauseMenuLayout(settledRingDisplacement);
                 ApplyPhotoTransform();

@@ -20,13 +20,26 @@ Label {
     bottom: 0;
 }
 
+.pause-controls-guide {
+    position: absolute;
+    display: none;
+    left: 6.3%;
+    right: 6.3%;
+    top: 12%;
+    bottom: 12%;
+    background-image: url('PauseControlsGuide.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
 .pause-menu {
     position: absolute;
     display: none;
     left: 0;
     right: 0;
-    top: 13%;
-    bottom: 29%;
+    top: 18%;
+    bottom: 20.6%;
     align-items: flex-start;
 }
 
@@ -43,8 +56,10 @@ Label {
 }
 
 .pause-menu-item--selected {
-    color: #D4B854;
     border-bottom-color: white;
+}
+
+.pause-menu-item--confirmed {
     -unity-font-definition: resource('UI/Font/Orbitron-Medium');
 }
 

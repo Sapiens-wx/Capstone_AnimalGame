@@ -19,15 +19,23 @@ namespace AnimalGame.MainUI
         private const float PauseRowExitDistance = 144f;
         private const float PauseRowRingGap = 40f;
         private const float PauseRowRightOffset = 28f;
+        private const float PauseControlsFadeSeconds = .3f;
+        private const float PauseControlsVerticalOffset = 24f;
         private const string SelectedPauseOption = "pause-menu-item--selected";
+        private const string ConfirmedPauseOption = "pause-menu-item--confirmed";
+        private static readonly string PauseSelectionDash = $"<color=#{ColorUtility.ToHtmlStringRGB(HudDrawing.Yellow)}>-</color>";
 
         private VisualElement pauseMenu;
+        private Label pauseControlsOption;
+        private VisualElement pauseControlsGuide;
         private VisualElement pauseWorldShade;
         private Vector2 pauseShadeCenter;
         private float pauseShadeRadius;
-        private List<Label> pauseOptions;
+        private readonly List<(Label Element, string Caption)> pauseOptions = new();
         private readonly List<(VisualElement element, StyleFloat inlineOpacity, float resolvedOpacity)> pauseHud = new();
         private bool pauseMenuOpen;
+        private bool pauseControlsOpen;
+        private float pauseControlsProgress;
         private float pauseMenuProgress;
         private float pauseCloseStartProgress;
         private int pauseSelection, pauseDirection;
@@ -46,8 +54,19 @@ namespace AnimalGame.MainUI
             if (pauseWorldShade != null) pauseWorldShade.generateVisualContent -= DrawPauseWorldShade;
             pauseWorldShade = stage.Q("PauseWorldShade");
             pauseWorldShade.generateVisualContent += DrawPauseWorldShade;
-            pauseMenu = stage.Q("PauseMenu");
-            pauseOptions = pauseMenu.Query<Label>().ToList();
+            VisualElement menu = stage.Q("PauseMenu");
+            if (pauseMenu != menu)
+            {
+                pauseMenu = menu;
+                pauseOptions.Clear();
+                pauseMenu.Query<Label>().ForEach(option =>
+                {
+                    option.enableRichText = true;
+                    pauseOptions.Add((option, option.text));
+                });
+            }
+            pauseControlsOption = pauseMenu.Q<Label>("PauseControlsOption");
+            pauseControlsGuide = ring.Q("PauseControlsGuide");
             if (IsPauseMenuActive)
             {
                 ShowPauseMenu();
@@ -87,8 +106,32 @@ namespace AnimalGame.MainUI
             }
             pauseDirection = direction;
 
-            bool continuePressed = pauseSelection == 0 && pad.buttonSouth.wasPressedThisFrame;
-            if (pad.buttonEast.wasPressedThisFrame || continuePressed)
+            bool backPressed = pad.buttonEast.wasPressedThisFrame;
+            bool confirmPressed = pad.buttonSouth.wasPressedThisFrame;
+            if (backPressed && (pauseControlsOpen || pauseControlsProgress > 0f))
+            {
+                pauseControlsOpen = false;
+                RefreshPauseSelection();
+                return;
+            }
+
+            if (confirmPressed && !backPressed)
+            {
+                bool controlsSelected = pauseOptions[pauseSelection].Element == pauseControlsOption;
+                if (pauseControlsOpen != controlsSelected)
+                {
+                    pauseControlsOpen = controlsSelected;
+                    RefreshPauseSelection();
+                }
+                if (controlsSelected)
+                {
+                    TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                    return;
+                }
+            }
+
+            bool continuePressed = pauseSelection == 0 && confirmPressed;
+            if (backPressed || continuePressed)
             {
                 if (continuePressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
                 pauseCloseStartProgress = pauseMenuProgress;
@@ -113,7 +156,18 @@ namespace AnimalGame.MainUI
         private void RefreshPauseSelection()
         {
             for (int i = 0; i < pauseOptions.Count; i++)
-                pauseOptions[i].EnableInClassList(SelectedPauseOption, i == pauseSelection);
+            {
+                var (option, caption) = pauseOptions[i];
+                int distance = Mathf.Abs(i - pauseSelection);
+                bool selected = distance == 0;
+                bool confirmed = pauseControlsOpen && option == pauseControlsOption;
+                option.EnableInClassList(SelectedPauseOption, selected);
+                option.EnableInClassList(ConfirmedPauseOption, confirmed);
+                option.text = selected ? $"{PauseSelectionDash}{caption}{PauseSelectionDash}" : caption;
+                Color color = confirmed ? HudDrawing.Yellow : Color.white;
+                color.a = confirmed ? 1f : Mathf.Clamp01(1f - .16f * distance);
+                option.style.color = color;
+            }
         }
 
         private void ApplyPauseMenuLayout(float settledRingDisplacement)
@@ -131,7 +185,7 @@ namespace AnimalGame.MainUI
 
             for (int i = 0; i < pauseOptions.Count; i++)
             {
-                Label option = pauseOptions[i];
+                Label option = pauseOptions[i].Element;
                 float lineY = pauseMenu.layout.y + option.layout.yMax;
                 float vertical = lineY - center.y;
                 float edgeX = center.x + Mathf.Sqrt(Mathf.Max(0f, radius * radius - vertical * vertical));
@@ -158,6 +212,18 @@ namespace AnimalGame.MainUI
             pauseShadeCenter = localCenter;
             pauseShadeRadius = localRadius;
             pauseWorldShade.MarkDirtyRepaint();
+        }
+
+        private void ApplyPauseControlsPresentation()
+        {
+            float blend = Mathf.SmoothStep(0f, 1f, pauseControlsProgress);
+            outerRing.InteriorCover = blend;
+            innerRing.style.opacity = 1f - blend;
+            pauseControlsGuide.style.opacity = blend;
+            pauseControlsGuide.style.display = blend > 0f ? DisplayStyle.Flex : DisplayStyle.None;
+            if (blend > 0f)
+                pauseControlsGuide.style.translate = new Translate(0f,
+                    PauseControlsVerticalOffset / (fit * discoveryScanDiscScale));
         }
 
         private void DrawPauseWorldShade(MeshGenerationContext context)
@@ -189,7 +255,7 @@ namespace AnimalGame.MainUI
             CapturePauseHud(inventory);
             pauseWorldShade.style.opacity = 0f;
             pauseWorldShade.style.display = DisplayStyle.Flex;
-            foreach (Label option in pauseOptions) option.style.opacity = 0f;
+            foreach (var option in pauseOptions) option.Element.style.opacity = 0f;
             pauseMenu.style.display = DisplayStyle.Flex;
         }
 
@@ -214,6 +280,9 @@ namespace AnimalGame.MainUI
         {
             pauseMenuOpen = false;
             pauseMenuProgress = 0f;
+            pauseControlsOpen = false;
+            pauseControlsProgress = 0f;
+            if (pauseControlsGuide != null) ApplyPauseControlsPresentation();
             if (pauseWorldShade != null) pauseWorldShade.style.display = DisplayStyle.None;
             if (pauseMenu != null) pauseMenu.style.display = DisplayStyle.None;
             RestorePauseHud();
