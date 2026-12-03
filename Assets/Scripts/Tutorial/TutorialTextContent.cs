@@ -31,8 +31,8 @@ namespace AnimalGame.Tutorial
         public string CollapseHint = "Hide";
         public string ExpandHint = "Show";
         [TextArea(2, 6)] public string GuideLabel = "G\nU\nI\nD\nE";
-        public string CollapseTooltip = "Tap D-pad Right to hide";
-        public string ExpandTooltip = "Tap D-pad Right to show";
+        public string CollapseTooltip = "Tap D-pad Down to hide";
+        public string ExpandTooltip = "Tap D-pad Down to show";
         public string ContinuePrompt = "Press A to continue";
         public string ContinueWaitingPrompt = "Complete this step to continue";
     }
@@ -355,13 +355,13 @@ namespace AnimalGame.Tutorial
             "Waste recycled.\nPress L3 to retract\nyour mechanical arms\nand resume driving.",
             "Press once, then release.");
         public TutorialStepText OpenInventory = new TutorialStepText("{inventoryRight}", "Open inventory",
-            "Recovered materials\nare stored in inventory.\nHold {inventoryRight}\nto open it.",
-            "Hold {inventoryRight} to open.");
-        public TutorialStepText ViewMaterials = new TutorialStepText("{inventoryLeft}", "Close inventory",
+            "Recovered materials\nare stored in inventory.\nTap {inventoryRight}\nto open it.",
+            "Tap {inventoryRight} to open.");
+        public TutorialStepText ViewMaterials = new TutorialStepText("{inventoryRight}", "Close inventory",
             "Recovered raw materials\nare stored here.\nProcessing sites turn them\ninto useful materials.",
-            "Hold {inventoryLeft} / Tap {cancel} · Close");
-        public string OpenInventoryHint = "Hold {inventoryRight} · Open inventory";
-        public string InventoryToggleHint = "Hold {inventoryLeft} / Tap {cancel} · Close";
+            "Tap {inventoryRight} / {cancel} · Close");
+        public string OpenInventoryHint = "Tap {inventoryRight} · Open inventory";
+        public string InventoryToggleHint = "Tap {inventoryRight} / {cancel} · Close";
         public string MaterialsDetail = "{materials}";
         public string NoMaterialsDetail = "No materials in storage.";
         [HideInInspector] public TutorialStepText Completed = new TutorialStepText("✓", "Recycling ready",

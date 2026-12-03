@@ -39,10 +39,6 @@ namespace AnimalGame.MainUI
         [SerializeField] private AnimationCurve inventoryEasing = new AnimationCurve(
             new Keyframe(0f, 0f, 0f, 3f),
             new Keyframe(1f, 1f, 0f, 0f));
-        [Tooltip("Seconds to hold D-pad right to open, or D-pad left to close, the inventory.")]
-        [InspectorName("Gamepad Inventory Hold Seconds")]
-        [SerializeField, Min(.1f)] private float gamepadOpenHoldSeconds = .5f;
-        [SerializeField, Min(.1f)] private float gamepadCloseHoldSeconds = .4f;
 
         [Header("Inventory interactions")]
         [SerializeField] private InventoryRewardTable inventoryRewards;
@@ -62,8 +58,7 @@ namespace AnimalGame.MainUI
                 {
                     Rewards = inventoryRewards, ItemTemplate = emptyItemTemplate,
                     BlinkPeriod = newItemBlinkPeriod, StickDeadzone = inventoryStickDeadzone,
-                    RepeatDelay = inventoryRepeatDelay, RepeatInterval = inventoryRepeatInterval,
-                    OpenHoldSeconds = gamepadOpenHoldSeconds, CloseHoldSeconds = gamepadCloseHoldSeconds
+                    RepeatDelay = inventoryRepeatDelay, RepeatInterval = inventoryRepeatInterval
                 });
                 inventoryController.InitializeInventoryData(defaultItems);
                 return inventoryController;
@@ -201,7 +196,6 @@ namespace AnimalGame.MainUI
             if (nextRoot == null) return;
             root = nextRoot;
             stage = root.Q("Stage");
-            dpadHoldHint = root.Q<DpadHoldHintElement>("DpadHoldHint");
             view = root.Q("HudView");
             ring = root.Q("ViewRing");
             innerRing = root.Q<ViewRingElement>("InnerRing");
@@ -326,7 +320,6 @@ namespace AnimalGame.MainUI
             if (inventoryOpen) return;
             inventoryOpen = true;
             openingCargoHintPending = false;
-            dpadHintVisibleUntil = 0f;
             AcquirePause();
             InventoryOpenChanged?.Invoke(true);
         }
@@ -342,7 +335,6 @@ namespace AnimalGame.MainUI
             inventoryController?.ResetInventoryInteraction();
             if (!inventoryOpen) return;
             inventoryOpen = false;
-            dpadHintVisibleUntil = 0f;
             InventoryOpenChanged?.Invoke(false);
         }
 
@@ -384,7 +376,7 @@ namespace AnimalGame.MainUI
             AdvanceGameClock(AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay ? Time.unscaledDeltaTime : Time.deltaTime);
             RefreshTelemetry(DateTime.Now, telemetryNeedsRefresh);
             AdvanceOpeningCargoSlide(Time.unscaledDeltaTime);
-            if (UpdateRobotNotebookInput()) InventoryController.ConsumeOpenHold();
+            UpdateRobotNotebookInput();
             if (!IsCargoLocked && !OfficialMapOpening.IsPlaying && !GoalModuleReprogramming.IsPlaying)
                 InventoryController.Tick();
             AdvancePanelAnimations(Time.unscaledDeltaTime);
@@ -414,7 +406,6 @@ namespace AnimalGame.MainUI
             if (IsPauseMenuActive) return;
             RefreshLatePresentation();
             AdvanceNavigationTelemetryReveal(Time.unscaledDeltaTime);
-            RefreshDpadHoldHint();
             AdvanceOpeningDrivingHint(Time.unscaledDeltaTime);
             AdvanceOpeningSignalPrompt(Time.unscaledDeltaTime);
             AdvanceOpeningTraversalHint(Time.unscaledDeltaTime);

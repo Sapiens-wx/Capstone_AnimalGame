@@ -3,9 +3,6 @@ using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using UnityEngine;
 using UnityEngine.UIElements;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace AnimalGame.Tutorial
 {
@@ -184,9 +181,7 @@ namespace AnimalGame.Tutorial
                 ReleaseInertiaPause(); progress?.ResumeRecovery(); RefreshRecoveryPanel(); return;
             }
             Panel.SetTutorialPauseVisible(true); Panel.SetVisible(true);
-#if ENABLE_INPUT_SYSTEM
-            if (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame) Panel.ToggleCollapsed();
-#endif
+            if (TutorialDialoguePanel.WasCollapsePressedThisFrame()) Panel.ToggleCollapsed();
             RefreshInertiaPanel();
             if (TutorialContinueInput.TryConsume(Panel, bootstrap, allowDuringInterruption: true, allowDuringTutorialPause: true))
             {
@@ -252,9 +247,7 @@ namespace AnimalGame.Tutorial
                 progress?.Suspend(); Panel.SetContinuePrompt(false); Panel.SetVisible(false); return;
             }
             Panel.SetPhotoModeVisible(false); Panel.SetVisible(true);
-#if ENABLE_INPUT_SYSTEM
-            if (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame) Panel.ToggleCollapsed();
-#endif
+            if (TutorialDialoguePanel.WasCollapsePressedThisFrame()) Panel.ToggleCollapsed();
             bool upright = tumble.State == RobotTumbleState.Upright;
             bool righting = tumble.IsSelfRightingVisualActive || tumble.IsBalanceRecoveryActive
                 || (selfRighting != null && selfRighting.State != RobotSelfRightingState.Inactive);

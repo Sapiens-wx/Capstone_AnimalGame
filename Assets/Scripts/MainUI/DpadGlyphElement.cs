@@ -1,42 +1,8 @@
-using AnimalGame.Animals.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace AnimalGame.MainUI
 {
-    [UxmlElement]
-    public partial class DpadHoldHintElement : VisualElement
-    {
-        private readonly DpadGlyphElement glyph;
-        private readonly ArchiveHoldCircleElement progress;
-        private readonly Label caption;
-
-        public DpadHoldHintElement()
-        {
-            pickingMode = PickingMode.Ignore;
-            glyph = new DpadGlyphElement();
-            SideHudCard.FillParent(glyph);
-            Add(glyph);
-            progress = new ArchiveHoldCircleElement { pickingMode = PickingMode.Ignore };
-            progress.style.position = Position.Absolute;
-            progress.style.left = progress.style.top = 0;
-            progress.style.right = progress.style.bottom = 0;
-            progress.style.scale = new Scale(new Vector3(1.2f, 1.2f, 1f));
-            progress.style.translate = new Translate(1f, -1f);
-            Add(progress);
-            caption = new Label { pickingMode = PickingMode.Ignore };
-            caption.AddToClassList("dpad-hold-caption");
-            Add(caption);
-        }
-
-        public void SetState(Vector2 held, float holdProgress, string text)
-        {
-            glyph.Direction = held;
-            progress.Progress = holdProgress;
-            if (text != null) caption.text = text;
-        }
-    }
-
     [UxmlElement]
     public partial class DpadGlyphElement : VisualElement
     {

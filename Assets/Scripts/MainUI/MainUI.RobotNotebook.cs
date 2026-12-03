@@ -15,7 +15,6 @@ namespace AnimalGame.MainUI
         private string appendedNotebookEntry;
         private float goalModuleRewriteElapsed;
         private VisualElement openingGoalHint;
-        private DpadGlyphElement openingGoalHintGlyph;
         private Label openingGoalHintAction;
         private Rect? openingGoalHintArea;
         private bool openingGoalHintPending;
@@ -74,7 +73,6 @@ namespace AnimalGame.MainUI
         private void BindOpeningGoalHint()
         {
             openingGoalHint = root.Q("OpeningGoalModuleHint");
-            openingGoalHintGlyph = openingGoalHint.Q<DpadGlyphElement>();
             openingGoalHintAction = openingGoalHint.Q<Label>();
         }
 
@@ -99,10 +97,9 @@ namespace AnimalGame.MainUI
                 || (bootstrap.photoResultView != null && bootstrap.photoResultView.IsShowing));
         }
 
-        // A right press that puts the notebook away belongs to it until the button is released.
-        private bool UpdateRobotNotebookInput()
+        private void UpdateRobotNotebookInput()
         {
-            if (!HasRobotNotebook || goalModuleReprogramming || !CanShowRobotNotebook()) return false;
+            if (!HasRobotNotebook || goalModuleReprogramming || !CanShowRobotNotebook()) return;
 
             if (openingGoalHintArea is Rect area && area.Contains(openingHintRobot.MapPosition))
             {
@@ -110,16 +107,9 @@ namespace AnimalGame.MainUI
                 openingGoalHintPending = true;
             }
 
-            if (robotNotebookOpen && AdaptiveLegacyGamepadInput.WasDpadRightPressedThisFrame())
-            {
-                robotNotebookOpen = false;
-                openingGoalHintPending = false;
-                dpadHintVisibleUntil = 0f;
-                return true;
-            }
-
-            if (AdaptiveLegacyGamepadInput.WasDpadLeftPressedThisFrame()) robotNotebookOpen = true;
-            return false;
+            if (!AdaptiveLegacyGamepadInput.WasDpadLeftPressedThisFrame()) return;
+            robotNotebookOpen = !robotNotebookOpen;
+            if (!robotNotebookOpen) openingGoalHintPending = false;
         }
 
         private void RefreshRobotNotebook(float deltaTime)
@@ -143,10 +133,7 @@ namespace AnimalGame.MainUI
             if (openingGoalHintOpacity <= 0f) return;
 
             if (openingGoalHintPending)
-            {
-                openingGoalHintGlyph.Direction = robotNotebookOpen ? Vector2.right : Vector2.left;
                 openingGoalHintAction.text = robotNotebookOpen ? "CLOSE GOAL MODULE" : "OPEN GOAL MODULE";
-            }
             openingGoalHint.style.opacity = openingGoalHintOpacity;
             openingGoalHint.style.marginLeft = 145f * fit;
             openingGoalHint.style.scale = new Scale(new Vector3(fit, fit, 1f));

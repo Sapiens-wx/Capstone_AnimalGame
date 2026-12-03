@@ -305,7 +305,7 @@ namespace AnimalGame.Editor
                         Begin(Phase.Collapse); break;
                     case Phase.Collapse:
                         if (!Settled(4)) return;
-                        Require(lesson.Panel.IsCollapsed, "A real right D-pad tap collapses the photo tutorial.");
+                        Require(lesson.Panel.IsCollapsed, "A real D-pad down tap collapses the photo tutorial.");
                         report.collapsedBeforeCapture = true;
                         Begin(Phase.Capture); break;
                     case Phase.Capture:
@@ -603,7 +603,7 @@ namespace AnimalGame.Editor
                 if (Time.frameCount - tapFirstFrame < 3)
                 {
                     GamepadButton button = phase == Phase.EnterPhoto ? GamepadButton.West
-                        : phase == Phase.Collapse ? GamepadButton.DpadRight
+                        : phase == Phase.Collapse ? GamepadButton.DpadDown
                         : phase == Phase.NeutralAfterResult ? GamepadButton.DpadLeft : GamepadButton.East;
                     state = state.WithButton(button);
                 }

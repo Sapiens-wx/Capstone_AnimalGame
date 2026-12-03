@@ -138,10 +138,9 @@
         <ui:VisualElement name="OpeningCargoHint" picking-mode="Ignore" class="opening-control-hint opening-control-hint-large">
             <ui:VisualElement class="driving-control">
                 <hud:DpadGlyphElement direction="1,0" class="driving-control-dpad" />
-                <ui:Label text="HOLD TO OPEN CARGO" class="driving-control-action" />
+                <ui:Label text="TAP TO OPEN CARGO" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <hud:DpadHoldHintElement name="DpadHoldHint" picking-mode="Ignore" class="dpad-hold-hint" />
         <ui:Label name="UnstuckFailure" text="附近没有安全落点" picking-mode="Ignore" class="unstuck-failure" />
         <ui:VisualElement name="PauseMenu" class="pause-menu" picking-mode="Ignore">
             <ui:Label text="Continue" class="pause-menu-item" picking-mode="Ignore" />

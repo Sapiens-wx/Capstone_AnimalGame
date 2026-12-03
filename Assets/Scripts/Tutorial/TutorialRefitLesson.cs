@@ -6,9 +6,6 @@ using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.World;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace AnimalGame.Tutorial
 {
@@ -211,9 +208,7 @@ namespace AnimalGame.Tutorial
 
         private void HandleCollapse()
         {
-#if ENABLE_INPUT_SYSTEM
-            if (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame) Panel.ToggleCollapsed();
-#endif
+            if (TutorialDialoguePanel.WasCollapsePressedThisFrame()) Panel.ToggleCollapsed();
         }
 
         private bool CanNavigate() => bootstrap != null && bootstrap.robot != null && bootstrap.robot.isActiveAndEnabled

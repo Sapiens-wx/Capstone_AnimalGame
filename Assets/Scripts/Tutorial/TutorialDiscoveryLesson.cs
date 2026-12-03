@@ -116,10 +116,8 @@ namespace AnimalGame.Tutorial
             if (recoveryWaypoint != null) recoveryWaypoint.SetVisible(!TargetModal());
             if (birdScanned) UpdateRecoveryWaypoint(true, false, false);
             if (modal) { progress.Suspend(); return; }
-#if ENABLE_INPUT_SYSTEM
-            if (!justStarted && Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame)
+            if (!justStarted && TutorialDialoguePanel.WasCollapsePressedThisFrame())
                 Panel.ToggleCollapsed();
-#endif
             bool ready = progress.IsComplete ? targets.IsReady : targets.EnsureTargets();
             // Charging and releasing are real player actions even while the owned targets initialize.
             // Target-dependent progress still requires a hit and the actual visible marker below.

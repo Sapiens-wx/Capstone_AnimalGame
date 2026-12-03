@@ -107,10 +107,8 @@ namespace AnimalGame.Tutorial
                 SetDirectionCueVisible(false);
                 return;
             }
-#if ENABLE_INPUT_SYSTEM
-            if (!justStarted && Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame)
+            if (!justStarted && TutorialDialoguePanel.WasCollapsePressedThisFrame())
                 Panel.ToggleCollapsed();
-#endif
             bool valid = CanPractice();
             Vector2 handCentre = HandCentreLocal();
             ArmTutorialStep previousStep = progress.Step;

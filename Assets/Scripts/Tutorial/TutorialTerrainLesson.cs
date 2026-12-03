@@ -94,11 +94,8 @@ namespace AnimalGame.Tutorial
             panel.SetVisible(!modal);
             waypoint.SetVisible(!modal);
             if (modal) { panel.SetContinuePrompt(false); return; }
-#if ENABLE_INPUT_SYSTEM
-            if (!AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels && Gamepad.current != null
-                && Gamepad.current.dpad.right.wasPressedThisFrame)
+            if (TutorialDialoguePanel.WasCollapsePressedThisFrame())
                 panel.ToggleCollapsed();
-#endif
             bool onMap = TryGetPosition(out Vector2 position);
             bool valid = CanDrive() && onMap;
             bool scanReady = bootstrap.scanOverlay != null && bootstrap.scanOverlay.HasActiveSnapshot

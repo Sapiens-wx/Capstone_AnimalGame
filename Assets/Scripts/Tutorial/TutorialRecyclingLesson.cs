@@ -7,9 +7,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using GameMainUI = AnimalGame.MainUI.MainUI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace AnimalGame.Tutorial
 {
@@ -143,9 +140,7 @@ namespace AnimalGame.Tutorial
                 if (!modal) RefreshPanel(false);
                 return;
             }
-#if ENABLE_INPUT_SYSTEM
-            if (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame) Panel.ToggleCollapsed();
-#endif
+            if (TutorialDialoguePanel.WasCollapsePressedThisFrame()) Panel.ToggleCollapsed();
             RobotArmController arm = bootstrap.armController;
             bool holding = (targetWaste != null && arm.HeldObject == targetWaste)
                 || (targetFragment != null && arm.HeldObject == targetFragment);
@@ -395,7 +390,7 @@ namespace AnimalGame.Tutorial
             TutorialStepText item = Text.GetStep(progress.Step) ?? defaultText.GetStep(progress.Step);
             var tokens = new TutorialTextTokens().Add("confirm", "A").Add("rt", "RT").Add("lt", "LT")
                 .Add("distance", WasteDistance).Add("pull", progress.LargePullProgress * 100f)
-                .Add("inventoryRight", "D-pad right").Add("inventoryLeft", "D-pad left")
+                .Add("inventoryRight", "D-pad right")
                 .Add("cancel", AdaptiveLegacyGamepadInput.ActiveFamily == LegacyGamepadFamily.Sony ? "○" : "B")
                 .Add("materials", InventoryMaterialsSummary());
             string message = item.Message, action = item.Action, glyph = item.ControlGlyph, detail = item.Detail;

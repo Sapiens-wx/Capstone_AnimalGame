@@ -27,8 +27,8 @@ MonoBehaviour:
       D
 
       E'
-    CollapseTooltip: Tap D-pad Right to hide
-    ExpandTooltip: Tap D-pad Right to show
+    CollapseTooltip: Tap D-pad Down to hide
+    ExpandTooltip: Tap D-pad Down to show
     ContinuePrompt: Press A to continue
     ContinueWaitingPrompt: Complete this step to continue
   Driving:
@@ -525,14 +525,14 @@ MonoBehaviour:
 
         are stored in inventory.
 
-        Hold
+        Tap
         {inventoryRight}
 
         to open it.'
-      Detail: Hold {inventoryRight} to open.
+      Detail: Tap {inventoryRight} to open.
       CompleteFeedback: 
     ViewMaterials:
-      ControlGlyph: '{inventoryLeft}'
+      ControlGlyph: '{inventoryRight}'
       Action: Close inventory
       Message: 'Recovered raw materials
 
@@ -542,10 +542,10 @@ MonoBehaviour:
         sites turn them
 
         into useful materials.'
-      Detail: "Hold {inventoryLeft} / Tap {cancel} \xB7 Close"
+      Detail: "Tap {inventoryRight} / {cancel} \xB7 Close"
       CompleteFeedback: 
-    OpenInventoryHint: "Hold {inventoryRight} \xB7 Open inventory"
-    InventoryToggleHint: "Hold {inventoryLeft} / Tap {cancel} \xB7 Close"
+    OpenInventoryHint: "Tap {inventoryRight} \xB7 Open inventory"
+    InventoryToggleHint: "Tap {inventoryRight} / {cancel} \xB7 Close"
     MaterialsDetail: '{materials}'
     NoMaterialsDetail: No materials in storage.
     Completed:

@@ -67,7 +67,7 @@ namespace AnimalGame.Editor
             public List<string> checks = new(), errors = new(), knownSceneDiagnostics = new(), screenshots = new();
         }
         [SerializeField] private string runId, output;
-        [SerializeField] private bool running, originalBackground, cameraFollowSuspended, closeInventoryWithLeft;
+        [SerializeField] private bool running, originalBackground, cameraFollowSuspended, closeInventoryWithRight;
         [SerializeField] private int gamepadId, phaseFrame, lastFrame = -1;
         [SerializeField] private double deadline, phaseStarted;
         [SerializeField] private Phase phase;
@@ -100,8 +100,8 @@ namespace AnimalGame.Editor
             string configured = Environment.GetEnvironmentVariable("TUTORIAL_RECYCLING_VALIDATION_OUTPUT");
             test.output = string.IsNullOrWhiteSpace(configured) ? Path.Combine(project, "output/validation/tutorial-recycling") : Path.GetFullPath(configured);
             Directory.CreateDirectory(test.output); test.report = new Report { project = project };
-            test.closeInventoryWithLeft = Environment.GetEnvironmentVariable("TUTORIAL_RECYCLING_CLOSE_WITH_LEFT") == "1";
-            test.report.inventoryCloseControl = test.closeInventoryWithLeft ? "Hold D-pad left" : "Tap B";
+            test.closeInventoryWithRight = Environment.GetEnvironmentVariable("TUTORIAL_RECYCLING_CLOSE_WITH_RIGHT") == "1";
+            test.report.inventoryCloseControl = test.closeInventoryWithRight ? "Tap D-pad right" : "Tap B";
             typeof(TutorialPhotographyPlaySmoke).GetMethod("ApplyGameViewSize", BindingFlags.Static | BindingFlags.NonPublic)?.Invoke(null, null);
             test.Subscribe(); EditorSceneManager.OpenScene(TutorialDrivingLesson.ScenePath, OpenSceneMode.Single);
             test.deadline = EditorApplication.timeSinceStartup + 360;
@@ -398,7 +398,7 @@ namespace AnimalGame.Editor
                         if (lesson.Progress.Step != RecyclingTutorialStep.ViewMaterials) return;
                         var openedInventory = bootstrap.mainUiObject.GetComponent<AnimalGame.MainUI.MainUI>();
                         Require(openedInventory.IsInventoryOpen && openedInventory.InventoryProgress >= .98f,
-                            "The tutorial observes the real inventory opened by holding D-pad right.");
+                            "The tutorial observes the real inventory opened by tapping D-pad right.");
                         Require(Time.timeScale == 0f && lesson.Panel.IsVisible && !lesson.Panel.IsCollapsed
                             && !lesson.Panel.CanContinue && !refit.HasStarted,
                             "Material teaching remains visible and owns no A while the actual inventory pauses gameplay.");
@@ -418,7 +418,7 @@ namespace AnimalGame.Editor
                             Require(ActuallyVisible(highlight) && highlight.worldBound.width > 0 && highlight.worldBound.height > 0,
                                 "The material outline has real visible layout in the same frame as the paused tutorial.");
                         report.materialTutorialVisible = true;
-                        Record("Hold D-pad right opens the actual inventory, showing recovered materials and processing-site guidance during pause.",
+                        Record("Tap D-pad right to open the actual inventory, showing recovered materials and processing-site guidance during pause.",
                             "recycling-inventory-materials.png");
                         Begin(Phase.CloseInventory); break;
                     case Phase.CloseInventory:
@@ -497,10 +497,10 @@ namespace AnimalGame.Editor
                 || phase == Phase.ConfirmRecycle || phase == Phase.ConfirmStow
                 || phase == Phase.ConfirmLargeArrival || phase == Phase.ConfirmFragmentRecycle)
                 Tap(ref state,GamepadButton.South);
-            if (phase == Phase.OpenInventory) state = state.WithButton(GamepadButton.DpadRight);
+            if (phase == Phase.OpenInventory) Tap(ref state, GamepadButton.DpadRight);
             if (phase == Phase.CloseInventory)
             {
-                if (closeInventoryWithLeft) state = state.WithButton(GamepadButton.DpadLeft);
+                if (closeInventoryWithRight) Tap(ref state, GamepadButton.DpadRight);
                 else Tap(ref state, GamepadButton.East);
             }
             if (phase == Phase.LargeApproach) DriveLargeApproach(ref state);

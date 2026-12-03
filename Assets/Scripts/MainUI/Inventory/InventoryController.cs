@@ -22,16 +22,12 @@ namespace AnimalGame.MainUI.Inventory
     {
         public InventoryRewardTable Rewards;
         public VisualTreeAsset ItemTemplate;
-        public float BlinkPeriod, StickDeadzone, RepeatDelay, RepeatInterval, OpenHoldSeconds, CloseHoldSeconds;
+        public float BlinkPeriod, StickDeadzone, RepeatDelay, RepeatInterval;
     }
 
     public sealed class InventoryController : IDisposable
     {
         public const int SlotCount = 8;
-        public float OpenHoldProgress => Mathf.Clamp01(openHoldElapsed / Mathf.Max(.1f, settings.OpenHoldSeconds));
-        public float OpenHoldElapsed => openHoldElapsed;
-        public float CloseHoldProgress => Mathf.Clamp01(closeHoldElapsed / Mathf.Max(.1f, settings.CloseHoldSeconds));
-        public float CloseHoldElapsed => closeHoldElapsed;
         private readonly IInventoryHost host;
         private InventoryControllerSettings settings;
         internal InventoryControllerSettings Settings => settings;
@@ -40,10 +36,6 @@ namespace AnimalGame.MainUI.Inventory
         private readonly Button[] slots = new Button[SlotCount];
         private readonly HashSet<InventoryItem> tutorialHighlightedItems = new();
         private int selectedIndex;
-        private bool openHoldLatched;
-        private float openHoldElapsed;
-        private bool closeHoldLatched;
-        private float closeHoldElapsed;
         public int SelectedIndex => selectedIndex;
         public event Action<int> SelectionChanged;
         public InventoryItem[] Items => inventoryStore.Items;
@@ -78,17 +70,9 @@ namespace AnimalGame.MainUI.Inventory
 
         public void Tick() { HandleInput(); UpdateInventoryStars(); }
 
-        internal void ConsumeOpenHold()
-        {
-            openHoldElapsed = 0f;
-            openHoldLatched = true;
-        }
-
         public void Suspend()
         {
             ResetInventoryInteraction();
-            openHoldElapsed = 0; openHoldLatched = false;
-            closeHoldElapsed = 0; closeHoldLatched = false;
             stickDirection = Vector2Int.zero;
         }
 
@@ -559,11 +543,10 @@ namespace AnimalGame.MainUI.Inventory
         // Pointer callbacks can run before Update. Give cancellation priority there as well.
         private bool CancelInventoryInputPending()
         {
-            if (IsCloseHoldPending()) return true;
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame) return true;
             foreach (Gamepad pad in Gamepad.all)
-                if (pad.added && pad.buttonEast.wasPressedThisFrame) return true;
+                if (pad.added && (pad.buttonEast.wasPressedThisFrame || pad.dpad.right.wasPressedThisFrame)) return true;
             if (interactionState == InventoryInteractionState.Move && Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
                 return true;
 #endif
@@ -576,18 +559,6 @@ namespace AnimalGame.MainUI.Inventory
             if (Mouse.current == null)
 #endif
                 if (interactionState == InventoryInteractionState.Move && Input.GetMouseButtonDown(1)) return true;
-#endif
-            return false;
-        }
-
-        private bool IsCloseHoldPending()
-        {
-            if (!host.IsInventoryOpen || closeHoldLatched
-                || closeHoldElapsed + Time.unscaledDeltaTime < Mathf.Max(.1f, settings.CloseHoldSeconds))
-                return false;
-#if ENABLE_INPUT_SYSTEM
-            foreach (Gamepad pad in Gamepad.all)
-                if (pad.added && pad.dpad.left.isPressed) return true;
 #endif
             return false;
         }
@@ -619,12 +590,8 @@ namespace AnimalGame.MainUI.Inventory
         {
             if (MainUI.WorldPanelOpen || AnimalGame.MapTest.HeightMapPlayerSceneBootstrap.StationPlugOwnsInput
                 || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels)
-            {
-                openHoldElapsed = closeHoldElapsed = 0f;
-                openHoldLatched = closeHoldLatched = true;
                 return;
-            }
-            bool toggle = false, close = false, heldOpen = false, heldClose = false, confirm = false, rightClick = false;
+            bool toggle = false, close = false, cargoPressed = false, confirm = false, rightClick = false;
             bool readingInfo = interactionState == InventoryInteractionState.Info;
             Vector2Int navigation = Vector2Int.zero;
             Vector2 stick = Vector2.zero;
@@ -645,12 +612,10 @@ namespace AnimalGame.MainUI.Inventory
             foreach (Gamepad pad in Gamepad.all)
             {
                 if (!pad.added) continue;
-                heldOpen |= pad.dpad.right.isPressed;
-                heldClose |= pad.dpad.left.isPressed;
+                cargoPressed |= pad.dpad.right.wasPressedThisFrame;
                 close |= pad.buttonEast.wasPressedThisFrame;
                 confirm |= pad.buttonSouth.wasPressedThisFrame;
                 if (pad.dpad.left.wasPressedThisFrame) navigation.x = -1;
-                if (pad.dpad.right.wasPressedThisFrame) navigation.x = 1;
                 if (pad.dpad.up.wasPressedThisFrame) navigation.y = -1;
                 if (pad.dpad.down.wasPressedThisFrame) navigation.y = 1;
                 Vector2 value = pad.leftStick.ReadValue();
@@ -682,55 +647,23 @@ namespace AnimalGame.MainUI.Inventory
 #endif
                 rightClick = Input.GetMouseButtonDown(1);
 #endif
-            if (toggle || close || (readingInfo && rightClick))
+            if (cargoPressed || toggle || close || (readingInfo && rightClick))
             {
                 if (host.IsInventoryOpen)
                 {
-                    if (lastInventoryActionFrame != Time.frameCount) BackInventory();
+                    if (lastInventoryActionFrame != Time.frameCount)
+                    {
+                        if (cargoPressed) host.CloseInventory();
+                        else BackInventory();
+                        lastInventoryActionFrame = Time.frameCount;
+                    }
                 }
-                else if (toggle) { host.OpenInventory(); lastInventoryActionFrame = Time.frameCount; }
-                // A right hold used for opening must be released after cancelling/closing.
-                openHoldLatched = heldOpen;
-                closeHoldElapsed = 0f;
-                closeHoldLatched = heldClose;
+                else if (toggle || (cargoPressed && !close)) { host.OpenInventory(); lastInventoryActionFrame = Time.frameCount; }
                 return;
-            }
-            if (!heldClose)
-            {
-                closeHoldElapsed = 0f;
-                closeHoldLatched = false;
-            }
-            else if (!host.IsInventoryOpen)
-            {
-                closeHoldElapsed = 0f;
-                closeHoldLatched = true;
-            }
-            else if (!closeHoldLatched)
-            {
-                closeHoldElapsed += Time.unscaledDeltaTime;
-                if (closeHoldElapsed >= Mathf.Max(.1f, settings.CloseHoldSeconds))
-                {
-                    closeHoldLatched = true;
-                    openHoldElapsed = 0f;
-                    openHoldLatched = heldOpen;
-                    if (readingInfo) BackInventory();
-                    else host.CloseInventory();
-                    lastInventoryActionFrame = Time.frameCount;
-                    return;
-                }
             }
             if (rightClick && interactionState == InventoryInteractionState.Move)
             {
                 ResetInventoryInteraction(); lastInventoryActionFrame = Time.frameCount; return;
-            }
-            if (!heldOpen) { openHoldElapsed = 0; openHoldLatched = false; }
-            else if (!host.IsInventoryOpen && !openHoldLatched)
-            {
-                openHoldElapsed += Time.unscaledDeltaTime;
-                if (openHoldElapsed >= settings.OpenHoldSeconds)
-                {
-                    openHoldLatched = true; host.OpenInventory(); lastInventoryActionFrame = Time.frameCount;
-                }
             }
             Vector2Int direction = Vector2Int.zero;
             if (Mathf.Max(Mathf.Abs(stick.x), Mathf.Abs(stick.y)) >= settings.StickDeadzone)

@@ -581,8 +581,8 @@ namespace AnimalGame.Editor
                 Label hint = root.Q<Label>("TutorialToggleHint");
                 var dpad = root.Q<DpadGlyphElement>("TutorialToggleDpad");
                 Require(hint != null && Visible(hint, root) && hint.text == "Hide"
-                    && dpad != null && Visible(dpad, root) && dpad.Direction == Vector2.right,
-                    context + " always displays D-pad right in its dedicated hide-help row.");
+                    && dpad != null && Visible(dpad, root) && dpad.Direction == Vector2.down,
+                    context + " always displays D-pad down in its dedicated hide-help row.");
                 Label status = root.Q<Label>("TutorialStatus");
                 Require(hint.parent == card && hint != status && hint.worldBound.yMin >= status.worldBound.yMax,
                     context + " keeps input help separate from changing status and completion feedback.");
@@ -592,8 +592,8 @@ namespace AnimalGame.Editor
             {
                 var dpad = root.Q<DpadGlyphElement>("TutorialTabToggleDpad");
                 Label hint = root.Q<Label>("TutorialTabToggleHint");
-                Require(dpad != null && Visible(dpad, root) && dpad.Direction == Vector2.right,
-                    context + " shows D-pad right while the card is hidden.");
+                Require(dpad != null && Visible(dpad, root) && dpad.Direction == Vector2.down,
+                    context + " shows D-pad down while the card is hidden.");
                 Require(hint != null && Visible(hint, root) && hint.text == "Show",
                     context + " explains that the hidden card can be shown again.");
             }

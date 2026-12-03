@@ -88,7 +88,7 @@ namespace AnimalGame.Editor
                 EditorGUILayout.LabelField("机械臂进度", "{value:F0} / {target:F0} cm 或 °。", EditorStyles.wordWrappedLabel);
                 EditorGUILayout.LabelField("探索扫描", "{value:F0}% 充能。完成操作后按 A 逐条继续。", EditorStyles.wordWrappedLabel);
                 EditorGUILayout.LabelField("垃圾回收", "{confirm} 抓持 / 松开回收；{distance:F1} 到垃圾的距离。抓取至处理结束是同一连续实操步骤。", EditorStyles.wordWrappedLabel);
-                EditorGUILayout.LabelField("物品栏与材料", "{inventoryRight} 右方向键；{inventoryLeft} 左方向键；{cancel} 返回键；{materials} 当前材料名称与数量。", EditorStyles.wordWrappedLabel);
+                EditorGUILayout.LabelField("物品栏与材料", "{inventoryRight} 右方向键；{cancel} 返回键；{materials} 当前材料名称与数量。", EditorStyles.wordWrappedLabel);
                 EditorGUILayout.LabelField("拍照按键", "{photo} 拍照模式；{rb} 快门；{cancel} 返回。", EditorStyles.wordWrappedLabel);
                 EditorGUILayout.LabelField("改装按键与镜头", "{confirm} 确认 / 装备；{cancel} 返回；{lens} 目标镜头；{distance:F1} 到目标距离。", EditorStyles.wordWrappedLabel);
                 EditorGUILayout.LabelField("侧翻与回正", "{cadence:F0} 为当前要求的每秒发力次数，必须放在上方正文。L 负责顶住侧翻一侧，R 朝侧翻反方向将重心推回身体中心，每次推出后回中；方向由连续角度图示说明。{confirm} 继续或返回。", EditorStyles.wordWrappedLabel);
@@ -256,7 +256,7 @@ namespace AnimalGame.Editor
                 DrawStep(recycling, "OpenInventory", "7 · 打开物品栏");
                 DrawStep(recycling, "ViewMaterials", "8 · 查看材料并关闭");
                 Field(recycling, "OpenInventoryHint", "长按打开物品栏提醒", "{inventoryRight} 显示右方向键；实际打开物品栏后自动进入材料说明。");
-                Field(recycling, "InventoryToggleHint", "关闭物品栏提醒", "{inventoryLeft} 显示左方向键；{cancel} 显示当前手柄的返回键。长按左方向键或点按返回键关闭。");
+                Field(recycling, "InventoryToggleHint", "关闭物品栏提醒", "{inventoryRight} 显示右方向键；{cancel} 显示当前手柄的返回键。点按任一键关闭。");
                 Field(recycling, "MaterialsDetail", "实际材料名称与数量", "{materials} 显示当前物品栏中回收材料的名称与数量。");
                 Field(recycling, "NoMaterialsDetail", "没有可展示材料时的提示", "物品栏中没有实际回收材料时显示，避免虚构材料或数量。");
                 Field(recycling, "ToggleHint", "持续操作提醒");
