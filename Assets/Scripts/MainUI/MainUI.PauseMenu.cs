@@ -77,10 +77,10 @@ namespace AnimalGame.MainUI
         private void UpdatePauseMenuInput()
         {
             Gamepad pad = Gamepad.current;
-            if (pad == null) { pauseDirection = 0; return; }
             if (!IsPauseMenuActive)
             {
-                if (pad.startButton.wasPressedThisFrame && CanOpenPauseMenu())
+                bool openPressed = Input.GetKeyDown(KeyCode.X) || pad?.startButton.wasPressedThisFrame == true;
+                if (openPressed && CanOpenPauseMenu())
                 {
                     pauseMenuOpen = true;
                     pauseSelection = 0;
@@ -93,9 +93,11 @@ namespace AnimalGame.MainUI
             }
 
             if (!pauseMenuOpen) return;
-            Vector2 stick = pad.leftStick.ReadValue();
-            float vertical = pad.dpad.ReadValue().y;
+            Vector2 stick = pad?.leftStick.ReadValue() ?? Vector2.zero;
+            float vertical = pad?.dpad.ReadValue().y ?? 0f;
             if (vertical == 0f && Mathf.Abs(stick.y) > Mathf.Abs(stick.x)) vertical = stick.y;
+            int keyboardVertical = (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0);
+            if (keyboardVertical != 0) vertical = keyboardVertical;
             int direction = vertical > PauseStickThreshold ? -1 : vertical < -PauseStickThreshold ? 1 : 0;
             float now = Time.unscaledTime;
             if (direction != 0 && (direction != pauseDirection || now >= nextPauseRepeat))
@@ -106,8 +108,9 @@ namespace AnimalGame.MainUI
             }
             pauseDirection = direction;
 
-            bool backPressed = pad.buttonEast.wasPressedThisFrame;
-            bool confirmPressed = pad.buttonSouth.wasPressedThisFrame;
+            bool backPressed = Input.GetKeyDown(KeyCode.Escape) || pad?.buttonEast.wasPressedThisFrame == true;
+            bool gamepadConfirmPressed = pad?.buttonSouth.wasPressedThisFrame == true;
+            bool confirmPressed = gamepadConfirmPressed || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
             if (backPressed && (pauseControlsOpen || pauseControlsProgress > 0f))
             {
                 pauseControlsOpen = false;
@@ -125,7 +128,7 @@ namespace AnimalGame.MainUI
                 }
                 if (controlsSelected)
                 {
-                    TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                    if (gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
                     return;
                 }
             }
@@ -133,7 +136,7 @@ namespace AnimalGame.MainUI
             bool continuePressed = pauseSelection == 0 && confirmPressed;
             if (backPressed || continuePressed)
             {
-                if (continuePressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                if (continuePressed && gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
                 pauseCloseStartProgress = pauseMenuProgress;
                 pauseMenuOpen = false;
                 if (pauseMenuProgress == 0f) ResetPauseMenu();
