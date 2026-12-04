@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using AnimalGame.AnimalDebug;
 using AnimalGame.MapTest;
+using AnimalGame.Save;
 using AnimalGame.Tutorial;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,36 +13,34 @@ namespace AnimalGame.MainUI
 {
     public sealed partial class MainUI
     {
-        private const float PauseStickThreshold = .55f;
-        private const float PauseNavigationDelay = .35f;
-        private const float PauseNavigationRepeat = .13f;
         private const float PauseRowStagger = .1f;
         private const float PauseRowDuration = .2f;
         private const float PauseRowEntryDistance = 48f;
         private const float PauseRowExitDistance = 144f;
         private const float PauseRowRingGap = 40f;
         private const float PauseRowRightOffset = 28f;
-        private const float PauseControlsFadeSeconds = .3f;
+        private const float PausePanelFadeSeconds = .3f;
         private const float PauseControlsVerticalOffset = 24f;
-        private const string SelectedPauseOption = "pause-menu-item--selected";
-        private const string ConfirmedPauseOption = "pause-menu-item--confirmed";
-        private static readonly string PauseSelectionDash = $"<color=#{ColorUtility.ToHtmlStringRGB(HudDrawing.Yellow)}>-</color>";
+
+        private enum PausePanel { None, Controls, Save, Load }
 
         private VisualElement pauseMenu;
-        private Label pauseControlsOption;
         private VisualElement pauseControlsGuide;
+        private SaveSlotList pauseSlots;
         private VisualElement pauseWorldShade;
         private Vector2 pauseShadeCenter;
         private float pauseShadeRadius;
         private readonly List<(Label Element, string Caption)> pauseOptions = new();
         private readonly List<(VisualElement element, StyleFloat inlineOpacity, float resolvedOpacity)> pauseHud = new();
         private bool pauseMenuOpen;
-        private bool pauseControlsOpen;
-        private float pauseControlsProgress;
+        private PausePanel pausePanel, visiblePausePanel;
+        private float pausePanelProgress;
+        private bool pauseSlotsFocused;
+        private bool changingSceneFromPause;
         private float pauseMenuProgress;
         private float pauseCloseStartProgress;
-        private int pauseSelection, pauseDirection;
-        private float nextPauseRepeat;
+        private int pauseSelection;
+        private GameMenuNavigation pauseNavigation;
 
         internal bool IsPauseMenuActive => pauseMenuOpen || pauseMenuProgress > 0f;
         internal float PauseWorldShadeProgress => IsPauseMenuActive
@@ -65,8 +66,13 @@ namespace AnimalGame.MainUI
                     pauseOptions.Add((option, option.text));
                 });
             }
-            pauseControlsOption = pauseMenu.Q<Label>("PauseControlsOption");
             pauseControlsGuide = ring.Q("PauseControlsGuide");
+            pauseSlots = new SaveSlotList(ring.Q("PauseSaveSlots"));
+            if (pausePanel is PausePanel.Save or PausePanel.Load)
+            {
+                pauseSlots.Open();
+                pauseSlots.SetFocused(pauseSlotsFocused);
+            }
             if (IsPauseMenuActive)
             {
                 ShowPauseMenu();
@@ -84,7 +90,7 @@ namespace AnimalGame.MainUI
                 {
                     pauseMenuOpen = true;
                     pauseSelection = 0;
-                    pauseDirection = 0;
+                    pauseNavigation = default;
                     AcquirePause();
                     ShowPauseMenu();
                     RefreshPauseSelection();
@@ -92,55 +98,106 @@ namespace AnimalGame.MainUI
                 return;
             }
 
-            if (!pauseMenuOpen) return;
-            Vector2 stick = pad?.leftStick.ReadValue() ?? Vector2.zero;
-            float vertical = pad?.dpad.ReadValue().y ?? 0f;
-            if (vertical == 0f && Mathf.Abs(stick.y) > Mathf.Abs(stick.x)) vertical = stick.y;
-            int keyboardVertical = (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0);
-            if (keyboardVertical != 0) vertical = keyboardVertical;
-            int direction = vertical > PauseStickThreshold ? -1 : vertical < -PauseStickThreshold ? 1 : 0;
-            float now = Time.unscaledTime;
-            if (direction != 0 && (direction != pauseDirection || now >= nextPauseRepeat))
+            if (!pauseMenuOpen || changingSceneFromPause) return;
+            bool backPressed = GameMenuNavigation.BackPressed;
+            bool gamepadConfirmPressed = GameMenuNavigation.GamepadConfirmPressed;
+            bool confirmPressed = gamepadConfirmPressed || GameMenuNavigation.KeyboardConfirmPressed;
+            if (pauseSlotsFocused)
             {
-                pauseSelection = (pauseSelection + direction + pauseOptions.Count) % pauseOptions.Count;
-                RefreshPauseSelection();
-                nextPauseRepeat = now + (direction != pauseDirection ? PauseNavigationDelay : PauseNavigationRepeat);
-            }
-            pauseDirection = direction;
-
-            bool backPressed = Input.GetKeyDown(KeyCode.Escape) || pad?.buttonEast.wasPressedThisFrame == true;
-            bool gamepadConfirmPressed = pad?.buttonSouth.wasPressedThisFrame == true;
-            bool confirmPressed = gamepadConfirmPressed || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
-            if (backPressed && (pauseControlsOpen || pauseControlsProgress > 0f))
-            {
-                pauseControlsOpen = false;
-                RefreshPauseSelection();
+                if (backPressed)
+                {
+                    pauseSlotsFocused = false;
+                    pauseSlots.SetFocused(false);
+                    RefreshPauseSelection();
+                    return;
+                }
+                pauseSlots.Move(ref pauseNavigation);
+                if (confirmPressed)
+                {
+                    if (gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                    ConfirmPauseSlot();
+                }
                 return;
             }
 
-            if (confirmPressed && !backPressed)
+            int next = pauseNavigation.Move(pauseSelection, pauseOptions.Count);
+            if (next != pauseSelection)
             {
-                bool controlsSelected = pauseOptions[pauseSelection].Element == pauseControlsOption;
-                if (pauseControlsOpen != controlsSelected)
-                {
-                    pauseControlsOpen = controlsSelected;
-                    RefreshPauseSelection();
-                }
-                if (controlsSelected)
-                {
-                    if (gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
-                    return;
-                }
+                pauseSelection = next;
+                RefreshPauseSelection();
             }
+            if (backPressed)
+            {
+                if (pausePanel == PausePanel.Controls) SelectPausePanel(PausePanel.None);
+                else ClosePauseMenu();
+                return;
+            }
+            if (!confirmPressed) return;
 
-            bool continuePressed = pauseSelection == 0 && confirmPressed;
-            if (backPressed || continuePressed)
+            switch (pauseOptions[pauseSelection].Element.name)
             {
-                if (continuePressed && gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
-                pauseCloseStartProgress = pauseMenuProgress;
-                pauseMenuOpen = false;
-                if (pauseMenuProgress == 0f) ResetPauseMenu();
+                case "PauseContinueOption":
+                    if (gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                    ClosePauseMenu();
+                    break;
+                case "PauseSaveOption":
+                    SelectPausePanel(PausePanel.Save);
+                    break;
+                case "PauseLoadOption":
+                    SelectPausePanel(PausePanel.Load);
+                    break;
+                case "PauseControlsOption":
+                    if (gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
+                    SelectPausePanel(PausePanel.Controls);
+                    break;
+                case "PauseQuitOption":
+                    GameSceneTransition.Load(StartMenuController.ScenePath);
+                    changingSceneFromPause = true;
+                    break;
+                default:
+                    SelectPausePanel(PausePanel.None);
+                    break;
             }
+        }
+
+        private void SelectPausePanel(PausePanel panel)
+        {
+            pauseSlotsFocused = panel is PausePanel.Save or PausePanel.Load;
+            if (pauseSlotsFocused) pauseSlots.Open();
+            pausePanel = panel;
+            if (panel != PausePanel.None) visiblePausePanel = panel;
+            RefreshPauseSelection();
+        }
+
+        private void ConfirmPauseSlot()
+        {
+            try
+            {
+                int slot = pauseSlots.Selection;
+                if (pausePanel == PausePanel.Save)
+                {
+                    SaveSystem.SaveToSlot(slot);
+                    pauseSlots.Refresh();
+                    pauseSlots.SetFocused(true);
+                }
+                else if (SaveSystem.TryLoadSlot(slot))
+                {
+                    GameSceneTransition.Load(gameObject.scene.path);
+                    changingSceneFromPause = true;
+                }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                pauseSlots.ShowError(pausePanel == PausePanel.Save ? "Save failed" : "Load failed", error);
+            }
+        }
+
+        private void ClosePauseMenu()
+        {
+            SelectPausePanel(PausePanel.None);
+            pauseCloseStartProgress = pauseMenuProgress;
+            pauseMenuOpen = false;
+            if (pauseMenuProgress == 0f) ResetPauseMenu();
         }
 
         private bool CanOpenPauseMenu()
@@ -162,14 +219,15 @@ namespace AnimalGame.MainUI
             {
                 var (option, caption) = pauseOptions[i];
                 int distance = Mathf.Abs(i - pauseSelection);
-                bool selected = distance == 0;
-                bool confirmed = pauseControlsOpen && option == pauseControlsOption;
-                option.EnableInClassList(SelectedPauseOption, selected);
-                option.EnableInClassList(ConfirmedPauseOption, confirmed);
-                option.text = selected ? $"{PauseSelectionDash}{caption}{PauseSelectionDash}" : caption;
-                Color color = confirmed ? HudDrawing.Yellow : Color.white;
-                color.a = confirmed ? 1f : Mathf.Clamp01(1f - .16f * distance);
-                option.style.color = color;
+                bool confirmed = pausePanel switch
+                {
+                    PausePanel.Controls => option.name == "PauseControlsOption",
+                    PausePanel.Save => option.name == "PauseSaveOption",
+                    PausePanel.Load => option.name == "PauseLoadOption",
+                    _ => false
+                };
+                GameMenuRow.Apply(option, caption, distance == 0 && !pauseSlotsFocused, confirmed,
+                    pauseSlotsFocused ? 0 : distance);
             }
         }
 
@@ -195,7 +253,7 @@ namespace AnimalGame.MainUI
                 float entryMotion = Mathf.SmoothStep(0f, 1f, (entryElapsed - i * PauseRowStagger) / PauseRowDuration);
                 float slide = PauseRowEntryDistance * (entryMotion - 1f) + PauseRowExitDistance * exitMotion;
                 option.style.opacity = entryMotion * (1f - exitMotion);
-                option.style.fontSize = 62f * fit;
+                option.style.fontSize = GameMenuRow.FontSize * fit;
                 option.style.translate = new Translate(
                     edgeX - pauseMenu.layout.x + (PauseRowRingGap + slide) * fit + PauseRowRightOffset, 0f);
             }
@@ -217,14 +275,16 @@ namespace AnimalGame.MainUI
             pauseWorldShade.MarkDirtyRepaint();
         }
 
-        private void ApplyPauseControlsPresentation()
+        private void ApplyPausePanelPresentation()
         {
-            float blend = Mathf.SmoothStep(0f, 1f, pauseControlsProgress);
+            float blend = Mathf.SmoothStep(0f, 1f, pausePanelProgress);
             outerRing.InteriorCover = blend;
             innerRing.style.opacity = 1f - blend;
-            pauseControlsGuide.style.opacity = blend;
-            pauseControlsGuide.style.display = blend > 0f ? DisplayStyle.Flex : DisplayStyle.None;
-            if (blend > 0f)
+            float controlsOpacity = visiblePausePanel == PausePanel.Controls ? blend : 0f;
+            pauseControlsGuide.style.opacity = controlsOpacity;
+            pauseControlsGuide.style.display = controlsOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
+            pauseSlots.Show(visiblePausePanel is PausePanel.Save or PausePanel.Load ? blend : 0f);
+            if (controlsOpacity > 0f)
                 pauseControlsGuide.style.translate = new Translate(0f,
                     PauseControlsVerticalOffset / (fit * discoveryScanDiscScale));
         }
@@ -283,9 +343,10 @@ namespace AnimalGame.MainUI
         {
             pauseMenuOpen = false;
             pauseMenuProgress = 0f;
-            pauseControlsOpen = false;
-            pauseControlsProgress = 0f;
-            if (pauseControlsGuide != null) ApplyPauseControlsPresentation();
+            pausePanel = visiblePausePanel = PausePanel.None;
+            pausePanelProgress = 0f;
+            pauseSlotsFocused = changingSceneFromPause = false;
+            if (pauseControlsGuide != null) ApplyPausePanelPresentation();
             if (pauseWorldShade != null) pauseWorldShade.style.display = DisplayStyle.None;
             if (pauseMenu != null) pauseMenu.style.display = DisplayStyle.None;
             RestorePauseHud();

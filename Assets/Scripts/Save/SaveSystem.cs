@@ -31,13 +31,14 @@ namespace AnimalGame.Save
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
-        public static string SavePath => Path.Combine(Application.persistentDataPath, "animal-save.bin");
+        private static SaveSlotStore slots;
+        public static SaveSlotStore Slots => slots ??= new SaveSlotStore(Application.persistentDataPath);
         public static event Action Changed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
-            Application.quitting -= SaveOnQuit;
+            slots = null;
             Current = null;
             Changed = null;
         }
@@ -47,24 +48,32 @@ namespace AnimalGame.Save
         {
             if (Current != null) return;
             AnimalArchiveAssets.Initialize();
-            Current = LoadOrCreate(SavePath);
-            if (Application.isPlaying) Application.quitting += SaveOnQuit;
+            Current = new GameSave();
         }
 
-        private static void SaveOnQuit()
+        public static void SaveToSlot(int slot)
         {
-            // Clearing the save through the editor menu deletes this file.
-            if (File.Exists(SavePath)) WriteTo(SavePath, Current);
+            Initialize();
+            Slots.Write(slot, Current);
         }
 
-        public static GameSave LoadOrCreate(string path)
+        public static void StartNewGame(int slot)
         {
-            if (!File.Exists(path))
-            {
-                var empty = new GameSave();
-                WriteTo(path, empty);
-                return empty;
-            }
+            var game = new GameSave();
+            Slots.Write(slot, game);
+            Current = game;
+        }
+
+        public static bool TryLoadSlot(int slot)
+        {
+            var game = Slots.Read(slot);
+            if (game == null) return false;
+            Current = game;
+            return true;
+        }
+
+        public static GameSave ReadSave(string path)
+        {
             var save = ReadFrom(path, out int version);
             if (version < CaptureRecognitionVersion)
             {
@@ -84,7 +93,6 @@ namespace AnimalGame.Save
                         if (message.kind == MessageKind.Text)
                             message.sentAt = MovePreviousStoryDate(message.sentAt);
             }
-            if (version < FileVersion) WriteTo(path, save);
             return save;
         }
 
@@ -236,14 +244,28 @@ namespace AnimalGame.Save
             foreach (string id in ids) writer.Write(id);
         }
 
-        public static void WriteTo(string path, GameSave data)
+        internal static void WriteAtomically(string path, Action<FileStream> write)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
-            string temporary = path + ".tmp";
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                using (var stream = File.Create(temporary))
-                using (var writer = new BinaryWriter(stream))
+                using (var stream = new FileStream(temporary, FileMode.CreateNew))
+                {
+                    write(stream);
+                    stream.Flush(true);
+                }
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
+
+        public static void WriteTo(string path, GameSave data)
+        {
+            WriteAtomically(path, stream =>
+            {
+                using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
                 {
                     writer.Write(FileSignature);
                     writer.Write(FileVersion);
@@ -302,20 +324,8 @@ namespace AnimalGame.Save
                     writer.Write(data.reprogrammedGoalModule);
                     WriteIds(writer, data.notebookEntries);
                     writer.Write(data.readElynConversation);
-                    writer.Flush();
-                    stream.Flush(true);
                 }
-                if (File.Exists(path)) File.Replace(temporary, path, null);
-                else File.Move(temporary, path);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
-        }
-
-        public static void Save()
-        {
-            Initialize();
-            WriteTo(SavePath, Current);
-            Changed?.Invoke();
+            });
         }
 
         public static bool IsStationSynced(string stationId)
@@ -324,14 +334,12 @@ namespace AnimalGame.Save
             return Current.syncedStationIds.Contains(stationId);
         }
 
-        public static bool SyncStation(string stationId) => SyncStation(stationId, SavePath);
-
-        internal static bool SyncStation(string stationId, string path)
+        public static bool SyncStation(string stationId)
         {
             if (string.IsNullOrWhiteSpace(stationId))
                 throw new ArgumentException("A station must have an ID to sync.", nameof(stationId));
             Initialize();
-            return RecordId(Current.syncedStationIds, stationId, path);
+            return RecordId(Current.syncedStationIds, stationId);
         }
 
         public static bool IsRuinDiscovered(string ruinId)
@@ -340,14 +348,12 @@ namespace AnimalGame.Save
             return Current.discoveredRuinIds.Contains(ruinId);
         }
 
-        public static bool DiscoverRuin(string ruinId) => DiscoverRuin(ruinId, SavePath);
-
-        internal static bool DiscoverRuin(string ruinId, string path)
+        public static bool DiscoverRuin(string ruinId)
         {
             if (string.IsNullOrWhiteSpace(ruinId))
                 throw new ArgumentException("A ruin must have an ID to be discovered.", nameof(ruinId));
             Initialize();
-            return RecordId(Current.discoveredRuinIds, ruinId, path);
+            return RecordId(Current.discoveredRuinIds, ruinId);
         }
 
         internal static bool IsRepairTutorialComplete(string stationId)
@@ -361,7 +367,7 @@ namespace AnimalGame.Save
             if (string.IsNullOrWhiteSpace(stationId))
                 throw new ArgumentException("A repair tutorial station must have an ID.", nameof(stationId));
             Initialize();
-            return RecordId(Current.completedRepairTutorialIds, stationId, SavePath);
+            return RecordId(Current.completedRepairTutorialIds, stationId);
         }
 
         internal static bool HasReprogrammedGoalModule => Current?.reprogrammedGoalModule == true;
@@ -373,12 +379,6 @@ namespace AnimalGame.Save
             Initialize();
             if (HasReprogrammedGoalModule) return;
             Current.reprogrammedGoalModule = true;
-            try { WriteTo(SavePath, Current); }
-            catch
-            {
-                Current.reprogrammedGoalModule = false;
-                throw;
-            }
             Changed?.Invoke();
         }
 
@@ -391,7 +391,7 @@ namespace AnimalGame.Save
         internal static bool HasReadAnyStationLog(string stationId) =>
             Current.readStationLogs.Exists(log => log.stationId == stationId);
 
-        internal static void AppendNotebookEntry(string entry) => RecordId(Current.notebookEntries, entry, SavePath);
+        internal static void AppendNotebookEntry(string entry) => RecordId(Current.notebookEntries, entry);
 
         internal static bool HasReadElynConversation => Current?.readElynConversation == true;
 
@@ -400,18 +400,12 @@ namespace AnimalGame.Save
             Initialize();
             if (HasReadElynConversation) return;
             Current.readElynConversation = true;
-            try { WriteTo(SavePath, Current); }
-            catch
-            {
-                Current.readElynConversation = false;
-                throw;
-            }
         }
 
         internal static bool MarkStationLogRead(string stationId, string recordId)
         {
             Initialize();
-            return RecordId(Current.readStationLogs, (stationId, recordId), SavePath);
+            return RecordId(Current.readStationLogs, (stationId, recordId));
         }
 
         internal static bool HasViewedStationCommunications(string stationId)
@@ -420,14 +414,12 @@ namespace AnimalGame.Save
             return Current.viewedStationCommunicationsIds.Contains(stationId);
         }
 
-        internal static bool MarkStationCommunicationsViewed(string stationId) => MarkStationCommunicationsViewed(stationId, SavePath);
-
-        internal static bool MarkStationCommunicationsViewed(string stationId, string path)
+        internal static bool MarkStationCommunicationsViewed(string stationId)
         {
             if (string.IsNullOrWhiteSpace(stationId))
                 throw new ArgumentException("A communications station must have an ID to record a visit.", nameof(stationId));
             Initialize();
-            return RecordId(Current.viewedStationCommunicationsIds, stationId, path);
+            return RecordId(Current.viewedStationCommunicationsIds, stationId);
         }
 
         internal static bool HasPlayedFirstTowerRavenFlyover
@@ -439,39 +431,23 @@ namespace AnimalGame.Save
             }
         }
 
-        internal static bool TryMarkFirstTowerRavenFlyoverPlayed() => TryMarkFirstTowerRavenFlyoverPlayed(SavePath);
-
-        internal static bool TryMarkFirstTowerRavenFlyoverPlayed(string path)
+        internal static bool TryMarkFirstTowerRavenFlyoverPlayed()
         {
             if (HasPlayedFirstTowerRavenFlyover) return false;
             Current.playedFirstTowerRavenFlyover = true;
-            try { WriteTo(path, Current); }
-            catch
-            {
-                Current.playedFirstTowerRavenFlyover = false;
-                throw;
-            }
             Changed?.Invoke();
             return true;
         }
 
-        private static bool RecordId<T>(List<T> ids, T id, string path)
+        private static bool RecordId<T>(List<T> ids, T id)
         {
             if (ids.Contains(id)) return false;
             ids.Add(id);
-            try { WriteTo(path, Current); }
-            catch
-            {
-                ids.Remove(id);
-                throw;
-            }
             Changed?.Invoke();
             return true;
         }
 
-        public static bool StorePhoto(AnimalPhotoRecord photo) => StorePhoto(photo, SavePath);
-
-        internal static bool StorePhoto(AnimalPhotoRecord photo, string path)
+        public static bool StorePhoto(AnimalPhotoRecord photo)
         {
             Initialize();
             if (Current.photos.Exists(p => p.id == photo.id)) return false;
@@ -480,14 +456,6 @@ namespace AnimalGame.Save
             int previousTier = previous?.Tier ?? 0;
             Current.photos.Add(photo);
             CreditCapture(Current, photo);
-            try { WriteTo(path, Current); }
-            catch
-            {
-                Current.photos.Remove(photo);
-                if (previous != null) previous.recognition = previousRecognition;
-                else Current.speciesProgress.RemoveAll(p => p.species == photo.species);
-                throw;
-            }
             var progress = Current.Progress(photo.species);
             bool advanced = (progress?.Tier ?? 0) > previousTier
                 || SpeciesProgress.UnlockedCatalogInfo(previousRecognition, progress?.recognition ?? 0);
@@ -508,19 +476,10 @@ namespace AnimalGame.Save
             Initialize();
             int index = Current.photos.FindIndex(photo => photo.id == photoId);
             if (index < 0) throw new InvalidOperationException($"Photo does not exist: {photoId}");
-            var photo = Current.photos[index];
-            var messages = Current.conversations.SelectMany(c => c.messages).Where(m => m.kind == MessageKind.Photos).ToArray();
-            var previousIndices = messages.Select(m => m.photoIndices).ToArray();
+            var messages = Current.conversations.SelectMany(c => c.messages).Where(m => m.kind == MessageKind.Photos);
             foreach (var message in messages)
                 message.photoIndices = message.photoIndices.Where(i => i != index).Select(i => i > index ? i - 1 : i).ToArray();
             Current.photos.RemoveAt(index);
-            try { WriteTo(SavePath, Current); }
-            catch
-            {
-                Current.photos.Insert(index, photo);
-                for (int i = 0; i < messages.Length; i++) messages[i].photoIndices = previousIndices[i];
-                throw;
-            }
             Changed?.Invoke();
         }
 
@@ -632,8 +591,6 @@ namespace AnimalGame.Save
             foreach (int index in indices)
                 if (index < 0 || index >= Current.photos.Count || Current.photos[index].sent)
                     throw new InvalidOperationException("Only unsent photos can be shared.");
-            var oldProgress = Current.speciesProgress.Select(p => new SpeciesProgress {
-                species = p.species, recognition = p.recognition, sentPhotos = p.sentPhotos }).ToList();
             foreach (int index in indices)
             {
                 var photo = Current.photos[index]; photo.sent = true;
@@ -641,18 +598,9 @@ namespace AnimalGame.Save
                 if (progress == null) { progress = new SpeciesProgress { species = photo.species }; Current.speciesProgress.Add(progress); }
                 progress.sentPhotos++;
             }
-            try
-            {
-                var message = new ChatMessage { fromPlayer = true, kind = MessageKind.Photos, photoIndices = (int[])indices.Clone() };
-                SetPhotoSentAt(message, time);
-                AppendMessages(contact, new[] { message });
-            }
-            catch
-            {
-                foreach (int index in indices) Current.photos[index].sent = false;
-                Current.speciesProgress = oldProgress;
-                throw;
-            }
+            var message = new ChatMessage { fromPlayer = true, kind = MessageKind.Photos, photoIndices = (int[])indices.Clone() };
+            SetPhotoSentAt(message, time);
+            AppendMessages(contact, new[] { message });
             Changed?.Invoke();
         }
 
@@ -667,17 +615,12 @@ namespace AnimalGame.Save
         private static void AppendMessages(ContactId contact, IReadOnlyList<ChatMessage> messages)
         {
             var conversation = Current.conversations.Find(c => c.contact == contact);
-            bool created = conversation == null;
-            if (created) { conversation = new ContactConversation { contact = contact }; Current.conversations.Add(conversation); }
-            int first = conversation.messages.Count;
-            conversation.messages.AddRange(messages);
-            try { WriteTo(SavePath, Current); }
-            catch
+            if (conversation == null)
             {
-                conversation.messages.RemoveRange(first, messages.Count);
-                if (created) Current.conversations.Remove(conversation);
-                throw;
+                conversation = new ContactConversation { contact = contact };
+                Current.conversations.Add(conversation);
             }
+            conversation.messages.AddRange(messages);
         }
         private static void WriteString(BinaryWriter writer, string value)
         {
