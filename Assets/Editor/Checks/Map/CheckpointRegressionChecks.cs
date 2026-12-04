@@ -145,10 +145,10 @@ namespace AnimalGame.Editor
                     Require(!a.Visited && !b.Visited && manager.Revision == initialRevision,
                         "Walking over a station-bound seed revealed map data.");
                     beforeSync = manager.CaptureFog(map);
-                    var sync = typeof(SaveSystem).GetMethod(nameof(SaveSystem.SyncStation),
-                        BindingFlags.Static | BindingFlags.NonPublic, null, new[] { typeof(string), typeof(string) }, null);
-                    Require((bool)sync.Invoke(null, new object[] { stationId, testSave }), "Station sync was not committed.");
-                    Require(SaveSystem.LoadOrCreate(testSave).syncedStationIds.Contains(stationId), "Station survey was not saved.");
+                    Require(SaveSystem.SyncStation(stationId) && !File.Exists(testSave),
+                        "Station sync must update progress without writing a save.");
+                    SaveSystem.WriteTo(testSave, SaveSystem.Current);
+                    Require(SaveSystem.ReadSave(testSave).syncedStationIds.Contains(stationId), "Station survey was not saved.");
                     Call(ui, "ClearSyncedUnknownSignal");
                     Require(signalPosition.GetValue(ui) == null
                         && !(bool)revealSignal.Invoke(ui, new object[] { stationId, (Vector2)a.transform.position }),

@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="AnimalGame.MainUI" editor-extension-mode="False">
+    <Style src="project://database/Assets/Prefabs/Resources/UI/Main/MainUIStyle.uss?fileID=7433441132597879392&amp;guid=b617651db47b0724fa851c04f244ad70&amp;type=3#MainUIStyle" />
+    <Style src="project://database/Assets/Prefabs/StartMenu/StartMenu.uss?fileID=7433441132597879392&amp;guid=eede80849489834f0c0eb59da1509d7a&amp;type=3#StartMenu" />
+    <ui:VisualElement class="start-menu-background" picking-mode="Ignore">
+        <ui:VisualElement name="StartMenuStage" class="start-menu-stage" picking-mode="Ignore">
+            <hud:ViewRingGroupElement line-width="5" class="view-ring start-menu-ring" picking-mode="Ignore">
+                <hud:ViewRingElement name="OuterRing" ticks="true" radius-inset="12" tick-length="28" fill-inset="17" class="outer-ring" style="position: absolute; left: 0; top: 0;" />
+                <hud:ViewRingElement name="InnerRing" class="inner-ring" style="position: absolute; left: 29px; top: 29px;" />
+                <ui:VisualElement name="StartSaveSlots" class="save-slot-panel" picking-mode="Ignore" />
+            </hud:ViewRingGroupElement>
+            <ui:VisualElement name="StartMenuOptions" class="pause-menu start-menu-options" picking-mode="Ignore">
+                <ui:Label name="NewGame" text="New Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="ContinueGame" text="Continue Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="Credits" text="Credits" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="QuitGame" text="Quit Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="StartMenuStatus" class="start-menu-status" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

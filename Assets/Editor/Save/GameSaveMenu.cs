@@ -1,4 +1,3 @@
-using System.IO;
 using AnimalGame.Save;
 using UnityEditor;
 using UnityEngine;
@@ -7,11 +6,14 @@ namespace AnimalGame.Editor
 {
     public static class GameSaveMenu
     {
-        [MenuItem("Animal Game/Saves/Clear Save")]
+        [MenuItem("Animal Game/Saves/Clear All Save Slots")]
         public static void ClearSave()
         {
-            File.Delete(SaveSystem.SavePath);
-            Debug.Log($"Deleted game save: {SaveSystem.SavePath}");
+            if (!EditorUtility.DisplayDialog("Clear All Save Slots", "Delete all 12 saved games?", "Delete", "Cancel"))
+                return;
+            var slots = SaveSystem.Slots;
+            for (int slot = 0; slot < SaveSlotStore.Count; slot++) slots.Delete(slot);
+            Debug.Log("Cleared all save slots.");
         }
     }
 }

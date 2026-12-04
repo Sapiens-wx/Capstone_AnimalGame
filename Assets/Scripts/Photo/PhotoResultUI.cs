@@ -680,14 +680,12 @@ namespace AnimalGame.RobotMap
     {
         public static IReadOnlyList<AnimalGame.Save.AnimalPhotoRecord> Photos
         { get { AnimalGame.Save.SaveSystem.Initialize(); return AnimalGame.Save.SaveSystem.Current.photos; } }
-        public static void Save(PhotoResultSnapshot snapshot) => Save(snapshot, AnimalGame.Save.SaveSystem.SavePath);
-
-        internal static void Save(PhotoResultSnapshot snapshot, string path)
+        public static void Save(PhotoResultSnapshot snapshot)
         {
             if (snapshot.IsSaved) return;
             AnimalGame.Save.SaveSystem.Initialize();
             int before = AnimalGame.Save.SaveSystem.Current.Progress(snapshot.Species)?.recognition ?? 0;
-            bool advanced = AnimalGame.Save.SaveSystem.StorePhoto(AnimalGame.Save.AnimalPhotoRecord.Capture(snapshot), path);
+            bool advanced = AnimalGame.Save.SaveSystem.StorePhoto(AnimalGame.Save.AnimalPhotoRecord.Capture(snapshot));
             int after = AnimalGame.Save.SaveSystem.Current.Progress(snapshot.Species)?.recognition ?? 0;
             snapshot.RecognitionBefore = Mathf.Clamp(before, 0, 100);
             snapshot.RecognitionAfter = Mathf.Clamp(after, 0, 100);
