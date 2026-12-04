@@ -26,12 +26,35 @@ namespace AnimalGame.Save
         internal bool HasOpenedConversation(ContactId contact) => conversations.Exists(thread => thread.contact == contact);
     }
 
+    internal enum CatalogUnlock
+    {
+        Species = 1,
+        Classification = 10,
+        Habitat = 15,
+        ConservationStatus = 20,
+        Lifespan = 25,
+        Distribution = 30,
+        SocialBehavior = 40,
+        Diet = 50,
+        ActivityPattern = 60,
+        Description = 80
+    }
+
     [Serializable]
     public sealed class SpeciesProgress
     {
+        private static readonly CatalogUnlock[] CatalogUnlocks = (CatalogUnlock[])Enum.GetValues(typeof(CatalogUnlock));
+
         public AnimalSpecies species;
         public int recognition;
         public int sentPhotos;
-        public int Tier => recognition <= 0 ? 0 : recognition >= 100 ? 3 : recognition >= 30 ? 2 : 1;
+        public int Tier => recognition < (int)CatalogUnlock.Species ? 0 : recognition >= 100 ? 3 : recognition >= 30 ? 2 : 1;
+
+        internal static bool UnlockedCatalogInfo(int before, int after)
+        {
+            foreach (var unlock in CatalogUnlocks)
+                if (before < (int)unlock && after >= (int)unlock) return true;
+            return false;
+        }
     }
 }

@@ -488,7 +488,9 @@ namespace AnimalGame.Save
                 else Current.speciesProgress.RemoveAll(p => p.species == photo.species);
                 throw;
             }
-            bool advanced = (Current.Progress(photo.species)?.Tier ?? 0) > previousTier;
+            var progress = Current.Progress(photo.species);
+            bool advanced = (progress?.Tier ?? 0) > previousTier
+                || SpeciesProgress.UnlockedCatalogInfo(previousRecognition, progress?.recognition ?? 0);
             Changed?.Invoke();
             return advanced;
         }

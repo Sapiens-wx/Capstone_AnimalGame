@@ -212,10 +212,44 @@ namespace AnimalGame.Editor
                 var tree = prefab.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
                 foreach (string name in new[] { "photos-page", "photo-index", "photo-tiles", "photo-image", "catalog-page", "species-page", "catalog-details", "recognition", "back" })
                     Require(tree.Q(name) != null, "UXML binding: " + name);
+                CheckCatalogUnlocks(tree);
                 File.WriteAllText(Path.Combine(folder, "checks.txt"), $"PASS: {checks} archive assertions.\nRender pixels matched for Basic, InstantFilm and DamagedPrime after disk reload.\n");
                 Debug.Log($"ANIMAL ARCHIVE CHECKS PASSED: {checks} assertions.");
             }
             finally { File.Delete(path); }
+        }
+
+        private static void CheckCatalogUnlocks(VisualElement tree)
+        {
+            const AnimalSpecies species = AnimalSpecies.AmericanBison;
+            var catalog = new CatalogView(tree);
+            var bar = tree.Q<CatalogRecognitionElement>("recognition");
+            catalog.Render(species, 1);
+            bar.Animate(0, 1);
+            Require(tree.Q<Label>("catalog-name").text == "More Photos Required"
+                && tree.Q("physical-ruler").style.visibility.value == Visibility.Hidden,
+                "Name and illustration are locked at 0%.");
+            bar.Tick(1f);
+            Require(tree.Q<Label>("catalog-name").text == AnimalArchiveAssets.Active.Photos[species].DisplayName
+                && tree.Q("physical-ruler").style.visibility.value == Visibility.Visible,
+                "The identification animation reveals the name and illustration at 1%.");
+
+            foreach (var (field, threshold) in new[]
+            {
+                ("classification", 10), ("habitat", 15), ("conservation", 20), ("lifespan", 25),
+                ("distribution", 30), ("social", 40), ("diet", 50), ("activity", 60), ("description", 80)
+            })
+            {
+                catalog.Render(species, threshold - 1);
+                var section = tree.Q(field + "-section");
+                Require(Mathf.Approximately(section.style.opacity.value, .4f), field + " is locked below its threshold.");
+                catalog.Render(species, threshold);
+                Require(Mathf.Approximately(section.style.opacity.value, 1f), field + " unlocks at its threshold.");
+                bar.Animate(threshold - 1, threshold);
+                Require(Mathf.Approximately(section.style.opacity.value, .4f), field + " stays locked before the animation reaches its threshold.");
+                bar.Tick(1f);
+                Require(Mathf.Approximately(section.style.opacity.value, 1f), field + " reveals during the recognition animation.");
+            }
         }
 
         private static void RequireInvalidSave(string path, string message)

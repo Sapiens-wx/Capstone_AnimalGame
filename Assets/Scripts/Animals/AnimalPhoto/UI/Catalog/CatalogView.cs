@@ -170,9 +170,19 @@ namespace AnimalGame.Animals.UI
     public sealed class CatalogView
     {
         private readonly VisualElement root;
+        private readonly CatalogRecognitionElement recognitionBar;
+        private AnimalPhotoLibrary photo;
+        private AnimalInfo info;
+
         public CatalogView(VisualElement root)
         {
             this.root = root;
+            recognitionBar = root.Q<CatalogRecognitionElement>("recognition");
+            recognitionBar.AnimatedValueChanged += (before, after) =>
+            {
+                if (SpeciesProgress.UnlockedCatalogInfo(Mathf.Min(before, after), Mathf.Max(before, after)))
+                    RenderDetails(after);
+            };
             root.RegisterCallback<GeometryChangedEvent>(_ => ResizeHeader());
             root.Q("species-page").RegisterCallback<GeometryChangedEvent>(_ => ResizeHeader());
             root.Q("catalog-name").RegisterCallback<GeometryChangedEvent>(_ => ResizeHeader());
@@ -202,28 +212,44 @@ namespace AnimalGame.Animals.UI
             var previousSpecies = root.Q("sidebar-species-previous");
             scientific.TopLineOffset = previousSpecies.ChangeCoordinatesTo(scientific, Vector2.zero).y + 12f;
         }
-        public void Render(AnimalSpecies species)
+        public void Render(AnimalSpecies species) =>
+            Render(species, SaveSystem.Current.Progress(species)?.recognition ?? 0);
+
+        public void Render(AnimalSpecies species, int recognition)
         {
             var assets = AnimalArchiveAssets.Active;
-            var photo = assets.Photos[species]; var info = assets.Info[species];
-            var progress = SaveSystem.Current.Progress(species);
-            int tier = progress?.Tier ?? 0;
-            root.Q<CatalogRecognitionElement>("recognition").Value = progress?.recognition ?? 0;
-            root.Q<Label>("catalog-name").text = tier >= 1 ? photo.DisplayName : "More Photos Required";
-            root.Q("catalog-name").style.opacity = tier >= 1 ? 1f : .4f;
-            root.Q<Label>("catalog-scientific").text = tier >= 1 ? photo.ScientificName : "LOCKED — take a photograph to unlock";
+            photo = assets.Photos[species];
+            info = assets.Info[species];
+            recognitionBar.Value = recognition;
             root.Q<Label>("catalog-region").text = info.Region;
             root.Q<CatalogRulerElement>("physical-ruler").Bind(info, root.Q<CatalogHeadingElement>("physical-heading"));
-            Field("classification", info.Classification, tier, 2);
-            Field("habitat", info.Habitat, tier, 2);
-            Field("conservation", info.ConservationStatus, tier, 2);
-            root.Q<CatalogConservationMeter>("conservation-meter").Bind(info.ConservationStatus, tier >= 2);
-            Field("lifespan", info.Lifespan, tier, 3);
-            Field("description", info.Description, tier, 3);
-            Field("activity", info.ActivityPattern, tier, 3);
-            Field("diet", info.Diet, tier, 3);
-            Field("social", info.SocialBehavior, tier, 3);
-            bool distributionUnlocked = tier >= 2;
+            RenderDetails(recognitionBar.Value);
+        }
+
+        private void RenderDetails(int recognition)
+        {
+            bool IsUnlocked(CatalogUnlock unlock) => recognition >= (int)unlock;
+
+            bool identified = IsUnlocked(CatalogUnlock.Species);
+            root.Q<Label>("catalog-name").text = identified ? photo.DisplayName : "More Photos Required";
+            root.Q("catalog-name").style.opacity = identified ? 1f : .4f;
+            root.Q<Label>("catalog-scientific").text = identified ? photo.ScientificName : "LOCKED — take a photograph to unlock";
+            var physicalVisibility = identified ? Visibility.Visible : Visibility.Hidden;
+            root.Q("physical-heading").style.visibility = physicalVisibility;
+            root.Q("physical-ruler").style.visibility = physicalVisibility;
+
+            Field("classification", info.Classification, IsUnlocked(CatalogUnlock.Classification));
+            Field("habitat", info.Habitat, IsUnlocked(CatalogUnlock.Habitat));
+            bool conservationUnlocked = IsUnlocked(CatalogUnlock.ConservationStatus);
+            Field("conservation", info.ConservationStatus, conservationUnlocked);
+            root.Q<CatalogConservationMeter>("conservation-meter").Bind(info.ConservationStatus, conservationUnlocked);
+            Field("lifespan", info.Lifespan, IsUnlocked(CatalogUnlock.Lifespan));
+            Field("social", info.SocialBehavior, IsUnlocked(CatalogUnlock.SocialBehavior));
+            Field("diet", info.Diet, IsUnlocked(CatalogUnlock.Diet));
+            Field("activity", info.ActivityPattern, IsUnlocked(CatalogUnlock.ActivityPattern));
+            Field("description", info.Description, IsUnlocked(CatalogUnlock.Description));
+
+            bool distributionUnlocked = IsUnlocked(CatalogUnlock.Distribution);
             root.Q("distribution-section").style.opacity = distributionUnlocked ? 1f : .4f;
             root.Q("distribution-frame").style.backgroundImage = distributionUnlocked && info.DistributionMap != null
                 ? new StyleBackground(info.DistributionMap)
@@ -238,14 +264,13 @@ namespace AnimalGame.Animals.UI
             image.style.translate = new Translate(0, info.CatalogImageOffsetY);
         }
 
-        private void Field(string name, string value, int tier, int required)
+        private void Field(string name, string value, bool unlocked)
         {
-            bool locked = tier < required;
             var label = root.Q<Label>(name);
-            root.Q(name + "-section").style.opacity = locked ? .4f : 1f;
-            label.text = locked ? "More Photos Required"
+            root.Q(name + "-section").style.opacity = unlocked ? 1f : .4f;
+            label.text = !unlocked ? "More Photos Required"
                 : string.IsNullOrWhiteSpace(value) ? "Not documented" : value;
-            if (name == "classification" && !locked)
+            if (name == "classification" && unlocked)
             {
                 label.enableRichText = true;
                 foreach (string rank in new[] { "Class", "Order", "Family", "Genus" })

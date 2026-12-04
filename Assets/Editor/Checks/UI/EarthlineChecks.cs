@@ -549,7 +549,7 @@ namespace AnimalGame.Editor
             SaveSystem.SharePhotos(ContactId.CrewLounge, Enumerable.Range(7, 14).ToArray(), time);
             Require(progress.Tier == 3 && progress.recognition == recognitionBeforeUpload, "Further uploads preserve recognition.");
             catalog.Render(AnimalSpecies.AmericanBison);
-            Require(!catalogRoot.Q<Label>("lifespan").text.Contains("Requires"), "Level three unlocks lifespan and the final fields.");
+            Require(catalogRoot.Q<Label>("lifespan").text != "More Photos Required", "Further uploads preserve the lifespan unlock.");
             var loaded = SaveSystem.LoadOrCreate(SaveSystem.SavePath);
             var savedText = loaded.conversations[0].messages[0];
             Require(loaded.conversations.Count == 3 && savedText.kind == MessageKind.Text && savedText.nodeId == 2 && savedText.sentAt == time,
