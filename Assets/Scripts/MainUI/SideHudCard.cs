@@ -18,18 +18,21 @@ namespace AnimalGame.MainUI
 
         internal static float ScreenFit(Vector2 size) => Mathf.Min(size.x / DesignWidth, size.y / DesignHeight);
 
+        internal static float PanelLeft(Vector2 size, float fit, float openness) =>
+            size.x - (PanelWidth + 78f) * fit * openness;
+
         internal static void PositionPanel(VisualElement panel, Vector2 size, float fit, float openness = 1f)
         {
             panel.style.scale = new Scale(new Vector3(fit, fit, 1f));
             // When closed, the right-side card sits past the viewport edge.
-            panel.style.left = size.x - (PanelWidth + 78f) * fit * openness;
+            panel.style.left = PanelLeft(size, fit, openness);
             panel.style.top = (size.y - DesignHeight * fit) * .5f + 264f * fit;
         }
 
-        internal static void PositionTab(VisualElement tab, Vector2 size, float fit)
+        internal static void PositionTab(VisualElement tab, Vector2 size, float fit, float retractProgress = 0f)
         {
             tab.style.scale = new Scale(new Vector3(fit, fit, 1f));
-            tab.style.left = size.x - 88f * fit;
+            tab.style.left = size.x - 88f * fit * (1f - retractProgress);
             tab.style.top = (size.y - TabHeight * fit) * .5f;
         }
 
@@ -103,6 +106,17 @@ namespace AnimalGame.MainUI
         {
             public bool IsTab;
             public bool Successful;
+            private bool whiteOutline;
+
+            internal bool WhiteOutline
+            {
+                set
+                {
+                    if (whiteOutline == value) return;
+                    whiteOutline = value;
+                    MarkDirtyRepaint();
+                }
+            }
 
             public PanelFrame()
             {
@@ -122,12 +136,17 @@ namespace AnimalGame.MainUI
                 p.LineTo(new Vector2(w - 1, h - cut)); p.LineTo(new Vector2(w - cut, h - 1));
                 p.LineTo(new Vector2(cut, h - 1)); p.LineTo(new Vector2(1, h - cut));
                 p.LineTo(new Vector2(1, cut)); p.ClosePath(); p.Fill();
-                p.strokeColor = new Color(.91f, .93f, .92f, .95f); p.lineWidth = 1.6f;
+                p.strokeColor = whiteOutline ? Color.white : new Color(.91f, .93f, .92f, .95f);
+                p.lineWidth = 1.6f;
                 p.Stroke();
-                p.strokeColor = Gold; p.lineWidth = 2.3f;
-                Stroke(p, new Vector2(1, 42), new Vector2(1, cut), new Vector2(cut, 1), new Vector2(IsTab ? w - cut : 77, 1));
-                Stroke(p, new Vector2(w - (IsTab ? 22 : 72), h - 1), new Vector2(w - cut, h - 1),
-                    new Vector2(w - 1, h - cut), new Vector2(w - 1, h - (IsTab ? 33 : 46)));
+                p.strokeColor = Gold;
+                if (!whiteOutline)
+                {
+                    p.lineWidth = 2.3f;
+                    Stroke(p, new Vector2(1, 42), new Vector2(1, cut), new Vector2(cut, 1), new Vector2(IsTab ? w - cut : 77, 1));
+                    Stroke(p, new Vector2(w - (IsTab ? 22 : 72), h - 1), new Vector2(w - cut, h - 1),
+                        new Vector2(w - 1, h - cut), new Vector2(w - 1, h - (IsTab ? 33 : 46)));
+                }
                 if (Successful && !IsTab)
                 {
                     p.lineWidth = 2;
