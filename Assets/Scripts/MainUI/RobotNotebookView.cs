@@ -14,6 +14,9 @@ namespace AnimalGame.MainUI
         private const float RebuildDelay = .24f;
         private const float TypeInterval = .13f;
         private const float FinishedHold = .32f;
+        private const float TabTitleWidth = 198f;
+        private const float TabTitleHeight = 36f;
+        private const float GoalTitleCenter = 100f;
         internal const string ReprogrammedTitle = "NOTEBOOK";
         private const string ReprogrammedContent = "?ME?";
         private const string LegacyDirective = "HISTORY DIRECTIVE —WRU-04-017:";
@@ -30,8 +33,9 @@ namespace AnimalGame.MainUI
         private static readonly Color FrameCut = new(.015f, .021f, .021f, 1f);
         private static readonly Color FaultTrace = new(Gold.r, Gold.g, Gold.b, .42f);
         private static readonly Color CorruptText = new(Gold.r, Gold.g, Gold.b, .6f);
-        private readonly VisualElement panel, tab, faultTraces, tabDamage, faultDecoration, cleanDivider;
-        private readonly DpadGlyphElement openGlyph, closeGlyph;
+        private readonly VisualElement panel, tab, tabClip, faultTraces, tabDamage, faultDecoration, cleanDivider;
+        private readonly PanelFrame panelFrame, tabFrame;
+        private readonly DpadGlyphElement closeGlyph;
         private readonly Label tabWord, tabFault, header, content, directive, faultLog;
         private readonly FontDefinition font;
         private readonly List<(Label label, string text)> legacyLines = new();
@@ -43,17 +47,25 @@ namespace AnimalGame.MainUI
         internal VisualElement Root { get; }
         internal bool IsFullyOpen => slide >= 1f;
 
-        internal RobotNotebookView(VisualElement root, bool reprogrammed, IReadOnlyList<string> notebookEntries)
+        internal RobotNotebookView(VisualElement root, HudFrameElement hudFrame, bool reprogrammed,
+            IReadOnlyList<string> notebookEntries)
         {
             Root = root;
             font = FontDefinition.FromFont(Resources.Load<Font>("UI/Font/Orbitron-Regular"));
-            tab = AddCard("RobotNotebookTab", TabWidth, TabHeight, isTab: true);
-            openGlyph = new DpadGlyphElement { Direction = Vector2.left };
-            SetRect(openGlyph, 9.5f, 18f, 39f, 39f);
-            tab.Add(openGlyph);
-            tabWord = AddNotebookLabel(tab, "G\nO\nA\nL", 12, 72, 34, 86, 15, Gold, true);
+            (tab, tabFrame) = AddCard(hudFrame, "RobotNotebookTab", TabWidth, TabHeight, isTab: true);
+            tabClip = new VisualElement { name = "RobotNotebookTabClip", pickingMode = PickingMode.Ignore };
+            FillParent(tabClip);
+            tabClip.style.overflow = Overflow.Hidden;
+            tab.parent.Insert(tab.parent.IndexOf(tab), tabClip);
+            tabClip.Add(tab);
+            tabWord = AddNotebookLabel(tab, "GOAL", (TabWidth - TabTitleWidth) * .5f,
+                GoalTitleCenter - TabTitleHeight * .5f, TabTitleWidth, TabTitleHeight, 26, Gold, true);
+            tabWord.name = "RobotNotebookTabTitle";
+            tabWord.style.unityTextAlign = TextAnchor.MiddleCenter;
+            tabWord.style.whiteSpace = WhiteSpace.NoWrap;
+            tabWord.style.rotate = new Rotate(-90f);
             tabFault = AddNotebookLabel(tab, "FAULT", 3, 173, 52, 20, 10, Gold);
-            tabWord.style.unityTextAlign = tabFault.style.unityTextAlign = TextAnchor.UpperCenter;
+            tabFault.style.unityTextAlign = TextAnchor.UpperCenter;
             tabDamage = new VisualElement { name = "RobotNotebookTabDamage", pickingMode = PickingMode.Ignore };
             FillParent(tabDamage);
             tab.Add(tabDamage);
@@ -68,7 +80,7 @@ namespace AnimalGame.MainUI
             AddFaultBlock(tabDamage, 4, 162, 15, 2, FaultTrace);
             AddFaultBlock(tabDamage, 30, 195, 18, 2, FaultTrace);
 
-            panel = AddCard("RobotNotebookPanel", PanelWidth, PanelHeight, isTab: false);
+            (panel, panelFrame) = AddCard(hudFrame, "RobotNotebookPanel", PanelWidth, PanelHeight, isTab: false);
             faultDecoration = new VisualElement { pickingMode = PickingMode.Ignore };
             FillParent(faultDecoration);
             panel.Add(faultDecoration);
@@ -192,13 +204,13 @@ namespace AnimalGame.MainUI
         {
             if (cleanDesign == clean) return;
             cleanDesign = clean;
+            tabFrame.WhiteOutline = panelFrame.WhiteOutline = clean;
+            if (clean) closeGlyph.style.display = DisplayStyle.None;
             faultDecoration.style.display = clean ? DisplayStyle.None : DisplayStyle.Flex;
             cleanDivider.style.display = clean ? DisplayStyle.Flex : DisplayStyle.None;
             header.style.fontSize = clean ? 36 : 27;
-            tabWord.text = clean ? string.Join("\n", ReprogrammedTitle.ToCharArray()) : "G\nO\nA\nL";
-            tabWord.style.fontSize = clean ? 13 : 15;
-            tabWord.style.top = clean ? 62f : 72f;
-            tabWord.style.height = clean ? 146f : 86f;
+            tabWord.text = clean ? ReprogrammedTitle : "GOAL";
+            tabWord.style.top = (clean ? TabHeight * .5f : GoalTitleCenter) - TabTitleHeight * .5f;
             tabFault.style.display = clean ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
@@ -210,29 +222,30 @@ namespace AnimalGame.MainUI
 
         internal void SetPresentation(float slideProgress, bool showTab, bool showControls, bool tabDamaged)
         {
-            openGlyph.style.display = closeGlyph.style.display = showControls ? DisplayStyle.Flex : DisplayStyle.None;
+            closeGlyph.style.display = showControls && !cleanDesign ? DisplayStyle.Flex : DisplayStyle.None;
             float openness = cleanDesign ? Mathf.SmoothStep(0f, 1f, slideProgress) : FaultedSlide.Evaluate(slideProgress);
-            float tabOpacity = showTab ? 1f - openness : 0f;
-            tab.style.display = tabOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             Vector2 size = Root.layout.size;
             float fit = ScreenFit(size);
             ShowPanel(openness, size, fit);
-            if (tabOpacity <= 0f || !(fit > 0f)) return;
-            PositionTab(tab, size, fit);
-            ApplyTabDamage(tabDamaged && !cleanDesign, tabOpacity, fit);
+            bool visible = showTab && openness < 1f;
+            tab.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!visible || !(fit > 0f)) return;
+
+            PositionTab(tab, size, fit, retractProgress: openness);
+            tabClip.style.right = size.x - PanelLeft(size, fit, openness);
+            ApplyTabDamage(tabDamaged && !cleanDesign, fit, animate: openness <= 0f);
         }
 
-        private void ApplyTabDamage(bool damaged, float opacity, float fit)
+        private void ApplyTabDamage(bool damaged, float fit, bool animate)
         {
             tabDamage.style.display = damaged ? DisplayStyle.Flex : DisplayStyle.None;
-            openGlyph.Damaged = damaged;
 
             float phase = Mathf.Repeat(Time.unscaledTime, 1.45f);
-            bool drop = damaged && phase < .12f;
-            bool retry = damaged && phase is >= .24f and < .34f;
+            bool drop = damaged && animate && phase < .12f;
+            bool retry = damaged && animate && phase is >= .24f and < .34f;
             Vector2 shift = drop ? new Vector2(-9f, 2f) : retry ? new Vector2(5f, -2f) : Vector2.zero;
             tab.style.translate = new Translate(shift.x * fit, shift.y * fit);
-            tab.style.opacity = opacity * (drop ? .47f : retry ? .78f : 1f);
+            tab.style.opacity = drop ? .47f : retry ? .78f : 1f;
             tabWord.style.translate = new Translate(drop ? 6f : damaged ? -2f : 0f, retry ? 2f : 0f);
             tabFault.style.opacity = drop ? .22f : 1f;
         }
@@ -251,7 +264,8 @@ namespace AnimalGame.MainUI
             faultLog.style.opacity = Mathf.Repeat(now, FaultBlinkPeriod) < FaultBlinkDimTime ? .16f : 1f;
         }
 
-        private VisualElement AddCard(string name, float width, float height, bool isTab)
+        private static (VisualElement card, PanelFrame frame) AddCard(HudFrameElement hudFrame, string name,
+            float width, float height, bool isTab)
         {
             var card = new VisualElement { name = name, pickingMode = PickingMode.Ignore };
             SetRect(card, 0, 0, width, height);
@@ -260,8 +274,9 @@ namespace AnimalGame.MainUI
             var frame = new PanelFrame { IsTab = isTab };
             FillParent(frame);
             card.Add(frame);
-            Root.Add(card);
-            return card;
+            var stage = hudFrame.parent;
+            stage.Insert(stage.IndexOf(hudFrame), card);
+            return (card, frame);
         }
 
         private Label AddLegacyText(VisualElement parent, string text, float x, float y, float width,

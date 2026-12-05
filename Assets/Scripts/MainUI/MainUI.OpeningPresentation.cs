@@ -65,7 +65,6 @@ namespace AnimalGame.MainUI
         {
             if (stage == null) Init();
             navigationTelemetryUnavailable = true;
-            if (SaveSystem.Current.syncedStationIds.Count == 0) SaveSystem.Current.gameTime = GameSave.InitialGameTime;
             IsCargoLocked = true;
             UpdateCargoVisibility();
             ApplyUnknownCoordinateLayout();

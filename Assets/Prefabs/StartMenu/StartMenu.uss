@@ -1,0 +1,77 @@
+.start-menu-background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: black;
+}
+
+.start-menu-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+}
+
+.start-menu-ring {
+    position: absolute;
+    left: 160px;
+    top: 60px;
+}
+
+.start-menu-globe {
+    position: absolute;
+    left: 14.5px;
+    right: 14.5px;
+    top: 14.5px;
+    bottom: 14.5px;
+}
+
+.start-menu-globe-mask {
+    background-color: black;
+    border-radius: 50%;
+}
+
+.start-menu-satellite {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin-left: -30px;
+    margin-top: -30px;
+    width: 60px;
+    height: 60px;
+    border-width: 4px;
+    border-color: white;
+    border-radius: 50%;
+    background-color: black;
+}
+
+.start-menu-options {
+    display: flex;
+}
+
+.start-menu-options > .pause-menu-item {
+    position: absolute;
+    left: 0;
+}
+
+.start-menu-title {
+    position: absolute;
+    left: 1074px;
+    top: 95px;
+    height: 180px;
+    padding-left: 10px;
+    font-size: 180px;
+    -unity-font-definition: resource('UI/Font/Orbitron-Regular');
+    -unity-text-align: middle-left;
+}
+
+.start-menu-status {
+    position: absolute;
+    left: 1150px;
+    top: 88%;
+    color: #D4B854;
+}

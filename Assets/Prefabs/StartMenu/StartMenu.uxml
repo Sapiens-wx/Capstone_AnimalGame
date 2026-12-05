@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:hud="AnimalGame.MainUI" editor-extension-mode="False">
+    <Style src="project://database/Assets/Prefabs/Resources/UI/Main/MainUIStyle.uss?fileID=7433441132597879392&amp;guid=b617651db47b0724fa851c04f244ad70&amp;type=3#MainUIStyle" />
+    <Style src="project://database/Assets/Prefabs/StartMenu/StartMenu.uss?fileID=7433441132597879392&amp;guid=eede80849489834f0c0eb59da1509d7a&amp;type=3#StartMenu" />
+    <ui:VisualElement class="start-menu-background" picking-mode="Ignore">
+        <ui:VisualElement name="StartMenuStage" class="start-menu-stage" picking-mode="Ignore">
+            <ui:VisualElement class="view-ring start-menu-ring" picking-mode="Ignore">
+                <ui:VisualElement name="StartMenuSatellite" class="start-menu-satellite" picking-mode="Ignore" />
+                <ui:VisualElement class="start-menu-globe start-menu-globe-mask" picking-mode="Ignore" />
+                <hud:StartMenuGlobeElement name="StartMenuGlobe" class="start-menu-globe" picking-mode="Ignore" contour-texture="project://database/Assets/Prefabs/StartMenu/StartMenuContours.png?fileID=2800000&amp;guid=6a7fb6b4f9bf4a439213e3408452ff65&amp;type=3#StartMenuContours" />
+                <hud:ViewRingElement name="OuterRing" line-width="5" radius-inset="12" class="outer-ring" style="position: absolute; left: 0; top: 0;" picking-mode="Ignore" />
+                <ui:VisualElement name="StartSaveSlots" class="save-slot-panel" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="StartMenuTitle" text="Traces" class="start-menu-title" picking-mode="Ignore" />
+            <ui:VisualElement name="StartMenuOptions" class="pause-menu start-menu-options" picking-mode="Ignore">
+                <ui:Label name="NewGame" text="New Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="ContinueGame" text="Continue Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="Credits" text="Credits" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="QuitGame" text="Quit Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="StartMenuStatus" class="start-menu-status" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

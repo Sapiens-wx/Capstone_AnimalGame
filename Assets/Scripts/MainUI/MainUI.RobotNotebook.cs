@@ -84,7 +84,7 @@ namespace AnimalGame.MainUI
         private void EnsureRobotNotebookView()
         {
             if (stage == null || robotNotebookView?.Root == root) return;
-            robotNotebookView = new RobotNotebookView(root, SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
+            robotNotebookView = new RobotNotebookView(root, frame, SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
             if (goalModuleReprogramming && goalModuleRewriteElapsed > 0f)
                 robotNotebookView.ApplyRewrite(goalModuleRewriteElapsed, appendedNotebookEntry);
         }

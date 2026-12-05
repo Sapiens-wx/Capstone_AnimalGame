@@ -603,10 +603,20 @@ namespace AnimalGame.Editor
                 Invoke(hud, "SetOpeningGoalModule", .5f, true);
                 var panel = root.Q("RobotNotebookPanel");
                 var tab = root.Q("RobotNotebookTab");
-                var tabDpad = tab.Q<DpadGlyphElement>();
+                var tabClip = root.Q("RobotNotebookTabClip");
+                var frame = root.Q<HudFrameElement>("Frame");
+                var stage = frame.parent;
+                Assert(tab.parent == tabClip && tabClip.parent == stage && panel.parent == stage
+                    && stage.IndexOf(tabClip) < stage.IndexOf(frame) && stage.IndexOf(panel) < stage.IndexOf(frame),
+                    "The HUD frame masks the notebook tab and sliding panel");
+                var tabTitle = tab.Q<Label>("RobotNotebookTabTitle");
+                var cargoTitle = root.Q<Label>("Label-Cargo");
                 var panelDpad = panel.Q<DpadGlyphElement>();
-                Assert(tabDpad.style.display.value == DisplayStyle.None && panelDpad.style.display.value == DisplayStyle.None,
+                Assert(tab.Q<DpadGlyphElement>() == null && panelDpad.style.display.value == DisplayStyle.None,
                     "Goal Module self-test has no D-pad instruction");
+                Assert(tabTitle.text == "GOAL" && tabTitle.style.rotate.value.Equals(new Rotate(-90f))
+                    && tabTitle.style.fontSize.value.Equals(cargoTitle.style.fontSize.value),
+                    "The GOAL tab uses the Cargo title size and rotates counterclockwise");
                 var tabDamage = tab.Q("RobotNotebookTabDamage");
                 Assert(tabDamage.style.display.value == DisplayStyle.Flex,
                     "The unrepaired GOAL tab displays damage around the whole badge even before the control lesson");
@@ -621,7 +631,7 @@ namespace AnimalGame.Editor
                 Invoke(hud, "RefreshRobotNotebook", 0f);
                 Assert(!IsOpen() && tab.style.display.value == DisplayStyle.Flex,
                     "The Goal Module starts with its tab visible");
-                Assert(tabDpad.style.display.value == DisplayStyle.None, "The initial tab has no D-pad prompt");
+                Assert(tab.Q<DpadGlyphElement>() == null, "The initial tab has no D-pad prompt");
 
                 string ModuleText(string name) => System.Text.RegularExpressions.Regex.Replace(
                     panel.Q<Label>(name).text, "<[^>]+>", string.Empty);
@@ -650,15 +660,15 @@ namespace AnimalGame.Editor
                 robot.transform.position = new Vector3(11f, 25f, 0f);
                 Input(default);
                 Invoke(hud, "RefreshRobotNotebook", 1f);
-                Assert(lesson.resolvedStyle.display == DisplayStyle.None && tabDpad.style.display.value == DisplayStyle.None,
+                Assert(lesson.resolvedStyle.display == DisplayStyle.None,
                     "Passing outside the marked area does not trigger Goal Module instruction");
                 robot.transform.position = new Vector3(11f, 0f, 0f);
                 Input(default);
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(lesson.style.display.value == DisplayStyle.Flex
                     && lesson.Q<DpadGlyphElement>().Direction == Vector2.left
-                    && lesson.Q<Label>().text == "OPEN GOAL MODULE"
-                    && tabDpad.style.display.value == DisplayStyle.Flex, "Entering the area teaches the left press with the shared D-pad glyph");
+                    && lesson.Q<Label>().text == "OPEN GOAL MODULE" && tab.Q<DpadGlyphElement>() == null,
+                    "Entering the area shows the separate left-press lesson");
 
                 float gameplayTimeScale = Time.timeScale;
                 Input(left);
@@ -693,6 +703,55 @@ namespace AnimalGame.Editor
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.None && tab.style.display.value == DisplayStyle.None,
                     "Cargo hides the notebook's panel and tab");
+                CheckTabMotion(reprogrammed: false);
+                Invoke(notebook, "SetPresentation", .24f, true, true, true);
+                float stalledPanel = panel.style.left.value.value, stalledTab = tab.style.left.value.value;
+                Invoke(notebook, "SetPresentation", .32f, true, true, true);
+                Assert(Mathf.Approximately(panel.style.left.value.value, stalledPanel)
+                    && Mathf.Approximately(tab.style.left.value.value, stalledTab),
+                    "The Goal panel and tab pause together on the faulted slide");
+                Invoke(notebook, "SetPresentation", .45f, true, true, true);
+                Assert(panel.style.left.value.value > stalledPanel && tab.style.left.value.value < stalledTab
+                    && tab.style.opacity.value == 1f,
+                    "The Goal panel and tab backstep without fading");
+                Invoke(notebook, "SetReprogrammed", true, Array.Empty<string>());
+                Assert(tabTitle.text == "NOTEBOOK" && tabTitle.style.rotate.value.Equals(new Rotate(-90f))
+                    && tabTitle.style.fontSize.value.Equals(cargoTitle.style.fontSize.value)
+                    && tab.Q<DpadGlyphElement>() == null,
+                    "The NOTEBOOK tab retains the rotated title style and has no D-pad prompt");
+                CheckTabMotion(reprogrammed: true);
+
+                void CheckTabMotion(bool reprogrammed)
+                {
+                    void TickNotebook(bool opening, float seconds) =>
+                        Invoke(notebook, "Tick", opening, true, seconds, true, !reprogrammed);
+
+                    float TabLeft() => tab.style.left.value.value;
+                    float PanelLeft() => panel.style.left.value.value;
+
+                    TickNotebook(false, 0f);
+                    float closedTab = TabLeft();
+                    TickNotebook(true, .11f);
+                    float earlyTab = TabLeft(), earlyPanel = PanelLeft();
+                    TickNotebook(true, .11f);
+                    float midTab = TabLeft(), midPanel = PanelLeft();
+                    Assert(earlyTab > closedTab && midTab > earlyTab && midPanel < earlyPanel
+                        && tabClip.style.right.value.value > 0f && tab.style.opacity.value == 1f,
+                        "The tab retracts right at full opacity while the opening panel moves left");
+                    TickNotebook(true, .22f);
+                    Assert(tab.style.display.value == DisplayStyle.None && PanelLeft() < midPanel
+                        && panelDpad.style.display.value == (reprogrammed ? DisplayStyle.None : DisplayStyle.Flex),
+                        "The tab is hidden when the panel reaches its open position");
+                    TickNotebook(false, .22f);
+                    Assert(Mathf.Approximately(TabLeft(), midTab) && Mathf.Approximately(PanelLeft(), midPanel),
+                        "Closing retraces both elements through their opening midpoint");
+                    TickNotebook(false, .11f);
+                    Assert(Mathf.Approximately(TabLeft(), earlyTab) && Mathf.Approximately(PanelLeft(), earlyPanel),
+                        "The tab and panel retrace their opening positions as the tab is revealed");
+                    TickNotebook(false, .11f);
+                    Assert(Mathf.Approximately(TabLeft(), closedTab) && panel.style.display.value == DisplayStyle.None,
+                        "Closing restores the tab to its docked position");
+                }
             }
             finally
             {

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
 using AnimalGame.Animals.UI;
@@ -24,6 +25,7 @@ namespace AnimalGame.Editor
         public static void Run()
         {
             checks = 0; AnimalArchiveAssets.Initialize();
+            CheckSaveSlots();
             var assets = AnimalArchiveAssets.Active;
             Require(assets.Photos.Count == assets.Info.Count, "Every photo species has an info entry.");
             Require(assets.SpeciesConfigs.Count == 9, "All current species configurations are indexed.");
@@ -33,13 +35,14 @@ namespace AnimalGame.Editor
             string folder = Path.Combine(Application.dataPath, "output/validation/animal-archive");
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, "roundtrip-" + Guid.NewGuid().ToString("N") + ".bin");
-            var data = SaveSystem.LoadOrCreate(path);
+            var data = new GameSave();
+            SaveSystem.WriteTo(path, data);
             try
             {
                 Require(File.Exists(path) && data.photos.Count == 0 && data.speciesProgress.Count == 0,
-                    "Missing save creates an empty binary save.");
+                    "Explicitly writing a new game creates an empty binary save.");
                 Require(data.gameTime == new DateTime(3164, 8, 4), "A new game starts at midnight on August 4, 3164.");
-                Require(!ReferenceEquals(data, SaveSystem.LoadOrCreate(path)), "Binary load creates independent save data.");
+                Require(!ReferenceEquals(data, SaveSystem.ReadSave(path)), "Binary load creates independent save data.");
                 var source = assets.Photos[AnimalSpecies.AmericanBison].States[0].Photos[0].Image;
                 var snapshots = new PhotoRenderSnapshot[] {
                     new BasicPhotoRenderSnapshot("basic", 2, 42, .7f),
@@ -72,7 +75,7 @@ namespace AnimalGame.Editor
                 legacyReadFlags[4] = 13;
                 data.readStationLogs.Add(("WX-04", "001"));
                 SaveSystem.WriteTo(path, data);
-                var loaded = SaveSystem.LoadOrCreate(path);
+                var loaded = SaveSystem.ReadSave(path);
                 Require(loaded.photos.Count == 3 && loaded.Progress(AnimalSpecies.AmericanBison).Tier == 2, "Disk load restores photos and progress.");
                 Require(loaded.gameTime == data.gameTime, "Disk load restores the exact game time.");
                 Require(loaded.syncedStationIds.SequenceEqual(new[] { "WX-04" }), "Disk load restores the synced station ID.");
@@ -110,43 +113,43 @@ namespace AnimalGame.Editor
                 byte[] binary = File.ReadAllBytes(path);
                 Require(binary[0] != (byte)'{', "Save file contains binary data.");
                 File.WriteAllBytes(path, legacyReadFlags);
-                var migratedReadFlags = SaveSystem.LoadOrCreate(path);
+                var migratedReadFlags = SaveSystem.ReadSave(path);
                 Require(migratedReadFlags.readStationLogs.Count == 0
                     && migratedReadFlags.syncedStationIds.SequenceEqual(data.syncedStationIds)
-                    && migratedReadFlags.gameTime == data.gameTime && File.ReadAllBytes(path)[4] == binary[4],
-                    "Version 13 migrates with unrecorded logs unread and the existing progress intact.");
+                    && migratedReadFlags.gameTime == data.gameTime && File.ReadAllBytes(path).SequenceEqual(legacyReadFlags),
+                    "Version 13 loads with unread logs and existing progress without rewriting the saved file.");
                 var previousCalendar = (byte[])legacyReadFlags.Clone();
                 previousCalendar[4] = 11;
                 File.WriteAllBytes(path, previousCalendar);
-                var calendarUpdate = SaveSystem.LoadOrCreate(path);
+                var calendarUpdate = SaveSystem.ReadSave(path);
                 var updatedTime = new DateTime(3164, 11, 1, 9, 30, 42).AddTicks(123);
                 Require(calendarUpdate.gameTime == updatedTime
                     && calendarUpdate.photos[0].CapturedAt == new DateTime(3164, 11, 1, 9, 0, 0)
                     && calendarUpdate.conversations[0].messages[0].sentAt == new DateTime(3164, 11, 1, 9, 25, 0)
                     && calendarUpdate.viewedStationCommunicationsIds.SequenceEqual(data.viewedStationCommunicationsIds)
-                    && SaveSystem.LoadOrCreate(path).gameTime == updatedTime,
+                    && SaveSystem.ReadSave(path).gameTime == updatedTime,
                     "Version 11 advances the story calendar once while preserving save progress and timestamp precision.");
                 var legacyBroadcast = withoutCommunications.Take(withoutCommunications.Length - 2 * sizeof(int)).ToArray();
                 legacyBroadcast[4] = 10;
                 File.WriteAllBytes(path, legacyBroadcast);
-                var beforeCommunications = SaveSystem.LoadOrCreate(path);
+                var beforeCommunications = SaveSystem.ReadSave(path);
                 Require(beforeCommunications.playedFirstTowerRavenFlyover
                     && beforeCommunications.viewedStationCommunicationsIds.SequenceEqual(new[] { "WX-04" }),
                     "Version 10 treats the completed flyover as a visit to WX-04 only.");
                 var legacyClock = legacyBroadcast.Take(legacyBroadcast.Length - sizeof(byte)).ToArray();
                 legacyClock[4] = 9;
                 File.WriteAllBytes(path, legacyClock);
-                var beforeFlyover = SaveSystem.LoadOrCreate(path);
+                var beforeFlyover = SaveSystem.ReadSave(path);
                 Require(!beforeFlyover.playedFirstTowerRavenFlyover && beforeFlyover.gameTime == updatedTime
                     && beforeFlyover.syncedStationIds.SequenceEqual(data.syncedStationIds)
                     && beforeFlyover.viewedStationCommunicationsIds.Count == 0,
                     "Version 9 keeps existing progress and leaves the first tower flyover unplayed.");
                 legacyClock[4] = 8;
                 File.WriteAllBytes(path, legacyClock);
-                var migrated = SaveSystem.LoadOrCreate(path);
+                var migrated = SaveSystem.ReadSave(path);
                 Require(migrated.gameTime == updatedTime
                     && migrated.syncedStationIds.SequenceEqual(data.syncedStationIds)
-                    && SaveSystem.LoadOrCreate(path).gameTime == migrated.gameTime,
+                    && SaveSystem.ReadSave(path).gameTime == migrated.gameTime,
                     "A saved story clock retains its day and time of day when the year changes.");
                 File.WriteAllBytes(path, new byte[] { 0, 0, 0, 0 });
                 RequireInvalidSave(path, "Invalid binary signature is rejected.");
@@ -167,7 +170,7 @@ namespace AnimalGame.Editor
                     writer.Write(1); writer.Write("old-powered-station");
                     writer.Write(1); writer.Write("discovered-ruin");
                 }
-                var stationSave = SaveSystem.LoadOrCreate(path);
+                var stationSave = SaveSystem.ReadSave(path);
                 Require(stationSave.gameTime == GameSave.InitialGameTime + data.gameTime.TimeOfDay
                     && stationSave.syncedStationIds.SequenceEqual(new[] { "WX-04" })
                     && stationSave.discoveredRuinIds.SequenceEqual(new[] { "discovered-ruin" })
@@ -184,7 +187,7 @@ namespace AnimalGame.Editor
                     writer.Write(1);
                     writer.Write(0); // conversations
                 }
-                var recovered = SaveSystem.LoadOrCreate(path);
+                var recovered = SaveSystem.ReadSave(path);
                 Require(recovered.gameTime == GameSave.InitialGameTime
                     && recovered.Progress(AnimalSpecies.AmericanBison).recognition == 30 && recovered.syncedStationIds.Count == 0
                     && recovered.discoveredRuinIds.Count == 0,
@@ -212,16 +215,116 @@ namespace AnimalGame.Editor
                 var tree = prefab.GetComponent<UIDocument>().visualTreeAsset.CloneTree();
                 foreach (string name in new[] { "photos-page", "photo-index", "photo-tiles", "photo-image", "catalog-page", "species-page", "catalog-details", "recognition", "back" })
                     Require(tree.Q(name) != null, "UXML binding: " + name);
+                CheckCatalogUnlocks(tree);
                 File.WriteAllText(Path.Combine(folder, "checks.txt"), $"PASS: {checks} archive assertions.\nRender pixels matched for Basic, InstantFilm and DamagedPrime after disk reload.\n");
                 Debug.Log($"ANIMAL ARCHIVE CHECKS PASSED: {checks} assertions.");
             }
             finally { File.Delete(path); }
         }
 
+        private static void CheckCatalogUnlocks(VisualElement tree)
+        {
+            const AnimalSpecies species = AnimalSpecies.AmericanBison;
+            var catalog = new CatalogView(tree);
+            var bar = tree.Q<CatalogRecognitionElement>("recognition");
+            catalog.Render(species, 1);
+            bar.Animate(0, 1);
+            Require(tree.Q<Label>("catalog-name").text == "More Photos Required"
+                && tree.Q("physical-ruler").style.visibility.value == Visibility.Hidden,
+                "Name and illustration are locked at 0%.");
+            bar.Tick(1f);
+            Require(tree.Q<Label>("catalog-name").text == AnimalArchiveAssets.Active.Photos[species].DisplayName
+                && tree.Q("physical-ruler").style.visibility.value == Visibility.Visible,
+                "The identification animation reveals the name and illustration at 1%.");
+
+            foreach (var (field, threshold) in new[]
+            {
+                ("classification", 10), ("habitat", 15), ("conservation", 20), ("lifespan", 25),
+                ("distribution", 30), ("social", 40), ("diet", 50), ("activity", 60), ("description", 80)
+            })
+            {
+                catalog.Render(species, threshold - 1);
+                var section = tree.Q(field + "-section");
+                Require(Mathf.Approximately(section.style.opacity.value, .4f), field + " is locked below its threshold.");
+                catalog.Render(species, threshold);
+                Require(Mathf.Approximately(section.style.opacity.value, 1f), field + " unlocks at its threshold.");
+                bar.Animate(threshold - 1, threshold);
+                Require(Mathf.Approximately(section.style.opacity.value, .4f), field + " stays locked before the animation reaches its threshold.");
+                bar.Tick(1f);
+                Require(Mathf.Approximately(section.style.opacity.value, 1f), field + " reveals during the recognition animation.");
+            }
+        }
+
+        private static void CheckSaveSlots()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "animal-slots-" + Guid.NewGuid().ToString("N"));
+            var slotsField = typeof(SaveSystem).GetField("slots", BindingFlags.Static | BindingFlags.NonPublic);
+            var currentProperty = typeof(SaveSystem).GetProperty(nameof(SaveSystem.Current));
+            var previousStore = slotsField.GetValue(null);
+            var previousSave = SaveSystem.Current;
+            try
+            {
+                string legacyPath = Path.Combine(directory, "animal-save.bin");
+                var legacy = new GameSave { gameTime = GameSave.InitialGameTime.AddHours(2) };
+                SaveSystem.WriteTo(legacyPath, legacy);
+                File.SetLastWriteTime(legacyPath, new DateTime(2025, 6, 7, 8, 9, 0));
+                var savedAt = File.GetLastWriteTime(legacyPath);
+                var store = (SaveSlotStore)Activator.CreateInstance(typeof(SaveSlotStore),
+                    BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { directory }, null);
+                slotsField.SetValue(null, store);
+                Require(File.ReadAllLines(Path.Combine(directory, "animal-save-index.txt")).Length == SaveSlotStore.Count
+                    && !File.Exists(legacyPath)
+                    && store.LastSavedAt(0) == savedAt && store.FirstEmptySlot() == 1,
+                    "The index keeps a migrated slot 01 and preserves its timestamp and the empty slots.");
+                Require(SaveSystem.TryLoadSlot(0) && SaveSystem.Current.gameTime == legacy.gameTime
+                    && !SaveSystem.TryLoadSlot(11) && SaveSystem.Current.gameTime == legacy.gameTime,
+                    "Loading restores an occupied slot, and selecting an empty slot leaves progress alone.");
+
+                SaveSystem.StartNewGame(1);
+                Require(SaveSystem.Current.gameTime == GameSave.InitialGameTime && store.LastSavedAt(1).HasValue,
+                    "New Game writes the zero-progress slot immediately.");
+                string secondPath = Path.Combine(directory, "animal-slot-02.bin");
+                File.SetLastWriteTime(secondPath, savedAt);
+                byte[] before = File.ReadAllBytes(secondPath);
+                SaveSystem.SyncStation("WX-04");
+                var progress = new SpeciesProgress { species = AnimalSpecies.AmericanBison, recognition = 9 };
+                SaveSystem.Current.speciesProgress.Add(progress);
+                int tierBeforeCapture = progress.Tier;
+                Require(SaveSystem.StorePhoto(new AnimalPhotoRecord
+                    { id = "test-photo", species = AnimalSpecies.AmericanBison, recognitionValue = 1 })
+                    && progress.recognition == 10 && progress.Tier == tierBeforeCapture,
+                    "Crossing a catalog threshold reports an unlock even when the species tier stays the same.");
+                SaveSystem.SharePhotos(ContactId.Lin, new[] { 0 }, GameSave.InitialGameTime);
+                Require(File.ReadAllBytes(secondPath).SequenceEqual(before) && store.LastSavedAt(1) == savedAt,
+                    "Station sync, photo capture and sharing leave the saved snapshot and timestamp unchanged.");
+                SaveSystem.SaveToSlot(1);
+                Require(store.LastSavedAt(1) > savedAt && SaveSystem.TryLoadSlot(1) && SaveSystem.IsStationSynced("WX-04")
+                    && SaveSystem.Current.photos.Single().sent && SaveSystem.Current.conversations.Count == 1
+                    && SaveSystem.TryLoadSlot(0) && !SaveSystem.IsStationSynced("WX-04"),
+                    "Manual save updates the selected slot independently of other slots.");
+
+                for (int slot = 2; slot < SaveSlotStore.Count; slot++) SaveSystem.SaveToSlot(slot);
+                Require(store.FirstEmptySlot() == -1, "Exactly 12 occupied slots leave no space for another save.");
+                SaveSystem.StartNewGame(0);
+                Require(SaveSystem.TryLoadSlot(0) && SaveSystem.Current.gameTime == GameSave.InitialGameTime,
+                    "New Game replaces the selected slot with zero progress when the list is full.");
+            }
+            finally
+            {
+                slotsField.SetValue(null, previousStore);
+                currentProperty.SetValue(null, previousSave);
+                if (Directory.Exists(directory))
+                {
+                    foreach (string file in Directory.EnumerateFiles(directory)) File.Delete(file);
+                    Directory.Delete(directory);
+                }
+            }
+        }
+
         private static void RequireInvalidSave(string path, string message)
         {
             bool rejected = false;
-            try { SaveSystem.LoadOrCreate(path); }
+            try { SaveSystem.ReadSave(path); }
             catch (InvalidDataException) { rejected = true; }
             catch (EndOfStreamException) { rejected = true; }
             Require(rejected, message);

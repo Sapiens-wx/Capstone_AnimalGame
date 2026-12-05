@@ -296,7 +296,7 @@ namespace AnimalGame.Editor
             checks = 0;
             AnimalArchiveAssets.Initialize();
             var original = SaveSystem.Current;
-            byte[] disk = File.Exists(SaveSystem.SavePath) ? File.ReadAllBytes(SaveSystem.SavePath) : null;
+            string testSave = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".bin");
             var originalMain = GameMainUI.Active;
             float timeScale = Time.timeScale;
             var cursorLock = UnityEngine.Cursor.lockState;
@@ -313,9 +313,9 @@ namespace AnimalGame.Editor
                 RunCommunicationMinuteAssertions();
                 RunArchiveGapAssertions();
                 SetCurrent(Fixture(true));
-                CheckMessages();
+                CheckMessages(testSave);
                 SetCurrent(new GameSave());
-                CheckOpeningDialogue();
+                CheckOpeningDialogue(testSave);
                 SetCurrent(Fixture());
                 clockObject = new GameObject("Earthline clock fixture"); clockObject.SetActive(false);
                 SceneManager.MoveGameObjectToScene(clockObject, scene);
@@ -371,7 +371,7 @@ namespace AnimalGame.Editor
                 ui.Navigate(0, -1);
                 Require(ui.ContactIndex == 4 && root.Q<Label>("conversation-name").text == "Elyn", "Down from ORBIT opens Elyn.");
                 ui.Close();
-                SetCurrent(SaveSystem.LoadOrCreate(SaveSystem.SavePath));
+                SetCurrent(ReloadExplicitSave(testSave));
                 ui.Open(); Settle(root, new Vector2(1920, 1080));
                 Require(UnreadContacts().SequenceEqual(new[] { "Mara" }),
                     "Reopening after a save reload shows an asterisk only for the channel never opened.");
@@ -436,7 +436,7 @@ namespace AnimalGame.Editor
                 picker.ToggleAll(); Require(picker.SelectedCount == 0, "Y deselects all photos.");
                 ui.Confirm(); ui.SendSelectedPhotos(); Settle(root, new Vector2(1920, 1080));
                 Require(ui.Focus == EarthlineFocus.Chat && SaveSystem.Current.photos[12].sent, "Sending closes the picker and marks the photo sent.");
-                var sharedMessage = SaveSystem.LoadOrCreate(SaveSystem.SavePath).conversations.Single(thread => thread.contact == ContactId.Mara).messages.Last();
+                var sharedMessage = ReloadExplicitSave(testSave).conversations.Single(thread => thread.contact == ContactId.Mara).messages.Last();
                 Require(sharedMessage.photoIndices.Single() == 12 && sharedMessage.sentAt == SaveSystem.CurrentGameTime && sharedMessage.second == 21,
                     "The photograph, send day and send seconds survive the binary reload.");
                 Require(root.Q("chat-messages").Children().Skip(3)
@@ -485,7 +485,7 @@ namespace AnimalGame.Editor
                 EditorSceneManager.ClosePreviewScene(scene);
                 typeof(GameMainUI).GetProperty("Active", Flags).SetValue(null, originalMain);
                 SetCurrent(original);
-                if (disk == null) File.Delete(SaveSystem.SavePath); else File.WriteAllBytes(SaveSystem.SavePath, disk);
+                File.Delete(testSave);
                 Time.timeScale = timeScale; UnityEngine.Cursor.lockState = cursorLock;
             }
         }
@@ -510,9 +510,17 @@ namespace AnimalGame.Editor
             return save;
         }
 
-        private static void CheckMessages()
+        private static GameSave ReloadExplicitSave(string path)
+        {
+            SaveSystem.WriteTo(path, SaveSystem.Current);
+            return SaveSystem.ReadSave(path);
+        }
+
+        private static void CheckMessages(string testSave)
         {
             var save = SaveSystem.Current;
+            SaveSystem.WriteTo(testSave, save);
+            byte[] before = File.ReadAllBytes(testSave);
             var catalogRoot = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Prefabs/Resources/UI/AnimalCatalog/AnimalArchive.uxml").CloneTree();
             var catalog = new CatalogView(catalogRoot);
             catalog.Render(AnimalSpecies.AmericanBison);
@@ -549,8 +557,9 @@ namespace AnimalGame.Editor
             SaveSystem.SharePhotos(ContactId.CrewLounge, Enumerable.Range(7, 14).ToArray(), time);
             Require(progress.Tier == 3 && progress.recognition == recognitionBeforeUpload, "Further uploads preserve recognition.");
             catalog.Render(AnimalSpecies.AmericanBison);
-            Require(!catalogRoot.Q<Label>("lifespan").text.Contains("Requires"), "Level three unlocks lifespan and the final fields.");
-            var loaded = SaveSystem.LoadOrCreate(SaveSystem.SavePath);
+            Require(catalogRoot.Q<Label>("lifespan").text != "More Photos Required", "Further uploads preserve the lifespan unlock.");
+            Require(File.ReadAllBytes(testSave).SequenceEqual(before), "Dialogue and photo sharing leave the saved snapshot untouched.");
+            var loaded = ReloadExplicitSave(testSave);
             var savedText = loaded.conversations[0].messages[0];
             Require(loaded.conversations.Count == 3 && savedText.kind == MessageKind.Text && savedText.nodeId == 2 && savedText.sentAt == time,
                 "Contact threads, node IDs and full text timestamps round-trip.");
@@ -562,13 +571,13 @@ namespace AnimalGame.Editor
             SaveSystem.DeletePhoto(save.photos[1].id);
             Require(save.conversations[1].messages[0].photoIndices.SequenceEqual(Enumerable.Range(1, 5)), "Deleting a shared photo removes it and remaps subsequent indices.");
             Require(save.photos[save.conversations[2].messages[0].photoIndices.Last()].id == lastId, "Photo deletion preserves the identity of remaining historical attachments.");
-            Require(SaveSystem.LoadOrCreate(SaveSystem.SavePath).photos.Count == 25, "Remapped photo messages remain readable from disk.");
+            Require(ReloadExplicitSave(testSave).photos.Count == 25, "Remapped photo messages remain readable after saving.");
             string legacy = Path.GetTempFileName();
             try
             {
                 using (var writer = new BinaryWriter(File.Create(legacy)))
                 { writer.Write(0x41475356); writer.Write(1); writer.Write(0); writer.Write(0); }
-                Require(SaveSystem.LoadOrCreate(legacy).conversations.Count == 0, "Version-one binary saves still load with empty conversations.");
+                Require(SaveSystem.ReadSave(legacy).conversations.Count == 0, "Version-one binary saves still load with empty conversations.");
                 using (var writer = new BinaryWriter(File.Create(legacy)))
                 {
                     writer.Write(0x41475356); writer.Write(4); writer.Write(0); writer.Write(0);
@@ -578,7 +587,7 @@ namespace AnimalGame.Editor
                     writer.Write(true); writer.Write(19); writer.Write(12); writer.Write((int)MessageKind.Photos); writer.Write(0);
                     writer.Write(time.Ticks);
                 }
-                var migrated = SaveSystem.LoadOrCreate(legacy);
+                var migrated = SaveSystem.ReadSave(legacy);
                 var migratedPhoto = migrated.conversations.Single().messages.Single();
                 Require(migrated.gameTime == GameSave.InitialGameTime + time.TimeOfDay && migratedPhoto.kind == MessageKind.Photos
                     && migratedPhoto.hour == 19 && migratedPhoto.minute == 12 && migratedPhoto.second == 0,
@@ -623,7 +632,7 @@ namespace AnimalGame.Editor
 
             for (int load = 0; load < 2; load++)
             {
-                var save = SaveSystem.LoadOrCreate(path);
+                var save = SaveSystem.ReadSave(path);
                 var conversation = save.conversations.Single();
                 var message = conversation.messages.Single();
                 Require(conversation.contact == ContactId.Mara && message.kind == MessageKind.Photos && message.fromPlayer
@@ -672,7 +681,7 @@ namespace AnimalGame.Editor
             return options;
         }
 
-        private static void CheckOpeningDialogue()
+        private static void CheckOpeningDialogue(string testSave)
         {
             var options = ScriptableObject.CreateInstance<ContactOptions>();
             try
@@ -734,7 +743,7 @@ namespace AnimalGame.Editor
                 Require(!SaveSystem.AdvanceConversation(contact, time.AddSeconds(4)),
                     "The timed message remains blocked before its threshold.");
                 Require(SaveSystem.AdvanceConversation(contact, time.AddSeconds(5)) &&
-                    SaveSystem.LoadOrCreate(SaveSystem.SavePath).conversations.Single().messages.Select(message => message.nodeId)
+                    ReloadExplicitSave(testSave).conversations.Single().messages.Select(message => message.nodeId)
                         .SequenceEqual(new[] { 2, 3, gap, incoming }),
                     "An archive gap does not reset the timer, and both messages survive reloading.");
                 Require(!SaveSystem.AdvanceConversation(contact, time), "Reopening the contact does not replay the delivered gap.");

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,6 +11,7 @@ namespace AnimalGame.Animals.UI
         private int value = -1;
         private float displayed, animationBefore, animationAfter, animationElapsed;
         private bool animating;
+        internal event Action<int, int> AnimatedValueChanged;
 
         [UxmlAttribute]
         public int Value
@@ -28,7 +30,7 @@ namespace AnimalGame.Animals.UI
             animationAfter = Mathf.Clamp(after, 0, 100);
             animationElapsed = 0;
             animating = animationBefore != animationAfter;
-            SetDisplayed(animationBefore);
+            SetDisplayed(animationBefore, animated: true);
         }
 
         public void Tick(float unscaledDeltaTime)
@@ -38,7 +40,7 @@ namespace AnimalGame.Animals.UI
             float next = Mathf.Lerp(animationBefore, animationAfter, Mathf.SmoothStep(0, 1, animationElapsed));
             // Show every integer percentage, including when a slow frame crosses multiple ticks.
             next = animationAfter >= animationBefore ? Mathf.Min(next, value + 1f) : Mathf.Max(next, value - 1f);
-            SetDisplayed(next);
+            SetDisplayed(next, animated: true);
             if (animationElapsed >= 1f && displayed == animationAfter) animating = false;
         }
 
@@ -46,18 +48,20 @@ namespace AnimalGame.Animals.UI
         {
             if (!animating) return;
             animating = false;
-            SetDisplayed(animationAfter);
+            SetDisplayed(animationAfter, animated: true);
         }
 
-        private void SetDisplayed(float amount)
+        private void SetDisplayed(float amount, bool animated = false)
         {
             displayed = Mathf.Clamp(amount, 0, 100);
             int next = Mathf.FloorToInt(displayed);
             if (value != next)
             {
+                int previous = value;
                 value = next;
                 percent.text = next + "%";
                 caption.style.display = next < 100 ? DisplayStyle.Flex : DisplayStyle.None;
+                if (animated) AnimatedValueChanged?.Invoke(previous, next);
             }
             LayoutCaptions();
             MarkDirtyRepaint();

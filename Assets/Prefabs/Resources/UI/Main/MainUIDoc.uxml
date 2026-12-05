@@ -7,6 +7,7 @@
                 <hud:ViewRingElement name="OuterRing" ticks="true" radius-inset="12" tick-length="28" fill-inset="17" class="outer-ring" style="position: absolute; left: 0; top: 0;" />
                 <hud:ViewRingElement name="InnerRing" class="inner-ring" style="position: absolute; left: 29px; top: 29px;" />
                 <ui:VisualElement name="PauseControlsGuide" picking-mode="Ignore" class="pause-controls-guide" />
+                <ui:VisualElement name="PauseSaveSlots" class="save-slot-panel" picking-mode="Ignore" />
             </hud:ViewRingGroupElement>
             <ui:VisualElement name="Inventory" picking-mode="Ignore" class="inventory" style="position: absolute; left: -508px; top: 186px; height: 746px;">
                 <inventory:InventoryOutlineElement class="fill" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
@@ -144,12 +145,12 @@
         </ui:VisualElement>
         <ui:Label name="UnstuckFailure" text="附近没有安全落点" picking-mode="Ignore" class="unstuck-failure" />
         <ui:VisualElement name="PauseMenu" class="pause-menu" picking-mode="Ignore">
-            <ui:Label text="Continue" class="pause-menu-item" picking-mode="Ignore" />
-            <ui:Label text="Save Game" class="pause-menu-item" picking-mode="Ignore" />
-            <ui:Label text="Load Game" class="pause-menu-item" picking-mode="Ignore" />
+            <ui:Label name="PauseContinueOption" text="Continue" class="pause-menu-item" picking-mode="Ignore" />
+            <ui:Label name="PauseSaveOption" text="Save Game" class="pause-menu-item" picking-mode="Ignore" />
+            <ui:Label name="PauseLoadOption" text="Load Game" class="pause-menu-item" picking-mode="Ignore" />
             <ui:Label text="Controls" name="PauseControlsOption" class="pause-menu-item" picking-mode="Ignore" />
             <ui:Label text="Setting" class="pause-menu-item" picking-mode="Ignore" />
-            <ui:Label text="Quit to Menu" class="pause-menu-item" picking-mode="Ignore" />
+            <ui:Label name="PauseQuitOption" text="Quit to Menu" class="pause-menu-item" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -63,6 +63,36 @@ Label {
     -unity-font-definition: resource('UI/Font/Orbitron-Medium');
 }
 
+.save-slot-panel {
+    position: absolute;
+    display: none;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.save-slot-list {
+    position: absolute;
+    top: 14%;
+    bottom: 14%;
+    left: 22%;
+    right: 22%;
+}
+
+.save-slot-row {
+    width: 100%;
+}
+
+.save-slot-status {
+    position: absolute;
+    top: 88%;
+    left: 24%;
+    right: 24%;
+    color: #D4B854;
+    -unity-text-align: middle-center;
+}
+
 .map-frame-active > #CompassHost,
 .map-frame-active > #LevelIndicator {
     visibility: hidden;

@@ -45,11 +45,11 @@
 - Species 页详情使用普通容器；学名、Physical Characteristics 和 Distribution 顶部对齐，LT/RT 条贴齐页面右上角，其左端距动物名称 Label 右缘为屏幕宽度的 3%。
 - Description 自然排在 Classification 与 Physical Characteristics 两栏下方；Distribution 等区块使用独立右栏。
 - Distribution 共用一个右对齐的地图框；解锁后，已配置的地图替换默认底图。
-- Conservation Status 下方的 `CatalogConservationMeter` 绘制五档白色刻度；二级解锁后，按 `AnimalInfo.ConservationStatus` 显示黄色指针，从 Least Concern 到 Critically Endangered。
+- 图鉴识别度达到 1% 显示物种及其名称、插图，10% Classification、15% Habitat、20% Conservation Status、25% Lifespan、30% Distribution、40% Social Behavior、50% Diet、60% Activity Pattern、80% Description。进度动画到达门槛时同步解锁；Conservation Status 的黄色指针也在 20% 出现。
 - 已保存照片来自 `SaveSystem.Current.photos`；`AnimalPhotoRecord` 保存原图标识、效果与裁剪参数，界面监听 `SaveSystem.Changed` 刷新；`PhotoDeleteHold` 管理长按 X 1.5 秒删除，`ArchiveHoldCircleElement` 显示环形进度，删除通过 `SaveSystem.DeletePhoto` 持久化。
 
 - `SaveSystem` 统一读写 `Application.persistentDataPath/animal-save.bin`，缺失时创建空存档；`GameSave` 是普通数据类，二进制格式包含签名、版本、照片及物种进度，Editor 和独立 Player 使用同一逻辑。
-- `StorePhoto` 拍照保存时立即增加认知度（每张照片 1/5 点），首次大于 0、达到 30/100 时升级。结算快照 `UnlockAdvanced` 仅决定 Catalog 后黄色星号；星号随文字打印，使用 Cargo 的 Orbitron-Medium 47 号字体，复用 InventoryController 的透明度闪烁（50%–100%，共用 MainUI 的周期配置），不缩放。Y/X/B 按下立即触发独立涟漪和按键快速缩小回弹，0.05 秒后执行对应页面操作，与解锁度无关。涟漪半径上限 108、快速淡出，位于照片上层、文字下层。存档 v3 迁移 v1/v2 时仅补计未上传照片，不重复计分。
+- `StorePhoto` 拍照保存时立即增加认知度（每张照片 1/5 点）。图鉴圆标仍按 1/30/100% 升级，跨过信息解锁门槛或升档时在结算页 Catalog 后显示黄色星号。星号随文字打印，使用 Cargo 的 Orbitron-Medium 47 号字体，复用 InventoryController 的透明度闪烁（50%–100%，共用 MainUI 的周期配置），不缩放。Y/X/B 按下立即触发独立涟漪和按键快速缩小回弹，0.05 秒后执行对应页面操作，与解锁度无关。涟漪半径上限 108、快速淡出，位于照片上层、文字下层。存档 v3 迁移 v1/v2 时仅补计未上传照片，不重复计分。
 - 结算快照记录保存前后的认知度，同一快照只保存一次；`PhotoResultRecognition` 按认知度百分比线性填充两条灰线之间的黄色圆弧长度，末端短刻度始终朝圆心。结算完全打开后用非缩放时间播放 1 秒 SmoothStep 增长，Photos/Catalog 覆盖时暂停，关闭时取消。
 
 # Earthline 通信
