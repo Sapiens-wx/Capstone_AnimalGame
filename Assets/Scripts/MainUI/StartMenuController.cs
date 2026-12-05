@@ -15,6 +15,13 @@ namespace AnimalGame.MainUI
         private const float DesignHeight = 1080f;
         private const float RingCenterX = 640f;
         private const float RingRadius = 468f;
+        private const float SatelliteOrbitSeconds = 9f;
+        private const float SatelliteOrbitTilt = 25f * Mathf.Deg2Rad;
+        private static readonly Vector2 SatelliteOrbitCenter = new Vector2(-56f, -46f);
+        private static readonly Vector2 SatelliteOrbitMajor = new Vector2(
+            Mathf.Cos(SatelliteOrbitTilt), -Mathf.Sin(SatelliteOrbitTilt)) * 544f;
+        private static readonly Vector2 SatelliteOrbitMinor = new Vector2(
+            Mathf.Sin(SatelliteOrbitTilt), Mathf.Cos(SatelliteOrbitTilt)) * 103f;
 
 #if UNITY_EDITOR
         [SerializeField] private UnityEditor.SceneAsset gameScene;
@@ -25,13 +32,16 @@ namespace AnimalGame.MainUI
 
         private enum SlotAction { None, Continue, Replace }
 
-        private VisualElement root, stage, options, innerRing;
+        private VisualElement root, stage, options, globeOutline, satellite;
+        private StartMenuGlobeElement globe;
         private Label status;
+        private double globeStartTime;
         private readonly List<(Label Row, string Caption)> rows = new();
         private SaveSlotList slots;
         private SlotAction action;
         private GameMenuNavigation navigation;
         private int selection;
+        private bool satelliteInFront;
         private bool slotsFocused, loading;
 
         private void OnEnable()
@@ -43,12 +53,23 @@ namespace AnimalGame.MainUI
             root = GetComponent<UIDocument>().rootVisualElement;
             stage = root.Q("StartMenuStage");
             options = stage.Q("StartMenuOptions");
-            innerRing = stage.Q("InnerRing");
+            globe = stage.Q<StartMenuGlobeElement>("StartMenuGlobe");
+            globeOutline = stage.Q("OuterRing");
+            satellite = stage.Q("StartMenuSatellite");
+            satellite.PlaceInFront(globeOutline);
+            satelliteInFront = true;
+            globeStartTime = Time.unscaledTimeAsDouble;
+            globe.style.opacity = 1f;
+            UpdateGlobe(0);
             status = stage.Q<Label>("StartMenuStatus");
             slots = new SaveSlotList(stage.Q("StartSaveSlots"));
             slots.Show(0f);
             rows.Clear();
-            options.Query<Label>().ForEach(row => rows.Add((row, row.text)));
+            options.Query<Label>(className: "pause-menu-item").ForEach(row =>
+            {
+                row.style.fontSize = GameMenuRow.FontSize;
+                rows.Add((row, row.text));
+            });
             RefreshSelection();
             root.RegisterCallback<GeometryChangedEvent>(FitStage);
             options.RegisterCallback<GeometryChangedEvent>(PositionRows);
@@ -63,6 +84,7 @@ namespace AnimalGame.MainUI
         private void Update()
         {
             if (loading) return;
+            UpdateGlobe(Time.unscaledTimeAsDouble - globeStartTime);
             bool back = GameMenuNavigation.BackPressed;
             bool confirm = GameMenuNavigation.GamepadConfirmPressed || GameMenuNavigation.KeyboardConfirmPressed;
             try
@@ -140,12 +162,12 @@ namespace AnimalGame.MainUI
 
         private void ShowSlots(SlotAction next)
         {
-            if (next != SlotAction.None) slots.Open();
+            if (next != SlotAction.None) slots.Open(yellowWhenSelected: next == SlotAction.Continue);
             action = next;
             slotsFocused = action != SlotAction.None;
             status.text = next == SlotAction.Replace ? "Select a slot to replace" : string.Empty;
             slots.Show(action == SlotAction.None ? 0f : 1f);
-            innerRing.style.opacity = action == SlotAction.None ? 1f : 0f;
+            globe.style.opacity = action == SlotAction.None ? 1f : .2f;
             RefreshSelection();
         }
 
@@ -170,14 +192,33 @@ namespace AnimalGame.MainUI
             stage.style.translate = new Translate(offset.x, offset.y);
         }
 
+        private void UpdateGlobe(double elapsed)
+        {
+            globe.SetElapsed(elapsed);
+            float angle = (float)(elapsed % SatelliteOrbitSeconds) * (2f * Mathf.PI / SatelliteOrbitSeconds);
+            float depth = Mathf.Sin(angle);
+            Vector2 position = SatelliteOrbitCenter + SatelliteOrbitMajor * Mathf.Cos(angle) + SatelliteOrbitMinor * depth;
+            satellite.style.translate = new Translate(position.x, position.y);
+
+            bool inFront = depth >= 0f;
+            if (inFront == satelliteInFront) return;
+            satelliteInFront = inFront;
+            if (inFront) satellite.PlaceInFront(globeOutline);
+            else satellite.SendToBack();
+        }
+
         private void PositionRows(GeometryChangedEvent evt)
         {
+            float rowHeight = evt.newRect.height / 6f; // Match the six rows in the pause menu.
+            float centerY = DesignHeight * .5f - evt.newRect.y;
+            float middleRow = (rows.Count - 1) * .5f;
             for (int i = 0; i < rows.Count; i++)
             {
                 var row = rows[i].Row;
-                float y = options.layout.y + options.layout.height * (i + 1) / rows.Count - DesignHeight * .5f;
+                float y = rowHeight * (i - middleRow);
                 float x = RingCenterX + Mathf.Sqrt(Mathf.Max(0f, RingRadius * RingRadius - y * y));
-                row.style.fontSize = GameMenuRow.FontSize;
+                row.style.height = rowHeight;
+                row.style.top = centerY + y - rowHeight * .5f;
                 row.style.translate = new Translate(x + 68f, 0f);
             }
         }

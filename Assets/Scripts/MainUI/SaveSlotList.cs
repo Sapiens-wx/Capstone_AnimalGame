@@ -13,6 +13,7 @@ namespace AnimalGame.MainUI
         private readonly Label status;
         private readonly Label[] rows = new Label[SaveSlotStore.Count];
         private readonly string[] captions = new string[SaveSlotStore.Count];
+        private bool yellowSelection;
         internal int Selection { get; private set; }
 
         internal SaveSlotList(VisualElement root)
@@ -38,8 +39,9 @@ namespace AnimalGame.MainUI
             root.Add(status);
         }
 
-        internal void Open()
+        internal void Open(bool yellowWhenSelected = true)
         {
+            yellowSelection = yellowWhenSelected;
             Selection = 0;
             try { Refresh(); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -73,7 +75,7 @@ namespace AnimalGame.MainUI
         {
             for (int i = 0; i < rows.Length; i++)
                 GameMenuRow.Apply(rows[i], captions[i], focused && i == Selection, false,
-                    focused ? Math.Min(4, Math.Abs(i - Selection)) : 0);
+                    focused ? Math.Min(4, Math.Abs(i - Selection)) : 0, yellowWhenSelected: yellowSelection);
         }
 
         internal void Show(float opacity)
