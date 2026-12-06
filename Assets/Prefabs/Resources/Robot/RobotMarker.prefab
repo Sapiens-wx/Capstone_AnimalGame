@@ -644,6 +644,7 @@ GameObject:
   - component: {fileID: 775533119844220013}
   - component: {fileID: 4520809767759875930}
   - component: {fileID: 4495757603237855037}
+  - component: {fileID: 8526014035690021357}
   m_Layer: 0
   m_Name: RobotMarker
   m_TagString: Untagged
@@ -651,6 +652,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8526014035690021357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4839072109466370475}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33b510b29add4105baa43d297f919dbb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  winchSprite: {fileID: 21300000, guid: c1b05ecc72eb4ae8ad1f857e9b4afe38, type: 3}
+  cableShader: {fileID: 4800000, guid: b019b77dffc34ad0980498d11ec24020, type: 3}
 --- !u!114 &4495757603237855037
 MonoBehaviour:
   m_ObjectHideFlags: 0

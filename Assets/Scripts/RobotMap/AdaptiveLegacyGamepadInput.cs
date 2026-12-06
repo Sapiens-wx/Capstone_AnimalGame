@@ -251,6 +251,21 @@ namespace AnimalGame.RobotMap
             return Input.GetKeyDown(KeyCode.JoystickButton3);
         }
 
+        public static bool IsNorthFaceButtonHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            bool hasInputSystemGamepad = false;
+            foreach (Gamepad gamepad in Gamepad.all)
+            {
+                if (gamepad == null || !gamepad.added) continue;
+                hasInputSystemGamepad = true;
+                if (gamepad.buttonNorth.isPressed) return true;
+            }
+            if (hasInputSystemGamepad) return false;
+#endif
+            return Input.GetKey(KeyCode.JoystickButton3);
+        }
+
         private enum DpadDirection { Left, Down }
         public static bool WasDpadLeftPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Left);
         public static bool WasDpadDownPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Down);

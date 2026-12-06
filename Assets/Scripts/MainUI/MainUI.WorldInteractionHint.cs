@@ -5,6 +5,19 @@ namespace AnimalGame.MainUI
 {
     public sealed partial class MainUI
     {
+        internal bool TryPlaceBottomLeftInteractionHint(VisualElement prompt)
+        {
+            if (IsPauseMenuActive) return prompt.parent == stage;
+            if (BlocksGameplay || stage == null || stage.panel == null) return false;
+
+            if (prompt.parent != stage) stage.Add(prompt);
+            prompt.style.left = 70f * fit;
+            prompt.style.bottom = 42f * fit;
+            prompt.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            prompt.style.display = DisplayStyle.Flex;
+            return true;
+        }
+
         internal bool TryPlaceInteractionHint(VisualElement prompt, Vector3 screenPoint, bool ownsGameplayInput = false) =>
             TryPlaceInteractionHint(prompt, screenPoint, new Vector2(0f, -12f), ownsGameplayInput, bottomCentered: true);
 

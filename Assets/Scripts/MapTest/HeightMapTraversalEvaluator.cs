@@ -70,6 +70,11 @@ namespace AnimalGame.MapTest
             BlockReason = blockReason;
         }
 
+        internal SlopeTraversalResult WithSupportedClimb() => new(
+            HasData, true, false, UphillSlopeLevel.LevelTwo, SlopeAngle, SignedSlopeAngle,
+            MaximumUphillAngle, MaximumDownhillAngle, MaximumSurfaceSlopeAngle, MaximumStepHeight,
+            SurfaceRoughness, DownhillWorldDirection, TraversalBlockReason.None);
+
         public static SlopeTraversalResult NoData =>
             new SlopeTraversalResult(
                 false,
@@ -1140,6 +1145,26 @@ namespace AnimalGame.MapTest
                 analysis.SurfaceRoughness,
                 analysis.DownhillMapDirection,
                 reason);
+        }
+
+        internal bool CanPlantRecoveryWinch(Vector2 worldPosition, Vector2 forward)
+        {
+            Vector2 worldPerMetre = InteractionShape.WorldUnitsPerQueryUnit(map);
+            Vector2 center = (worldPosition - (Vector2)map.WorldBounds.min) / worldPerMetre;
+            Vector2 forwardMeters = (forward / worldPerMetre).normalized;
+            Vector2 halfLength = forwardMeters * (robotFootprintLengthMeters * .5f);
+            Vector2 halfWidth = new Vector2(forwardMeters.y, -forwardMeters.x) * (robotFootprintWidthMeters * .5f);
+            float maxDepth = map.Presentation.MaximumPassableStaticWaterDepthMeters + .0001f;
+
+            for (int row = -1; row <= 1; row++)
+            for (int column = -1; column <= 1; column++)
+            {
+                Vector2 sample = center + halfLength * row + halfWidth * column;
+                if (!map.TrySampleMapPosition(sample, out _)
+                    || (map.TrySampleStaticWaterMapPosition(sample, out float depth) && depth > maxDepth))
+                    return false;
+            }
+            return true;
         }
 
         private bool IsStaticWaterTooDeep(

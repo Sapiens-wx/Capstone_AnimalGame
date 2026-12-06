@@ -22,6 +22,7 @@ namespace AnimalGame.Save
         public List<string> notebookEntries = new();
         public bool readElynConversation;
         public RobotLegType equippedLegs = InitialLegs;
+        public RobotBackModule equippedBackModule;
         public bool playedFirstTowerRavenFlyover;
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();

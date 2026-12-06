@@ -148,6 +148,11 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
             else if (view.SelectedSlotIndex == 1 && cameraEquipment.TryEquip(view.SelectedCamera))
                 view.RefreshEquipment();
+            else if (view.SelectedSlotIndex == 2)
+            {
+                player.EquipBackModule(view.SelectedBackModule);
+                view.RefreshEquipment();
+            }
         }
 
         private void LateUpdate() => RefreshMarker();

@@ -13,16 +13,23 @@ namespace AnimalGame.Interaction
         [SerializeField] private string actionLabel = "INTERACT";
         private VisualElement prompt;
         private string secondKey, secondAction;
-        private bool ownsGameplayInput, showPrimaryKey = true;
+        private bool ownsGameplayInput, bottomLeft, showPrimaryKey = true;
+
+        internal void SetPrompt(string key, string label, bool bottomLeft, string alternateKey = null, string alternateAction = null)
+        {
+            keyLabel = key;
+            SetActionLabel(label, alternateKey, alternateAction, showKey: key != null, bottomLeft: bottomLeft);
+        }
 
         internal void SetActionLabel(string label, string alternateKey = null, string alternateAction = null,
-            bool ownsInput = false, bool showKey = true)
+            bool ownsInput = false, bool showKey = true, bool bottomLeft = false)
         {
             actionLabel = label;
             secondKey = alternateKey;
             secondAction = alternateAction;
             ownsGameplayInput = ownsInput;
             showPrimaryKey = showKey;
+            this.bottomLeft = bottomLeft;
             prompt?.RemoveFromHierarchy();
             prompt = null;
         }
@@ -36,14 +43,22 @@ namespace AnimalGame.Interaction
 
         private void LateUpdate()
         {
-            var bootstrap = HeightMapPlayerSceneBootstrap.inst;
             GameMainUI hud = GameMainUI.Active;
-            if (bootstrap != null && bootstrap.gameObject.scene == gameObject.scene && bootstrap.mapCamera != null
-                && hud != null && hud.gameObject.scene == gameObject.scene)
+            if (hud != null && hud.gameObject.scene == gameObject.scene)
             {
-                prompt ??= CreatePrompt();
-                Vector3 screenPoint = bootstrap.mapCamera.WorldToScreenPoint(transform.position);
-                if (hud.TryPlaceInteractionHint(prompt, screenPoint, ownsGameplayInput)) return;
+                if (bottomLeft)
+                {
+                    if (hud.TryPlaceBottomLeftInteractionHint(prompt ??= CreatePrompt())) return;
+                }
+                else
+                {
+                    var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                    if (bootstrap != null && bootstrap.gameObject.scene == gameObject.scene && bootstrap.mapCamera != null)
+                    {
+                        Vector3 screenPoint = bootstrap.mapCamera.WorldToScreenPoint(transform.position);
+                        if (hud.TryPlaceInteractionHint(prompt ??= CreatePrompt(), screenPoint, ownsGameplayInput)) return;
+                    }
+                }
             }
 
             if (prompt != null) prompt.style.display = DisplayStyle.None;
@@ -53,8 +68,8 @@ namespace AnimalGame.Interaction
         {
             var group = new VisualElement { name = "WorldInteractionHint", pickingMode = PickingMode.Ignore };
             group.style.position = Position.Absolute;
-            group.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(100f));
-            group.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
+            group.style.transformOrigin = new TransformOrigin(Length.Percent(bottomLeft ? 0f : 50f), Length.Percent(100f));
+            if (!bottomLeft) group.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
             group.Add(CreateRow(showPrimaryKey ? keyLabel : null, actionLabel));
             if (secondAction != null) group.Add(CreateRow(secondKey, secondAction));
             return group;

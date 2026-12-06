@@ -62,6 +62,8 @@ namespace AnimalGame.RobotMap
     public sealed class RobotBalanceController : MonoBehaviour
     {
         private const float SpiderSupportRatio = 0.72f;
+        private const float WinchBalanceOffset = .12f;
+        private const float WinchSlopeLoadShare = .48f;
 
         [Header("Physical Balance Model")]
         [Tooltip("Height of the robot centre of mass above its support plane, in logical map metres. A higher centre of mass creates more displacement on the same slope.")]
@@ -240,8 +242,18 @@ namespace AnimalGame.RobotMap
         private void SimulateBalance(float deltaTime)
         {
             bool climbable = mover.CurrentClimbableSurface.IsActive;
-            Vector2 automaticBalance = CalculateSlopeBalanceLocal() + CalculateInertiaBalanceLocal();
-            automaticBalance /= GroundSupportScale;
+            float supportScale = GroundSupportScale;
+            Vector2 slopeBalance = CalculateSlopeBalanceLocal() / supportScale;
+            Vector2 automaticBalance = slopeBalance + CalculateInertiaBalanceLocal() / supportScale;
+            Vector2 winchTension = mover.RecoveryWinchTensionWorld;
+            if (winchTension.sqrMagnitude > 0f)
+            {
+                Vector2 localTension = new Vector2(Vector2.Dot(winchTension, transform.right), Vector2.Dot(winchTension, transform.up));
+                // On a supported climb the taut cable carries part of the load along its axis.
+                float supportedLoad = mover.RecoveryWinchAssistsClimb
+                    ? Mathf.Max(0f, -Vector2.Dot(slopeBalance, localTension.normalized)) * WinchSlopeLoadShare : 0f;
+                automaticBalance += localTension * (WinchBalanceOffset + supportedLoad);
+            }
             Vector2 waterBalance = mover.CurrentWaterFlow * waterFlowBalanceMultiplier;
             automaticBalance += new Vector2(Vector2.Dot(waterBalance, transform.right),
                 Vector2.Dot(waterBalance, transform.up));
@@ -487,7 +499,7 @@ namespace AnimalGame.RobotMap
         private void UpdateMeasuredAcceleration(float deltaTime)
         {
             Vector2 worldVelocity = (Vector2)transform.up * mover.CurrentSpeed
-                                    + mover.CurrentTerrainVelocity + mover.CurrentWaterFlowVelocity;
+                                    + mover.CurrentTerrainVelocity + mover.CurrentWaterFlowVelocity + mover.RecoveryWinchPullVelocity;
             if (!velocityInitialized)
             {
                 previousWorldVelocity = worldVelocity;

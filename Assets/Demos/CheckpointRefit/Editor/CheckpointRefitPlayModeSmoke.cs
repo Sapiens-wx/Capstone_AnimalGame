@@ -191,6 +191,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         report.checks.Add("Player snapshot renders the actual body at high resolution, follows its source tint, excludes the direction glyph, and preserves the live source.");
                         CheckAllInitialModules();
                         CheckLegSwap();
+                        CheckBackModuleSwap();
                         navigationExpectedSlot = (terminal.View.SelectedSlotIndex + 1) % terminal.View.SlotCount;
                         SendPad(new GamepadState { leftStick = Vector2.down });
                         Begin(Phase.PadDown); break;
@@ -490,6 +491,26 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             Require(player.EquippedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 0)
                 && terminal.CameraEquipment.CurrentCamera == lens, "Reinstalling spider legs must preserve the camera.");
             report.checks.Add("The live LEGS terminal installs TRACKS and reinstalls SPIDER LEGS without changing the camera or equipping during inspection.");
+        }
+
+        private void CheckBackModuleSwap()
+        {
+            CheckpointRefitView view = terminal.View;
+            var lens = terminal.CameraEquipment.CurrentCamera;
+            Require(player.EquippedBackModule == RobotBackModule.None, "A new player must start with an empty back mount.");
+            view.NavigateSlot(2);
+            Require(view.SelectedBackModule == RobotBackModule.RecoveryWinch && view.IsSelectedModuleAvailable
+                && !view.IsSelectedModuleInstalled && view.IsModuleInstalled(2, 1), "The BACK slot must offer a recovery winch.");
+            view.RequestEquipSelected();
+            Require(player.EquippedBackModule == RobotBackModule.RecoveryWinch && view.IsSelectedModuleInstalled,
+                "Submitting RECOVERY WINCH must install it through the live terminal.");
+            view.NavigateModule(1);
+            view.RequestEquipSelected();
+            Require(player.EquippedBackModule == RobotBackModule.None && view.IsSelectedModuleInstalled
+                && player.EquippedLegs == RobotLegType.Spider && terminal.CameraEquipment.CurrentCamera == lens,
+                "Selecting EMPTY BACK must remove the winch and preserve the other slots.");
+            view.NavigateSlot(-2);
+            report.checks.Add("The live BACK terminal installs the recovery winch and removes it with EMPTY BACK.");
         }
 
         private void CheckInventoryClosed()

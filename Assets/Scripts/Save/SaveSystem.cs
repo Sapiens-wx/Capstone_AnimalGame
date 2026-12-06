@@ -29,7 +29,8 @@ namespace AnimalGame.Save
         private const int NotebookEntriesVersion = 17;
         private const int ElynConversationReadVersion = 18;
         private const int EquippedLegsVersion = 19;
-        private const int FileVersion = EquippedLegsVersion;
+        private const int EquippedBackModuleVersion = 20;
+        private const int FileVersion = EquippedBackModuleVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -229,6 +230,12 @@ namespace AnimalGame.Save
                 if (save.equippedLegs is not (RobotLegType.Tracks or RobotLegType.Spider))
                     throw new InvalidDataException("Unknown equipped legs in game save.");
             }
+            if (version >= EquippedBackModuleVersion)
+            {
+                save.equippedBackModule = (RobotBackModule)reader.ReadByte();
+                if (save.equippedBackModule is not (RobotBackModule.None or RobotBackModule.RecoveryWinch))
+                    throw new InvalidDataException("Unknown equipped back module in game save.");
+            }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -333,6 +340,7 @@ namespace AnimalGame.Save
                     WriteIds(writer, data.notebookEntries);
                     writer.Write(data.readElynConversation);
                     writer.Write((byte)data.equippedLegs);
+                    writer.Write((byte)data.equippedBackModule);
                 }
             });
         }
@@ -343,6 +351,15 @@ namespace AnimalGame.Save
                 throw new ArgumentOutOfRangeException(nameof(legs));
             Initialize();
             Current.equippedLegs = legs;
+            Changed?.Invoke();
+        }
+
+        internal static void SetEquippedBackModule(RobotBackModule module)
+        {
+            if (module is not (RobotBackModule.None or RobotBackModule.RecoveryWinch))
+                throw new ArgumentOutOfRangeException(nameof(module));
+            Initialize();
+            Current.equippedBackModule = module;
             Changed?.Invoke();
         }
 

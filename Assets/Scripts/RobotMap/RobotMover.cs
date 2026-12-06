@@ -353,12 +353,14 @@ namespace AnimalGame.RobotMap
         public void SetIgnoreCollisionAndTerrain(bool value)
         {
             IgnoreCollisionAndTerrain = value;
+            if (value) RecallRecoveryWinch();
             ClearMotionForExternalControl();
             GetComponent<PlayerWorldBody>().MarkSpatialDirty();
         }
 
         public void Teleport(Vector2 worldPosition)
         {
+            RecallRecoveryWinch();
             ClearMotionForExternalControl();
             transform.position = new Vector3(worldPosition.x, worldPosition.y, transform.position.z);
             WorldInteraction.MarkHierarchySpatialDirty(transform);
@@ -452,6 +454,7 @@ namespace AnimalGame.RobotMap
 
         public void SetTraversalEvaluator(HeightMapTraversalEvaluator evaluator)
         {
+            if (traversalEvaluator != evaluator) RecallRecoveryWinch();
             ResetClimbableContact();
             ClearHeavyPullMotion();
             HeavyPullMovementBlocked = false;
@@ -545,12 +548,14 @@ namespace AnimalGame.RobotMap
                 || (armController != null && (armController.StationPlugActive
                     || (armController.CaseSearchActive && !armController.CaseCarryReady)))
                 || FieldSampleCaseInteractor.BlocksDriving);
+            UpdateRecoveryWinchInput();
             Vector2 triggers = AdaptiveLegacyGamepadInput.ReadDriveTriggers();
             bool armInputCaptured = IsArmInputCaptured;
             bool useDriveTriggers = useTriggerThrottleGamepadMode || armInputCaptured;
             float steering = ReadDriveSteering(armInputCaptured, useDriveTriggers, out float stickThrottle);
             bool suppressTriggerThrottle = StepSpiderAnchorInput(triggers, steering, Time.deltaTime > 0f && !driveBlocked
                 && MovementMode == RobotMovementMode.Driven && !IsPhotoModeInputLocked
+                && (!IsRecoveryWinchPulling || AnchorPhase != SpiderAnchorPhase.Stowed)
                 && balanceController?.IsTippedOver != true, Time.deltaTime);
             if (Time.deltaTime <= 0f) { pendingArmPivotDegrees = 0f; return; }
             if (driveBlocked || (!IgnoreCollisionAndTerrain && animalCombat != null && animalCombat.IsDisplaced))
@@ -646,7 +651,8 @@ namespace AnimalGame.RobotMap
             ExpireDownhillHeadingRecoveryIfNeeded();
 
             float probeSign = DetermineProbeSign(throttle);
-            Vector2 probeDirection = IsAutoAligningDownhill
+            bool winchAligned = IsDriveAlignedWithRecoveryWinch(throttle);
+            Vector2 probeDirection = !winchAligned && IsAutoAligningDownhill
                                      && downhillHeadingRecoveryDirection
                                          .sqrMagnitude > 0.000001f
                 ? downhillHeadingRecoveryDirection
@@ -664,6 +670,7 @@ namespace AnimalGame.RobotMap
 
             if (CurrentClimbableSurface.IsActive)
                 groundResult = SlopeTraversalResult.NoData;
+            groundResult = ApplyRecoveryWinchClimbSupport(groundResult, winchAligned);
             UpdateLevelThreeClimbFailureSequence(groundResult, throttle);
 
             bool steeringLocked = IsAutoAligningDownhill
@@ -679,6 +686,7 @@ namespace AnimalGame.RobotMap
                 && pathResult.BlockReason != TraversalBlockReason.UnsafeDownhill)
             {
                 HardStop(pathResult);
+                ApplyRecoveryWinchPull(Time.deltaTime);
                 return;
             }
 
@@ -778,9 +786,9 @@ namespace AnimalGame.RobotMap
             bool reversing = Vector2.Dot(desiredDisplacement, transform.up) < 0f;
             climbableNormalSpeedLimit = ScaleMotion(reversing ? reverseSpeed : forwardSpeed)
                 * CurrentWaterSpeedMultiplier * GrabMovementMultiplier * pushSpeedMultiplier;
-            if (!TryMoveDriveStep(desiredDisplacement, phaseAdvance, heldTransform,
-                    releaseStep.sqrMagnitude > 0f))
-                return;
+            bool drove = TryMoveDriveStep(desiredDisplacement, phaseAdvance, heldTransform, releaseStep.sqrMagnitude > 0f);
+            ApplyRecoveryWinchPull(Time.deltaTime);
+            if (!drove) return;
             RotateSafely(-CurrentTerrainTurnSpeed * Time.deltaTime);
             ApplyDownhillHeadingRecovery();
         }
@@ -867,16 +875,7 @@ namespace AnimalGame.RobotMap
             CurrentTerrainVelocity *= climbableResistance.VelocityScale;
             CurrentWaterFlowVelocity *= climbableResistance.VelocityScale;
             heavyReleaseVelocity *= climbableResistance.VelocityScale;
-            // Track every committed move, including heavy pulling and release inertia.
-            ClimbableLandedThisFrame = climbableContacts.Move(movementStart, transform.position,
-                climbableMap, gameObject.scene, Time.time, bodyRadius);
-            if (ClimbableLandedThisFrame)
-            {
-                ClimbableLandingDirection = desiredDisplacement.normalized;
-                ClimbableLandingCameraMultiplier = climbableContacts.LandingCameraMultiplier;
-                ClimbableLandingRumbleMultiplier = climbableContacts.LandingRumbleMultiplier;
-                ClimbableLandingDurationMultiplier = climbableContacts.LandingDurationMultiplier;
-            }
+            TrackClimbableMotion(movementStart, desiredDisplacement, climbableMap, bodyRadius);
             lastCommittedPosition = transform.position;
             bool wasClimbable = CurrentClimbableSurface.IsActive;
             if (!IgnoreCollisionAndTerrain) RefreshClimbableSurface();
@@ -891,6 +890,16 @@ namespace AnimalGame.RobotMap
             return true;
         }
 
+        private void TrackClimbableMotion(Vector2 start, Vector2 displacement, MapTestSceneController map, float bodyRadius)
+        {
+            if (!climbableContacts.Move(start, transform.position, map, gameObject.scene, Time.time, bodyRadius)) return;
+            ClimbableLandedThisFrame = true;
+            ClimbableLandingDirection = displacement.normalized;
+            ClimbableLandingCameraMultiplier = climbableContacts.LandingCameraMultiplier;
+            ClimbableLandingRumbleMultiplier = climbableContacts.LandingRumbleMultiplier;
+            ClimbableLandingDurationMultiplier = climbableContacts.LandingDurationMultiplier;
+        }
+
         private bool IsHardTerrainStop(Vector2 displacement, out SlopeTraversalResult result)
         {
             result = traversalEvaluator != null
@@ -900,14 +909,17 @@ namespace AnimalGame.RobotMap
                 && result.BlockReason != TraversalBlockReason.UnsafeDownhill;
         }
 
-        private bool TryCommitTranslation(ref Vector2 displacement, Transform heldRoot)
+        private bool TryCommitTranslation(ref Vector2 displacement, Transform heldRoot, bool drivenMotion = true)
         {
             PrepareMovementPlan(displacement, heldRoot);
-            if (!(movementPlan.Evaluate() || TryPlanTowerWallSlide(ref displacement, heldRoot))
+            if (!(movementPlan.Evaluate() || (drivenMotion && TryPlanTowerWallSlide(ref displacement, heldRoot)))
                 || !movementPlan.Commit())
             {
-                armController?.ReportBodyBlocked();
-                HardStop(SlopeTraversalResult.BlockedObstacle);
+                if (drivenMotion)
+                {
+                    armController?.ReportBodyBlocked();
+                    HardStop(SlopeTraversalResult.BlockedObstacle);
+                }
                 return false;
             }
             transform.position += (Vector3)displacement;
@@ -1119,6 +1131,7 @@ namespace AnimalGame.RobotMap
 
         private void LateUpdate()
         {
+            RecallWinchIfOutOfRange();
             // Arm collision constraints run first and may shorten this frame's move.
             if (armController == null || !armController.IsBlocked)
                 return;
@@ -1202,8 +1215,15 @@ namespace AnimalGame.RobotMap
             hasCommittedPosition = false;
         }
 
+        private void OnEnable()
+        {
+            recoveryWinchYWasHeld = EquippedBackModule == RobotBackModule.RecoveryWinch && ReadRecoveryWinchButton();
+        }
+
         private void OnDisable()
         {
+            recoveryWinchPickupHoldRemaining = 0f;
+            ResetRecoveryWinchMotion();
             ClearSpiderAnchor();
             ResetSpiderStride();
             openingDriveFaultInput = Vector2.zero;
@@ -1216,7 +1236,8 @@ namespace AnimalGame.RobotMap
         internal Vector2 BeginExternalTumble()
         {
             Vector2 capturedWorldVelocity = (Vector2)transform.up * CurrentSpeed
-                                            + CurrentTerrainVelocity + CurrentWaterFlowVelocity + heavyReleaseVelocity;
+                                            + CurrentTerrainVelocity + CurrentWaterFlowVelocity + heavyReleaseVelocity
+                                            + RecoveryWinchPullVelocity;
             if (IsSpiderAnchored || MovementMode != RobotMovementMode.Driven)
                 return Vector2.zero;
 
@@ -1279,6 +1300,8 @@ namespace AnimalGame.RobotMap
 
         private void ClearMotionForExternalControl()
         {
+            if (IsRecoveryWinchTumbleBlocked) StopRecoveryWinchPull();
+            else ResetRecoveryWinchMotion();
             ClearSpiderAnchor();
             ClearDrivenMotion();
         }
@@ -1406,11 +1429,9 @@ namespace AnimalGame.RobotMap
 
             Vector2 terrainVelocity = Vector2.zero;
             float levelTwoAngle = traversalEvaluator.LevelTwoUphillAngle;
-            float levelThreeAngle = traversalEvaluator.LevelThreeUphillAngle;
-            float surfaceAngle = groundResult.MaximumSurfaceSlopeAngle;
+            float levelThreeAngle = RecoveryWinchAssistsClimb ? RecoveryWinchAssistedClimbAngle : traversalEvaluator.LevelThreeUphillAngle;
             float directionalAngle = Mathf.Abs(groundResult.SignedSlopeAngle);
-            UphillSlopeLevel surfaceLevel =
-                traversalEvaluator.ClassifyUphillSlope(surfaceAngle);
+            UphillSlopeLevel surfaceLevel = ClassifyDrivenSurface(groundResult);
 
             if (surfaceLevel == UphillSlopeLevel.LevelTwo)
             {
@@ -1520,6 +1541,10 @@ namespace AnimalGame.RobotMap
         private float GetLevelTwoUphillSpeedMultiplier(float progress) =>
             Mathf.Lerp(1f, HasSpiderLegs ? 0.75f : levelTwoMinimumTopSpeedMultiplier, progress);
 
+        private UphillSlopeLevel ClassifyDrivenSurface(SlopeTraversalResult groundResult) => RecoveryWinchAssistsClimb
+            ? UphillSlopeLevel.LevelTwo
+            : traversalEvaluator.ClassifyUphillSlope(groundResult.MaximumSurfaceSlopeAngle);
+
         private float GetLevelThreeForwardSpeedMultiplier()
         {
             if (!useLevelThreeClimbFailureSequence)
@@ -1613,9 +1638,7 @@ namespace AnimalGame.RobotMap
             if (IsAutoAligningDownhill
                 || !groundResult.HasData
                 || traversalEvaluator == null
-                || traversalEvaluator.ClassifyUphillSlope(
-                    groundResult.MaximumSurfaceSlopeAngle)
-                != UphillSlopeLevel.LevelTwo)
+                || ClassifyDrivenSurface(groundResult) != UphillSlopeLevel.LevelTwo)
             {
                 return;
             }
@@ -1644,7 +1667,7 @@ namespace AnimalGame.RobotMap
             SlopeTraversalResult groundResult,
             float throttle)
         {
-            if (!useLevelThreeClimbFailureSequence
+            if (RecoveryWinchAssistsClimb || !useLevelThreeClimbFailureSequence
                 || IsAutoAligningDownhill
                 || traversalEvaluator == null
                 || !groundResult.HasData)
