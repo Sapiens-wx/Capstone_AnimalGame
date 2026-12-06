@@ -115,11 +115,9 @@ namespace AnimalGame.Editor
                     "History and sent message timestamps use the Earthline accent.");
 
                 ui.Navigate(1, 0);
-                Require(feedbackTarget.GetValue(feedback) == scroll.verticalScroller.Q(className: "unity-base-slider__dragger"),
-                    "Entering the scrollable conversation pulses the scrollbar thumb.");
                 ui.Navigate(-1, 0);
-                Require(feedbackTarget.GetValue(feedback) == root.Q<ScrollView>("contacts-list")[0],
-                    "Returning to the contact list pulses the selected contact.");
+                Require(ui.Focus == EarthlineFocus.Chat && ui.ContactIndex == 0,
+                    "Horizontal navigation leaves the conversation focused on the current contact.");
                 ui.OpenDateMenu();
                 Require(ui.Focus == EarthlineFocus.Dates && root.Q("date-option-latest") != null
                     && root.Q("date-option-3") != null, "The date menu offers the latest message and each dated target.");
@@ -146,10 +144,10 @@ namespace AnimalGame.Editor
                 Require(view.AtBottom, "Latest message returns to the bottom of the conversation.");
                 ui.OpenDateMenu(); ui.SelectContact(1); Layout();
                 Require(view.DateTargetCount == 1 && view.GetDateTargetLabel(0).Contains("2635.07.01")
-                    && ui.Focus == EarthlineFocus.Contacts && root.Q("dates-button").resolvedStyle.display == DisplayStyle.None,
+                    && ui.Focus == EarthlineFocus.Chat && root.Q("dates-button").resolvedStyle.display == DisplayStyle.None,
                     "Switching contacts closes the menu, discards the old dates and hides the single-day date button.");
                 ui.OpenDateMenu();
-                Require(ui.Focus == EarthlineFocus.Contacts, "A single-day contact cannot open the date list by shortcut.");
+                Require(ui.Focus == EarthlineFocus.Chat, "A single-day contact cannot open the date list by shortcut.");
                 ui.Close();
                 Require(!feedback.IsPlaying, "Closing Earthline stops the shared pulse.");
                 Debug.Log("EARTHLINE DATE NAVIGATION CHECKS PASSED.");
@@ -330,8 +328,8 @@ namespace AnimalGame.Editor
                 target = new RenderTexture(1920, 1080, 24); target.Create();
                 panel.targetTexture = target; document.panelSettings = panel;
                 var ui = instance.GetComponent<EarthlineUI>();
-                Require(ui.contacts.contacts.Select(c => c.Name).SequenceEqual(new[] { "ORBIT", "Elyn" }),
-                    "The contact list shows ORBIT first and Elyn second.");
+                Require(ui.contacts.contacts.Select(c => c.Name).SequenceEqual(new[] { "Elyn", "ORBIT" }),
+                    "The contact list shows Elyn first and ORBIT second.");
                 Require(ui.contacts.contacts.All(c => c.options != null),
                     "ORBIT and Elyn have editable dialogue assets.");
                 testContacts = Object.Instantiate(ui.contacts);
@@ -348,39 +346,49 @@ namespace AnimalGame.Editor
                 ui.Open(); Settle(root, new Vector2(1920, 1080));
                 Require(EarthlineUI.BlocksGameplay && GameMainUI.BlocksGameplay && Time.timeScale == 0,
                     "Opening Earthline pauses and blocks gameplay.");
-                Require(root.Q<CatalogHeadingElement>("contacts-heading").text == "CONTACTS & CHANNELS", "Contacts heading is present.");
-                Require(ui.Focus == EarthlineFocus.Contacts, "Opening focuses contacts.");
+                var contactsHeading = root.Q<Label>("contacts-heading");
+                Require(contactsHeading.text == "Contacts"
+                    && Mathf.Abs(contactsHeading.worldBound.xMin - root.Q("contact-portrait").worldBound.xMin) < .5f,
+                    "The Contacts heading starts at the left edge of the portrait.");
+                Require(ui.Focus == EarthlineFocus.Chat, "Opening focuses the conversation.");
                 var contactRows = root.Q<ScrollView>("contacts-list");
                 string[] UnreadContacts() => contactRows.Children()
                     .Where(row => row.Q<Label>(className: "contact-unread").resolvedStyle.display != DisplayStyle.None)
                     .Select(row => row.Q<Label>(className: "contact-item-name").text).ToArray();
                 Require(contactRows.Children().All(row => row.Q<Label>(className: "contact-unread") is { text: "*", pickingMode: PickingMode.Ignore }),
                     "Each channel has a separate asterisk that leaves pointer input to its row.");
-                Require(UnreadContacts().SequenceEqual(new[] { "Mara", "Crew lounge", "ORBIT", "Elyn" }),
+                Require(UnreadContacts().SequenceEqual(new[] { "Mara", "Crew lounge", "Elyn", "ORBIT" }),
                     "Opening the default channel clears its asterisk and leaves the other channels unread.");
                 ui.SelectContact(2);
                 Settle(root, new Vector2(1920, 1080));
-                Require(UnreadContacts().SequenceEqual(new[] { "Mara", "ORBIT", "Elyn" }),
+                Require(UnreadContacts().SequenceEqual(new[] { "Mara", "Elyn", "ORBIT" }),
                     "Opening Crew lounge clears only its asterisk.");
                 ui.Navigate(0, -1);
-                Require(ui.ContactIndex == 3 && root.Q<Label>("conversation-name").text == "ORBIT", "Down from Crew lounge opens ORBIT.");
+                Require(ui.ContactIndex == 2, "Down stays in the current conversation.");
+                ui.SelectContact(3);
+                Require(root.Q<Label>("conversation-name").text == "Elyn", "Elyn follows Crew lounge.");
+                ui.SelectContact(4);
+                Require(root.Q<Label>("conversation-name").text == "ORBIT", "ORBIT follows Elyn.");
                 Settle(root, new Vector2(1920, 1080));
                 var chatScroll = root.Q<ScrollView>("chat-scroll");
                 Require(chatScroll.verticalScroller.highValue > 0 && chatScroll.scrollOffset.y < 1,
                     "The first visit to ORBIT opens at the top of its history.");
-                ui.Navigate(0, -1);
-                Require(ui.ContactIndex == 4 && root.Q<Label>("conversation-name").text == "Elyn", "Down from ORBIT opens Elyn.");
+                Require(!root.Q<Button>("contact-next").enabledSelf && root.Q<Button>("contact-previous").enabledSelf,
+                    "Next Contact is disabled on the final contact.");
+                ui.SelectContact(3);
                 ui.Close();
                 SetCurrent(ReloadExplicitSave(testSave));
                 ui.Open(); Settle(root, new Vector2(1920, 1080));
                 Require(UnreadContacts().SequenceEqual(new[] { "Mara" }),
                     "Reopening after a save reload shows an asterisk only for the channel never opened.");
-                ui.Navigate(0, 1);
+                ui.SelectContact(4);
                 Settle(root, new Vector2(1920, 1080));
                 Require(chatScroll.scrollOffset.y >= chatScroll.verticalScroller.highValue - 2 && chatScroll.verticalScroller.highValue > 0,
                     "After reloading the save, revisiting ORBIT opens at the latest message.");
                 ui.SelectContact(0);
-                ui.Navigate(0, -1); Require(ui.ContactIndex == 1, "Down selects Mara.");
+                Require(!root.Q<Button>("contact-previous").enabledSelf && root.Q<Button>("contact-next").enabledSelf,
+                    "Previous Contact is disabled on the first contact.");
+                ui.SelectContact(1);
                 var historyLabels = root.Q("chat-messages").Query<Label>(className: "message-body").ToList();
                 Require(historyLabels.Select(label => label.text).SequenceEqual(new[] {
                     "Earlier transmission", "Second transmission", "Opening transmission" }),
@@ -392,8 +400,8 @@ namespace AnimalGame.Editor
                     "History displays authored hours and minutes and shows the midnight fallback as a date only.");
                 Require(SaveSystem.Current.conversations.Single(thread => thread.contact == ContactId.Mara).messages.Count == 0,
                     "Opening the channel records the visit without copying its authored history into the save.");
-                ui.Navigate(1, 0); Require(ui.Focus == EarthlineFocus.Chat, "Right focuses the chat.");
-                Require(!root.Q("contacts-sidebar").ClassListContains("contacts-focused"), "Contact retains an unfocused selection style.");
+                ui.Navigate(1, 0); Require(ui.Focus == EarthlineFocus.Chat, "Right keeps the conversation focused.");
+                Require(contactRows[1].ClassListContains("current"), "The current contact stays highlighted while reading.");
                 root.Q<ScrollView>("chat-scroll").scrollOffset = new Vector2(0, Math.Max(0, root.Q<ScrollView>("chat-scroll").verticalScroller.highValue));
                 ui.Navigate(0, -1); Require(ui.Focus == EarthlineFocus.Replies && ui.ReplyIndex == 0, "Down at chat bottom focuses the first reply.");
                 ui.Navigate(0, -1); Require(ui.ReplyIndex == 1, "Down selects another reply.");

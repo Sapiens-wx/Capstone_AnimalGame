@@ -1,24 +1,27 @@
 #earthline-viewport { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: #070707; color: white; }
 #earthline-shell { position: absolute; left: 18px; right: 18px; top: 16px; bottom: 20px; border-width: 1px; border-color: rgba(255, 255, 255, 0.329); }
 #earthline-top { height: 76px; flex-shrink: 0; flex-direction: row; justify-content: space-between; align-items: center; }
-#earthline-tab { width: 280px; height: 76px; border-width: 1px; border-color: rgba(255, 255, 255, 0.329); border-bottom-width: 7px; border-bottom-color: #D4B854; font-size: 40px; padding-left: 22px; -unity-text-align: middle-left; }
+#earthline-tab, #contacts-sidebar { width: 300px; flex-shrink: 0; }
+#earthline-tab { height: 76px; border-width: 1px; border-color: rgba(255, 255, 255, 0.329); border-bottom-width: 7px; border-bottom-color: #D4B854; font-size: 48px; padding-left: 22px; -unity-text-align: middle-left; }
 #earthline-connection { flex-direction: row; margin-right: 24px; align-items: center; font-size: 18px; }
 #earthline-connection > Label { margin-left: 26px; }
 .connection-state { color: #D4B854; }
 #earthline-body { flex-direction: row; flex-grow: 1; min-height: 0; border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.329); }
-#contacts-sidebar { width: 280px; flex-shrink: 0; padding: 16px 18px; border-right-width: 1px; border-right-color: rgba(255, 255, 255, 0.329); }
-#contacts-heading { font-size: 21px; align-self: flex-start; -unity-text-align: middle-left; margin-top: 0; margin-bottom: 20px; }
-#contact-portrait { width: 242px; height: 242px; border-width: 1px; border-color: white; background-color: #090909; flex-shrink: 0; padding: 24px; }
-#contact-name { font-size: 26px; margin-top: 12px; margin-bottom: 2px; }
+#contacts-sidebar { padding: 0 18px 16px; border-right-width: 1px; border-right-color: rgba(255, 255, 255, 0.329); }
+#contacts-heading { margin: 0; padding: 0; color: #D4B854; white-space: nowrap; }
+#contact-portrait { width: 263px; height: 263px; align-self: center; border-width: 1px; border-color: white; background-color: #090909; flex-shrink: 0; padding: 24px; }
+#contact-name { margin-top: 12px; margin-bottom: 2px; }
 #contact-profession { font-size: 18px; margin-bottom: 18px; }
+.earthline-contact-step { height: 42px; align-self: stretch; flex-shrink: 0; margin: 0; }
+#contact-previous { margin-bottom: 8px; }
+#contact-next { margin-top: 8px; }
 #contacts-list { flex-grow: 1; min-height: 0; }
-.contact-item, .contact-item:hover { min-height: 76px; flex-shrink: 0; flex-direction: row; padding: 8px; margin-bottom: 10px; align-items: center; border-width: 1px; border-color: white; background-color: transparent; color: white; }
-.contact-item.current { border-color: rgba(255, 255, 255, 0.329); border-left-width: 2px; border-left-color: #D4B854; }
-.contacts-focused .contact-item.current { border-width: 2px; border-color: #D4B854; }
+.contact-item { min-height: 76px; flex-shrink: 0; flex-direction: row; padding: 8px; margin-bottom: 10px; align-items: center; border-width: 1px; border-color: white; background-color: transparent; color: white; }
+.contact-item.current { border-width: 2px; border-color: #D4B854; }
 .contact-avatar { width: 48px; height: 48px; border-width: 1px; border-color: white; padding: 5px; flex-shrink: 0; margin-right: 10px; }
 .contact-details { flex-grow: 1; min-width: 0; }
 .contact-details > Label { margin: 0; padding: 0; white-space: normal; -unity-text-align: middle-left; }
-.contact-item-name { font-size: 23px; }
+#contact-name, .contact-item-name { font-size: 27px; }
 .contact-item-profession { font-size: 16px; margin-top: 6px; }
 .contact-unread {
     display: none;
@@ -34,8 +37,10 @@
 #earthline-workspace { flex-grow: 1; min-width: 0; }
 #earthline-grid { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 #conversation-panel { flex-grow: 1; min-height: 0; }
-#conversation-header { height: 68px; flex-shrink: 0; flex-direction: row; align-items: center; padding: 0 28px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.329); }
-#conversation-name { font-size: 37px; margin-right: 16px; }
+#contacts-header, #conversation-header { height: 68px; flex-shrink: 0; flex-direction: row; align-items: center; border-bottom-width: 1px; border-bottom-color: transparent; }
+#conversation-header { padding: 0 28px; border-bottom-color: rgba(255, 255, 255, 0.329); }
+#contacts-heading, #conversation-name { font-size: 37px; }
+#conversation-name { margin-right: 16px; }
 #conversation-profession { font-size: 20px; }
 #conversation-date { margin-left: auto; color: #D4B854; font-size: 22px; }
 #dates-button { margin-left: 16px; flex-shrink: 0; }

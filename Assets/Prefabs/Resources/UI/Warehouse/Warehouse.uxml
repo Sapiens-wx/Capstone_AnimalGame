@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/Prefabs/Resources/UI/Warehouse/Warehouse.uss?fileID=7433441132597879392&amp;guid=081de8295cde46d08b4668d40dcce9c7&amp;type=3#Warehouse" />
+    <Style src="../ControllerPrompt.uss" />
     <ui:VisualElement name="Warehouse" class="warehouse">
         <ui:VisualElement class="warehouse-console">
             <ui:VisualElement class="warehouse-header">
@@ -42,15 +43,15 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="warehouse-footer">
-                <ui:Button name="confirm" class="warehouse-command">
-                    <ui:VisualElement class="warehouse-command-underline" picking-mode="Ignore" />
-                    <ui:Label text="A" class="warehouse-pad" picking-mode="Ignore" />
-                    <ui:Label name="confirm-copy" text="Actions" class="command-text" picking-mode="Ignore" />
+                <ui:Button name="confirm" class="controller-prompt controller-prompt-button">
+                    <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                    <ui:Label text="A" class="controller-prompt-key" picking-mode="Ignore" />
+                    <ui:Label name="confirm-copy" text="Actions" class="controller-prompt-caption" picking-mode="Ignore" />
                 </ui:Button>
-                <ui:Button name="back" class="warehouse-command">
-                    <ui:VisualElement class="warehouse-command-underline" picking-mode="Ignore" />
-                    <ui:Label text="B" class="warehouse-pad" picking-mode="Ignore" />
-                    <ui:Label name="back-copy" text="Close" class="command-text" picking-mode="Ignore" />
+                <ui:Button name="back" class="controller-prompt controller-prompt-button">
+                    <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                    <ui:Label text="B" class="controller-prompt-key" picking-mode="Ignore" />
+                    <ui:Label name="back-copy" text="Close" class="controller-prompt-caption" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>

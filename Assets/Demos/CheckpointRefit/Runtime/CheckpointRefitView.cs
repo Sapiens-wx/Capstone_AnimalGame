@@ -431,6 +431,7 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void RefreshPage()
         {
+            screen.EnableInClassList("repair-page", IsRepairPage);
             content.style.display = IsRepairPage ? DisplayStyle.None : DisplayStyle.Flex;
             repairContent.style.display = IsRepairPage ? DisplayStyle.Flex : DisplayStyle.None;
             refitFooterActions.style.display = IsRepairPage ? DisplayStyle.None : DisplayStyle.Flex;

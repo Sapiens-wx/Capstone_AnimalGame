@@ -1,3 +1,5 @@
+@import url("/Assets/Prefabs/Resources/UI/ControllerPrompt.uss");
+
 .refit-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .refit-interaction-prompt {
     display: none;
@@ -29,6 +31,10 @@
     -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
     -unity-font-style: normal;
     font-size: 24px;
+}
+
+.refit-screen.repair-page {
+    -unity-font-definition: resource('UI/Font/Orbitron-Medium');
 }
 
 .refit-screen Label {
@@ -115,6 +121,9 @@
     -unity-text-align: middle-center;
     transform-origin: 50% 50%;
 }
+
+.refit-screen.repair-page #repair-tab > Label { margin-left: 2px; margin-right: 2px; }
+.refit-screen.repair-page #repair-tab > .key-badge { padding-left: 3px; padding-right: 3px; }
 
 .refit-screen .maintenance-tab-selection {
     position: absolute;
@@ -220,8 +229,7 @@
 .refit-screen .refit-equip-button:enabled { color: rgb(212, 184, 84); border-color: rgb(212, 184, 84); -unity-font-style: bold; }
 .refit-screen .refit-equip-button.refit-equip-unavailable { -unity-text-align: middle-center; font-size: 36px; }
 
-.refit-screen .refit-footer { position: absolute; left: 86px; right: 86px; bottom: 35px; height: 58px; border-top-width: 2px; border-top-color: rgba(255, 255, 255, 0.62); padding-top: 10px; flex-direction: row; justify-content: space-between; align-items: center; }
-.refit-screen .refit-footer-note { color: rgba(255, 255, 255, 0.69); -unity-font-style: bold; font-size: 16px; letter-spacing: 1px; }
+.refit-screen .refit-footer { position: absolute; left: 86px; right: 86px; bottom: 35px; height: 58px; border-top-width: 2px; border-top-color: rgba(255, 255, 255, 0.62); padding-top: 10px; flex-direction: row; justify-content: flex-end; align-items: center; }
 .refit-screen .refit-controls,
 .refit-screen .refit-footer-actions { flex-direction: row; align-items: center; }
 .refit-screen .refit-control-axis { flex-direction: row; align-items: center; margin-left: 27px; }
