@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
+using UnityEngine;
 
 namespace AnimalGame.Save
 {
@@ -10,6 +11,7 @@ namespace AnimalGame.Save
     {
         public static readonly DateTime InitialGameTime = new DateTime(3164, 8, 4);
         public DateTime gameTime = InitialGameTime;
+        public readonly Dictionary<string, Vector3> playerPositions = new(StringComparer.Ordinal);
         public List<AnimalPhotoRecord> photos = new();
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();

@@ -1,6 +1,7 @@
 using AnimalGame.Animals;
 using AnimalGame.RobotMap;
 using AnimalGame.RobotArm;
+using AnimalGame.Save;
 using AnimalGame.Tutorial;
 using AnimalGame.World;
 using UnityEngine;
@@ -106,6 +107,7 @@ namespace AnimalGame.MapTest
         protected override void Awake()
         {
             base.Awake();
+            SaveSystem.InitializeForGameplay();
             map = FindObjectOfType<MapTestSceneController>();
             mapObject = map != null
                 ? map.gameObject
@@ -191,8 +193,10 @@ namespace AnimalGame.MapTest
                 return;
             }
 
+            Vector3 spawnPosition = SaveSystem.Current.playerPositions.TryGetValue(gameObject.scene.name, out var savedPosition)
+                ? savedPosition : map.MapPositionToWorld(playerSpawnMapPositionMeters);
             robot.transform.SetPositionAndRotation(
-                map.MapPositionToWorld(playerSpawnMapPositionMeters),
+                spawnPosition,
                 Quaternion.Euler(0f, 0f, playerSpawnRotationDegrees));
             WorldInteraction.MarkHierarchySpatialDirty(robot.transform);
             map.UseCamera(mapCamera);
