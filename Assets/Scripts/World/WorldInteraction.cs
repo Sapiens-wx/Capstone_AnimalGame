@@ -392,16 +392,11 @@ namespace AnimalGame.World
         {
             if (owner == null || Owner != owner || !recyclable || !Available) return;
             Owner = null;
-            bool isGarbage = TryGetComponent<AnimalGame.Garbage.GarbageItem>(out var garbage);
-            if (isGarbage)
+            if (TryGetComponent<AnimalGame.Garbage.GarbageItem>(out var garbage))
                 AnimalGame.MainUI.Inventory.GarbageInventoryRewards.Grant(garbage);
             onRecycled?.Invoke();
-            gameObject.SetActive(false);
-            if (isGarbage)
-            {
-                if (Application.isPlaying) Destroy(gameObject);
-                else DestroyImmediate(gameObject);
-            }
+            if (garbage != null) garbage.RemoveFromScene();
+            else gameObject.SetActive(false);
         }
     }
 }

@@ -72,8 +72,8 @@ namespace AnimalGame.Editor
                 data.playedFirstTowerRavenFlyover = true;
                 data.equippedLegs = RobotLegType.Tracks;
                 data.equippedBackModule = RobotBackModule.RecoveryWinch;
-                // Empty log, notebook and location counts, six flags (including vitals and Cargo presence), and two equipment bytes.
-                const int laterFieldsSize = 3 * sizeof(int) + 6 * sizeof(bool) + 2 * sizeof(byte);
+                // Empty log, notebook, location and garbage scene counts, six flags, and two equipment bytes.
+                const int laterFieldsSize = 4 * sizeof(int) + 6 * sizeof(bool) + 2 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] withoutCommunications = File.ReadAllBytes(path);
                 Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));

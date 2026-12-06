@@ -125,6 +125,17 @@ namespace AnimalGame.MainUI.Inventory
                 inventoryStore.Set(i, defaultItems[i]);
         }
 
+        internal void RestoreInventoryData(IReadOnlyList<InventoryItem> defaultItems, InventoryStore savedCargo)
+        {
+            if (savedCargo == null)
+            {
+                savedCargo = new InventoryStore(SlotCount);
+                for (int i = 0; defaultItems != null && i < Mathf.Min(SlotCount, defaultItems.Count); i++)
+                    savedCargo.Set(i, defaultItems[i]);
+            }
+            inventoryStore.ReplaceFromSave(savedCargo);
+        }
+
         public InventoryStore.AddResult AddItem(InventoryItem item, int quantity = 1)
         {
             return inventoryStore.Add(item, quantity);

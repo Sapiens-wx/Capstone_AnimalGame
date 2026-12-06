@@ -266,6 +266,14 @@ namespace AnimalGame.MapTest
             previousFrameTime = Time.unscaledTimeAsDouble;
         }
 
+        internal float InitialIntegrityFor(GameSave game)
+        {
+            if (!game.playedOfficialMapOpening) return StartingIntegrity;
+            if (game.completedOfficialMapTutorial) return 1f;
+            return game.completedRepairTutorialIds.Contains(signalTower.GetComponent<WeatherTower>().StationId)
+                ? 1f : StartingIntegrity;
+        }
+
         private void LateUpdate()
         {
             if (active != this) return;

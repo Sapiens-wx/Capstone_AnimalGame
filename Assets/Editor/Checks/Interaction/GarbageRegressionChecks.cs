@@ -1,7 +1,11 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using AnimalGame.Garbage;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using AnimalGame.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -19,7 +23,97 @@ namespace AnimalGame.Editor
             CheckMotionUpdatesSpatialIndex();
             CheckPushSpeedResponse();
             CheckScanOutlineColor();
-            Debug.Log("Garbage checks PASS: fragment path, movement index, push speed response and scan outline tint lifecycle");
+            CheckPlacementIdentity();
+            CheckSaveSnapshot();
+            Debug.Log("Garbage checks PASS: fragment path, movement index, push speed response, scan outline and save snapshot");
+        }
+
+        private static void CheckPlacementIdentity()
+        {
+            Scene scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/Garbage/Small_Garbage.prefab");
+                var original = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, scene)).GetComponent<GarbageItem>();
+                GarbageIdentityEditor.AssignCreatedIdentities(new HashSet<GarbageItem> { original }, new[] { original });
+                string originalId = original.PersistentId;
+                var duplicate = UnityEngine.Object.Instantiate(original);
+                SceneManager.MoveGameObjectToScene(duplicate.gameObject, scene);
+                GarbageIdentityEditor.AssignCreatedIdentities(new HashSet<GarbageItem> { duplicate }, new[] { original, duplicate });
+                string duplicateId = duplicate.PersistentId;
+                Require(Guid.TryParseExact(originalId, "N", out _) && original.PersistentId == originalId
+                    && Guid.TryParseExact(duplicateId, "N", out _) && duplicateId != originalId,
+                    "Duplicate placement did not assign a new ID while retaining the original instance ID.");
+                duplicate.transform.position = Vector3.one;
+                GarbageIdentityEditor.AssignCreatedIdentities(new HashSet<GarbageItem> { duplicate }, new[] { original, duplicate });
+                Require(original.PersistentId == originalId && duplicate.PersistentId == duplicateId,
+                    "Editing a placement changed or duplicated an existing identity.");
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
+
+        private static void CheckSaveSnapshot()
+        {
+            Scene scene = EditorSceneManager.NewPreviewScene();
+            string path = Path.Combine(Path.GetTempPath(), $"garbage-save-{Guid.NewGuid():N}.bin");
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var type = typeof(GarbageItem).Assembly.GetType("AnimalGame.Garbage.GarbageSceneSnapshot", true);
+            var capture = type.GetMethod("Capture", BindingFlags.Static | BindingFlags.NonPublic);
+            var apply = type.GetMethod("Apply", fields);
+            var snapshots = typeof(GameSave).GetField("sceneGarbage", fields);
+            try
+            {
+                var small = Create("Small", Vector3.one);
+                var medium = Create("Medium", 2f * Vector3.one);
+                Quaternion mediumRotation = Quaternion.Euler(0f, 0f, 25f);
+                medium.transform.rotation = mediumRotation;
+                var unrelated = new GameObject("Unrelated scene object");
+                SceneManager.MoveGameObjectToScene(unrelated, scene);
+                var save = new GameSave();
+                ((IDictionary)snapshots.GetValue(save)).Add("Test Map", capture.Invoke(null, new object[] { scene }));
+                string mediumId = medium.PersistentId;
+                Require(mediumId != small.PersistentId, "Distinct garbage shared an ID.");
+                SaveSystem.WriteTo(path, save);
+
+                var interaction = medium.GetComponent<WorldInteraction>();
+                Require(interaction.TryGrab(unrelated), "Could not grip fixture garbage.");
+                interaction.Recycle(unrelated);
+                Require(medium == null, "Successfully recycled garbage remained in the scene.");
+                small.transform.position = Vector3.zero;
+                var extra = Create("Big", Vector3.zero);
+
+                var loaded = SaveSystem.ReadSave(path);
+                var snapshot = ((IDictionary)snapshots.GetValue(loaded))["Test Map"];
+                apply.Invoke(snapshot, new object[] { scene, null, null });
+                Require(small != null && small.transform.position == Vector3.one && extra == null && unrelated != null,
+                    "Applying the snapshot replaced a matching object or left surplus garbage.");
+                GarbageItem restored = null;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                    if (root.TryGetComponent(out GarbageItem item) && item.PersistentId == mediumId) restored = item;
+                Require(restored != null && restored.Size == RecyclableSize.Medium
+                    && restored.transform.position == 2f * Vector3.one
+                    && Quaternion.Angle(restored.transform.rotation, mediumRotation) < .01f,
+                    "Missing garbage was not spawned at its saved pose with its saved ID.");
+                apply.Invoke(snapshot, new object[] { scene, null, null });
+                Require(restored != null, "Loading the same slot again replaced the restored instance.");
+                var empty = Activator.CreateInstance(type, nonPublic: true);
+                apply.Invoke(empty, new object[] { scene, null, null });
+                Require(small == null && restored == null && unrelated != null,
+                    "An explicitly empty garbage snapshot did not clear the scene's garbage.");
+            }
+            finally
+            {
+                File.Delete(path);
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+
+            GarbageItem Create(string size, Vector3 position)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Environment/Garbage/{size}_Garbage.prefab");
+                var clone = UnityEngine.Object.Instantiate(prefab, position, Quaternion.identity);
+                SceneManager.MoveGameObjectToScene(clone, scene);
+                return clone.GetComponent<GarbageItem>();
+            }
         }
 
         public static void RunBatch()

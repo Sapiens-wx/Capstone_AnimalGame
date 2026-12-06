@@ -34,6 +34,12 @@ namespace AnimalGame.RobotMap
             CurrentHealth = hud.Integrity * maximumHealth;
         }
 
+        internal void RestoreAfterLoad(Hud hud)
+        {
+            velocity = Vector2.zero;
+            BindHud(hud);
+        }
+
         internal void InitializeIntegrity(Hud hud, float integrity)
         {
             hud.Integrity = integrity;

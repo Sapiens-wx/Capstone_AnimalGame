@@ -4,8 +4,11 @@ using System.IO;
 using System.Linq;
 using AnimalGame.Animals.Communication;
 using AnimalGame.Animals;
+using AnimalGame.Garbage;
 using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotMap;
+using AnimalGame.Tutorial;
+using AnimalGame.World;
 using UnityEngine;
 
 namespace AnimalGame.Save
@@ -35,7 +38,8 @@ namespace AnimalGame.Save
         private const int MapAndEquipmentVersion = 22;
         private const int PlayerVitalsVersion = 23;
         private const int CargoVersion = 24;
-        private const int FileVersion = CargoVersion;
+        private const int GarbageVersion = 25;
+        private const int FileVersion = GarbageVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -73,6 +77,10 @@ namespace AnimalGame.Save
 
         public static void SaveToSlot(int slot, string sceneName = null, PlayerSaveLocation location = default,
             (float Power, float Integrity)? playerVitals = null, InventoryStore cargo = null)
+            => SaveToSlot(slot, sceneName, location, playerVitals, cargo, null);
+
+        internal static void SaveToSlot(int slot, string sceneName, PlayerSaveLocation? location,
+            (float Power, float Integrity)? playerVitals, InventoryStore cargo, GarbageSceneSnapshot garbage)
         {
             Initialize();
             var savedCargo = cargo != null ? CargoSave.Snapshot(cargo) : null;
@@ -80,8 +88,14 @@ namespace AnimalGame.Save
             var previousVitals = Current.playerVitals;
             var locations = Current.playerLocations;
             PlayerSaveLocation previousLocation = default;
-            bool hadLocation = sceneName != null && locations.TryGetValue(sceneName, out previousLocation);
-            if (sceneName != null) locations[sceneName] = location;
+            bool hadLocation = location.HasValue && sceneName != null && locations.TryGetValue(sceneName, out previousLocation);
+            GarbageSceneSnapshot previousGarbage = null;
+            if (garbage != null)
+            {
+                Current.sceneGarbage.TryGetValue(sceneName, out previousGarbage);
+                Current.sceneGarbage[sceneName] = garbage;
+            }
+            if (sceneName != null && location.HasValue) locations[sceneName] = location.Value;
             if (playerVitals.HasValue) Current.playerVitals = playerVitals;
             if (savedCargo != null) Current.cargo = savedCargo;
             try { Slots.Write(slot, Current); }
@@ -90,7 +104,12 @@ namespace AnimalGame.Save
                 Current.cargo = previousCargo;
                 Current.playerVitals = previousVitals;
                 if (hadLocation) locations[sceneName] = previousLocation;
-                else if (sceneName != null) locations.Remove(sceneName);
+                else if (sceneName != null && location.HasValue) locations.Remove(sceneName);
+                if (garbage != null)
+                {
+                    if (previousGarbage != null) Current.sceneGarbage[sceneName] = previousGarbage;
+                    else Current.sceneGarbage.Remove(sceneName);
+                }
                 throw;
             }
         }
@@ -107,10 +126,17 @@ namespace AnimalGame.Save
         {
             var game = Slots.Read(slot);
             if (game == null) return false;
-            Current = game;
-            gameplaySaveInitialized = true;
+            UseLoadedGame(game);
             return true;
         }
+
+        internal static void UseLoadedGame(GameSave game)
+        {
+            Current = game;
+            gameplaySaveInitialized = true;
+        }
+
+        internal static void NotifyLoaded() => Changed?.Invoke();
 
         public static GameSave ReadSave(string path)
         {
@@ -303,6 +329,7 @@ namespace AnimalGame.Save
                 save.playerVitals = (power, integrity);
             }
             if (version >= CargoVersion) save.cargo = CargoSave.Read(reader);
+            if (version >= GarbageVersion) ReadGarbage(reader, save);
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -427,8 +454,91 @@ namespace AnimalGame.Save
                         writer.Write(vitals.Integrity);
                     }
                     CargoSave.Write(writer, data.cargo);
+                    WriteGarbage(writer, data);
                 }
             });
+        }
+
+        private static void ReadGarbage(BinaryReader reader, GameSave save)
+        {
+            for (int scenes = ReadCount(reader); scenes > 0; scenes--)
+            {
+                string sceneName = reader.ReadString();
+                var snapshot = new GarbageSceneSnapshot {
+                    TutorialSmallRecycled = reader.ReadBoolean(),
+                    TutorialPileBroken = reader.ReadBoolean(),
+                    TutorialFragmentRecycled = reader.ReadBoolean()
+                };
+                byte tutorialStep = reader.ReadByte();
+                if (tutorialStep != byte.MaxValue)
+                {
+                    if (tutorialStep > (byte)RecyclingTutorialStep.Completed)
+                        throw new InvalidDataException("Invalid recycling tutorial step in save.");
+                    snapshot.TutorialStep = (RecyclingTutorialStep)tutorialStep;
+                }
+                if (sceneName.Length == 0 || !save.sceneGarbage.TryAdd(sceneName, snapshot))
+                    throw new InvalidDataException("Invalid garbage scene in save.");
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                var roles = new HashSet<TutorialGarbageRole>();
+                for (int count = ReadCount(reader); count > 0; count--)
+                {
+                    string id = reader.ReadString();
+                    var size = (RecyclableSize)reader.ReadByte();
+                    var role = (TutorialGarbageRole)reader.ReadByte();
+                    Vector3 position = ReadVector();
+                    var rotation = new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                    Vector3 localScale = ReadVector();
+                    Vector3 worldScale = ReadVector();
+                    bool active = reader.ReadBoolean();
+                    if (!Guid.TryParseExact(id, "N", out _) || !ids.Add(id)
+                        || size > RecyclableSize.Big || role > TutorialGarbageRole.RequiredFragment
+                        || (role != TutorialGarbageRole.None && !roles.Add(role))
+                        || !Finite(position) || !Finite(localScale) || !Finite(worldScale)
+                        || !float.IsFinite(rotation.x) || !float.IsFinite(rotation.y)
+                        || !float.IsFinite(rotation.z) || !float.IsFinite(rotation.w)
+                        || Quaternion.Dot(rotation, rotation) < .5f)
+                        throw new InvalidDataException("Invalid garbage record in save.");
+                    snapshot.Items.Add(new SavedGarbage(id, size, role, position, rotation, localScale, worldScale, active));
+                }
+            }
+
+            Vector3 ReadVector() => new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+            static bool Finite(Vector3 value) => float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
+        }
+
+        private static void WriteGarbage(BinaryWriter writer, GameSave save)
+        {
+            writer.Write(save.sceneGarbage.Count);
+            foreach (var (sceneName, snapshot) in save.sceneGarbage)
+            {
+                writer.Write(sceneName);
+                writer.Write(snapshot.TutorialSmallRecycled);
+                writer.Write(snapshot.TutorialPileBroken);
+                writer.Write(snapshot.TutorialFragmentRecycled);
+                writer.Write(snapshot.TutorialStep.HasValue ? (byte)snapshot.TutorialStep.Value : byte.MaxValue);
+                writer.Write(snapshot.Items.Count);
+                foreach (SavedGarbage item in snapshot.Items)
+                {
+                    writer.Write(item.Id);
+                    writer.Write((byte)item.Size);
+                    writer.Write((byte)item.Role);
+                    WriteVector(item.Position);
+                    writer.Write(item.Rotation.x);
+                    writer.Write(item.Rotation.y);
+                    writer.Write(item.Rotation.z);
+                    writer.Write(item.Rotation.w);
+                    WriteVector(item.LocalScale);
+                    WriteVector(item.WorldScale);
+                    writer.Write(item.Active);
+                }
+            }
+
+            void WriteVector(Vector3 value)
+            {
+                writer.Write(value.x);
+                writer.Write(value.y);
+                writer.Write(value.z);
+            }
         }
 
         internal static void SetEquippedLegs(RobotLegType legs)

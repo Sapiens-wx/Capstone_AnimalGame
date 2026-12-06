@@ -57,9 +57,12 @@ namespace AnimalGame.Tutorial
                 nextPlacementAttemptAt = Time.unscaledTime + .75f;
                 if (!TryFindPlacement(mediumFragmentPrefab, out Vector2 mediumPosition, out Vector2 mediumApproach))
                 { LastFailure = "No clear dry spot is available for the recovered fragment."; return false; }
+                if (Fragment != null && Fragment.TryGetComponent(out GarbageItem previousFragment))
+                    previousFragment.RemoveFromScene();
                 DestroyOwned(recoveryContainer);
                 recoveryContainer = InstantiateOwned(mediumFragmentPrefab, "Recovered Tutorial Fragment", mediumPosition);
                 Fragment = recoveryContainer.GetComponentInChildren<WorldInteraction>();
+                if (Fragment != null) Fragment.GetComponent<GarbageItem>().TutorialRole = TutorialGarbageRole.RequiredFragment;
                 ApproachMapPosition = mediumApproach;
                 LastFailure = null;
                 Broken?.Invoke(Fragment);
@@ -82,6 +85,7 @@ namespace AnimalGame.Tutorial
                 DestroyOwned(sourceContainer); sourceContainer = null; Target = null; Pull = null;
                 return false;
             }
+            Target.GetComponent<GarbageItem>().TutorialRole = TutorialGarbageRole.LargeTarget;
             ApproachMapPosition = approach;
             sourceObserver = Target.gameObject.AddComponent<TutorialLargeWasteBreakObserver>();
             sourceObserver.Configure(this, Target, bootstrap.armController);
@@ -100,10 +104,37 @@ namespace AnimalGame.Tutorial
                 || carried.gameObject.scene != gameObject.scene) return;
             HasBroken = true;
             Fragment = carried;
+            Fragment.GetComponent<GarbageItem>().TutorialRole = TutorialGarbageRole.RequiredFragment;
             LastFailure = null;
             // Native scattered pieces remain normal world garbage. Only this carried piece is
             // used for tutorial receipt and recovery; no nearby objects are inferred or claimed.
             Broken?.Invoke(carried);
+        }
+
+        internal void RestoreGarbageTargets(GarbageItem pile, GarbageItem fragment, bool broken)
+        {
+            WorldInteraction target = pile != null ? pile.GetComponent<WorldInteraction>() : null;
+            if (Target != target)
+            {
+                DisarmObserver();
+                Target = target;
+                sourceContainer = pile != null ? pile.gameObject : null;
+                Pull = pile != null ? pile.GetComponent<HeavyGarbagePull>() : null;
+            }
+            if (Target != null)
+            {
+                if (!Target.TryGetComponent(out sourceObserver))
+                    sourceObserver = Target.gameObject.AddComponent<TutorialLargeWasteBreakObserver>();
+                sourceObserver.Configure(this, Target, bootstrap.armController);
+            }
+            Fragment = fragment != null ? fragment.GetComponent<WorldInteraction>() : null;
+            HasBroken = broken;
+            nextPlacementAttemptAt = 0f;
+            LastFailure = null;
+            var destination = pile != null ? pile : fragment;
+            if (destination != null && bootstrap.map.TrySampleWorldPosition(destination.transform.position,
+                out Vector2 mapPosition, out _))
+                ApproachMapPosition = mapPosition;
         }
 
         public void ResetTarget()
@@ -112,6 +143,8 @@ namespace AnimalGame.Tutorial
             DisarmObserver();
             if (Fragment != null && Fragment.gameObject.scene == gameObject.scene)
                 DestroyOwned(Fragment.gameObject);
+            if (sourceContainer != null && (ownedRoot == null || !sourceContainer.transform.IsChildOf(ownedRoot.transform)))
+                DestroyOwned(sourceContainer);
             DestroyOwned(ownedRoot);
             ownedRoot = sourceContainer = recoveryContainer = null;
             Target = Fragment = null; Pull = null; HasBroken = false;

@@ -14,6 +14,7 @@ namespace AnimalGame.Editor
             internal bool? MapOpeningCutscene;
             internal bool? MapTutorial;
             internal bool ClearConversationsAndPhotos;
+            internal bool ClearChangedGarbage;
         }
 
         private readonly Dictionary<int, SlotEdit> pendingEdits = new();
@@ -116,6 +117,15 @@ namespace AnimalGame.Editor
                 }
             if (edit?.ClearConversationsAndPhotos == true)
                 EditorGUILayout.HelpBox("Press Save to clear conversations and photos.", MessageType.Info);
+
+            using (new EditorGUI.DisabledScope(edit?.ClearChangedGarbage == true))
+                if (GUILayout.Button("Clear All Changed Garbage"))
+                {
+                    EditSelected().ClearChangedGarbage = true;
+                    GUIUtility.ExitGUI();
+                }
+            if (edit?.ClearChangedGarbage == true)
+                EditorGUILayout.HelpBox("Press Save to restore the scene's original garbage the next time this slot is loaded.", MessageType.Info);
         }
 
         private void SelectSlot(SaveSlotStore store, int slot)
@@ -143,6 +153,7 @@ namespace AnimalGame.Editor
                 save.conversations.Clear();
                 save.photos.Clear();
             }
+            if (edit.ClearChangedGarbage) save.ClearGarbageSnapshots();
             store.Write(selectedSlot, save);
             ReadFlags(save);
             pendingEdits.Remove(selectedSlot);

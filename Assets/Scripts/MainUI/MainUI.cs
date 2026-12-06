@@ -185,6 +185,32 @@ namespace AnimalGame.MainUI
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(animalDebugInstance, gameObject.scene);
             }
         }
+
+        private void ApplyLoadedHud(GameSave game)
+        {
+            var player = HeightMapPlayerSceneBootstrap.inst;
+            var opening = player != null ? player.GetComponent<OfficialMapOpening>() : null;
+            Power = game.playerVitals?.Power ?? 1f;
+            Integrity = game.playerVitals?.Integrity ?? opening?.InitialIntegrityFor(game) ?? 1f;
+            if (player != null && player.robot != null)
+                player.robot.GetComponent<PlayerCombatReceiver>().RestoreAfterLoad(this);
+            InventoryController.RestoreInventoryData(defaultItems, game.cargo);
+            if (opening != null)
+            {
+                if (navigationRevealAge > 0f) HideNavigationReveal();
+                navigationRevealAge = -1f;
+                if (game.syncedStationIds.Count > 0) UnlockNavigationTelemetry();
+                else
+                {
+                    navigationTelemetryUnavailable = true;
+                    ApplyUnknownCoordinateLayout();
+                }
+                telemetryNeedsRefresh = true;
+            }
+            RefreshGameClock(CurrentGameTime, true);
+            if (robotNotebookView != null)
+                robotNotebookView.SetReprogrammed(SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
+        }
         private void OnEnable()
         {
             if (animalDebugInstance != null) animalDebugInstance.SetActive(true);

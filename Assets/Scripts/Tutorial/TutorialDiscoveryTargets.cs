@@ -1,5 +1,6 @@
 using AnimalGame.Animals;
 using AnimalGame.Discovery;
+using AnimalGame.Garbage;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.World;
@@ -71,7 +72,8 @@ namespace AnimalGame.Tutorial
 
         public void Configure(HeightMapPlayerSceneBootstrap sceneBootstrap, GameObject animalPrefab, GameObject itemPrefab)
         {
-            if (bootstrap != sceneBootstrap || this.animalPrefab != animalPrefab || smallGarbagePrefab != itemPrefab) Cleanup();
+            if (ownedRoot != null && (bootstrap != sceneBootstrap || this.animalPrefab != animalPrefab || smallGarbagePrefab != itemPrefab))
+                Cleanup();
             bootstrap = sceneBootstrap;
             this.animalPrefab = animalPrefab;
             smallGarbagePrefab = itemPrefab;
@@ -143,6 +145,7 @@ namespace AnimalGame.Tutorial
                 if (Item == null || interaction == null || (interaction.Kind & WorldInteractionKind.Grabbable) == 0)
                 { LastFailure = "The small-garbage prefab requires its real scan and grabbable interaction components."; DestroyOwned(itemContainer); itemContainer = null; Item = null; return false; }
                 Item.EnableSmallAreaFill();
+                Item.GetComponent<GarbageItem>().TutorialRole = TutorialGarbageRole.SmallTarget;
             }
             return Item != null && Item.CanScan;
         }
@@ -150,6 +153,14 @@ namespace AnimalGame.Tutorial
         public void MarkWasteRecycled(WorldInteraction source)
         {
             if (source != null && Item != null && source.gameObject == Item.gameObject) wasteRecycled = true;
+        }
+
+        internal void RestoreGarbageTarget(GarbageItem garbage, bool recycled)
+        {
+            if (garbage == null || Item == null || Item.gameObject != garbage.gameObject)
+                itemContainer = garbage != null ? garbage.gameObject : null;
+            Item = garbage != null ? garbage.GetComponent<ScannableInteractable>() : null;
+            wasteRecycled = recycled;
         }
 
         public void ResetWasteTarget()
@@ -168,6 +179,8 @@ namespace AnimalGame.Tutorial
         public void Cleanup()
         {
             Animal = null; Item = null; animalAgent = null; Trunk = null; AnimalActor = null;
+            if (itemContainer != null && (ownedRoot == null || !itemContainer.transform.IsChildOf(ownedRoot.transform)))
+                DestroyOwned(itemContainer);
             DestroyOwned(ownedRoot);
             ownedRoot = animalContainer = itemContainer = trunkContainer = actorContainer = null;
             LastFailure = null;
