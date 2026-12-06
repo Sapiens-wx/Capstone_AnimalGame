@@ -417,7 +417,7 @@ namespace AnimalGame.Tutorial
                 else if (progress.Step == RecyclingTutorialStep.StowArms && bootstrap.armController != null
                     && bootstrap.armController.State == RobotArmState.Retracted && progress.NormalizedProgress < 1f)
                     message = Text.StowRecoveryMessage;
-                else if (targetWaste == null || !targetWaste.Available && !acceptedRecycle)
+                else if (!acceptedRecycle && (targetWaste == null || !targetWaste.Available))
                 { message = Text.TargetMissingMessage; status = Text.TargetMissingStatus; }
                 else if (progress.Step == RecyclingTutorialStep.RecycleWaste && progress.HasDroppedWaste)
                 { message = Text.DroppedMessage; status = Text.DroppedStatus; }

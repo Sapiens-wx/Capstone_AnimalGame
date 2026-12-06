@@ -250,9 +250,9 @@ namespace AnimalGame.Editor
                             RequireRecycleLabels(lesson.TextContent.Recycling.ProcessingStatus, "Native processing");
                             report.processingDetailCorrect = true;
                         }
-                        if (report.recycleEvents == 0 || Arms.State == RobotArmState.Recycling) return;
+                        if (report.recycleEvents == 0 || Arms.State == RobotArmState.Recycling || waste != null) return;
                         Require(report.processingDetailCorrect, "Native processing must show its processing instruction instead of the grip instruction.");
-                        Require(report.recycleEvents == 1 && report.sawProcessing && !waste.Available
+                        Require(report.recycleEvents == 1 && report.sawProcessing
                             && lesson.Progress.HasRecycledWaste, "Only the real full native recycling completion may satisfy the exercise.");
                         report.inventoryAfter = InventoryQuantity();
                         Require(report.inventoryAfter > report.inventoryBefore, "Successful native recycling must grant material through the existing inventory reward path.");
@@ -363,9 +363,9 @@ namespace AnimalGame.Editor
                         Begin(Phase.FragmentReleaseInlet); break;
                     case Phase.FragmentReleaseInlet:
                         report.fragmentProcessing |= Arms.State == RobotArmState.Recycling;
-                        if (report.fragmentRecycleEvents == 0 || Arms.State == RobotArmState.Recycling) return;
+                        if (report.fragmentRecycleEvents == 0 || Arms.State == RobotArmState.Recycling || fragment != null) return;
                         Require(report.fragmentRecycleEvents == 1 && report.fragmentProcessing && lesson.Progress.HasRecycledFragment
-                            && !fragment.Available && !refit.HasStarted,
+                            && !refit.HasStarted,
                             "The exact native medium-fragment Recycled callback, after its automatic feed animation, completes the large-waste action.");
                         report.inventoryAfterFragment = InventoryQuantity();
                         Require(report.inventoryAfterFragment > report.inventoryBeforeFragment,
