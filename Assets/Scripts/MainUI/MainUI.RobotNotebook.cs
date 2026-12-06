@@ -24,7 +24,7 @@ namespace AnimalGame.MainUI
         internal bool GoalModuleReprogrammingPanelOpen =>
             goalModuleReprogramming && robotNotebookView.IsFullyOpen;
 
-        internal void EnableRobotGoalModule(Rect lessonArea)
+        internal void EnableRobotGoalModule(Rect? lessonArea)
         {
             openingGoalHintArea = SaveSystem.HasReprogrammedGoalModule ? null : lessonArea;
             HasRobotNotebook = true;

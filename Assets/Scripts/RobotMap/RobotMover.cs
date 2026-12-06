@@ -300,6 +300,7 @@ namespace AnimalGame.RobotMap
         }
         private Object towerSupportOwner;
         public bool HasTowerSupport => towerSupportOwner != null;
+        internal WeatherTower SupportingWeatherTower => towerSupportOwner as WeatherTower;
         public float? TowerSupportHeightMeters { get; private set; }
         public Transform TowerCollisionRoot { get; private set; }
 

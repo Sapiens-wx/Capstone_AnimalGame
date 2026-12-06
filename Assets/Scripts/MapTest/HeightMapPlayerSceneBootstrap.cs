@@ -94,6 +94,9 @@ namespace AnimalGame.MapTest
         public float InitialViewRadiusMeters => animalWorld?.InitialViewRadiusMeters ?? 0f;
         private System.Collections.IEnumerator Start()
         {
+            if (SaveSystem.Current.playerLocations.TryGetValue(gameObject.scene.name, out var location)
+                && location.Floor != SavedPlayerFloor.Exterior)
+                RestoreSavedTowerFloor(location);
             vegetationDeformation.PrepareRendering();
             float metersPerPixel = mapCamera.orthographicSize * 2f / mapCamera.pixelHeight
                 / map.MapMetersToWorldDistance(Vector2.right, 1f);
@@ -193,8 +196,8 @@ namespace AnimalGame.MapTest
                 return;
             }
 
-            Vector3 spawnPosition = SaveSystem.Current.playerPositions.TryGetValue(gameObject.scene.name, out var savedPosition)
-                ? savedPosition : map.MapPositionToWorld(playerSpawnMapPositionMeters);
+            Vector3 spawnPosition = SaveSystem.Current.playerLocations.TryGetValue(gameObject.scene.name, out var location)
+                ? location.Position : map.MapPositionToWorld(playerSpawnMapPositionMeters);
             robot.transform.SetPositionAndRotation(
                 spawnPosition,
                 Quaternion.Euler(0f, 0f, playerSpawnRotationDegrees));
@@ -241,6 +244,17 @@ namespace AnimalGame.MapTest
             scanOverlayCanvasObject = scanOverlayCanvas != null ? scanOverlayCanvas.gameObject : null;
             if (showRobotTerrainData)
                 UpdatePlayerHeight();
+        }
+
+        private void RestoreSavedTowerFloor(PlayerSaveLocation location)
+        {
+            foreach (WeatherTower tower in FindObjectsByType<WeatherTower>(FindObjectsSortMode.None))
+            {
+                if (tower.gameObject.scene != gameObject.scene || tower.StationId != location.StationId) continue;
+                tower.RestorePlayerFloor(location.Floor);
+                return;
+            }
+            throw new System.InvalidOperationException($"Saved station {location.StationId} is missing from {gameObject.scene.name}.");
         }
 
         private void Update()
