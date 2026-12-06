@@ -28,6 +28,9 @@ namespace AnimalGame.MapTest
         [Tooltip("Initial world-space Z rotation in degrees: 0 faces north, -90 east, 90 west, and 180 south. The camera may rotate with the player.")]
         [SerializeField] private float playerSpawnRotationDegrees;
 
+        [Tooltip("Use tracks when playing this scene directly. Starting or loading a game from the menu uses that game's equipment.")]
+        [SerializeField] private bool startDirectPlayOnTracks;
+
         [Header("Terrain Debug Display")]
         [SerializeField] private bool showRobotTerrainData;
 
@@ -113,6 +116,7 @@ namespace AnimalGame.MapTest
         protected override void Awake()
         {
             base.Awake();
+            bool useSceneStartingLegs = startDirectPlayOnTracks && !SaveSystem.GameplaySaveInitialized;
             SaveSystem.InitializeForGameplay();
             map = FindObjectOfType<MapTestSceneController>();
             mapObject = map != null
@@ -211,6 +215,7 @@ namespace AnimalGame.MapTest
             cameraFollow.SnapToTarget();
             traversalEvaluator.Initialize(map);
             robot.SetTraversalEvaluator(traversalEvaluator);
+            if (useSceneStartingLegs) robot.EquipLegs(RobotLegType.Tracks);
             tumble.Initialize(traversalEvaluator);
             heightMotion.Initialize(map);
             cameraShake.Initialize(robot, balance, heightMotion);

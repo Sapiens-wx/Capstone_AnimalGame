@@ -740,7 +740,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                     ? "Damaged 50 mm prime camera. Black-and-white photographs with severe blur and heavy grain."
                     : "Variable-zoom lens in good condition. Captures the unit's original photographic finish.",
                 "winch" => $"Tap Y to plant, then tap Y to toggle tension. Drive toward the winch under tension to climb up to {RobotMover.RecoveryWinchAssistedClimbAngle:0}°. Hold Y nearby to pick it up. It recalls beyond cable reach.",
-                "drone" => "Press X to deploy. Fly with RT, LT and the left stick. Use the right stick to climb or descend. Hold LB and release to scan. Hold B to return.",
+                "drone" => "Press X to deploy. Left stick moves forward, back and sideways. Right stick controls height. Hold LB and release to scan. Hold B to return.",
                 "empty-back" => emptyExpansion ? "The expansion slot is empty." : "The rear mount is empty.",
                 _ => "No module data available."
             };

@@ -28,7 +28,8 @@ namespace AnimalGame.Save
     public sealed class GameSave
     {
         public static readonly DateTime InitialGameTime = new DateTime(3164, 8, 4);
-        internal const RobotLegType InitialLegs = RobotLegType.Spider;
+        internal const RobotLegType InitialLegs = RobotLegType.Tracks;
+        internal const RobotExpansionModule InitialExpansionModule = RobotExpansionModule.Drone;
         public DateTime gameTime = InitialGameTime;
         public readonly Dictionary<string, PlayerSaveLocation> playerLocations = new(StringComparer.Ordinal);
         public List<AnimalPhotoRecord> photos = new();
@@ -42,7 +43,7 @@ namespace AnimalGame.Save
         public bool readElynConversation;
         public RobotLegType equippedLegs = InitialLegs;
         public RobotBackModule equippedBackModule;
-        public RobotExpansionModule equippedExpansionModule;
+        public RobotExpansionModule equippedExpansionModule = InitialExpansionModule;
         public bool playedFirstTowerRavenFlyover;
         public bool playedOfficialMapOpening;
         public bool completedOfficialMapTutorial;

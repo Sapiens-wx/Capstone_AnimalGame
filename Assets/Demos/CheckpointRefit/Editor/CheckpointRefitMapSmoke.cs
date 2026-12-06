@@ -167,9 +167,9 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     case Phase.Opening:
                         if (!Settled()) break;
                         CheckOpen();
-                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Spider
-                            && terminal.View.IsSelectedModuleInstalled && player.EquippedLegs == RobotLegType.Spider,
-                            "The map maintenance screen initially selects the new player's installed SPIDER LEGS.");
+                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Tracks
+                            && terminal.View.IsSelectedModuleInstalled && player.EquippedLegs == RobotLegType.Tracks,
+                            "The map maintenance screen initially selects the new player's installed TRACKS.");
                         Record(terminal.IsOpen, "Actual Gamepad A opens maintenance beside the map player.");
                         Neutral(); Begin(Phase.Opened); break;
                     case Phase.Opened:
@@ -193,7 +193,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         Begin(Phase.RefitReturned); break;
                     case Phase.RefitReturned:
                         if (terminal.View.IsRepairPage || terminal.View.IsPageSwitchPending) break;
-                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Spider
+                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Tracks
                             && terminal.View.Document.rootVisualElement.Q<Button>("refit-tab").ClassListContains("active-tab")
                             && hud.Inventory.Count(metalScrap) == 5,
                             "RB returns to the same Refit selection without spending again while A is held.");

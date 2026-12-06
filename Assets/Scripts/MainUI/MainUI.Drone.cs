@@ -47,9 +47,7 @@ namespace AnimalGame.MainUI
             droneControls.style.left = Length.Percent(85.5f);
             droneControls.style.right = Length.Percent(3.75f);
             droneControls.style.top = Length.Percent(34f);
-            AddDroneControl("RT", "FORWARD");
-            AddDroneControl("LT", "REVERSE");
-            AddDroneControl("L", "STEER", round: true);
+            AddDroneControl("L", "FORWARD / BACK\nLEFT / RIGHT", round: true);
             AddDroneControl("R", "UP / DOWN", round: true);
             AddDroneControl("LB", "HOLD & RELEASE\nTO SCAN");
             AddDroneControl("B", "HOLD TO RETURN", round: true);

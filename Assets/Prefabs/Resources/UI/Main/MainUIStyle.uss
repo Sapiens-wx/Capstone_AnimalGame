@@ -112,8 +112,9 @@ Label {
 .drone-range-limit {
     position: absolute;
     left: 50%;
-    top: 85%;
-    translate: -50% 0;
+    /* Leave a gap above the aircraft at the center of the view. */
+    top: 48%;
+    translate: -50% -100%;
     -unity-text-align: middle-center;
     color: #D4B854;
     background-color: rgba(0, 0, 0, 0.86);

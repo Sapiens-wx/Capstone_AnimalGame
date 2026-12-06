@@ -1994,29 +1994,28 @@ namespace AnimalGame.RobotMap
         private float TurnChangeRate(float steering) =>
             ScaleMotion(Mathf.Approximately(steering, 0f) ? turnDeceleration : turnAcceleration);
 
-        internal void ReadDroneFlightInput(out float throttle, out float steering, out float lift)
+        internal void ReadDroneFlightInput(out Vector2 movement, out float lift)
         {
-            Vector2 triggers = AdaptiveLegacyGamepadInput.ReadDriveTriggers();
-            float axis = (triggers.y - triggers.x) * (invertTriggerThrottle ? -1f : 1f);
-            throttle = SelectStrongerInput(ReadKeyboardAxis(KeyCode.S, KeyCode.None, KeyCode.W, KeyCode.None),
-                ApplyAxisDeadZone(axis, triggerDeadZone));
-            steering = ReadDriveSteering(false, true, out _);
+            Vector2 stick = ApplyRadialDeadZone(AdaptiveLegacyGamepadInput.ReadLeftStick());
+            float sideways = SelectStrongerInput(ReadKeyboardAxis(KeyCode.A, KeyCode.None, KeyCode.D, KeyCode.None), stick.x);
+            float forward = SelectStrongerInput(ReadKeyboardAxis(KeyCode.S, KeyCode.None, KeyCode.W, KeyCode.None), stick.y);
+            movement = Vector2.ClampMagnitude(new Vector2(sideways, forward), 1f);
             lift = SelectStrongerInput(ReadKeyboardAxis(KeyCode.Q, KeyCode.None, KeyCode.E, KeyCode.None),
                 ApplyAxisDeadZone(AdaptiveLegacyGamepadInput.ReadRightStick().y, stickDeadZone));
         }
 
         internal float TrackForwardSpeed => DriveSpeed(forwardSpeed);
 
-        internal void StepDroneFlightDrive(float throttle, float steering, float dt,
-            ref float speed, ref float turn, ref float reverseDirection, ref float yaw)
+        internal Vector2 StepDroneFlightDrive(Vector2 movement, Vector2 currentVelocity, float dt)
         {
-            if (!Mathf.Approximately(speed, 0f)) reverseDirection = Mathf.Sign(speed);
-            else if (Mathf.Approximately(steering, 0f) || Mathf.Approximately(turn, 0f)) reverseDirection = 1f;
-            turn = Mathf.MoveTowards(turn, steering * BaseTurnSpeed, TurnChangeRate(steering) * dt);
-            yaw -= turn * reverseDirection * dt;
-            float topSpeed = DriveSpeed(throttle < 0f ? reverseSpeed : forwardSpeed);
-            float target = throttle * topSpeed;
-            speed = Mathf.MoveTowards(speed, target, GetSpeedChangeRate(throttle, target, speed, topSpeed) * dt);
+            float throttle = movement.magnitude;
+            float longitudinalSpeed = movement.y < 0f ? DriveSpeed(reverseSpeed) : TrackForwardSpeed;
+            Vector2 targetVelocity = new Vector2(movement.x * TrackForwardSpeed, movement.y * longitudinalSpeed);
+            float targetSpeed = targetVelocity.magnitude;
+            float directedSpeed = Vector2.Dot(currentVelocity, targetVelocity.normalized);
+            float topSpeed = throttle > 0f ? targetSpeed / throttle : 0f;
+            float changeRate = GetSpeedChangeRate(throttle, targetSpeed, directedSpeed, topSpeed);
+            return Vector2.MoveTowards(currentVelocity, targetVelocity, changeRate * dt);
         }
 
         private void UpdateWaterFlow(float deltaTime)

@@ -44,8 +44,10 @@ namespace AnimalGame.Editor
                 Require(data.gameTime == new DateTime(3164, 8, 4), "A new game starts at midnight on August 4, 3164.");
                 var newGameReloaded = SaveSystem.ReadSave(path);
                 Require(!ReferenceEquals(data, newGameReloaded), "Binary load creates independent save data.");
-                Require(data.equippedLegs == RobotLegType.Spider && newGameReloaded.equippedLegs == RobotLegType.Spider,
-                    "A new game starts on spider legs and keeps them after reload.");
+                Require(data.equippedLegs == RobotLegType.Tracks && newGameReloaded.equippedLegs == RobotLegType.Tracks
+                    && data.equippedExpansionModule == RobotExpansionModule.Drone
+                    && newGameReloaded.equippedExpansionModule == RobotExpansionModule.Drone,
+                    "A new game starts with tracks and the drone and keeps them after reload.");
                 var source = assets.Photos[AnimalSpecies.AmericanBison].States[0].Photos[0].Image;
                 var snapshots = new PhotoRenderSnapshot[] {
                     new BasicPhotoRenderSnapshot("basic", 2, 42, .7f),
@@ -69,10 +71,11 @@ namespace AnimalGame.Editor
                 data.discoveredRuinIds.AddRange(new[] { "WX-04", "WX-05" });
                 data.completedRepairTutorialIds.Add("WX-04");
                 data.playedFirstTowerRavenFlyover = true;
-                data.equippedLegs = RobotLegType.Tracks;
+                data.equippedLegs = RobotLegType.Spider;
                 data.equippedBackModule = RobotBackModule.RecoveryWinch;
-                // Empty log, notebook and location counts, four flags, and two equipment bytes.
-                const int laterFieldsSize = 3 * sizeof(int) + 4 * sizeof(bool) + 2 * sizeof(byte);
+                data.equippedExpansionModule = RobotExpansionModule.None;
+                // Empty log, notebook and location counts, four flags, and three equipment bytes.
+                const int laterFieldsSize = 3 * sizeof(int) + 4 * sizeof(bool) + 3 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] withoutCommunications = File.ReadAllBytes(path);
                 Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));
@@ -86,8 +89,9 @@ namespace AnimalGame.Editor
                 data.completedOfficialMapTutorial = true;
                 SaveSystem.WriteTo(path, data);
                 var loaded = SaveSystem.ReadSave(path);
-                Require(loaded.equippedLegs == RobotLegType.Tracks && loaded.equippedBackModule == RobotBackModule.RecoveryWinch,
-                    "Disk load preserves explicitly equipped tracks and the recovery winch.");
+                Require(loaded.equippedLegs == RobotLegType.Spider && loaded.equippedBackModule == RobotBackModule.RecoveryWinch
+                    && loaded.equippedExpansionModule == RobotExpansionModule.None,
+                    "Disk load preserves spider legs, the recovery winch and an explicitly empty expansion.");
                 Require(loaded.photos.Count == 3 && loaded.Progress(AnimalSpecies.AmericanBison).Tier == 2, "Disk load restores photos and progress.");
                 Require(loaded.gameTime == data.gameTime, "Disk load restores the exact game time.");
                 Require(loaded.syncedStationIds.SequenceEqual(new[] { "WX-04" }), "Disk load restores the synced station ID.");
@@ -129,7 +133,9 @@ namespace AnimalGame.Editor
                 CheckLegacyMapAndEquipmentSaves(path);
                 File.WriteAllBytes(path, legacyReadFlags);
                 var migratedReadFlags = SaveSystem.ReadSave(path);
-                Require(migratedReadFlags.equippedLegs == RobotLegType.Spider && migratedReadFlags.readStationLogs.Count == 0
+                Require(migratedReadFlags.equippedLegs == RobotLegType.Tracks
+                    && migratedReadFlags.equippedExpansionModule == RobotExpansionModule.Drone
+                    && migratedReadFlags.readStationLogs.Count == 0
                     && migratedReadFlags.syncedStationIds.SequenceEqual(data.syncedStationIds)
                     && migratedReadFlags.gameTime == data.gameTime && File.ReadAllBytes(path).SequenceEqual(legacyReadFlags),
                     "Version 13 loads with unread logs and existing progress without rewriting the saved file.");
@@ -294,18 +300,20 @@ namespace AnimalGame.Editor
             }
 
             var v18 = Read(18);
-            Require(v18.playerLocations.Count == 0 && v18.equippedLegs == RobotLegType.Spider
-                && v18.equippedBackModule == RobotBackModule.None, "v18 starts with default equipment and no location.");
-            var legs = Read(19, w => w.Write((byte)RobotLegType.Tracks));
-            Require(legs.equippedLegs == RobotLegType.Tracks && legs.equippedBackModule == RobotBackModule.None
-                && legs.playerLocations.Count == 0, "Equipment v19 restores just the legs.");
+            Require(v18.playerLocations.Count == 0 && v18.equippedLegs == RobotLegType.Tracks
+                && v18.equippedBackModule == RobotBackModule.None && v18.equippedExpansionModule == RobotExpansionModule.Drone,
+                "v18 starts with default equipment and no location.");
+            var legs = Read(19, w => w.Write((byte)RobotLegType.Spider));
+            Require(legs.equippedLegs == RobotLegType.Spider && legs.equippedBackModule == RobotBackModule.None
+                && legs.equippedExpansionModule == RobotExpansionModule.Drone && legs.playerLocations.Count == 0,
+                "Equipment v19 restores the saved legs and defaults the expansion.");
             var winch = Read(20, w => { w.Write((byte)RobotLegType.Tracks); w.Write((byte)RobotBackModule.RecoveryWinch); });
             Require(winch.equippedLegs == RobotLegType.Tracks && winch.equippedBackModule == RobotBackModule.RecoveryWinch
                 && !winch.playedOfficialMapOpening, "Equipment v20 restores both modules.");
             var positions = Read(19, w => { w.Write(1); w.Write("Map"); w.Write(7f); w.Write(2f); w.Write(3f); });
             Require(positions.playerLocations["Map"].Position == new Vector3(7f, 2f, 3f)
                 && positions.playerLocations["Map"].Floor == SavedPlayerFloor.Exterior
-                && positions.equippedLegs == RobotLegType.Spider && !positions.playedOfficialMapOpening
+                && positions.equippedLegs == RobotLegType.Tracks && !positions.playedOfficialMapOpening
                 && !positions.completedOfficialMapTutorial, "Map v19 restores exterior positions with no completed opening.");
             var opening = Read(20, w => { w.Write(0); w.Write(true); });
             Require(opening.playedOfficialMapOpening && opening.completedOfficialMapTutorial
@@ -316,7 +324,7 @@ namespace AnimalGame.Editor
             });
             Require(roof.playerLocations["Map"].Floor == SavedPlayerFloor.Roof && roof.playerLocations["Map"].StationId == "WX-04"
                 && roof.playedOfficialMapOpening && !roof.completedOfficialMapTutorial
-                && roof.equippedLegs == RobotLegType.Spider, "Map v21 keeps the roof, station ID and separate tutorial flag.");
+                && roof.equippedLegs == RobotLegType.Tracks, "Map v21 keeps the roof, station ID and separate tutorial flag.");
         }
 
         private static void CheckSaveSlots()

@@ -36648,6 +36648,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerSpawnMapPositionMeters: {x: 650, y: 916.4}
   playerSpawnRotationDegrees: -111.2505
+  startDirectPlayOnTracks: 1
   showRobotTerrainData: 0
   animalInfoLibrary: {fileID: 0}
   initialPhotoCamera: {fileID: 0}

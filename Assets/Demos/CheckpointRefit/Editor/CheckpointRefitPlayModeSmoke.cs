@@ -174,9 +174,9 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     case Phase.PadOpen:
                         if (!Settled()) break;
                         CheckOpen(); selectedBeforeHold = terminal.View.SelectedModuleIndex;
-                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Spider
-                            && terminal.View.IsSelectedModuleInstalled && player.EquippedLegs == RobotLegType.Spider,
-                            "Maintenance initially selects the new player's installed SPIDER LEGS card.");
+                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Tracks
+                            && terminal.View.IsSelectedModuleInstalled && player.EquippedLegs == RobotLegType.Tracks,
+                            "Maintenance initially selects the new player's installed TRACKS card.");
                         Record(!terminal.View.IsInspectionOpen, "The opening A press does not activate the inspection window.");
                         Begin(Phase.PadHeld); break;
                     case Phase.PadHeld:
@@ -472,25 +472,25 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
         {
             CheckpointRefitView view = terminal.View;
             var lens = terminal.CameraEquipment.CurrentCamera;
-            view.NavigateModule(-1);
-            Require(view.SelectedLegs == RobotLegType.Tracks && player.EquippedLegs == RobotLegType.Spider
+            view.NavigateModule(1);
+            Require(view.SelectedLegs == RobotLegType.Spider && player.EquippedLegs == RobotLegType.Tracks
                 && view.IsSelectedModuleAvailable && !view.IsSelectedModuleInstalled,
-                "Browsing TRACKS must leave the player's spider legs installed.");
+                "Browsing SPIDER LEGS must leave the player's tracks installed.");
             view.OpenInspection();
             view.RequestEquipSelected();
-            Require(view.IsInspectionOpen && player.EquippedLegs == RobotLegType.Spider, "Inspection must not install the selected legs.");
+            Require(view.IsInspectionOpen && player.EquippedLegs == RobotLegType.Tracks, "Inspection must not install the selected legs.");
             view.CloseInspection();
             view.RequestEquipSelected();
-            Require(player.EquippedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 1),
-                "Submitting TRACKS must equip the bound player through the live terminal.");
+            Require(player.EquippedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 0),
+                "Submitting SPIDER LEGS must equip the bound player through the live terminal.");
             view.NavigateSlot(1); view.NavigateSlot(-1);
-            Require(view.SelectedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled,
-                "Returning to LEGS after a swap must select installed tracks.");
-            view.NavigateModule(1);
+            Require(view.SelectedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled,
+                "Returning to LEGS after a swap must select installed spider legs.");
+            view.NavigateModule(-1);
             view.RequestEquipSelected();
-            Require(player.EquippedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 0)
-                && terminal.CameraEquipment.CurrentCamera == lens, "Reinstalling spider legs must preserve the camera.");
-            report.checks.Add("The live LEGS terminal installs TRACKS and reinstalls SPIDER LEGS without changing the camera or equipping during inspection.");
+            Require(player.EquippedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 1)
+                && terminal.CameraEquipment.CurrentCamera == lens, "Reinstalling tracks must preserve the camera.");
+            report.checks.Add("The live LEGS terminal installs SPIDER LEGS and reinstalls TRACKS without changing the camera or equipping during inspection.");
         }
 
         private void CheckBackModuleSwap()
@@ -507,7 +507,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             view.NavigateModule(1);
             view.RequestEquipSelected();
             Require(player.EquippedBackModule == RobotBackModule.None && view.IsSelectedModuleInstalled
-                && player.EquippedLegs == RobotLegType.Spider && terminal.CameraEquipment.CurrentCamera == lens,
+                && player.EquippedLegs == RobotLegType.Tracks && terminal.CameraEquipment.CurrentCamera == lens,
                 "Selecting EMPTY BACK must remove the winch and preserve the other slots.");
             view.NavigateSlot(-2);
             report.checks.Add("The live BACK terminal installs the recovery winch and removes it with EMPTY BACK.");

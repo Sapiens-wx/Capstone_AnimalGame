@@ -8,6 +8,7 @@ namespace AnimalGame.RobotMap
     internal sealed class DroneFlightPath
     {
         private const float TerrainClearance = 2f;
+        private const float ReturnBodyClearance = 1.9f;
         private const float AirframeRadius = .65f;
         private const float GridStep = 5f;
         private static readonly Vector2Int[] Neighbors =
@@ -79,12 +80,29 @@ namespace AnimalGame.RobotMap
             return elevation <= ceiling;
         }
 
-        public bool PlanReturn(Vector2 start, Vector2 home, float radius, float ceiling, List<Vector2> route)
+        public bool TryGetReturnClearElevation(Vector2 start, Vector2 end, Vector2 home, float ceiling, out float elevation)
+        {
+            Vector2 fromBody = start - home;
+            Vector2 segment = end - start;
+            float closest = Mathf.Clamp01(-Vector2.Dot(fromBody, segment) / Mathf.Max(.000001f, segment.sqrMagnitude));
+            float clearanceSquared = ReturnBodyClearance * ReturnBodyClearance;
+            // An aircraft already above the body can leave it, but subsequent
+            // return segments detour around the body until the hatches open.
+            if (fromBody.sqrMagnitude >= clearanceSquared
+                && (fromBody + segment * closest).sqrMagnitude < clearanceSquared)
+            {
+                elevation = float.NegativeInfinity;
+                return false;
+            }
+            return TryGetClearElevation(start, end, ceiling, out elevation);
+        }
+
+        public bool PlanReturn(Vector2 start, Vector2 home, Vector2 approach, float radius, float ceiling, List<Vector2> route)
         {
             route.Clear();
-            if (TryGetClearElevation(start, home, ceiling, out _))
+            if (TryGetReturnClearElevation(start, approach, home, ceiling, out _))
             {
-                route.Add(home);
+                route.Add(approach);
                 return true;
             }
 
@@ -92,15 +110,15 @@ namespace AnimalGame.RobotMap
             // tests join the current aircraft position to that grid.
             frontier.Clear();
             nodes.Clear();
-            Vector2Int source = Vector2Int.RoundToInt((start - home) / GridStep);
+            Vector2Int source = Vector2Int.RoundToInt((start - approach) / GridStep);
             Vector2Int startKey = new(int.MinValue, int.MinValue);
             for (int y = -1; y <= 1; y++)
             for (int x = -1; x <= 1; x++)
             {
                 Vector2Int seed = source + new Vector2Int(x, y);
-                Vector2 point = home + (Vector2)seed * GridStep;
-                if (((Vector2)seed * GridStep).sqrMagnitude > radius * radius
-                    || !TryGetClearElevation(start, point, ceiling, out _)) continue;
+                Vector2 point = approach + (Vector2)seed * GridStep;
+                if ((point - home).sqrMagnitude > radius * radius
+                    || !TryGetReturnClearElevation(start, point, home, ceiling, out _)) continue;
                 nodes.Add(seed, new RouteNode(startKey, Vector2.Distance(start, point)));
                 frontier.Add(seed);
             }
@@ -119,12 +137,12 @@ namespace AnimalGame.RobotMap
                 }
                 Vector2Int current = frontier[bestIndex];
                 frontier.RemoveAt(bestIndex);
-                Vector2 position = home + (Vector2)current * GridStep;
+                Vector2 position = approach + (Vector2)current * GridStep;
 
                 if (current == Vector2Int.zero)
                 {
                     for (Vector2Int next = current; next != startKey; next = nodes[next].Parent)
-                        route.Add(home + (Vector2)next * GridStep);
+                        route.Add(approach + (Vector2)next * GridStep);
                     route.Reverse();
                     return true;
                 }
@@ -132,12 +150,12 @@ namespace AnimalGame.RobotMap
                 foreach (Vector2Int step in Neighbors)
                 {
                     Vector2Int next = current + step;
-                    Vector2 offset = (Vector2)next * GridStep;
-                    if (offset.sqrMagnitude > radius * radius) continue;
+                    Vector2 point = approach + (Vector2)next * GridStep;
+                    if ((point - home).sqrMagnitude > radius * radius) continue;
                     float distance = nodes[current].Distance + ((Vector2)step).magnitude * GridStep;
                     bool known = nodes.TryGetValue(next, out RouteNode old);
                     if ((known && distance >= old.Distance)
-                        || !TryGetClearElevation(position, home + offset, ceiling, out _)) continue;
+                        || !TryGetReturnClearElevation(position, point, home, ceiling, out _)) continue;
                     nodes[next] = new RouteNode(current, distance);
                     if (!known) frontier.Add(next);
                 }

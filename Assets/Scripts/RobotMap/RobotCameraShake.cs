@@ -2105,7 +2105,7 @@ namespace AnimalGame.RobotMap
             if (weatherTowerRoofView != Vector2.zero)
                 transform.position += (Vector3)(weatherTowerRoofView * WeatherTowerViewRadius);
             if (DronePresentation != null)
-                DronePresentation.PresentArtwork(attachedCamera.orthographicSize, BaseOrthographicSize,
+                DronePresentation.PresentArtwork(attachedCamera.orthographicSize,
                     DronePresentation.SampleAirflow());
         }
 
@@ -2115,7 +2115,7 @@ namespace AnimalGame.RobotMap
             attachedCamera.orthographicSize = size;
             if (DronePresentation == null) return;
             Vector3 airflow = DronePresentation.SampleAirflow();
-            DronePresentation.PresentArtwork(size, BaseOrthographicSize, airflow);
+            DronePresentation.PresentArtwork(size, airflow);
 
             float worldUnitsPerPixel = 2f * size / 1080f;
             float intensity = enableCameraShake ? globalIntensity : 0f;

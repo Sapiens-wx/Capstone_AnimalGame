@@ -15,7 +15,7 @@ namespace AnimalGame.RobotMap
     public sealed partial class RobotMover
     {
         public RobotExpansionModule EquippedExpansionModule =>
-            SaveSystem.Current?.equippedExpansionModule ?? RobotExpansionModule.None;
+            SaveSystem.Current?.equippedExpansionModule ?? GameSave.InitialExpansionModule;
 
         public void EquipExpansionModule(RobotExpansionModule module)
         {
@@ -26,7 +26,7 @@ namespace AnimalGame.RobotMap
     [DefaultExecutionOrder(-30)]
     internal sealed class RobotDroneController : MonoBehaviour
     {
-        public const float FlightRadiusMeters = 80f;
+        public const float FlightRadiusMeters = 120f;
         private const float LinkLimitToleranceMeters = .01f;
         internal const float MinimumFlightHeight = 6f;
         internal const float MaximumFlightHeight = 45f;
@@ -39,9 +39,12 @@ namespace AnimalGame.RobotMap
         private const float CloseViewSeconds = .25f;
         private const float RevealViewSeconds = .35f;
         private const float DockSeconds = .55f;
-        private const float DockRange = 2f;
+        private const float DockStandOffMeters = 4f;
+        private const float DockArrivalMeters = .15f;
         private const float ReplanSeconds = .6f;
         private const float ArtworkSizeMultiplier = 1.2f;
+        private const float MaxStrafeTiltDegrees = 16f;
+        private const float StrafeTiltDegreesPerSecond = 100f;
 
         private enum Phase
         {
@@ -69,6 +72,7 @@ namespace AnimalGame.RobotMap
         private float artworkScale;
         private float hatchScale;
         private float flightVisualTime;
+        private float strafeTilt;
         private Phase phase;
         private float phaseTime;
         private bool droneView;
@@ -78,17 +82,14 @@ namespace AnimalGame.RobotMap
         private float elevation;
         private Vector2 positionMeters;
         private float yaw;
-        private float speed;
-        private float turnSpeed;
-        private float reverseDirection;
+        private Vector2 planarVelocity;
         private float liftVelocity;
         private float zoom = 1f;
         private float zoomVelocity;
         private Vector2 launchOffset;
-        private Vector2 dockOffset;
         private float dockStartYaw;
         private readonly List<Vector2> returnRoute = new();
-        private Vector2 routeHome;
+        private Vector2 routeApproach;
         private float routeRetry;
         private float returnSpeed;
 
@@ -144,6 +145,7 @@ namespace AnimalGame.RobotMap
 
             phaseTime += dt;
             flightVisualTime += dt;
+            float lateralSpeed = 0f;
             switch (phase)
             {
                 case Phase.OpeningHatches:
@@ -180,7 +182,7 @@ namespace AnimalGame.RobotMap
                     break;
 
                 case Phase.Flying:
-                    Fly(home, Mathf.Min(dt, .05f));
+                    lateralSpeed = Fly(home, Mathf.Min(dt, .05f));
                     UpdateReturnHold(dt);
                     break;
 
@@ -200,6 +202,9 @@ namespace AnimalGame.RobotMap
 
             if (phase != Phase.Stowed)
             {
+                float tiltFraction = Mathf.InverseLerp(0f, mover.TrackForwardSpeed, Mathf.Abs(lateralSpeed));
+                float targetTilt = -Mathf.Sign(lateralSpeed) * MaxStrafeTiltDegrees * tiltFraction;
+                strafeTilt = Mathf.MoveTowards(strafeTilt, targetTilt, StrafeTiltDegreesPerSecond * dt);
                 RenderFlightPose();
                 if (droneView) UpdateZoom(dt);
                 float warningRadius = FlightRadiusMeters - LinkLimitToleranceMeters;
@@ -251,12 +256,13 @@ namespace AnimalGame.RobotMap
             positionMeters = home;
             elevation = bodyElevation;
             yaw = mover.transform.eulerAngles.z;
-            reverseDirection = 1f;
-            speed = turnSpeed = liftVelocity = returnSpeed = 0f;
+            planarVelocity = Vector2.zero;
+            liftVelocity = returnSpeed = 0f;
             routeRetry = 0f;
             returnRoute.Clear();
             hatchScale = .4f;
             flightVisualTime = 0f;
+            strafeTilt = 0f;
             artwork.enabled = false;
             marker.DroneRequestsOpenHatches = true;
             SetPhase(Phase.OpeningHatches);
@@ -275,10 +281,10 @@ namespace AnimalGame.RobotMap
             SetPhase(Phase.Connecting);
         }
 
-        private void Fly(Vector2 home, float dt)
+        private float Fly(Vector2 home, float dt)
         {
-            mover.ReadDroneFlightInput(out float throttle, out float steer, out float lift);
-            mover.StepDroneFlightDrive(throttle, steer, dt, ref speed, ref turnSpeed, ref reverseDirection, ref yaw);
+            mover.ReadDroneFlightInput(out Vector2 movement, out float lift);
+            planarVelocity = mover.StepDroneFlightDrive(movement, planarVelocity, dt);
             liftVelocity = Mathf.MoveTowards(liftVelocity, lift * LiftSpeed, 22f * dt);
             float floor = bodyElevation + MinimumFlightHeight;
             float ceiling = bodyElevation + MaximumFlightHeight;
@@ -286,18 +292,21 @@ namespace AnimalGame.RobotMap
             if (flightPath.TryGetClearElevation(positionMeters, positionMeters, float.PositiveInfinity, out float clearance))
                 proposedElevation = Mathf.Max(proposedElevation, clearance);
 
+            Quaternion heading = Quaternion.Euler(0f, 0f, yaw);
             Vector2 world = map.MapPositionToWorld(positionMeters);
-            Vector2 direction = Quaternion.Euler(0f, 0f, yaw) * Vector3.up;
-            Vector2 proposed = InteractionShape.ToQuery(world + direction * (speed * dt), map);
+            Vector2 displacement = heading * (Vector3)(planarVelocity * dt);
+            Vector2 proposed = InteractionShape.ToQuery(world + displacement, map);
             proposed = home + Vector2.ClampMagnitude(proposed - home, FlightRadiusMeters);
             if (proposed != positionMeters)
             {
                 if (flightPath.TryGetClearElevation(positionMeters, proposed, proposedElevation + .001f, out _))
                     positionMeters = proposed;
                 else
-                    speed = 0f;
+                    planarVelocity = Vector2.zero;
             }
             elevation = proposedElevation;
+            Vector2 travel = (Vector2)map.MapPositionToWorld(positionMeters) - world;
+            return Vector2.Dot(travel, heading * Vector3.right) / dt;
         }
 
         private void UpdateReturnHold(float dt)
@@ -316,35 +325,38 @@ namespace AnimalGame.RobotMap
 
         private void StepReturn(Vector2 home, float dt)
         {
-            float floor = bodyElevation + MinimumFlightHeight;
             float ceiling = bodyElevation + MaximumFlightHeight;
-            if ((positionMeters - home).sqrMagnitude <= DockRange * DockRange && CanUseHatch
-                && flightPath.TryGetClearElevation(positionMeters, home, floor + .001f, out _)
-                && Mathf.Abs(elevation - floor) < .2f)
+            if (!TryGetDockApproach(home, ceiling, out Vector2 approach, out float hoverHeight))
             {
-                dockOffset = positionMeters - home;
+                returnRoute.Clear();
+                return;
+            }
+
+            if ((positionMeters - approach).sqrMagnitude <= DockArrivalMeters * DockArrivalMeters
+                && Mathf.Abs(elevation - hoverHeight) < .2f && CanUseHatch)
+            {
                 marker.DroneRequestsOpenHatches = true;
                 SetPhase(Phase.OpeningDock);
                 return;
             }
 
             if (routeRetry > 0f) routeRetry -= dt;
-            if (routeRetry <= 0f && (returnRoute.Count == 0 || (home - routeHome).sqrMagnitude > 9f))
+            if (routeRetry <= 0f && (returnRoute.Count == 0 || (approach - routeApproach).sqrMagnitude > 9f))
             {
-                flightPath.PlanReturn(positionMeters, home, FlightRadiusMeters, ceiling, returnRoute);
-                routeHome = home;
+                flightPath.PlanReturn(positionMeters, home, approach, FlightRadiusMeters, ceiling, returnRoute);
+                routeApproach = approach;
                 routeRetry = ReplanSeconds;
             }
 
             if (returnRoute.Count == 0) return;
-            Vector2 target = returnRoute.Count == 1 ? home : returnRoute[0];
-            if (!flightPath.TryGetClearElevation(positionMeters, target, ceiling, out float clearance))
+            Vector2 target = returnRoute.Count == 1 ? approach : returnRoute[0];
+            if (!flightPath.TryGetReturnClearElevation(positionMeters, target, home, ceiling, out float clearance))
             {
                 returnRoute.Clear();
                 return;
             }
 
-            float targetElevation = Mathf.Max(floor, clearance);
+            float targetElevation = Mathf.Max(hoverHeight, clearance);
             if (returnRoute.Count > 1) targetElevation = Mathf.Max(targetElevation, elevation);
             elevation = Mathf.MoveTowards(elevation, Mathf.Min(targetElevation, ceiling), LiftSpeed * dt);
             if (elevation + .001f < clearance) return;
@@ -369,11 +381,29 @@ namespace AnimalGame.RobotMap
             positionMeters = Vector2.MoveTowards(positionMeters, target, stride);
         }
 
+        private bool TryGetDockApproach(Vector2 home, float ceiling, out Vector2 approach, out float hoverHeight)
+        {
+            Vector2 forward = map.WorldDirectionToMapDirection(mover.Forward);
+            for (float distance = DockStandOffMeters; distance >= 2f; distance -= 1f)
+            {
+                approach = home + forward * distance;
+                if (!flightPath.TryGetClearElevation(approach, home, ceiling, out float clearance)) continue;
+                hoverHeight = Mathf.Max(bodyElevation + MinimumFlightHeight, clearance);
+                return true;
+            }
+            approach = default;
+            hoverHeight = 0f;
+            return false;
+        }
+
         private void StepDock(Vector2 home, float dt)
         {
-            float hoverHeight = bodyElevation + MinimumFlightHeight;
-            if (!CanUseHatch || (home - positionMeters).sqrMagnitude > 16f
-                || !flightPath.TryGetClearElevation(home + dockOffset, home, hoverHeight + .001f, out _))
+            const float trackingRange = DockStandOffMeters + 2f;
+            float ceiling = bodyElevation + MaximumFlightHeight;
+            if (!CanUseHatch || (home - positionMeters).sqrMagnitude > trackingRange * trackingRange
+                || !TryGetDockApproach(home, ceiling, out Vector2 approach, out float hoverHeight)
+                || (phase == Phase.OpeningDock
+                    && !flightPath.TryGetClearElevation(positionMeters, approach, hoverHeight + .2f, out _)))
             {
                 marker.DroneRequestsOpenHatches = false;
                 returnRoute.Clear();
@@ -384,17 +414,21 @@ namespace AnimalGame.RobotMap
 
             if (phase == Phase.OpeningDock)
             {
-                positionMeters = home + dockOffset;
+                positionMeters = approach;
                 elevation = Mathf.MoveTowards(elevation, hoverHeight, LiftSpeed * dt);
-                if (!marker.AreBodyHatchesOpen) return;
+                if (!marker.AreBodyHatchesOpen || Mathf.Abs(elevation - hoverHeight) >= .2f) return;
                 dockStartYaw = yaw;
                 SetPhase(Phase.Docking);
                 return;
             }
 
-            float t = Mathf.SmoothStep(0f, 1f, phaseTime / DockSeconds);
-            positionMeters = home + dockOffset * (1f - t);
-            elevation = Mathf.Lerp(hoverHeight, bodyElevation, t);
+            float progress = phaseTime / DockSeconds;
+            const float reachHatchProgress = .7f;
+            float travel = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, reachHatchProgress, progress));
+            float lower = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(reachHatchProgress, 1f, progress));
+            float t = Mathf.SmoothStep(0f, 1f, progress);
+            positionMeters = Vector2.Lerp(approach, home, travel);
+            elevation = Mathf.Lerp(hoverHeight, bodyElevation, lower);
             yaw = Mathf.LerpAngle(dockStartYaw, mover.transform.eulerAngles.z, t);
             hatchScale = Mathf.Lerp(1f, .38f, t);
             if (phaseTime < DockSeconds) return;
@@ -428,15 +462,13 @@ namespace AnimalGame.RobotMap
         private static float GustWave(float time, float phase) =>
             .72f * Mathf.Sin(time * 6.7f + phase) + .28f * Mathf.Sin(time * 16.31f - phase);
 
-        internal void PresentArtwork(float orthographicSize, float baseSize, Vector3 airflow)
+        internal void PresentArtwork(float orthographicSize, Vector3 airflow)
         {
             if (artwork == null || !artwork.enabled) return;
-            // Compensate the composed camera zoom on the visual child only.
-            // Navigation, scanning, the camera follow target and docking use the flight root.
             Transform visual = artwork.transform;
-            visual.localScale = Vector3.one * (artworkScale * hatchScale * orthographicSize / baseSize);
+            visual.localScale = Vector3.one * (artworkScale * hatchScale);
             visual.localPosition = new Vector3(airflow.x, airflow.y, 0f) * (.4f * 2f * orthographicSize / 1080f);
-            visual.localRotation = Quaternion.Euler(0f, 0f, airflow.z * 4f);
+            visual.localRotation = Quaternion.Euler(0f, 0f, strafeTilt + airflow.z * 4f);
         }
 
         private void SetDroneView(bool active)

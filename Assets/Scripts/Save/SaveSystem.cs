@@ -39,6 +39,7 @@ namespace AnimalGame.Save
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
         private static SaveSlotStore slots;
         private static bool gameplaySaveInitialized;
+        internal static bool GameplaySaveInitialized => gameplaySaveInitialized;
         public static SaveSlotStore Slots => slots ??= new SaveSlotStore(Application.persistentDataPath);
         public static event Action Changed;
 
