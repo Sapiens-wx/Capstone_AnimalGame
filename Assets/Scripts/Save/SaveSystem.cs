@@ -27,11 +27,13 @@ namespace AnimalGame.Save
         private const int GoalModuleReprogrammingVersion = 16;
         private const int NotebookEntriesVersion = 17;
         private const int ElynConversationReadVersion = 18;
-        private const int FileVersion = ElynConversationReadVersion;
+        private const int PlayerPositionsVersion = 19;
+        private const int FileVersion = PlayerPositionsVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
         private static SaveSlotStore slots;
+        private static bool gameplaySaveInitialized;
         public static SaveSlotStore Slots => slots ??= new SaveSlotStore(Application.persistentDataPath);
         public static event Action Changed;
 
@@ -39,6 +41,7 @@ namespace AnimalGame.Save
         private static void Reset()
         {
             slots = null;
+            gameplaySaveInitialized = false;
             Current = null;
             Changed = null;
         }
@@ -51,10 +54,35 @@ namespace AnimalGame.Save
             Current = new GameSave();
         }
 
-        public static void SaveToSlot(int slot)
+        internal static void InitializeForGameplay()
         {
             Initialize();
-            Slots.Write(slot, Current);
+            if (gameplaySaveInitialized) return;
+
+            for (int slot = 0; slot < SaveSlotStore.Count; slot++)
+                if (TryLoadSlot(slot)) return;
+            gameplaySaveInitialized = true;
+        }
+
+        public static void SaveToSlot(int slot, string sceneName = null, Vector3 position = default)
+        {
+            Initialize();
+            if (sceneName == null)
+            {
+                Slots.Write(slot, Current);
+                return;
+            }
+
+            var positions = Current.playerPositions;
+            bool hadPosition = positions.TryGetValue(sceneName, out Vector3 previousPosition);
+            positions[sceneName] = position;
+            try { Slots.Write(slot, Current); }
+            catch
+            {
+                if (hadPosition) positions[sceneName] = previousPosition;
+                else positions.Remove(sceneName);
+                throw;
+            }
         }
 
         public static void StartNewGame(int slot)
@@ -62,6 +90,7 @@ namespace AnimalGame.Save
             var game = new GameSave();
             Slots.Write(slot, game);
             Current = game;
+            gameplaySaveInitialized = true;
         }
 
         public static bool TryLoadSlot(int slot)
@@ -69,6 +98,7 @@ namespace AnimalGame.Save
             var game = Slots.Read(slot);
             if (game == null) return false;
             Current = game;
+            gameplaySaveInitialized = true;
             return true;
         }
 
@@ -221,6 +251,10 @@ namespace AnimalGame.Save
             // Earlier saves stored Elyn's authored messages separately. A saved text message was a player reply.
             else save.readElynConversation = save.conversations.Exists(thread => thread.contact == ContactId.Elyn
                 && thread.messages.Exists(message => message.kind == MessageKind.Text));
+            if (version >= PlayerPositionsVersion)
+                for (int count = ReadCount(reader); count > 0; count--)
+                    save.playerPositions.Add(reader.ReadString(),
+                        new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()));
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -324,6 +358,14 @@ namespace AnimalGame.Save
                     writer.Write(data.reprogrammedGoalModule);
                     WriteIds(writer, data.notebookEntries);
                     writer.Write(data.readElynConversation);
+                    writer.Write(data.playerPositions.Count);
+                    foreach (var (sceneName, position) in data.playerPositions)
+                    {
+                        writer.Write(sceneName);
+                        writer.Write(position.x);
+                        writer.Write(position.y);
+                        writer.Write(position.z);
+                    }
                 }
             });
         }

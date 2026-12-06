@@ -176,7 +176,12 @@ namespace AnimalGame.MainUI
                 int slot = pauseSlots.Selection;
                 if (pausePanel == PausePanel.Save)
                 {
-                    SaveSystem.SaveToSlot(slot);
+                    var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                    var player = bootstrap != null ? bootstrap.robot : null;
+                    if (player != null)
+                        SaveSystem.SaveToSlot(slot, bootstrap.gameObject.scene.name, player.transform.position);
+                    else
+                        SaveSystem.SaveToSlot(slot);
                     pauseSlots.Refresh();
                     pauseSlots.SetFocused(true);
                 }

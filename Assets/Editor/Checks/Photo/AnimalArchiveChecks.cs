@@ -66,12 +66,14 @@ namespace AnimalGame.Editor
                 data.discoveredRuinIds.AddRange(new[] { "WX-04", "WX-05" });
                 data.completedRepairTutorialIds.Add("WX-04");
                 data.playedFirstTowerRavenFlyover = true;
+                const int laterFieldsSize = 3 * sizeof(int) + 2 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] withoutCommunications = File.ReadAllBytes(path);
+                Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));
                 data.viewedStationCommunicationsIds.Add("WX-04");
                 SaveSystem.WriteTo(path, data);
                 var legacyReadFlags = File.ReadAllBytes(path);
-                Array.Resize(ref legacyReadFlags, legacyReadFlags.Length - sizeof(int)); // No empty read-log count in v13.
+                Array.Resize(ref legacyReadFlags, legacyReadFlags.Length - laterFieldsSize);
                 legacyReadFlags[4] = 13;
                 data.readStationLogs.Add(("WX-04", "001"));
                 SaveSystem.WriteTo(path, data);
@@ -112,6 +114,11 @@ namespace AnimalGame.Editor
                 }
                 byte[] binary = File.ReadAllBytes(path);
                 Require(binary[0] != (byte)'{', "Save file contains binary data.");
+                var legacyPositions = binary.Take(binary.Length - sizeof(int)).ToArray();
+                legacyPositions[4] = 18;
+                File.WriteAllBytes(path, legacyPositions);
+                Require(SaveSystem.ReadSave(path).playerPositions.Count == 0,
+                    "Version 18 loads with no saved scene positions.");
                 File.WriteAllBytes(path, legacyReadFlags);
                 var migratedReadFlags = SaveSystem.ReadSave(path);
                 Require(migratedReadFlags.readStationLogs.Count == 0
@@ -129,7 +136,7 @@ namespace AnimalGame.Editor
                     && calendarUpdate.viewedStationCommunicationsIds.SequenceEqual(data.viewedStationCommunicationsIds)
                     && SaveSystem.ReadSave(path).gameTime == updatedTime,
                     "Version 11 advances the story calendar once while preserving save progress and timestamp precision.");
-                var legacyBroadcast = withoutCommunications.Take(withoutCommunications.Length - 2 * sizeof(int)).ToArray();
+                var legacyBroadcast = withoutCommunications;
                 legacyBroadcast[4] = 10;
                 File.WriteAllBytes(path, legacyBroadcast);
                 var beforeCommunications = SaveSystem.ReadSave(path);
@@ -259,18 +266,33 @@ namespace AnimalGame.Editor
         {
             string directory = Path.Combine(Path.GetTempPath(), "animal-slots-" + Guid.NewGuid().ToString("N"));
             var slotsField = typeof(SaveSystem).GetField("slots", BindingFlags.Static | BindingFlags.NonPublic);
+            var initializedField = typeof(SaveSystem).GetField("gameplaySaveInitialized", BindingFlags.Static | BindingFlags.NonPublic);
+            var initializeGameplay = typeof(SaveSystem).GetMethod("InitializeForGameplay", BindingFlags.Static | BindingFlags.NonPublic);
             var currentProperty = typeof(SaveSystem).GetProperty(nameof(SaveSystem.Current));
             var previousStore = slotsField.GetValue(null);
+            var previousInitialized = initializedField.GetValue(null);
             var previousSave = SaveSystem.Current;
+            SaveSlotStore OpenStore() => (SaveSlotStore)Activator.CreateInstance(typeof(SaveSlotStore),
+                BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { directory }, null);
+            void BootGameplay()
+            {
+                initializedField.SetValue(null, false);
+                currentProperty.SetValue(null, new GameSave());
+                initializeGameplay.Invoke(null, null);
+            }
             try
             {
+                slotsField.SetValue(null, OpenStore());
+                BootGameplay();
+                Require(!Directory.Exists(directory) && SaveSystem.Current.playerPositions.Count == 0,
+                    "Starting gameplay without saves neither creates files nor sets a saved spawn point.");
+
                 string legacyPath = Path.Combine(directory, "animal-save.bin");
                 var legacy = new GameSave { gameTime = GameSave.InitialGameTime.AddHours(2) };
                 SaveSystem.WriteTo(legacyPath, legacy);
                 File.SetLastWriteTime(legacyPath, new DateTime(2025, 6, 7, 8, 9, 0));
                 var savedAt = File.GetLastWriteTime(legacyPath);
-                var store = (SaveSlotStore)Activator.CreateInstance(typeof(SaveSlotStore),
-                    BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { directory }, null);
+                var store = OpenStore();
                 slotsField.SetValue(null, store);
                 Require(File.ReadAllLines(Path.Combine(directory, "animal-save-index.txt")).Length == SaveSlotStore.Count
                     && !File.Exists(legacyPath)
@@ -281,8 +303,9 @@ namespace AnimalGame.Editor
                     "Loading restores an occupied slot, and selecting an empty slot leaves progress alone.");
 
                 SaveSystem.StartNewGame(1);
+                initializeGameplay.Invoke(null, null);
                 Require(SaveSystem.Current.gameTime == GameSave.InitialGameTime && store.LastSavedAt(1).HasValue,
-                    "New Game writes the zero-progress slot immediately.");
+                    "New Game writes zero progress and gameplay initialization keeps that selection.");
                 string secondPath = Path.Combine(directory, "animal-slot-02.bin");
                 File.SetLastWriteTime(secondPath, savedAt);
                 byte[] before = File.ReadAllBytes(secondPath);
@@ -297,11 +320,28 @@ namespace AnimalGame.Editor
                 SaveSystem.SharePhotos(ContactId.Lin, new[] { 0 }, GameSave.InitialGameTime);
                 Require(File.ReadAllBytes(secondPath).SequenceEqual(before) && store.LastSavedAt(1) == savedAt,
                     "Station sync, photo capture and sharing leave the saved snapshot and timestamp unchanged.");
-                SaveSystem.SaveToSlot(1);
-                Require(store.LastSavedAt(1) > savedAt && SaveSystem.TryLoadSlot(1) && SaveSystem.IsStationSynced("WX-04")
+                var firstPosition = new Vector3(1.25f, -4.5f, 2f);
+                var secondPosition = new Vector3(32f, 16f, -1f);
+                SaveSystem.SaveToSlot(1, "First Map", Vector3.zero);
+                SaveSystem.SaveToSlot(1, "Second Map", secondPosition);
+                SaveSystem.SaveToSlot(1, "First Map", firstPosition);
+                Require(store.LastSavedAt(1) > savedAt && SaveSystem.TryLoadSlot(1),
+                    "Manual save writes and loads the selected slot.");
+                initializeGameplay.Invoke(null, null);
+                Require(SaveSystem.Current.playerPositions.Count == 2
+                    && SaveSystem.Current.playerPositions["First Map"] == firstPosition
+                    && SaveSystem.Current.playerPositions["Second Map"] == secondPosition
+                    && !SaveSystem.Current.playerPositions.ContainsKey("Other Map")
+                    && SaveSystem.IsStationSynced("WX-04")
                     && SaveSystem.Current.photos.Single().sent && SaveSystem.Current.conversations.Count == 1
                     && SaveSystem.TryLoadSlot(0) && !SaveSystem.IsStationSynced("WX-04"),
-                    "Manual save updates the selected slot independently of other slots.");
+                    "Scene positions round-trip and explicit loads keep the selected slot.");
+
+                store.Delete(0);
+                BootGameplay();
+                Require(SaveSystem.Current.playerPositions["First Map"] == firstPosition,
+                    "Direct gameplay loads slot 02 when slot 01 is empty.");
+                SaveSystem.SaveToSlot(0);
 
                 for (int slot = 2; slot < SaveSlotStore.Count; slot++) SaveSystem.SaveToSlot(slot);
                 Require(store.FirstEmptySlot() == -1, "Exactly 12 occupied slots leave no space for another save.");
@@ -312,6 +352,7 @@ namespace AnimalGame.Editor
             finally
             {
                 slotsField.SetValue(null, previousStore);
+                initializedField.SetValue(null, previousInitialized);
                 currentProperty.SetValue(null, previousSave);
                 if (Directory.Exists(directory))
                 {
