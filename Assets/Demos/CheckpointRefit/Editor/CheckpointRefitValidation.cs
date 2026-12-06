@@ -96,6 +96,22 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             {
                 CheckpointRefitView view = fixture.View;
                 view.Show("REPAIR CHECK", "WX-04", refitLocked: true); fixture.Layout();
+                var hudFont = Resources.Load<Font>("UI/Font/Orbitron-Medium");
+                Check(hudFont != null
+                    && fixture.Root.Q<Label>(className: "repair-gauge-title").resolvedStyle.unityFontDefinition.font == hudFont
+                    && fixture.Root.Q<Label>(className: "repair-material-title").resolvedStyle.unityFontDefinition.font == hudFont
+                    && fixture.Root.Q<Label>("repair-confirm-caption").resolvedStyle.unityFontDefinition.font == hudFont,
+                    "Repair labels and the repair action must use the main HUD font.");
+                var close = fixture.Root.Q<Button>("refit-close");
+                var badge = close.Q<Label>(className: "controller-prompt-key");
+                var caption = close.Q<Label>(className: "controller-prompt-caption");
+                var underline = close.Q(className: "controller-prompt-underline");
+                Check(badge.text == "B" && caption.text == "Close"
+                    && close.resolvedStyle.flexDirection == FlexDirection.Row
+                    && Mathf.Approximately(badge.resolvedStyle.borderLeftWidth, 4f)
+                    && Mathf.Approximately(underline.resolvedStyle.height, 1f)
+                    && caption.resolvedStyle.unityFontDefinition.fontAsset == Resources.Load<UnityEngine.TextCore.Text.FontAsset>("UI/Photo/GeosansLightStatic"),
+                    "Repair Close uses the Warehouse font, horizontal layout, yellow badge ring and underline.");
                 Check(view.IsRepairPage && fixture.Root.Q("repair-content").resolvedStyle.display == DisplayStyle.Flex
                     && fixture.Root.Q<Button>("refit-tab").resolvedStyle.display == DisplayStyle.None,
                     "Locked refit must open Repair with the Refit tab hidden.");

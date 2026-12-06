@@ -2,6 +2,7 @@ using AnimalGame.MapTest;
 using AnimalGame.Rendering;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -60,6 +61,7 @@ namespace AnimalGame.World
         private CommunicationsSignalWave[] communicationsSignals;
 
         public WeatherTowerPhase Phase { get; private set; }
+        internal string StationId => GetComponentInChildren<StationLogConsole>(true)?.StationId;
         internal event System.Action PlayerEntered;
         internal event System.Action PlayerArrivedAtExitLift;
         public RobotMover Player => player;
@@ -278,6 +280,28 @@ namespace AnimalGame.World
             Phase = WeatherTowerPhase.Ground;
             RefreshViews();
             PlayerEntered?.Invoke();
+        }
+
+        internal void RestorePlayerFloor(SavedPlayerFloor floor)
+        {
+            ResolvePlayer();
+            bool onRoof = floor == SavedPlayerFloor.Roof;
+            groundHeight = SampleGround(lift);
+            float height = onRoof ? groundHeight + towerHeightMeters : groundHeight;
+            if (player == null || (onRoof && !towerCamera.Acquire(this, player))
+                || !player.SetTowerSupport(this, (onRoof ? roofView : groundView).transform, height, false))
+                throw new System.InvalidOperationException($"Cannot restore the player's floor at {StationId}.");
+
+            Phase = onRoof ? WeatherTowerPhase.Outdoor : WeatherTowerPhase.Ground;
+            liftProgress = onRoof ? 1f : 0f;
+            if (HasOpenGround)
+            {
+                mainParking.Dock(onRoof);
+                eastParking.Dock(onRoof);
+            }
+            RefreshViews();
+            if (HasOpenGround) UpdateLandingDoors(1f);
+            if (onRoof) towerCamera.Apply(1f, outdoorZoomMultiplier);
         }
 
         private bool CrossedDoor(Transform portal, float openingWidth, Vector2 previous, Vector2 position,

@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/Prefabs/Resources/UI/Warehouse/Warehouse.uss?fileID=7433441132597879392&amp;guid=081de8295cde46d08b4668d40dcce9c7&amp;type=3#Warehouse" />
+    <Style src="../ControllerPrompt.uss" />
     <ui:VisualElement name="Warehouse" class="warehouse">
         <ui:VisualElement class="warehouse-console">
             <ui:VisualElement class="warehouse-header">
@@ -22,7 +23,9 @@
                             <ui:VisualElement class="capacity-track"><ui:VisualElement name="cargo-fill" class="capacity-fill" /></ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="cargo-grid" class="warehouse-grid" />
+                    <ui:VisualElement class="warehouse-grid-area" picking-mode="Ignore">
+                        <ui:VisualElement name="cargo-grid" class="warehouse-grid" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="storage-bank" class="warehouse-bank storage-bank">
                     <ui:VisualElement class="bank-outline" picking-mode="Ignore" />
@@ -34,20 +37,21 @@
                             <ui:VisualElement class="capacity-track"><ui:VisualElement name="storage-fill" class="capacity-fill" /></ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="storage-grid" class="warehouse-grid" />
+                    <ui:VisualElement class="warehouse-grid-area" picking-mode="Ignore">
+                        <ui:VisualElement name="storage-grid" class="warehouse-grid" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="warehouse-footer">
-                <ui:Label name="status" class="warehouse-status" picking-mode="Ignore" />
-                <ui:Button name="confirm" class="warehouse-command" tooltip="Confirm (Enter or A)">
-                    <ui:Label text="Enter" class="warehouse-key" picking-mode="Ignore" />
-                    <ui:Label text="A" class="warehouse-pad" picking-mode="Ignore" />
-                    <ui:Label name="confirm-copy" class="command-text" picking-mode="Ignore" />
+                <ui:Button name="confirm" class="controller-prompt controller-prompt-button">
+                    <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                    <ui:Label text="A" class="controller-prompt-key" picking-mode="Ignore" />
+                    <ui:Label name="confirm-copy" text="Actions" class="controller-prompt-caption" picking-mode="Ignore" />
                 </ui:Button>
-                <ui:Button name="back" class="warehouse-command" tooltip="Back (Esc or B)">
-                    <ui:Label text="Esc" class="warehouse-key" picking-mode="Ignore" />
-                    <ui:Label text="B" class="warehouse-pad" picking-mode="Ignore" />
-                    <ui:Label name="back-copy" class="command-text" picking-mode="Ignore" />
+                <ui:Button name="back" class="controller-prompt controller-prompt-button">
+                    <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                    <ui:Label text="B" class="controller-prompt-key" picking-mode="Ignore" />
+                    <ui:Label name="back-copy" text="Close" class="controller-prompt-caption" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>

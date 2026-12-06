@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:logs="AnimalGame.World" xmlns:archive="AnimalGame.Animals.UI" editor-extension-mode="False">
     <Style src="project://database/Assets/Prefabs/Resources/UI/StationLogs/StationLogs.uss?fileID=7433441132597879392&amp;guid=40b26ceaf6d24fcfbb24079d67a7a3bb&amp;type=3#StationLogs" />
+    <Style src="../ControllerPrompt.uss" />
     <ui:VisualElement name="station-logs" class="station-logs">
         <ui:VisualElement class="station-frame">
             <ui:VisualElement class="station-header station-panel">
@@ -51,14 +52,15 @@
                 </ui:Button>
             </ui:VisualElement>
             <ui:VisualElement class="station-footer">
-                <ui:VisualElement class="station-browse-hint" picking-mode="Ignore">
-                    <ui:Label class="station-browse-keys" text="↑ ↓" picking-mode="Ignore" />
-                    <AnimalGame.MainUI.DpadGlyphElement direction="0,1" opposite-directions="true" class="station-browse-dpad" />
-                    <ui:Label text="Browse logs" picking-mode="Ignore" />
+                <ui:VisualElement name="browse-logs" class="controller-prompt" picking-mode="Ignore">
+                    <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                    <ui:Label text="LS" class="controller-prompt-key" picking-mode="Ignore" />
+                    <ui:Label text="Browse Logs" class="controller-prompt-caption" picking-mode="Ignore" />
                 </ui:VisualElement>
-                <ui:Button name="close" class="station-close" tooltip="Close (Esc or B)">
-                    <ui:Label text="Close" picking-mode="Ignore" />
-                    <ui:Label text="B" class="station-key-ring station-close-key" picking-mode="Ignore" />
+                <ui:Button name="close" class="controller-prompt controller-prompt-button" tooltip="Close (Esc or B)">
+                    <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                    <ui:Label text="B" class="controller-prompt-key" picking-mode="Ignore" />
+                    <ui:Label text="Close" class="controller-prompt-caption" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>

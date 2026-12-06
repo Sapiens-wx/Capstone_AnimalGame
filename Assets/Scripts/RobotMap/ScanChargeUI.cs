@@ -151,7 +151,7 @@ namespace AnimalGame.RobotMap
 
         [Tooltip("Colour and opacity used while the released scan ring expands.")]
         [SerializeField] private Color releaseRingColor =
-            new Color(0.92f, 0.98f, 1f, 0.92f);
+            new Color(1f, 1f, 1f, .857f);
 
         [Header("Plant And Animal UI Visibility")]
         [Tooltip("Sprite shader used to clip all plants and known animal visuals to the fixed circular player UI.")]

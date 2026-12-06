@@ -28,13 +28,16 @@ namespace AnimalGame.Save
         private const int GoalModuleReprogrammingVersion = 16;
         private const int NotebookEntriesVersion = 17;
         private const int ElynConversationReadVersion = 18;
-        private const int EquippedLegsVersion = 19;
-        private const int EquippedBackModuleVersion = 20;
-        private const int FileVersion = EquippedBackModuleVersion;
+        private const int PlayerPositionsVersion = 19;
+        private const int OfficialMapOpeningVersion = 20;
+        private const int PlayerFloorAndSeparateTutorialVersion = 21;
+        private const int MapAndEquipmentVersion = 22;
+        private const int FileVersion = MapAndEquipmentVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
         private static SaveSlotStore slots;
+        private static bool gameplaySaveInitialized;
         public static SaveSlotStore Slots => slots ??= new SaveSlotStore(Application.persistentDataPath);
         public static event Action Changed;
 
@@ -42,6 +45,7 @@ namespace AnimalGame.Save
         private static void Reset()
         {
             slots = null;
+            gameplaySaveInitialized = false;
             Current = null;
             Changed = null;
         }
@@ -54,10 +58,35 @@ namespace AnimalGame.Save
             Current = new GameSave();
         }
 
-        public static void SaveToSlot(int slot)
+        internal static void InitializeForGameplay()
         {
             Initialize();
-            Slots.Write(slot, Current);
+            if (gameplaySaveInitialized) return;
+
+            for (int slot = 0; slot < SaveSlotStore.Count; slot++)
+                if (TryLoadSlot(slot)) return;
+            gameplaySaveInitialized = true;
+        }
+
+        public static void SaveToSlot(int slot, string sceneName = null, PlayerSaveLocation location = default)
+        {
+            Initialize();
+            if (sceneName == null)
+            {
+                Slots.Write(slot, Current);
+                return;
+            }
+
+            var locations = Current.playerLocations;
+            bool hadLocation = locations.TryGetValue(sceneName, out var previousLocation);
+            locations[sceneName] = location;
+            try { Slots.Write(slot, Current); }
+            catch
+            {
+                if (hadLocation) locations[sceneName] = previousLocation;
+                else locations.Remove(sceneName);
+                throw;
+            }
         }
 
         public static void StartNewGame(int slot)
@@ -65,6 +94,7 @@ namespace AnimalGame.Save
             var game = new GameSave();
             Slots.Write(slot, game);
             Current = game;
+            gameplaySaveInitialized = true;
         }
 
         public static bool TryLoadSlot(int slot)
@@ -72,6 +102,7 @@ namespace AnimalGame.Save
             var game = Slots.Read(slot);
             if (game == null) return false;
             Current = game;
+            gameplaySaveInitialized = true;
             return true;
         }
 
@@ -224,17 +255,38 @@ namespace AnimalGame.Save
             // Earlier saves stored Elyn's authored messages separately. A saved text message was a player reply.
             else save.readElynConversation = save.conversations.Exists(thread => thread.contact == ContactId.Elyn
                 && thread.messages.Exists(message => message.kind == MessageKind.Text));
-            if (version >= EquippedLegsVersion)
+            // The equipment branch also wrote v19 and v20. Its whole tail is one or two bytes,
+            // while every map layout starts with a four-byte location count.
+            long remaining = reader.BaseStream.Length - reader.BaseStream.Position;
+            bool equipmentOnly = (version, remaining) is (PlayerPositionsVersion, 1) or (OfficialMapOpeningVersion, 2);
+            if (version >= PlayerPositionsVersion && !equipmentOnly)
+            {
+                for (int count = ReadCount(reader); count > 0; count--)
+                {
+                    string sceneName = reader.ReadString();
+                    var position = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                    var floor = version >= PlayerFloorAndSeparateTutorialVersion
+                        ? (SavedPlayerFloor)reader.ReadByte() : SavedPlayerFloor.Exterior;
+                    if (floor > SavedPlayerFloor.Roof) throw new InvalidDataException("Invalid saved player floor.");
+                    string stationId = floor == SavedPlayerFloor.Exterior ? null : reader.ReadString();
+                    if (stationId != null && stationId.Length == 0) throw new InvalidDataException("Missing saved station ID.");
+                    save.playerLocations.Add(sceneName, new PlayerSaveLocation(position, floor, stationId));
+                }
+                if (version >= OfficialMapOpeningVersion) save.playedOfficialMapOpening = reader.ReadBoolean();
+                save.completedOfficialMapTutorial = version >= PlayerFloorAndSeparateTutorialVersion
+                    ? reader.ReadBoolean() : save.playedOfficialMapOpening;
+            }
+            if (equipmentOnly || version >= MapAndEquipmentVersion)
             {
                 save.equippedLegs = (RobotLegType)reader.ReadByte();
                 if (save.equippedLegs is not (RobotLegType.Tracks or RobotLegType.Spider))
                     throw new InvalidDataException("Unknown equipped legs in game save.");
-            }
-            if (version >= EquippedBackModuleVersion)
-            {
-                save.equippedBackModule = (RobotBackModule)reader.ReadByte();
-                if (save.equippedBackModule is not (RobotBackModule.None or RobotBackModule.RecoveryWinch))
-                    throw new InvalidDataException("Unknown equipped back module in game save.");
+                if (version != PlayerPositionsVersion) // The v19 equipment layout stored only legs.
+                {
+                    save.equippedBackModule = (RobotBackModule)reader.ReadByte();
+                    if (save.equippedBackModule is not (RobotBackModule.None or RobotBackModule.RecoveryWinch))
+                        throw new InvalidDataException("Unknown equipped back module in game save.");
+                }
             }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
@@ -339,6 +391,18 @@ namespace AnimalGame.Save
                     writer.Write(data.reprogrammedGoalModule);
                     WriteIds(writer, data.notebookEntries);
                     writer.Write(data.readElynConversation);
+                    writer.Write(data.playerLocations.Count);
+                    foreach (var (sceneName, location) in data.playerLocations)
+                    {
+                        writer.Write(sceneName);
+                        writer.Write(location.Position.x);
+                        writer.Write(location.Position.y);
+                        writer.Write(location.Position.z);
+                        writer.Write((byte)location.Floor);
+                        if (location.Floor != SavedPlayerFloor.Exterior) writer.Write(location.StationId);
+                    }
+                    writer.Write(data.playedOfficialMapOpening);
+                    writer.Write(data.completedOfficialMapTutorial);
                     writer.Write((byte)data.equippedLegs);
                     writer.Write((byte)data.equippedBackModule);
                 }

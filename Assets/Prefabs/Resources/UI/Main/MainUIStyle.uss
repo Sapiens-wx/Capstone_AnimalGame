@@ -228,7 +228,7 @@ Label {
     bottom: 78px;
     translate: -50% 0;
     color: rgb(212, 184, 84);
-    background-color: rgba(17, 18, 15, 0.94);
+    background-color: rgba(18, 18, 18, 0.94);
     border-bottom-width: 2px;
     border-bottom-color: rgb(212, 184, 84);
     padding: 8px 20px;

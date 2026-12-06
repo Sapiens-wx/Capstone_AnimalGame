@@ -46,6 +46,10 @@ namespace AnimalGame.MapTest
         [Header("Opening woodpecker")]
         [SerializeField] private SpriteRenderer woodpeckerAppearance;
 
+        [Header("Gameplay music")]
+        [SerializeField] private AudioClip gameplayMusic;
+        [SerializeField, Range(0f, 1f)] private float gameplayMusicVolume = 1f;
+
         private const float SkipHoldDuration = 1f;
         private const float RestartPeckInterval = 3f;
         private const float TestRumbleDuration = .18f;
@@ -206,6 +210,9 @@ namespace AnimalGame.MapTest
             mapCamera = bootstrap.mapCamera;
             cameraFollow = bootstrap.cameraFollow;
             cameraShake = bootstrap.cameraShake;
+            hud.ShowOpeningRepairHint(signalTower.GetComponentInChildren<CheckpointRefitTerminal>(true));
+            if (SaveSystem.Current.playedOfficialMapOpening) return;
+
             openingAudio = new OpeningAudioPlayer(Resources.Load<OpeningAudioSettings>(OpeningAudioSettings.ResourceName));
             openingWoodpecker = new OpeningWoodpecker(woodpeckerAppearance, robot.transform, mapCamera);
 
@@ -221,12 +228,25 @@ namespace AnimalGame.MapTest
             marker.SetOpeningPresentation(0f, 0f, 0f, 0f);
             arms.SetOpeningPresentation(0f, 0f, 0f);
             robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
-            hud.ShowOpeningRepairHint(signalTower.GetComponentInChildren<CheckpointRefitTerminal>(true));
             hud.BeginOpeningPresentation(PlayTypingSound);
         }
 
         private void Start()
         {
+            if (SaveSystem.Current.playedOfficialMapOpening)
+            {
+                var tower = signalTower.GetComponent<WeatherTower>();
+                if (!SaveSystem.Current.completedOfficialMapTutorial)
+                {
+                    bool needsRepair = !SaveSystem.IsRepairTutorialComplete(tower.StationId);
+                    hud.ResumeOpeningTutorialHud(needsRepair);
+                    if (needsRepair)
+                        robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
+                }
+                StartGameplay(tower);
+                return;
+            }
+
             // Tiles have their own reveal shader. Props join the view at the terrain lock.
             var tiles = new HashSet<Renderer>(map.PhotoContourRenderers);
             Transform robotTransform = robot.transform;
@@ -323,29 +343,58 @@ namespace AnimalGame.MapTest
 
         private void CompleteOpening()
         {
+            SaveSystem.Current.playedOfficialMapOpening = true;
+            StartGameplay(signalTower.GetComponent<WeatherTower>());
+        }
+
+        private void StartGameplay(WeatherTower firstTower)
+        {
             enabled = false;
-            robot.SetOpeningDriveFaultTrigger(map.MapPositionToWorld(damageLineSouth),
-                map.MapPositionToWorld(damageLineNorth));
+            Rect? goalLessonArea = SaveSystem.Current.completedOfficialMapTutorial ? null : StartTutorial(firstTower);
+            EnableGameplay(firstTower, goalLessonArea);
+        }
+
+        private Rect StartTutorial(WeatherTower firstTower)
+        {
+            if (!SaveSystem.IsRepairTutorialComplete(firstTower.StationId))
+                robot.SetOpeningDriveFaultTrigger(map.MapPositionToWorld(damageLineSouth),
+                    map.MapPositionToWorld(damageLineNorth));
             hud.ShowOpeningControlHints(robot, map.MapPositionToWorld(drivingHintLineSouth),
                 map.MapPositionToWorld(drivingHintLineNorth), map.MapPositionToWorld(traversalHintLineSouth),
                 map.MapPositionToWorld(traversalHintLineNorth));
             Vector2 goalAreaMin = map.MapPositionToWorld(goalHintArea.min);
             Vector2 goalAreaMax = map.MapPositionToWorld(goalHintArea.max);
-            hud.EnableRobotGoalModule(Rect.MinMaxRect(goalAreaMin.x, goalAreaMin.y, goalAreaMax.x, goalAreaMax.y));
             hud.ShowOpeningArmHints(arms, marker, map.MapPositionToWorld(armHintLineSouth),
                 map.MapPositionToWorld(armHintLineNorth),
                 map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters));
-            CommunicationsStation.SignalReceived += OnCommunicationsSignalReceived;
-            var firstTower = signalTower.GetComponent<WeatherTower>();
-            gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
-                firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
-                firstTower.GetComponentInChildren<StationLogConsole>(true), robot, arms, hud, cameraShake);
             var scanInput = GetComponent<HeightMapPlayerSceneBootstrap>().scanChargeUi;
-            gameObject.AddComponent<OpeningInterestScanLesson>().Bind(firstTower, robot, hud, scanInput,
-                map.MapPositionToWorld(interestScanHintLineSouth), map.MapPositionToWorld(interestScanHintLineNorth));
+            gameObject.AddComponent<OpeningInterestScanLesson>().Bind(firstTower,
+                robot, hud, scanInput, map.MapPositionToWorld(interestScanHintLineSouth),
+                map.MapPositionToWorld(interestScanHintLineNorth));
             if (!SaveSystem.HasPlayedFirstTowerRavenFlyover)
                 gameObject.AddComponent<CommunicationsRavenFlyover>().Bind(
                     firstTower, robot, mapCamera, hud, woodpeckerAppearance);
+
+            if (gameplayMusic != null)
+            {
+                var music = gameObject.AddComponent<AudioSource>();
+                music.playOnAwake = false;
+                music.clip = gameplayMusic;
+                music.loop = true;
+                music.spatialBlend = 0f;
+                music.volume = gameplayMusicVolume;
+                music.Play();
+            }
+            return Rect.MinMaxRect(goalAreaMin.x, goalAreaMin.y, goalAreaMax.x, goalAreaMax.y);
+        }
+
+        private void EnableGameplay(WeatherTower firstTower, Rect? goalLessonArea)
+        {
+            hud.EnableRobotGoalModule(goalLessonArea);
+            CommunicationsStation.SignalReceived += OnCommunicationsSignalReceived;
+            gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
+                firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
+                firstTower.GetComponentInChildren<StationLogConsole>(true), robot, arms, hud, cameraShake);
         }
 
         private bool AdvanceSkipHold(float deltaTime, bool held)
@@ -365,7 +414,8 @@ namespace AnimalGame.MapTest
             CommunicationsStation.SignalReceived -= OnCommunicationsSignalReceived;
             WorldMapUI worldMap = WorldMapUI.Instance;
             string stationId = signalTower.GetComponentInChildren<StationLogConsole>(true).StationId;
-            if (worldMap.RevealUnknownSignal(stationId, station.SignalOrigin.position))
+            if (worldMap.RevealUnknownSignal(stationId, station.SignalOrigin.position)
+                && !SaveSystem.Current.completedOfficialMapTutorial)
                 hud.ShowOpeningSignalPrompt(worldMap);
         }
 

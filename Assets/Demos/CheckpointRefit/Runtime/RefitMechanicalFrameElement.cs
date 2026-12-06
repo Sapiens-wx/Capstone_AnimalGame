@@ -7,8 +7,8 @@ namespace AnimalGame.Demos.CheckpointRefit
     [UxmlElement]
     public partial class RefitMechanicalFrameElement : VisualElement
     {
-        private static readonly Color Structure = new Color32(231, 231, 221, 255);
-        private static readonly Color UnitGuides = new Color32(130, 130, 124, 255);
+        private static readonly Color Structure = new Color32(255, 255, 255, 202);
+        private static readonly Color UnitGuides = new Color32(255, 255, 255, 57);
         private string kind = "outer";
 
         [UxmlAttribute]

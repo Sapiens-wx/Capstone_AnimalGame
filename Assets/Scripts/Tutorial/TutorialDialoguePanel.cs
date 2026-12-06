@@ -684,7 +684,7 @@ namespace AnimalGame.Tutorial
                 const float radius = 25f;
                 p.strokeColor = Muted; p.lineWidth = 1.3f;
                 p.BeginPath(); p.Arc(centre, radius, 0, 360); p.Stroke();
-                p.strokeColor = new Color(.72f, .74f, .74f, .6f);
+                p.strokeColor = new Color(1f, 1f, 1f, Muted.a * .6f);
                 p.BeginPath(); p.Arc(centre, 5f, 0, 360); p.Stroke();
 
                 // Controller up is positive Y, while UI Toolkit panel Y points down.
@@ -756,7 +756,7 @@ namespace AnimalGame.Tutorial
                 generateVisualContent += context =>
                 {
                     Painter2D p = context.painter2D;
-                    p.strokeColor = new Color(.76f, .8f, .8f); p.lineWidth = 1.5f;
+                    p.strokeColor = new Color(1f, 1f, 1f, 0.59f); p.lineWidth = 1.5f;
                     p.BeginPath(); p.Arc(new Vector2(37, 35), 32, 0, 360); p.Stroke();
                     p.strokeColor = Color.white; p.lineWidth = 1.8f;
                     p.BeginPath(); p.Arc(new Vector2(37, 35), 23, 0, 360); p.Stroke();

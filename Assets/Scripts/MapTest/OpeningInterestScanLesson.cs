@@ -67,6 +67,7 @@ namespace AnimalGame.MapTest
         {
             scanInput.FullyChargedBiologicalScanReleased -= OnScanReleased;
             hud.DismissOpeningInterestScanHint();
+            SaveSystem.Current.completedOfficialMapTutorial = true;
         }
 
         private void OnDestroy()

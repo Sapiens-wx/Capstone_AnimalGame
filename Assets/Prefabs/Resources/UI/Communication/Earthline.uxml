@@ -12,11 +12,21 @@
             </ui:VisualElement>
             <ui:VisualElement name="earthline-body">
                 <ui:VisualElement name="contacts-sidebar">
-                    <archive:CatalogHeadingElement text="CONTACTS &amp; CHANNELS" name="contacts-heading" />
+                    <ui:VisualElement name="contacts-header">
+                        <ui:Label text="Contacts" name="contacts-heading" />
+                    </ui:VisualElement>
                     <ui:Image name="contact-portrait" scale-mode="ScaleToFit" />
                     <ui:Label name="contact-name" />
                     <ui:Label name="contact-profession" />
+                    <ui:Button name="contact-previous" class="photo-action earthline-contact-step" picking-mode="Ignore">
+                        <ui:Label text="LT" class="key-badge" picking-mode="Ignore" />
+                        <ui:Label text="Previous Contact" class="photo-action-caption" picking-mode="Ignore" />
+                    </ui:Button>
                     <ui:ScrollView name="contacts-list" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" />
+                    <ui:Button name="contact-next" class="photo-action earthline-contact-step" picking-mode="Ignore">
+                        <ui:Label text="RT" class="key-badge" picking-mode="Ignore" />
+                        <ui:Label text="Next Contact" class="photo-action-caption" picking-mode="Ignore" />
+                    </ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement name="earthline-workspace">
                     <archive:ArchiveGridElement name="earthline-grid" picking-mode="Ignore" />

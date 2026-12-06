@@ -151,7 +151,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="refit-footer" class="refit-footer">
-                <ui:Label text="Q / E   SWITCH PAGE" class="refit-footer-note" />
                 <ui:VisualElement class="refit-controls">
                     <ui:VisualElement name="refit-footer-actions" class="refit-footer-actions">
                         <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
@@ -167,7 +166,11 @@
                             <ui:Button name="refit-inspect-footer" text="X / I   INSPECT" class="refit-footer-button" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Button name="refit-close" text="B / ESC   BACK" class="refit-footer-button" />
+                    <ui:Button name="refit-close" class="controller-prompt controller-prompt-button" tooltip="Close (Esc or B)">
+                        <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                        <ui:Label text="B" class="controller-prompt-key" picking-mode="Ignore" />
+                        <ui:Label text="Close" class="controller-prompt-caption" picking-mode="Ignore" />
+                    </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="refit-inspection-modal" class="refit-inspection-modal">

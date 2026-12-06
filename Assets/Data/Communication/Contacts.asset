@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Contacts
   m_EditorClassIdentifier: 
   contacts:
-  - contact: 3
-    profession:
-    portrait: {fileID: 0}
-    options: {fileID: 11400000, guid: 925ffeea08664724bfaaf625f8e516b3, type: 2}
   - contact: 4
     profession:
     portrait: {fileID: 0}
     options: {fileID: 11400000, guid: 2eed12544bce4e19a16ccbb18fb87962, type: 2}
+  - contact: 3
+    profession:
+    portrait: {fileID: 0}
+    options: {fileID: 11400000, guid: 925ffeea08664724bfaaf625f8e516b3, type: 2}

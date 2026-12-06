@@ -47,7 +47,7 @@ namespace AnimalGame.RobotMap
 
         [Header("Dashed Range Guides")]
         [SerializeField] private Color rangeGuideColor =
-            new Color(0.92f, 0.98f, 1f, 0.92f);
+            new Color(1f, 1f, 1f, 0.857f);
         [SerializeField, Min(1f)] private float dashLength = 18f;
         [SerializeField, Min(0f)] private float dashGap = 11f;
         [SerializeField, Min(0.5f)] private float dashWidth = 3f;

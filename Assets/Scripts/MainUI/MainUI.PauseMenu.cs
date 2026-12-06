@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using AnimalGame.AnimalDebug;
 using AnimalGame.MapTest;
+using AnimalGame.RobotMap;
 using AnimalGame.Save;
 using AnimalGame.Tutorial;
+using AnimalGame.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -176,7 +178,30 @@ namespace AnimalGame.MainUI
                 int slot = pauseSlots.Selection;
                 if (pausePanel == PausePanel.Save)
                 {
-                    SaveSystem.SaveToSlot(slot);
+                    var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                    var player = bootstrap != null ? bootstrap.robot : null;
+                    if (player != null)
+                    {
+                        if (player.MovementMode == RobotMovementMode.TowerLift)
+                        {
+                            pauseSlots.ShowStatus("Save after the lift docks");
+                            return;
+                        }
+                        var tower = player.SupportingWeatherTower;
+                        var floor = tower?.Phase switch
+                        {
+                            WeatherTowerPhase.Ground => SavedPlayerFloor.Ground,
+                            WeatherTowerPhase.Outdoor => SavedPlayerFloor.Roof,
+                            _ => SavedPlayerFloor.Exterior
+                        };
+                        string stationId = floor == SavedPlayerFloor.Exterior ? null : tower.StationId;
+                        if (floor != SavedPlayerFloor.Exterior && string.IsNullOrEmpty(stationId))
+                            throw new InvalidDataException("The player's tower has no station ID.");
+                        SaveSystem.SaveToSlot(slot, bootstrap.gameObject.scene.name,
+                            new PlayerSaveLocation(player.transform.position, floor, stationId));
+                    }
+                    else
+                        SaveSystem.SaveToSlot(slot);
                     pauseSlots.Refresh();
                     pauseSlots.SetFocused(true);
                 }

@@ -63,9 +63,9 @@ Shader "AnimalGame/UI/Photo Result Composite"
                 float inside = step(0, uv.x) * step(uv.x, 1) * step(0, uv.y) * step(uv.y, 1);
                 uv = saturate(uv);
                 float4 photo = tex2D(_MainTex, _Crop.xy + uv * _Crop.zw);
-                photo.rgb = lerp(float3(0.06,0.065,0.06), photo.rgb, inside * photo.a);
+                photo.rgb = lerp(float3(0.064,0.064,0.064), photo.rgb, inside * photo.a);
                 float light = 0.96 + 0.04 * saturate(dot(normal,normalize(float3(-0.3,0.4,1))));
-                return float4(lerp(photo.rgb * light, float3(0.96,0.97,0.95),border), mask);
+                return float4(lerp(photo.rgb * light, float3(0.966,0.966,0.966),border), mask);
             }
             ENDHLSL
         }

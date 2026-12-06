@@ -34,7 +34,7 @@ namespace AnimalGame.Editor
                 Require(ReferenceEquals(assets.Source(assets.SourceId(source.image)), source.image), "Source identity round trip.");
             string folder = Path.Combine(Application.dataPath, "output/validation/animal-archive");
             Directory.CreateDirectory(folder);
-            string path = Path.Combine(folder, "roundtrip-" + Guid.NewGuid().ToString("N") + ".bin");
+            string path = Path.Combine(Path.GetTempPath(), "archive-roundtrip-" + Guid.NewGuid().ToString("N") + ".bin");
             var data = new GameSave();
             SaveSystem.WriteTo(path, data);
             try
@@ -70,19 +70,24 @@ namespace AnimalGame.Editor
                 data.completedRepairTutorialIds.Add("WX-04");
                 data.playedFirstTowerRavenFlyover = true;
                 data.equippedLegs = RobotLegType.Tracks;
+                data.equippedBackModule = RobotBackModule.RecoveryWinch;
+                // Empty log, notebook and location counts, four flags, and two equipment bytes.
+                const int laterFieldsSize = 3 * sizeof(int) + 4 * sizeof(bool) + 2 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] withoutCommunications = File.ReadAllBytes(path);
+                Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));
                 data.viewedStationCommunicationsIds.Add("WX-04");
                 SaveSystem.WriteTo(path, data);
                 var legacyReadFlags = File.ReadAllBytes(path);
-                // Empty log and notebook counts, goal/read flags, and equipped legs follow the v13 payload.
-                const int postV13 = 2 * sizeof(int) + 2 * sizeof(bool) + sizeof(byte);
-                Array.Resize(ref legacyReadFlags, legacyReadFlags.Length - postV13);
+                Array.Resize(ref legacyReadFlags, legacyReadFlags.Length - laterFieldsSize);
                 legacyReadFlags[4] = 13;
                 data.readStationLogs.Add(("WX-04", "001"));
+                data.playedOfficialMapOpening = true;
+                data.completedOfficialMapTutorial = true;
                 SaveSystem.WriteTo(path, data);
                 var loaded = SaveSystem.ReadSave(path);
-                Require(loaded.equippedLegs == RobotLegType.Tracks, "Disk load preserves explicitly equipped tracks.");
+                Require(loaded.equippedLegs == RobotLegType.Tracks && loaded.equippedBackModule == RobotBackModule.RecoveryWinch,
+                    "Disk load preserves explicitly equipped tracks and the recovery winch.");
                 Require(loaded.photos.Count == 3 && loaded.Progress(AnimalSpecies.AmericanBison).Tier == 2, "Disk load restores photos and progress.");
                 Require(loaded.gameTime == data.gameTime, "Disk load restores the exact game time.");
                 Require(loaded.syncedStationIds.SequenceEqual(new[] { "WX-04" }), "Disk load restores the synced station ID.");
@@ -91,6 +96,8 @@ namespace AnimalGame.Editor
                 Require(loaded.completedRepairTutorialIds.SequenceEqual(new[] { "WX-04" }),
                     "Repair teaching completion survives disk reload.");
                 Require(loaded.playedFirstTowerRavenFlyover, "The first tower raven flyover stays played on reload.");
+                Require(loaded.playedOfficialMapOpening && loaded.completedOfficialMapTutorial,
+                    "The completed animation and tutorial stay skipped on reload.");
                 Require(loaded.viewedStationCommunicationsIds.SequenceEqual(new[] { "WX-04" }),
                     "Only the visited station stops broadcasting after reload.");
                 Require(loaded.readStationLogs.SequenceEqual(new[] { ("WX-04", "001") }),
@@ -119,11 +126,7 @@ namespace AnimalGame.Editor
                 }
                 byte[] binary = File.ReadAllBytes(path);
                 Require(binary[0] != (byte)'{', "Save file contains binary data.");
-                var previousEquipment = binary.Take(binary.Length - sizeof(byte)).ToArray();
-                previousEquipment[4] = 18;
-                File.WriteAllBytes(path, previousEquipment);
-                Require(SaveSystem.ReadSave(path).equippedLegs == RobotLegType.Spider,
-                    "A version 18 save with no equipment record starts on spider legs.");
+                CheckLegacyMapAndEquipmentSaves(path);
                 File.WriteAllBytes(path, legacyReadFlags);
                 var migratedReadFlags = SaveSystem.ReadSave(path);
                 Require(migratedReadFlags.equippedLegs == RobotLegType.Spider && migratedReadFlags.readStationLogs.Count == 0
@@ -141,7 +144,7 @@ namespace AnimalGame.Editor
                     && calendarUpdate.viewedStationCommunicationsIds.SequenceEqual(data.viewedStationCommunicationsIds)
                     && SaveSystem.ReadSave(path).gameTime == updatedTime,
                     "Version 11 advances the story calendar once while preserving save progress and timestamp precision.");
-                var legacyBroadcast = withoutCommunications.Take(withoutCommunications.Length - postV13 - sizeof(int)).ToArray();
+                var legacyBroadcast = withoutCommunications;
                 legacyBroadcast[4] = 10;
                 File.WriteAllBytes(path, legacyBroadcast);
                 var beforeCommunications = SaveSystem.ReadSave(path);
@@ -267,34 +270,107 @@ namespace AnimalGame.Editor
             }
         }
 
+        // The v18 common payload of an empty game, independent of the current writer.
+        private static void WriteLegacySave(string path, int version, DateTime gameTime, Action<BinaryWriter> writeTail = null)
+        {
+            using var writer = new BinaryWriter(File.Create(path));
+            writer.Write(0x41475356);
+            writer.Write(version);
+            writer.Write(0); writer.Write(0); writer.Write(0); // Photos, species, conversations.
+            writer.Write(gameTime.Ticks);
+            writer.Write(0); writer.Write(0); writer.Write(0); // Synced stations, retired power IDs, ruins.
+            writer.Write(0); writer.Write(false); // Repair tutorials, raven flyover.
+            writer.Write(0); writer.Write(0); // Viewed communications, read logs.
+            writer.Write(false); writer.Write(0); writer.Write(false); // Goal, notebook, read Elyn.
+            writeTail?.Invoke(writer);
+        }
+
+        private static void CheckLegacyMapAndEquipmentSaves(string path)
+        {
+            GameSave Read(int version, Action<BinaryWriter> tail = null)
+            {
+                WriteLegacySave(path, version, GameSave.InitialGameTime, tail);
+                return SaveSystem.ReadSave(path);
+            }
+
+            var v18 = Read(18);
+            Require(v18.playerLocations.Count == 0 && v18.equippedLegs == RobotLegType.Spider
+                && v18.equippedBackModule == RobotBackModule.None, "v18 starts with default equipment and no location.");
+            var legs = Read(19, w => w.Write((byte)RobotLegType.Tracks));
+            Require(legs.equippedLegs == RobotLegType.Tracks && legs.equippedBackModule == RobotBackModule.None
+                && legs.playerLocations.Count == 0, "Equipment v19 restores just the legs.");
+            var winch = Read(20, w => { w.Write((byte)RobotLegType.Tracks); w.Write((byte)RobotBackModule.RecoveryWinch); });
+            Require(winch.equippedLegs == RobotLegType.Tracks && winch.equippedBackModule == RobotBackModule.RecoveryWinch
+                && !winch.playedOfficialMapOpening, "Equipment v20 restores both modules.");
+            var positions = Read(19, w => { w.Write(1); w.Write("Map"); w.Write(7f); w.Write(2f); w.Write(3f); });
+            Require(positions.playerLocations["Map"].Position == new Vector3(7f, 2f, 3f)
+                && positions.playerLocations["Map"].Floor == SavedPlayerFloor.Exterior
+                && positions.equippedLegs == RobotLegType.Spider && !positions.playedOfficialMapOpening
+                && !positions.completedOfficialMapTutorial, "Map v19 restores exterior positions with no completed opening.");
+            var opening = Read(20, w => { w.Write(0); w.Write(true); });
+            Require(opening.playedOfficialMapOpening && opening.completedOfficialMapTutorial
+                && opening.equippedBackModule == RobotBackModule.None, "Map v20 migrates the combined opening flag.");
+            var roof = Read(21, w => {
+                w.Write(1); w.Write("Map"); w.Write(1f); w.Write(2f); w.Write(3f);
+                w.Write((byte)SavedPlayerFloor.Roof); w.Write("WX-04"); w.Write(true); w.Write(false);
+            });
+            Require(roof.playerLocations["Map"].Floor == SavedPlayerFloor.Roof && roof.playerLocations["Map"].StationId == "WX-04"
+                && roof.playedOfficialMapOpening && !roof.completedOfficialMapTutorial
+                && roof.equippedLegs == RobotLegType.Spider, "Map v21 keeps the roof, station ID and separate tutorial flag.");
+        }
+
         private static void CheckSaveSlots()
         {
             string directory = Path.Combine(Path.GetTempPath(), "animal-slots-" + Guid.NewGuid().ToString("N"));
             var slotsField = typeof(SaveSystem).GetField("slots", BindingFlags.Static | BindingFlags.NonPublic);
+            var initializedField = typeof(SaveSystem).GetField("gameplaySaveInitialized", BindingFlags.Static | BindingFlags.NonPublic);
+            var initializeGameplay = typeof(SaveSystem).GetMethod("InitializeForGameplay", BindingFlags.Static | BindingFlags.NonPublic);
             var currentProperty = typeof(SaveSystem).GetProperty(nameof(SaveSystem.Current));
             var previousStore = slotsField.GetValue(null);
+            var previousInitialized = initializedField.GetValue(null);
             var previousSave = SaveSystem.Current;
+            SaveSlotStore OpenStore() => (SaveSlotStore)Activator.CreateInstance(typeof(SaveSlotStore),
+                BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { directory }, null);
+            void BootGameplay()
+            {
+                initializedField.SetValue(null, false);
+                currentProperty.SetValue(null, new GameSave());
+                initializeGameplay.Invoke(null, null);
+            }
             try
             {
+                slotsField.SetValue(null, OpenStore());
+                BootGameplay();
+                Require(!Directory.Exists(directory) && SaveSystem.Current.playerLocations.Count == 0,
+                    "Starting gameplay without saves neither creates files nor sets a saved spawn point.");
+
                 string legacyPath = Path.Combine(directory, "animal-save.bin");
-                var legacy = new GameSave { gameTime = GameSave.InitialGameTime.AddHours(2) };
-                SaveSystem.WriteTo(legacyPath, legacy);
+                var legacyTime = GameSave.InitialGameTime.AddHours(2);
+                var legacyPosition = new Vector3(5f, 6f, 7f);
+                Directory.CreateDirectory(directory);
+                WriteLegacySave(legacyPath, 20, legacyTime, w => {
+                    w.Write(1); w.Write("Old Map");
+                    w.Write(legacyPosition.x); w.Write(legacyPosition.y); w.Write(legacyPosition.z); w.Write(true);
+                });
                 File.SetLastWriteTime(legacyPath, new DateTime(2025, 6, 7, 8, 9, 0));
                 var savedAt = File.GetLastWriteTime(legacyPath);
-                var store = (SaveSlotStore)Activator.CreateInstance(typeof(SaveSlotStore),
-                    BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { directory }, null);
+                var store = OpenStore();
                 slotsField.SetValue(null, store);
                 Require(File.ReadAllLines(Path.Combine(directory, "animal-save-index.txt")).Length == SaveSlotStore.Count
                     && !File.Exists(legacyPath)
                     && store.LastSavedAt(0) == savedAt && store.FirstEmptySlot() == 1,
                     "The index keeps a migrated slot 01 and preserves its timestamp and the empty slots.");
-                Require(SaveSystem.TryLoadSlot(0) && SaveSystem.Current.gameTime == legacy.gameTime
-                    && !SaveSystem.TryLoadSlot(11) && SaveSystem.Current.gameTime == legacy.gameTime,
+                Require(SaveSystem.TryLoadSlot(0) && SaveSystem.Current.gameTime == legacyTime
+                    && SaveSystem.Current.playerLocations["Old Map"].Position == legacyPosition
+                    && SaveSystem.Current.playerLocations["Old Map"].Floor == SavedPlayerFloor.Exterior
+                    && SaveSystem.Current.playedOfficialMapOpening && SaveSystem.Current.completedOfficialMapTutorial
+                    && !SaveSystem.TryLoadSlot(11) && SaveSystem.Current.gameTime == legacyTime,
                     "Loading restores an occupied slot, and selecting an empty slot leaves progress alone.");
 
                 SaveSystem.StartNewGame(1);
+                initializeGameplay.Invoke(null, null);
                 Require(SaveSystem.Current.gameTime == GameSave.InitialGameTime && store.LastSavedAt(1).HasValue,
-                    "New Game writes the zero-progress slot immediately.");
+                    "New Game writes zero progress and gameplay initialization keeps that selection.");
                 string secondPath = Path.Combine(directory, "animal-slot-02.bin");
                 File.SetLastWriteTime(secondPath, savedAt);
                 byte[] before = File.ReadAllBytes(secondPath);
@@ -309,11 +385,35 @@ namespace AnimalGame.Editor
                 SaveSystem.SharePhotos(ContactId.Lin, new[] { 0 }, GameSave.InitialGameTime);
                 Require(File.ReadAllBytes(secondPath).SequenceEqual(before) && store.LastSavedAt(1) == savedAt,
                     "Station sync, photo capture and sharing leave the saved snapshot and timestamp unchanged.");
-                SaveSystem.SaveToSlot(1);
-                Require(store.LastSavedAt(1) > savedAt && SaveSystem.TryLoadSlot(1) && SaveSystem.IsStationSynced("WX-04")
+                var firstPosition = new Vector3(1.25f, -4.5f, 2f);
+                var secondPosition = new Vector3(32f, 16f, -1f);
+                SaveSystem.Current.playedOfficialMapOpening = true;
+                SaveSystem.SaveToSlot(1, "Exterior Map", new PlayerSaveLocation(Vector3.zero));
+                SaveSystem.SaveToSlot(1, "Second Map", new PlayerSaveLocation(secondPosition, SavedPlayerFloor.Roof, "WX-05"));
+                SaveSystem.SaveToSlot(1, "First Map", new PlayerSaveLocation(firstPosition, SavedPlayerFloor.Ground, "WX-04"));
+                Require(store.LastSavedAt(1) > savedAt && SaveSystem.TryLoadSlot(1),
+                    "Manual save writes and loads the selected slot.");
+                initializeGameplay.Invoke(null, null);
+                var locations = SaveSystem.Current.playerLocations;
+                Require(locations.Count == 3
+                    && locations["First Map"].Position == firstPosition
+                    && locations["First Map"].Floor == SavedPlayerFloor.Ground && locations["First Map"].StationId == "WX-04"
+                    && locations["Second Map"].Position == secondPosition
+                    && locations["Second Map"].Floor == SavedPlayerFloor.Roof && locations["Second Map"].StationId == "WX-05"
+                    && locations["Exterior Map"].Position == Vector3.zero
+                    && locations["Exterior Map"].Floor == SavedPlayerFloor.Exterior && locations["Exterior Map"].StationId == null
+                    && !locations.ContainsKey("Other Map")
+                    && SaveSystem.Current.playedOfficialMapOpening && !SaveSystem.Current.completedOfficialMapTutorial
+                    && SaveSystem.IsStationSynced("WX-04")
                     && SaveSystem.Current.photos.Single().sent && SaveSystem.Current.conversations.Count == 1
                     && SaveSystem.TryLoadSlot(0) && !SaveSystem.IsStationSynced("WX-04"),
-                    "Manual save updates the selected slot independently of other slots.");
+                    "Scene positions round-trip and explicit loads keep the selected slot.");
+
+                store.Delete(0);
+                BootGameplay();
+                Require(SaveSystem.Current.playerLocations["First Map"].Position == firstPosition,
+                    "Direct gameplay loads slot 02 when slot 01 is empty.");
+                SaveSystem.SaveToSlot(0);
 
                 for (int slot = 2; slot < SaveSlotStore.Count; slot++) SaveSystem.SaveToSlot(slot);
                 Require(store.FirstEmptySlot() == -1, "Exactly 12 occupied slots leave no space for another save.");
@@ -324,6 +424,7 @@ namespace AnimalGame.Editor
             finally
             {
                 slotsField.SetValue(null, previousStore);
+                initializedField.SetValue(null, previousInitialized);
                 currentProperty.SetValue(null, previousSave);
                 if (Directory.Exists(directory))
                 {

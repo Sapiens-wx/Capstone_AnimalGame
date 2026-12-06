@@ -17,7 +17,7 @@ using UnityEngine.InputSystem;
 
 namespace AnimalGame.Animals.Communication
 {
-    public enum EarthlineFocus { Contacts, Chat, Replies, Photos, Dates }
+    public enum EarthlineFocus { Chat, Replies, Photos, Dates }
 
     [DefaultExecutionOrder(420)]
     [RequireComponent(typeof(UIDocument))]
@@ -37,8 +37,9 @@ namespace AnimalGame.Animals.Communication
         private ArchiveButtonFeedback feedback;
         private EarthlineConversationView conversation;
         private EarthlinePhotoPicker picker;
-        private ScrollView chatScroll;
-        private readonly List<Button> contactItems = new();
+        private ScrollView chatScroll, contactList;
+        private Button previousContact, nextContact;
+        private readonly List<VisualElement> contactItems = new();
         private float savedTimeScale, nextMove;
         private float elynReadElapsed;
         private double nextConversationUpdate;
@@ -73,21 +74,23 @@ namespace AnimalGame.Animals.Communication
             picker = new EarthlinePhotoPicker(root, badge => feedback.Pulse(badge, 1f));
             chatScroll = root.Q<ScrollView>("chat-scroll");
             InitializeDateMenu();
-            var list = root.Q<ScrollView>("contacts-list");
-            for (int i = 0; i < contacts.contacts.Count; i++)
+            contactList = root.Q<ScrollView>("contacts-list");
+            previousContact = root.Q<Button>("contact-previous");
+            nextContact = root.Q<Button>("contact-next");
+            foreach (var contact in contacts.contacts)
             {
-                int index = i; var contact = contacts.contacts[i];
-                var item = new Button(() => SelectContact(index)) { focusable = false }; item.AddToClassList("contact-item");
+                var item = new VisualElement { pickingMode = PickingMode.Ignore };
+                item.AddToClassList("contact-item");
                 var portrait = new Image { sprite = contact.portrait, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 portrait.AddToClassList("contact-avatar"); item.Add(portrait);
                 var details = new VisualElement { pickingMode = PickingMode.Ignore }; details.AddToClassList("contact-details");
-                var name = new Label(contact.Name); name.AddToClassList("contact-item-name"); details.Add(name);
-                var profession = new Label(contact.profession); profession.AddToClassList("contact-item-profession"); details.Add(profession);
+                var name = new Label(contact.Name) { pickingMode = PickingMode.Ignore }; name.AddToClassList("contact-item-name"); details.Add(name);
+                var profession = new Label(contact.profession) { pickingMode = PickingMode.Ignore }; profession.AddToClassList("contact-item-profession"); details.Add(profession);
                 item.Add(details);
                 var unread = new Label("*") { pickingMode = PickingMode.Ignore };
                 unread.AddToClassList("contact-unread");
                 item.Add(unread);
-                list.Add(item); contactItems.Add(item);
+                contactList.Add(item); contactItems.Add(item);
             }
             for (int i = 0; i < replyButtons.Length; i++)
             {
@@ -132,7 +135,7 @@ namespace AnimalGame.Animals.Communication
             ReplyIndex = 0; previousDirection = Vector2.zero; nextMove = Time.unscaledTime + .2f;
             root.Q("conversation-panel").style.display = DisplayStyle.Flex;
             root.Q("photo-picker").style.display = DisplayStyle.None;
-            SetFocus(EarthlineFocus.Contacts, pulse: false);
+            SetFocus(EarthlineFocus.Chat, pulse: false);
             OpenConversation();
             connectedStation = station;
             if (socketWorld.HasValue)
@@ -178,18 +181,19 @@ namespace AnimalGame.Animals.Communication
 
         public void SelectContact(int index)
         {
-            if (feedback.IsWaitingForAction || Focus == EarthlineFocus.Photos) return;
-            bool enteringContacts = Focus != EarthlineFocus.Contacts;
-            CloseDateMenu(pulse: false);
+            if (!isOpen || feedback.IsWaitingForAction || Focus == EarthlineFocus.Photos) return;
             int selectedIndex = Mathf.Clamp(index, 0, contacts.contacts.Count - 1);
-            bool changed = ContactIndex != selectedIndex;
+            if (ContactIndex == selectedIndex) return;
+            CloseDateMenu(pulse: false);
             ContactIndex = selectedIndex;
             ReplyIndex = 0;
-            SetFocus(EarthlineFocus.Contacts, pulse: false);
-            if (isOpen && changed) OpenConversation();
-            root.Q<ScrollView>("contacts-list").ScrollTo(contactItems[ContactIndex]);
-            if (changed || enteringContacts) PulseFocus();
+            SetFocus(EarthlineFocus.Chat, pulse: false);
+            OpenConversation();
+            contactList.ScrollTo(contactItems[ContactIndex]);
         }
+
+        private void StepContact(int step) =>
+            feedback.Run((step < 0 ? previousContact : nextContact).name, () => SelectContact(ContactIndex + step));
 
         private void OpenConversation()
         {
@@ -262,7 +266,6 @@ namespace AnimalGame.Animals.Communication
             if (!isOpen) return;
             VisualElement target = Focus switch
             {
-                EarthlineFocus.Contacts => contactItems[ContactIndex],
                 EarthlineFocus.Chat => chatScroll.verticalScroller.highValue > 0f
                     ? chatScroll.verticalScroller.Q(className: "unity-base-slider__dragger")
                     : root.Q("conversation-name"),
@@ -284,7 +287,9 @@ namespace AnimalGame.Animals.Communication
         }
         private void UpdateFocus()
         {
-            root.Q("contacts-sidebar").EnableInClassList("contacts-focused", Focus == EarthlineFocus.Contacts);
+            bool canStep = Focus != EarthlineFocus.Photos;
+            previousContact.SetEnabled(canStep && ContactIndex > 0);
+            nextContact.SetEnabled(canStep && ContactIndex + 1 < contactItems.Count);
             for (int i = 0; i < contactItems.Count; i++) contactItems[i].EnableInClassList("current", i == ContactIndex);
             for (int i = 0; i < replyButtons.Length; i++)
                 replyButtons[i].EnableInClassList("reply-selected", Focus == EarthlineFocus.Replies && i == ReplyIndex);
@@ -295,22 +300,16 @@ namespace AnimalGame.Animals.Communication
         {
             if (Focus == EarthlineFocus.Dates) { if (y != 0) SelectDateRow(dateRow - y); return; }
             if (Focus == EarthlineFocus.Photos) { picker.Move(x, y); return; }
-            if (Focus == EarthlineFocus.Contacts)
+            if (y == 0) return;
+            if (Focus == EarthlineFocus.Chat)
             {
-                if (x > 0) SetFocus(EarthlineFocus.Chat);
-                else if (y != 0) SelectContact(ContactIndex - y);
-            }
-            else if (Focus == EarthlineFocus.Chat)
-            {
-                if (x < 0) SetFocus(EarthlineFocus.Contacts);
-                else if (y < 0 && conversation.AtBottom && replyNodeIds.Count > 0) { ReplyIndex = 0; SetFocus(EarthlineFocus.Replies); }
-                else if (y != 0) conversation.Scroll(y);
+                if (y < 0 && conversation.AtBottom && replyNodeIds.Count > 0) { ReplyIndex = 0; SetFocus(EarthlineFocus.Replies); }
+                else conversation.Scroll(y);
             }
             else
             {
-                if (x < 0) SetFocus(EarthlineFocus.Contacts);
-                else if (y > 0 && ReplyIndex == 0) SetFocus(EarthlineFocus.Chat);
-                else if (y != 0)
+                if (y > 0 && ReplyIndex == 0) SetFocus(EarthlineFocus.Chat);
+                else
                 {
                     int next = Mathf.Clamp(ReplyIndex - y, 0, replyNodeIds.Count - 1);
                     if (next == ReplyIndex) return;
@@ -383,6 +382,7 @@ namespace AnimalGame.Animals.Communication
             UpdateElynReadDwell();
             bool confirm = Input.GetKeyDown(KeyCode.Return), back = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B);
             bool y = Input.GetKeyDown(KeyCode.Y), x = Input.GetKeyDown(KeyCode.X);
+            int contactStep = 0;
             Vector2 direction = AdaptiveLegacyGamepadInput.ReadLeftStick();
             if (Input.GetKey(KeyCode.LeftArrow)) direction.x = -1;
             if (Input.GetKey(KeyCode.RightArrow)) direction.x = 1;
@@ -395,6 +395,8 @@ namespace AnimalGame.Animals.Communication
                 if (pad.dpad.ReadValue().sqrMagnitude > .1f) direction = pad.dpad.ReadValue();
                 confirm |= pad.buttonSouth.wasPressedThisFrame; back |= pad.buttonEast.wasPressedThisFrame;
                 y |= pad.buttonNorth.wasPressedThisFrame; x |= pad.buttonWest.wasPressedThisFrame;
+                if (pad.leftTrigger.wasPressedThisFrame) contactStep = -1;
+                else if (pad.rightTrigger.wasPressedThisFrame) contactStep = 1;
             }
             else
 #endif
@@ -424,10 +426,10 @@ namespace AnimalGame.Animals.Communication
                 return;
             }
             if (confirm) { ConfirmInput(); return; }
+            if (contactStep != 0) { StepContact(contactStep); return; }
+            if (Focus != EarthlineFocus.Photos) direction.x = 0;
             // Chat scrolling uses analog input every frame, before menu repeat/sign conversion.
-            if (Focus == EarthlineFocus.Chat && Mathf.Abs(direction.y) > .1f
-                && Mathf.Abs(direction.y) > Mathf.Abs(direction.x)
-                && (direction.y > 0 || !conversation.AtBottom))
+            if (Focus == EarthlineFocus.Chat && Mathf.Abs(direction.y) > .1f && (direction.y > 0 || !conversation.AtBottom))
             {
                 conversation.Scroll(direction.y);
                 previousDirection = new Vector2(0, Mathf.Sign(direction.y));

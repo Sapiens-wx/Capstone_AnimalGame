@@ -35,7 +35,6 @@ namespace AnimalGame.MainUI
         private static readonly Color CorruptText = new(Gold.r, Gold.g, Gold.b, .6f);
         private readonly VisualElement panel, tab, tabClip, faultTraces, tabDamage, faultDecoration, cleanDivider;
         private readonly PanelFrame panelFrame, tabFrame;
-        private readonly DpadGlyphElement closeGlyph;
         private readonly Label tabWord, tabFault, header, content, directive, faultLog;
         private readonly FontDefinition font;
         private readonly List<(Label label, string text)> legacyLines = new();
@@ -102,9 +101,6 @@ namespace AnimalGame.MainUI
 
             header = AddLegacyText(panel, "GOAL MODULE", 27, 31, 254, 49, 27, Gold, true);
             header.name = "RobotNotebookHeader";
-            closeGlyph = new DpadGlyphElement { Direction = Vector2.left };
-            SetRect(closeGlyph, 291f, 31f, 34f, 34f);
-            panel.Add(closeGlyph);
 
             content = AddNotebookLabel(panel, string.Empty, 27, 130, 301, PanelHeight - 150, 22, Color.white);
             content.name = "RobotNotebookContent";
@@ -205,7 +201,6 @@ namespace AnimalGame.MainUI
             if (cleanDesign == clean) return;
             cleanDesign = clean;
             tabFrame.WhiteOutline = panelFrame.WhiteOutline = clean;
-            if (clean) closeGlyph.style.display = DisplayStyle.None;
             faultDecoration.style.display = clean ? DisplayStyle.None : DisplayStyle.Flex;
             cleanDivider.style.display = clean ? DisplayStyle.Flex : DisplayStyle.None;
             header.style.fontSize = clean ? 36 : 27;
@@ -214,15 +209,14 @@ namespace AnimalGame.MainUI
             tabFault.style.display = clean ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        internal void Tick(bool open, bool visible, float unscaledDeltaTime, bool showControls, bool tabDamaged)
+        internal void Tick(bool open, bool visible, float unscaledDeltaTime, bool tabDamaged)
         {
             slide = visible ? Mathf.MoveTowards(slide, open ? 1f : 0f, unscaledDeltaTime / SlideDuration) : 0f;
-            SetPresentation(slide, showTab: visible, showControls, tabDamaged);
+            SetPresentation(slide, showTab: visible, tabDamaged);
         }
 
-        internal void SetPresentation(float slideProgress, bool showTab, bool showControls, bool tabDamaged)
+        internal void SetPresentation(float slideProgress, bool showTab, bool tabDamaged)
         {
-            closeGlyph.style.display = showControls && !cleanDesign ? DisplayStyle.Flex : DisplayStyle.None;
             float openness = cleanDesign ? Mathf.SmoothStep(0f, 1f, slideProgress) : FaultedSlide.Evaluate(slideProgress);
             Vector2 size = Root.layout.size;
             float fit = ScreenFit(size);

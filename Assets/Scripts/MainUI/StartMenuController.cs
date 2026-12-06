@@ -93,10 +93,7 @@ namespace AnimalGame.MainUI
                 {
                     if (back)
                     {
-                        slotsFocused = false;
-                        slots.SetFocused(false);
-                        status.text = string.Empty;
-                        RefreshSelection();
+                        ShowSlots(SlotAction.None);
                         return;
                     }
                     slots.Move(ref navigation);

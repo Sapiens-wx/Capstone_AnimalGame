@@ -311,6 +311,7 @@ namespace AnimalGame.World
                 if (map != null && map.OpenMap(this))
                 {
                     ShowSyncState(true);
+                    root.style.display = DisplayStyle.None;
                     GameHud hud = GameHud.Active;
                     if (hud != null && hud.gameObject.scene == gameObject.scene) hud.QueueNavigationTelemetryReveal();
                     return;
@@ -324,13 +325,6 @@ namespace AnimalGame.World
                 ShowSyncState(false);
                 syncStatus.text = "Could not save station data. Hold to retry.";
             }
-        }
-
-        internal void ReturnFromMap()
-        {
-            heldDirection = 0;
-            selectedReadElapsed = 0f;
-            root.style.display = DisplayStyle.Flex;
         }
 
         private void ShowSyncState(bool complete)
@@ -402,7 +396,7 @@ namespace AnimalGame.World
             else FinishClose();
         }
 
-        private void FinishClose()
+        internal void FinishClose()
         {
             CloseImmediately();
             Closed?.Invoke(station);

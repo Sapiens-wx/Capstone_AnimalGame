@@ -1,0 +1,55 @@
+.controller-prompt {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 14px 0 0;
+    white-space: nowrap;
+    -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
+}
+
+.controller-prompt.controller-prompt-button {
+    width: 130px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+}
+
+.controller-prompt-button:hover > .controller-prompt-caption { color: #D4B854; }
+.controller-prompt-button:disabled { opacity: 0.32; }
+
+.controller-prompt > .controller-prompt-caption {
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: rgba(255, 255, 255, 0.795);
+}
+
+.controller-prompt > .controller-prompt-key {
+    width: 42px;
+    height: 42px;
+    margin: 0 8px 0 0;
+    padding: 0;
+    flex-shrink: 0;
+    border-width: 4px;
+    border-color: #D4B854;
+    border-radius: 50%;
+    background-color: black;
+    color: white;
+    font-size: 28px;
+    -unity-font-style: normal;
+    -unity-text-align: middle-center;
+}
+
+.controller-prompt-underline {
+    position: absolute;
+    left: 21px;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: white;
+}

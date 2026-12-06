@@ -7,8 +7,8 @@ namespace AnimalGame.Demos.CheckpointRefit
     [UxmlElement]
     public partial class RefitModulePreviewElement : VisualElement
     {
-        private static readonly Color Outline = new Color32(228, 228, 220, 255);
-        private static readonly Color Detail = new Color32(126, 126, 119, 255);
+        private static readonly Color Outline = new Color32(255, 255, 255, 197);
+        private static readonly Color Detail = new Color32(255, 255, 255, 53);
         private readonly Image winchPreview;
         private string kind = "unavailable";
         private float scale;
