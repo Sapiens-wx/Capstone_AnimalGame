@@ -6,12 +6,29 @@ using UnityEngine;
 
 namespace AnimalGame.Save
 {
+    public enum SavedPlayerFloor : byte { Exterior, Ground, Roof }
+
+    public readonly struct PlayerSaveLocation
+    {
+        public readonly Vector3 Position;
+        public readonly SavedPlayerFloor Floor;
+        public readonly string StationId;
+
+        public PlayerSaveLocation(Vector3 position, SavedPlayerFloor floor = SavedPlayerFloor.Exterior,
+            string stationId = null)
+        {
+            Position = position;
+            Floor = floor;
+            StationId = stationId;
+        }
+    }
+
     [Serializable]
     public sealed class GameSave
     {
         public static readonly DateTime InitialGameTime = new DateTime(3164, 8, 4);
         public DateTime gameTime = InitialGameTime;
-        public readonly Dictionary<string, Vector3> playerPositions = new(StringComparer.Ordinal);
+        public readonly Dictionary<string, PlayerSaveLocation> playerLocations = new(StringComparer.Ordinal);
         public List<AnimalPhotoRecord> photos = new();
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();
@@ -22,6 +39,8 @@ namespace AnimalGame.Save
         public List<string> notebookEntries = new();
         public bool readElynConversation;
         public bool playedFirstTowerRavenFlyover;
+        public bool playedOfficialMapOpening;
+        public bool completedOfficialMapTutorial;
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();
         public SpeciesProgress Progress(AnimalSpecies species) => speciesProgress.Find(p => p.species == species);

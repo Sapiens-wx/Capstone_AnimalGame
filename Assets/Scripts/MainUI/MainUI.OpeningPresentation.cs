@@ -79,6 +79,18 @@ namespace AnimalGame.MainUI
         internal void UpdateOpeningStandby(float elapsed, int pecks) =>
             openingPresentation.UpdateStandby(elapsed, pecks);
 
+        internal void ResumeOpeningTutorialHud(bool lockCargo)
+        {
+            IsCargoLocked = lockCargo;
+            UpdateCargoVisibility();
+            if (SaveSystem.Current.syncedStationIds.Count == 0)
+            {
+                navigationTelemetryUnavailable = true;
+                ApplyUnknownCoordinateLayout();
+                TryApplyUnknownCoordinates();
+            }
+        }
+
         internal void EndOpeningStandby() => openingPresentation.EndStandby();
 
         internal void ShowOpeningControlHints(RobotMover robot, Vector2 drivingSouth, Vector2 drivingNorth,

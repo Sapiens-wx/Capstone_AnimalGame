@@ -28,7 +28,9 @@ namespace AnimalGame.Save
         private const int NotebookEntriesVersion = 17;
         private const int ElynConversationReadVersion = 18;
         private const int PlayerPositionsVersion = 19;
-        private const int FileVersion = PlayerPositionsVersion;
+        private const int OfficialMapOpeningVersion = 20;
+        private const int PlayerFloorAndSeparateTutorialVersion = 21;
+        private const int FileVersion = PlayerFloorAndSeparateTutorialVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -64,7 +66,7 @@ namespace AnimalGame.Save
             gameplaySaveInitialized = true;
         }
 
-        public static void SaveToSlot(int slot, string sceneName = null, Vector3 position = default)
+        public static void SaveToSlot(int slot, string sceneName = null, PlayerSaveLocation location = default)
         {
             Initialize();
             if (sceneName == null)
@@ -73,14 +75,14 @@ namespace AnimalGame.Save
                 return;
             }
 
-            var positions = Current.playerPositions;
-            bool hadPosition = positions.TryGetValue(sceneName, out Vector3 previousPosition);
-            positions[sceneName] = position;
+            var locations = Current.playerLocations;
+            bool hadLocation = locations.TryGetValue(sceneName, out var previousLocation);
+            locations[sceneName] = location;
             try { Slots.Write(slot, Current); }
             catch
             {
-                if (hadPosition) positions[sceneName] = previousPosition;
-                else positions.Remove(sceneName);
+                if (hadLocation) locations[sceneName] = previousLocation;
+                else locations.Remove(sceneName);
                 throw;
             }
         }
@@ -253,8 +255,19 @@ namespace AnimalGame.Save
                 && thread.messages.Exists(message => message.kind == MessageKind.Text));
             if (version >= PlayerPositionsVersion)
                 for (int count = ReadCount(reader); count > 0; count--)
-                    save.playerPositions.Add(reader.ReadString(),
-                        new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()));
+                {
+                    string sceneName = reader.ReadString();
+                    var position = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                    var floor = version >= PlayerFloorAndSeparateTutorialVersion
+                        ? (SavedPlayerFloor)reader.ReadByte() : SavedPlayerFloor.Exterior;
+                    if (floor > SavedPlayerFloor.Roof) throw new InvalidDataException("Invalid saved player floor.");
+                    string stationId = floor == SavedPlayerFloor.Exterior ? null : reader.ReadString();
+                    if (stationId != null && stationId.Length == 0) throw new InvalidDataException("Missing saved station ID.");
+                    save.playerLocations.Add(sceneName, new PlayerSaveLocation(position, floor, stationId));
+                }
+            if (version >= OfficialMapOpeningVersion) save.playedOfficialMapOpening = reader.ReadBoolean();
+            save.completedOfficialMapTutorial = version >= PlayerFloorAndSeparateTutorialVersion
+                ? reader.ReadBoolean() : save.playedOfficialMapOpening;
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -358,14 +371,18 @@ namespace AnimalGame.Save
                     writer.Write(data.reprogrammedGoalModule);
                     WriteIds(writer, data.notebookEntries);
                     writer.Write(data.readElynConversation);
-                    writer.Write(data.playerPositions.Count);
-                    foreach (var (sceneName, position) in data.playerPositions)
+                    writer.Write(data.playerLocations.Count);
+                    foreach (var (sceneName, location) in data.playerLocations)
                     {
                         writer.Write(sceneName);
-                        writer.Write(position.x);
-                        writer.Write(position.y);
-                        writer.Write(position.z);
+                        writer.Write(location.Position.x);
+                        writer.Write(location.Position.y);
+                        writer.Write(location.Position.z);
+                        writer.Write((byte)location.Floor);
+                        if (location.Floor != SavedPlayerFloor.Exterior) writer.Write(location.StationId);
                     }
+                    writer.Write(data.playedOfficialMapOpening);
+                    writer.Write(data.completedOfficialMapTutorial);
                 }
             });
         }

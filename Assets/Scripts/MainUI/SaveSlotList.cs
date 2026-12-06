@@ -84,9 +84,11 @@ namespace AnimalGame.MainUI
             root.style.opacity = opacity;
         }
 
+        internal void ShowStatus(string message) => status.text = message;
+
         internal void ShowError(string message, Exception error)
         {
-            status.text = message;
+            ShowStatus(message);
             Debug.LogException(error);
         }
     }
