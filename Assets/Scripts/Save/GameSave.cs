@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotMap;
 using UnityEngine;
 
@@ -31,6 +32,8 @@ namespace AnimalGame.Save
         internal const RobotLegType InitialLegs = RobotLegType.Spider;
         public DateTime gameTime = InitialGameTime;
         public readonly Dictionary<string, PlayerSaveLocation> playerLocations = new(StringComparer.Ordinal);
+        public (float Power, float Integrity)? playerVitals;
+        internal InventoryStore cargo;
         public List<AnimalPhotoRecord> photos = new();
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();

@@ -227,7 +227,8 @@ namespace AnimalGame.MapTest
             map.SetOpeningScanTime(0f);
             marker.SetOpeningPresentation(0f, 0f, 0f, 0f);
             arms.SetOpeningPresentation(0f, 0f, 0f);
-            robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
+            if (!SaveSystem.Current.playerVitals.HasValue)
+                robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
             hud.BeginOpeningPresentation(PlayTypingSound);
         }
 
@@ -240,7 +241,7 @@ namespace AnimalGame.MapTest
                 {
                     bool needsRepair = !SaveSystem.IsRepairTutorialComplete(tower.StationId);
                     hud.ResumeOpeningTutorialHud(needsRepair);
-                    if (needsRepair)
+                    if (needsRepair && !SaveSystem.Current.playerVitals.HasValue)
                         robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
                 }
                 StartGameplay(tower);

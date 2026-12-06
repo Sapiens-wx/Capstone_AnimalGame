@@ -39,6 +39,28 @@ namespace AnimalGame.MainUI.Inventory
         public static InventoryStore CreateCase() => new InventoryStore(isCaseInventory: true);
         public InventoryStore CaseAt(int index) => cases[index];
 
+        internal void ReplaceFromSave(InventoryStore source)
+        {
+            discovered.Clear();
+            for (int i = 0; i < Capacity; i++)
+            {
+                ClearSlot(i);
+                var item = source.Items[i];
+                if (item == null) continue;
+
+                Items[i] = item;
+                quantities[i] = source.quantities[i];
+                discovered.Add(item);
+                if (source.cases[i] is { } savedCase)
+                {
+                    var contents = CreateCase();
+                    contents.ReplaceFromSave(savedCase);
+                    AttachCase(i, contents);
+                }
+            }
+            for (int i = 0; i < Capacity; i++) Changed?.Invoke(i);
+        }
+
         public bool TryAddCase(InventoryItem definition, InventoryStore contents)
         {
             if (IsCaseInventory || definition == null || !definition.IsPortableCase

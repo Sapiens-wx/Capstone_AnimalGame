@@ -5,6 +5,7 @@
 ## 配置
 
 - 物品：`Assets/Data/Inventory/Items/`；奖励表：`Assets/Data/Inventory/InventoryRewards.asset`。两种 Scrap 每格上限为 10。
+- 新物品需要填写唯一且发布后固定的 Item Id，并加入 `Assets/Prefabs/Resources/CargoItemCatalog.asset`，以便 Cargo 存读档。
 - 在 MainUI 的 **Inventory Rewards** 中配置奖励表；未指定时不发放奖励。表中可配置每种垃圾的固定奖励、随机抽取次数与权重。
 - MainUI Inspector 中可调整星号完整闪烁周期、摇杆死区与连发时间。
 - `EmptyInventoryItem.uxml` 包含格内 `ItemAStar`；右侧继续使用现有 `Label-AStar`。

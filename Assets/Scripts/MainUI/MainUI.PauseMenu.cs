@@ -198,10 +198,10 @@ namespace AnimalGame.MainUI
                         if (floor != SavedPlayerFloor.Exterior && string.IsNullOrEmpty(stationId))
                             throw new InvalidDataException("The player's tower has no station ID.");
                         SaveSystem.SaveToSlot(slot, bootstrap.gameObject.scene.name,
-                            new PlayerSaveLocation(player.transform.position, floor, stationId));
+                            new PlayerSaveLocation(player.transform.position, floor, stationId), (Power, Integrity), Inventory);
                     }
                     else
-                        SaveSystem.SaveToSlot(slot);
+                        SaveSystem.SaveToSlot(slot, playerVitals: (Power, Integrity), cargo: Inventory);
                     pauseSlots.Refresh();
                     pauseSlots.SetFocused(true);
                 }

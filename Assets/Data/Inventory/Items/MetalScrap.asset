@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef99f88617f112c4b9dc5bcf95523774, type: 3}
   m_Name: MetalScrap
   m_EditorClassIdentifier: 
+  itemId: scrap_metal
   itemName: Metal Scrap
   image: {fileID: 21300000, guid: f446094e75314a4e847320dffe3c29fb, type: 3}
   info: Useful materials for repairation, upgrade, and production, recycled from

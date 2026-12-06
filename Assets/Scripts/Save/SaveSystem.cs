@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using AnimalGame.Animals.Communication;
 using AnimalGame.Animals;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotMap;
 using UnityEngine;
 
@@ -32,7 +33,9 @@ namespace AnimalGame.Save
         private const int OfficialMapOpeningVersion = 20;
         private const int PlayerFloorAndSeparateTutorialVersion = 21;
         private const int MapAndEquipmentVersion = 22;
-        private const int FileVersion = MapAndEquipmentVersion;
+        private const int PlayerVitalsVersion = 23;
+        private const int CargoVersion = 24;
+        private const int FileVersion = CargoVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -68,23 +71,26 @@ namespace AnimalGame.Save
             gameplaySaveInitialized = true;
         }
 
-        public static void SaveToSlot(int slot, string sceneName = null, PlayerSaveLocation location = default)
+        public static void SaveToSlot(int slot, string sceneName = null, PlayerSaveLocation location = default,
+            (float Power, float Integrity)? playerVitals = null, InventoryStore cargo = null)
         {
             Initialize();
-            if (sceneName == null)
-            {
-                Slots.Write(slot, Current);
-                return;
-            }
-
+            var savedCargo = cargo != null ? CargoSave.Snapshot(cargo) : null;
+            var previousCargo = Current.cargo;
+            var previousVitals = Current.playerVitals;
             var locations = Current.playerLocations;
-            bool hadLocation = locations.TryGetValue(sceneName, out var previousLocation);
-            locations[sceneName] = location;
+            PlayerSaveLocation previousLocation = default;
+            bool hadLocation = sceneName != null && locations.TryGetValue(sceneName, out previousLocation);
+            if (sceneName != null) locations[sceneName] = location;
+            if (playerVitals.HasValue) Current.playerVitals = playerVitals;
+            if (savedCargo != null) Current.cargo = savedCargo;
             try { Slots.Write(slot, Current); }
             catch
             {
+                Current.cargo = previousCargo;
+                Current.playerVitals = previousVitals;
                 if (hadLocation) locations[sceneName] = previousLocation;
-                else locations.Remove(sceneName);
+                else if (sceneName != null) locations.Remove(sceneName);
                 throw;
             }
         }
@@ -288,6 +294,15 @@ namespace AnimalGame.Save
                         throw new InvalidDataException("Unknown equipped back module in game save.");
                 }
             }
+            if (version >= PlayerVitalsVersion && reader.ReadBoolean())
+            {
+                float power = reader.ReadSingle();
+                float integrity = reader.ReadSingle();
+                if (!(power >= 0f && power <= 1f && integrity >= 0f && integrity <= 1f))
+                    throw new InvalidDataException("Invalid saved player power or integrity.");
+                save.playerVitals = (power, integrity);
+            }
+            if (version >= CargoVersion) save.cargo = CargoSave.Read(reader);
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -405,6 +420,13 @@ namespace AnimalGame.Save
                     writer.Write(data.completedOfficialMapTutorial);
                     writer.Write((byte)data.equippedLegs);
                     writer.Write((byte)data.equippedBackModule);
+                    writer.Write(data.playerVitals.HasValue);
+                    if (data.playerVitals is { } vitals)
+                    {
+                        writer.Write(vitals.Power);
+                        writer.Write(vitals.Integrity);
+                    }
+                    CargoSave.Write(writer, data.cargo);
                 }
             });
         }

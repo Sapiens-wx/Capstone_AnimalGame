@@ -60,7 +60,7 @@ namespace AnimalGame.MainUI
                     BlinkPeriod = newItemBlinkPeriod, StickDeadzone = inventoryStickDeadzone,
                     RepeatDelay = inventoryRepeatDelay, RepeatInterval = inventoryRepeatInterval
                 });
-                inventoryController.InitializeInventoryData(defaultItems);
+                inventoryController.InitializeInventoryData(defaultItems, SaveSystem.Current?.cargo);
                 return inventoryController;
             }
         }
@@ -172,6 +172,11 @@ namespace AnimalGame.MainUI
 
         private void Awake()
         {
+            if (SaveSystem.Current?.playerVitals is { } vitals)
+            {
+                Power = vitals.Power;
+                Integrity = vitals.Integrity;
+            }
             if (document == null) document = GetComponent<UIDocument>();
             if (animalDebugPrefab != null && Application.isPlaying)
             {
