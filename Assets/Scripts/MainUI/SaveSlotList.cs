@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.IO;
 using AnimalGame.Save;
 using UnityEngine;
@@ -56,11 +55,7 @@ namespace AnimalGame.MainUI
             status.text = string.Empty;
             var store = SaveSystem.Slots;
             for (int slot = 0; slot < rows.Length; slot++)
-            {
-                var saved = store.LastSavedAt(slot);
-                string stamp = saved?.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "Empty";
-                captions[slot] = $"{slot + 1:00}   {stamp}";
-            }
+                captions[slot] = SaveSlotStore.FormatCaption(slot, store.LastSavedAt(slot), "Empty");
         }
 
         internal void Move(ref GameMenuNavigation navigation)
