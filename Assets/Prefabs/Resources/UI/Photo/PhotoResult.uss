@@ -2,7 +2,7 @@
     -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
     position: absolute;
     transform-origin: 0 0;
-    color: rgb(237, 240, 236);
+    color: rgba(255, 255, 255, 0.864);
     -unity-font-style: normal;
 }
 
@@ -103,7 +103,7 @@ Label {
     left: 1315px;
     top: 904px;
     font-size: 42px;
-    color: rgb(178, 182, 178);
+    color: rgba(255, 255, 255, 0.461);
 }
 
 #metadata {
@@ -118,7 +118,7 @@ Label {
     left: 1350px;
     top: 674px;
     font-size: 22px;
-    color: rgb(159, 156, 132);
+    color: rgba(255, 255, 255, 0.328);
 }
 
 .badge {

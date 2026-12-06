@@ -138,7 +138,7 @@ MonoBehaviour:
   frameRevealStart: 0.34
   frameRevealEnd: 0.82
   entryFrameScale: 0.75
-  rangeGuideColor: {r: 0.92, g: 0.98, b: 1, a: 0.92}
+  rangeGuideColor: {r: 1, g: 1, b: 1, a: 0.857}
   dashLength: 18
   dashGap: 11
   dashWidth: 3

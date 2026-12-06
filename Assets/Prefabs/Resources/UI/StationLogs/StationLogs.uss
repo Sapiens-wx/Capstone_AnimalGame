@@ -4,8 +4,8 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: #060706;
-    color: #E7E7DF;
+    background-color: #070707;
+    color: rgba(255, 255, 255, 0.795);
     -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
     -unity-font-style: normal;
 }
@@ -23,7 +23,7 @@
     border-radius: 0;
     background-color: transparent;
     background-image: none;
-    color: #E7E7DF;
+    color: rgba(255, 255, 255, 0.795);
 }
 
 .station-frame {
@@ -36,7 +36,7 @@
 
 .station-panel {
     border-width: 1px;
-    border-color: #696A64;
+    border-color: rgba(255, 255, 255, 0.142);
     background-color: black;
 }
 
@@ -83,13 +83,13 @@
     top: -4px;
     bottom: -4px;
     width: 1px;
-    background-color: #373834;
+    background-color: rgba(255, 255, 255, 0.039);
     rotate: 12deg;
 }
 
 .station-heading-copy { justify-content: center; min-width: 0; }
 .station-logs #station-type { font-size: 51px; }
-.station-logs #sync-status { margin-top: 6px; color: #B3B3A8; font-size: 20px; }
+.station-logs #sync-status { margin-top: 6px; color: rgba(255, 255, 255, 0.447); font-size: 20px; }
 .station-logs #station-code {
     flex-shrink: 0;
     margin-left: 20px;
@@ -111,11 +111,11 @@
     flex-shrink: 0;
     padding: 36px 0 16px;
     border-right-width: 1px;
-    border-color: #373834;
+    border-color: rgba(255, 255, 255, 0.039);
 }
 
 .station-logs .station-sidebar-title { font-size: 33px; margin: 0 32px 7px; }
-.station-logs #record-count { color: #B3B3A8; font-size: 18px; margin: 0 32px; }
+.station-logs #record-count { color: rgba(255, 255, 255, 0.447); font-size: 18px; margin: 0 32px; }
 
 .station-logs #record-list,
 .station-logs #log-body {
@@ -130,7 +130,7 @@
 
 .station-logs #record-list .unity-scroll-view__content-container {
     border-bottom-width: 1px;
-    border-color: #373834;
+    border-color: rgba(255, 255, 255, 0.039);
 }
 
 .station-logs .record {
@@ -141,12 +141,12 @@
     justify-content: center;
     align-items: stretch;
     border-top-width: 1px;
-    border-color: #373834;
+    border-color: rgba(255, 255, 255, 0.039);
     white-space: normal;
 }
 
-.station-logs .record:hover { background-color: #0D0E0D; }
-.station-logs .record:focus { background-color: #0D0E0D; }
+.station-logs .record:hover { background-color: #0e0e0e; }
+.station-logs .record:focus { background-color: #0e0e0e; }
 .station-logs .record-number {
     position: absolute;
     left: 0;
@@ -156,13 +156,13 @@
     padding-left: 23px;
     border-left-width: 2px;
     border-left-color: transparent;
-    color: #B3B3A8;
+    color: rgba(255, 255, 255, 0.447);
     font-size: 16px;
 }
 
 .station-logs .record-copy { justify-content: center; min-width: 0; }
 .station-logs .record-title { font-size: 24px; white-space: normal; }
-.station-logs .record-date { margin-top: 3px; color: #B3B3A8; font-size: 18px; }
+.station-logs .record-date { margin-top: 3px; color: rgba(255, 255, 255, 0.447); font-size: 18px; }
 .station-logs .record-unread {
     position: absolute;
     top: 0;
@@ -220,11 +220,11 @@
     flex-shrink: 0;
     padding-bottom: 19px;
     border-bottom-width: 1px;
-    border-color: #373834;
+    border-color: rgba(255, 255, 255, 0.039);
 }
 
 .station-detail-meta { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 8px; }
-.station-logs #record-id { color: #B3B3A8; font-size: 16px; letter-spacing: 0.24px; }
+.station-logs #record-id { color: rgba(255, 255, 255, 0.447); font-size: 16px; letter-spacing: 0.24px; }
 .station-logs #detail-date {
     color: #D4B854;
     font-size: 30px;
@@ -234,13 +234,13 @@
 }
 .station-logs #detail-title { margin-top: 16px; font-size: 52px; white-space: normal; }
 .station-maintainer { flex-direction: row; align-items: center; margin-left: 24px; flex-shrink: 0; }
-.station-logs .station-maintainer-label { color: #B3B3A8; font-size: 16px; margin-right: 8px; }
+.station-logs .station-maintainer-label { color: rgba(255, 255, 255, 0.447); font-size: 16px; margin-right: 8px; }
 .station-logs #log-maintainer-name { font-size: 20px; }
 .station-logs .station-section-title {
     margin-top: 24px;
     margin-bottom: 13px;
     flex-shrink: 0;
-    color: #B3B3A8;
+    color: rgba(255, 255, 255, 0.447);
     font-size: 15px;
     letter-spacing: 1.4px;
 }
@@ -267,7 +267,7 @@
 .station-logs .unity-base-slider__dragger {
     width: 6px;
     min-width: 6px;
-    background-color: #696A64;
+    background-color: rgba(255, 255, 255, 0.142);
     border-width: 0;
     border-radius: 3px;
 }
@@ -332,7 +332,7 @@
     border-width: 1px;
     border-radius: 50%;
     border-color: #D4B854;
-    color: #E7E7DF;
+    color: rgba(255, 255, 255, 0.795);
     justify-content: center;
     align-items: center;
     -unity-text-align: middle-center;
@@ -350,9 +350,9 @@
     align-self: center;
     padding: 0 7px;
     border-width: 1px;
-    border-color: #696A64;
+    border-color: rgba(255, 255, 255, 0.142);
     height: 31px;
-    color: #E7E7DF;
+    color: rgba(255, 255, 255, 0.795);
     font-size: 22px;
     -unity-text-align: middle-center;
 }
@@ -367,18 +367,18 @@
     rotate: 45deg;
     border-bottom-width: 2px;
     border-right-width: 2px;
-    border-color: #B3B3A8;
+    border-color: rgba(255, 255, 255, 0.447);
 }
 
 .sync-complete > .sync-outline {
-    --station-outline: #B3B3A8;
+    --station-outline: rgba(255, 255, 255, 0.447);
     --station-fill: rgba(212, 184, 84, 0);
 }
 
 .sync-complete .sync-progress-track, .sync-complete .sync-key-label { display: none; }
 .sync-complete .sync-check { display: flex; }
-.station-logs .sync-complete #sync-label { color: #B3B3A8; }
-.station-logs .sync-complete .sync-key { border-color: #B3B3A8; }
+.station-logs .sync-complete #sync-label { color: rgba(255, 255, 255, 0.447); }
+.station-logs .sync-complete .sync-key { border-color: rgba(255, 255, 255, 0.447); }
 
 .station-footer {
     height: 48px;
@@ -389,8 +389,8 @@
     align-items: center;
 }
 
-.station-browse-hint { flex-direction: row; align-items: center; color: #B3B3A8; font-size: 19px; }
-.station-logs .station-browse-keys { color: #E7E7DF; margin-right: 5px; }
+.station-browse-hint { flex-direction: row; align-items: center; color: rgba(255, 255, 255, 0.447); font-size: 19px; }
+.station-logs .station-browse-keys { color: rgba(255, 255, 255, 0.795); margin-right: 5px; }
 .station-logs .station-browse-dpad { width: 31px; height: 29px; margin-right: 5px; flex-shrink: 0; }
 .station-logs .station-close { flex-direction: row; align-items: center; font-size: 25px; }
 .station-logs .station-close:hover { color: #D4B854; }
@@ -399,6 +399,6 @@
     height: 35px;
     margin-left: 11px;
     border-width: 2px;
-    border-color: #B3B3A8;
+    border-color: rgba(255, 255, 255, 0.447);
     font-size: 23px;
 }

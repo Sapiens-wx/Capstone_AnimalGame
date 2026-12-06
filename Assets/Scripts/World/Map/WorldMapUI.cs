@@ -58,7 +58,7 @@ namespace AnimalGame.World.Map
         private static WorldMapUI active;
         private static int closedFrame = -1;
         public static bool BlocksGameplay => active != null || closedFrame == Time.frameCount;
-        internal static string OpenControlLabel => Gamepad.current?.selectButton.displayName.ToUpperInvariant() ?? "C";
+        internal static string OpenControlLabel => Gamepad.current != null ? "View" : "C";
         public bool IsOpen { get; private set; }
         internal bool IsClosing => closing;
         public float MinimumZoom { get; private set; }
@@ -740,7 +740,7 @@ namespace AnimalGame.World.Map
             OpenMap(null);
         }
 
-        // The terminal owns the gameplay pause for the entire round trip.
+        // The station keeps its gameplay pause until the survey map finishes closing.
         internal bool OpenMap(StationLogUI terminal)
         {
             if (BlocksGameplay || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels) return false;
@@ -857,7 +857,6 @@ namespace AnimalGame.World.Map
             map.FadeOutSurfaceForOverlay(OpenApertureDuration);
             ApplyTransitionPose(viewportSize);
             mapDataNotice.EnableInClassList("survey-notice", terminal != null);
-            controls.Q<Label>("map-close-caption").text = terminal != null ? "Back to Logs" : "Close";
             RebuildSyncedLocations(terminal == null ? null : terminal.Station.StationId);
             if (terminal != null)
             {
@@ -1224,7 +1223,9 @@ namespace AnimalGame.World.Map
 
         internal void CloseFor(StationLogUI terminal)
         {
-            if (surveyTerminal == terminal) FinishClose();
+            if (surveyTerminal != terminal) return;
+            surveyTerminal = null;
+            FinishClose();
         }
 
         public void Close()
@@ -1241,7 +1242,7 @@ namespace AnimalGame.World.Map
             cursor.style.visibility = Visibility.Hidden;
         }
 
-        private void FinishClose()
+        private void FinishClose(bool notifyStationClosed = true)
         {
             if (!IsOpen) return;
             IsOpen = false;
@@ -1272,12 +1273,14 @@ namespace AnimalGame.World.Map
             UnityEngine.Cursor.visible = savedCursorVisible;
             StationLogUI terminal = surveyTerminal;
             surveyTerminal = null;
-            if (terminal != null && terminal.isActiveAndEnabled) terminal.ReturnFromMap();
+            if (terminal == null || !terminal.isActiveAndEnabled) return;
+            if (notifyStationClosed) terminal.FinishClose();
+            else StationLogUI.CloseFor(terminal.Station);
         }
 
         private void OnDisable()
         {
-            FinishClose();
+            FinishClose(notifyStationClosed: false);
             if (cursor != null) cursor.generateVisualContent -= DrawMapCursor;
             if (northIndicator != null) northIndicator.generateVisualContent -= DrawNorthIndicator;
             if (unknownSignal != null) unknownSignal.generateVisualContent -= DrawUnknownSignal;

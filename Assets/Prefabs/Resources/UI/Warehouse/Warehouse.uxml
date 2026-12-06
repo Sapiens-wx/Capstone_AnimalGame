@@ -22,7 +22,9 @@
                             <ui:VisualElement class="capacity-track"><ui:VisualElement name="cargo-fill" class="capacity-fill" /></ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="cargo-grid" class="warehouse-grid" />
+                    <ui:VisualElement class="warehouse-grid-area" picking-mode="Ignore">
+                        <ui:VisualElement name="cargo-grid" class="warehouse-grid" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="storage-bank" class="warehouse-bank storage-bank">
                     <ui:VisualElement class="bank-outline" picking-mode="Ignore" />
@@ -34,20 +36,21 @@
                             <ui:VisualElement class="capacity-track"><ui:VisualElement name="storage-fill" class="capacity-fill" /></ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="storage-grid" class="warehouse-grid" />
+                    <ui:VisualElement class="warehouse-grid-area" picking-mode="Ignore">
+                        <ui:VisualElement name="storage-grid" class="warehouse-grid" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="warehouse-footer">
-                <ui:Label name="status" class="warehouse-status" picking-mode="Ignore" />
-                <ui:Button name="confirm" class="warehouse-command" tooltip="Confirm (Enter or A)">
-                    <ui:Label text="Enter" class="warehouse-key" picking-mode="Ignore" />
+                <ui:Button name="confirm" class="warehouse-command">
+                    <ui:VisualElement class="warehouse-command-underline" picking-mode="Ignore" />
                     <ui:Label text="A" class="warehouse-pad" picking-mode="Ignore" />
-                    <ui:Label name="confirm-copy" class="command-text" picking-mode="Ignore" />
+                    <ui:Label name="confirm-copy" text="Actions" class="command-text" picking-mode="Ignore" />
                 </ui:Button>
-                <ui:Button name="back" class="warehouse-command" tooltip="Back (Esc or B)">
-                    <ui:Label text="Esc" class="warehouse-key" picking-mode="Ignore" />
+                <ui:Button name="back" class="warehouse-command">
+                    <ui:VisualElement class="warehouse-command-underline" picking-mode="Ignore" />
                     <ui:Label text="B" class="warehouse-pad" picking-mode="Ignore" />
-                    <ui:Label name="back-copy" class="command-text" picking-mode="Ignore" />
+                    <ui:Label name="back-copy" text="Close" class="command-text" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>

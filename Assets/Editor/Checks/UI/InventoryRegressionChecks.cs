@@ -235,8 +235,8 @@ namespace AnimalGame.Editor
                 var hud = obj.AddComponent<Hud>();
                 ConfigureRewards(hud);
                 hud.Init();
-                Check(hud.Warehouse.Capacity == 16 && hud.Inventory.Capacity == 8, "Sixteen storage slots and eight cargo slots");
-                hud.Warehouse.Set(15, metal, 5);
+                Check(hud.Warehouse.Capacity == 20 && hud.Inventory.Capacity == 8, "Twenty storage slots and eight cargo slots");
+                hud.Warehouse.Set(19, metal, 5);
                 var root = document.rootVisualElement;
                 Layout(root); Call(hud, "ApplyLayout"); Layout(root);
                 hud.AddItem(metal, 2); hud.AddItem(synthetic, 1);
@@ -245,7 +245,7 @@ namespace AnimalGame.Editor
                 Check(hud.Inventory.IsUnread(0) && hud.Inventory.IsUnread(1), "Default selection does not consume unread marks");
                 hud.Init(); Layout(root);
                 Check(hud.Inventory.IsUnread(0) && hud.Inventory.IsUnread(1), "UI rebuild preserves data and unread marks");
-                Check(hud.Warehouse.Quantity(15) == 5, "UI rebuild retains the warehouse's last slot");
+                Check(hud.Warehouse.Quantity(19) == 5, "UI rebuild retains the warehouse's last slot");
                 Check(root.Q<Label>("Label-AStar").style.display.value == DisplayStyle.Flex, "Cargo star visible with unread items");
                 Check(root.Q("InventorySlot1").Q<Label>("ItemName").text.Contains("#D4B854>2"), "Quantity uses yellow rich text");
                 Check(root.Q("InventorySlot3").Q<Label>("ItemAStar").style.display.value == DisplayStyle.None, "Empty star stays hidden");

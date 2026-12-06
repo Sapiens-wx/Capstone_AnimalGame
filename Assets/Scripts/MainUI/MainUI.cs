@@ -66,7 +66,7 @@ namespace AnimalGame.MainUI
         }
 
         public InventoryStore Inventory => InventoryController.Inventory;
-        public InventoryStore Warehouse { get; } = new(16);
+        public InventoryStore Warehouse { get; } = new(WarehouseView.WarehouseCapacity);
         public InventoryInteractionState InteractionState => InventoryController.InteractionState;
         public event Action<InventoryItem> UseRequested
         {
@@ -798,7 +798,7 @@ namespace AnimalGame.MainUI
             TrackOpeningRecycle(null);
             TrackOpeningHeavyGarbage(null);
             robotNotebookOpen = false;
-            robotNotebookView?.Tick(false, false, 0f, showControls: false, tabDamaged: false);
+            robotNotebookView?.Tick(false, false, 0f, tabDamaged: false);
             RefreshOpeningGoalHint(false, 0f);
             if (animalDebugInstance != null) animalDebugInstance.SetActive(false);
             inventoryController?.Suspend();

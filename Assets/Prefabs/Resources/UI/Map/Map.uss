@@ -60,7 +60,7 @@
     translate: 0 0;
     border-left-width: 0;
     padding: 5px 9px;
-    color: #deded4;
+    color: rgba(255, 255, 255, 0.725);
     font-size: 16px;
 }
 #map-pin-selector {
@@ -184,7 +184,7 @@
 #map-coordinate-text {
     margin: 0;
     padding: 4px 8px;
-    color: #e7e7df;
+    color: rgba(255, 255, 255, 0.795);
     font-size: 22px;
     -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
     -unity-font-style: bold;
@@ -194,7 +194,7 @@
 #map-controls {
     position: absolute;
     bottom: 0; left: 2%; right: 2%;
-    color: #e7e7df;
+    color: rgba(255, 255, 255, 0.795);
     font-size: 24px;
     -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
     -unity-font-style: bold;
@@ -231,7 +231,7 @@
     padding: 0;
     font-size: 24px;
     -unity-font-style: bold;
-    color: #e7e7df;
+    color: rgba(255, 255, 255, 0.795);
 }
 .map-action-underline {
     position: absolute;

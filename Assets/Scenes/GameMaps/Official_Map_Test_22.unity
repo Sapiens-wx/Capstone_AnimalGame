@@ -36717,6 +36717,8 @@ MonoBehaviour:
   damageLineSouth: {x: 758.53, y: 838.31}
   damageLineNorth: {x: 755.52, y: 958.96}
   woodpeckerAppearance: {fileID: 6615615931770090119, guid: 584d974b1c461ef40b5dcfe8ec8ee817, type: 3}
+  gameplayMusic: {fileID: 8300000, guid: 60fb8e22b8230ef48b523263ce9b22ad, type: 3}
+  gameplayMusicVolume: 1
 --- !u!1001 &2053054669
 PrefabInstance:
   m_ObjectHideFlags: 0

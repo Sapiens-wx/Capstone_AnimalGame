@@ -1,15 +1,15 @@
-:root { color: #e7e7df; font-size: 19px; -unity-font-definition: resource('UI/Photo/GeosansLightStatic'); }
-#archive-viewport { background-color: #060706; }
-#archive-shell { position: absolute; left: 50px; right: 50px; top: 45px; bottom: 26px; background-color: black; border-width: 1px; border-color: #9b9c93; }
+:root { color: rgba(255, 255, 255, 0.795); font-size: 19px; -unity-font-definition: resource('UI/Photo/GeosansLightStatic'); }
+#archive-viewport { background-color: #070707; }
+#archive-shell { position: absolute; left: 50px; right: 50px; top: 45px; bottom: 26px; background-color: black; border-width: 1px; border-color: rgba(255, 255, 255, 0.329); }
 #archive-grid { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
 .row, .tabs, .body, .footer, .preview-body { flex-direction: row; }
 .tabs { height: 64px; background-color: black; }
-#photos-tab, #catalog-tab { color: #e7e7df; font-size: 48px; width: 235px; border-color: white; border-width: 1px; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; }
+#photos-tab, #catalog-tab { color: rgba(255, 255, 255, 0.795); font-size: 48px; width: 235px; border-color: white; border-width: 1px; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; }
 .tab-action > Label { white-space: nowrap; margin-left: 5px; margin-right: 5px; flex-shrink: 0; }
 .key-badge, .neighbor-key { flex-shrink: 0; color: #D4B854; background-color: black; border-width: 1px; border-color: white; border-radius: 0; font-size: 24px; -unity-font-style: bold; -unity-text-align: middle-center; padding-left: 10px; padding-right: 10px; padding-top: 4px; padding-bottom: 4px; transform-origin: 50% 50%; }
 #tab-selection { position: absolute; height: 8px; translate: 0 -50%; background-color: #D4B854; }
 #tab-selection-border { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; }
-.body { flex-grow: 1; min-height: 0; border-top-width: 1px; border-top-color: #a7a79b; }
+.body { flex-grow: 1; min-height: 0; border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.382); }
 .sidebar { width: 298px; padding: 40.5px 16px 114px; border-right-width: 0; background-color: black; }
 .sidebar.species-list-visible { padding-bottom: 30px; }
 #collections { flex-grow: 1; min-height: 0; margin: 0; }
@@ -22,7 +22,7 @@
 #photo-sort { font-size: 16px; }
 .hint { font-size: 15px; margin-top: 10px; margin-bottom: 16px; }
 #photo-tiles { flex-direction: row; flex-wrap: wrap; flex-grow: 1; min-height: 0; }
-.photo-tile { width: 31.5%; height: 49%; margin-right: 1.5%; margin-bottom: 1%; border-width: 1px; border-color: #5b5c52; padding: 4px; justify-content: flex-start; }
+.photo-tile { width: 31.5%; height: 49%; margin-right: 1.5%; margin-bottom: 1%; border-width: 1px; border-color: rgba(255, 255, 255, 0.105); padding: 4px; justify-content: flex-start; }
 .photo-tile-picture { width: 100%; align-self: center; flex-shrink: 0; }
 .photo-tile-image { width: 100%; flex-shrink: 0; }
 .photo-tile Label { white-space: normal; font-size: 15px; -unity-text-align: upper-left; margin: 0; padding: 0; flex-shrink: 0; }
@@ -38,17 +38,17 @@
 .title { font-size: 43px; -unity-font-style: bold; margin-bottom: 12px; white-space: normal; }
 #photo-name { font-size: 56px; }
 #photo-scientific { font-size: 36px; white-space: nowrap; border-color: white; }
-.scientific { font-size: 26px; padding: 5px; border-bottom-width: 1px; border-bottom-color: #929387; margin-bottom: 20px; }
+.scientific { font-size: 26px; padding: 5px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.287); margin-bottom: 20px; }
 #photo-heading { margin-bottom: 0; flex-shrink: 0; translate: 0 -12px; }
 .preview-body { flex-grow: 1; min-height: 0; align-items: stretch; }
 #photo-frame { height: 100%; flex-shrink: 0; overflow: hidden; }
 #photo-image, #photo-outgoing { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #photo-outgoing { display: none; }
 .photo-information { flex-grow: 1; flex-basis: 0; min-width: 0; padding: 90px 20px 20px 19px; }
-.photo-scientific-name { font-size: 26px; white-space: normal; border-left-width: 1px; border-color: #929387; padding: 10px 8px; }
+.photo-scientific-name { font-size: 26px; white-space: normal; border-left-width: 1px; border-color: rgba(255, 255, 255, 0.287); padding: 10px 8px; }
 .photo-uploaded { flex-direction: row; align-items: center; align-self: flex-end; flex-shrink: 0; font-size: 28px; color: #D4B854; padding: 12px 0 10px; }
 .photo-tile > .photo-tile-uploaded { color: #D4B854; }
-#photo-metadata { margin-top: 10px; padding: 10px 0; font-size: 28px; border-top-width: 1px; border-bottom-width: 1px; border-color: #929387; }
+#photo-metadata { margin-top: 10px; padding: 10px 0; font-size: 28px; border-top-width: 1px; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.287); }
 .photo-fact { flex-direction: row; align-items: flex-start; margin-bottom: 6px; }
 .photo-field { width: 152px; flex-shrink: 0; color: #D4B854; }
 .photo-value { flex-grow: 1; flex-basis: 0; min-width: 0; white-space: normal; }
@@ -59,7 +59,7 @@
 .photo-action > .photo-action-circle, .photo-action > .photo-action-caption { margin: 0; padding: 0; flex-shrink: 0; }
 .photo-action > .photo-action-circle { width: 42px; height: 42px; border-width: 4px; border-color: #D4B854; border-radius: 50%; color: white; background-color: black; font-size: 28px; -unity-font-style: normal; -unity-text-align: middle-center; -unity-font-definition: resource('UI/Photo/GeosansLightStatic'); margin-right: 8px; transform-origin: 50% 50%; }
 .photo-action > .key-badge { height: 42px; flex-shrink: 0; margin: 0 8px 0 0; }
-.photo-action-caption { font-size: 28px; -unity-font-style: bold; color: #e7e7df; }
+.photo-action-caption { font-size: 28px; -unity-font-style: bold; color: rgba(255, 255, 255, 0.795); }
 #photo-previous > .photo-action-circle, #photo-next > .photo-action-circle { padding-bottom: 6px; }
 /* Keep the paint area nonzero after panel scaling; the stroke itself stays 1px. */
 .photo-action-underline { position: absolute; left: 15px; right: 0; bottom: 0; height: 4px; }
@@ -74,7 +74,7 @@
 #back { margin-left: auto; flex-direction: row-reverse; }
 #back > .photo-action-circle { margin-left: 8px; margin-right: 0; }
 #back > .photo-action-underline { left: 0; right: 21px; }
-Button { color: #e7e7df; background-color: transparent; border-width: 0; border-radius: 0; padding: 6px; margin: 0; }
+Button { color: rgba(255, 255, 255, 0.795); background-color: transparent; border-width: 0; border-radius: 0; padding: 6px; margin: 0; }
 Button:hover { color: #D4B854; background-color: rgba(212,184,84,0.07); }
 Button:focus { border-color: #D4B854; }
 Button:disabled { opacity: 0.35; }
@@ -159,7 +159,7 @@ Button:disabled { opacity: 0.35; }
 .catalog-reward-lastline > Label { margin-right: 6px; }
 .catalog-reward-icon { width: 20px; height: 20px; border-radius: 10px; border-width: 2px; border-color: #D4B854; align-items: center; justify-content: center; flex-shrink: 0; }
 .catalog-reward-inner { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 16px; height: 16px; border-radius: 8px; border-width: 2px; border-color: white; background-color: #D4B854; }
-.catalog-reward-dot { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 10px; height: 10px; border-radius: 5px; border-width: 3px; border-color: #060706; background-color: #D4B854; }
+.catalog-reward-dot { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 10px; height: 10px; border-radius: 5px; border-width: 3px; border-color: #070707; background-color: #D4B854; }
 #catalog-progress-tree { flex-grow: 1; min-height: 0; margin: 0 42px 4px 12px; }
 .catalog-tree-tick { position: absolute; left: 0; right: 0; height: 11.1111%; color: white; }
 .tree-trunk { position: absolute; left: 85%; top: 0; height: 100%; width: 2px; background-color: white; }

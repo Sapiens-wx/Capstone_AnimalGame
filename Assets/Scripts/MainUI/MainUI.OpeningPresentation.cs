@@ -526,7 +526,7 @@ namespace AnimalGame.MainUI
                 logLabels = new Label[logs.Length];
                 for (int i = 0; i < logs.Length; i++)
                 {
-                    Label label = MakeLabel(string.Empty, 20f, new Color32(201, 205, 208, 255));
+                    Label label = MakeLabel(string.Empty, 20f, new Color32(255, 255, 255, 155));
                     label.enableRichText = true;
                     label.style.marginBottom = 4f;
                     terminal.Add(label);
@@ -822,7 +822,7 @@ namespace AnimalGame.MainUI
                     for (int i = 0; i < segments; i++)
                     {
                         float x = i * step;
-                        DrawSegment(p, x, step - gap, contentRect.height, skew, new Color32(40, 40, 36, 255));
+                        DrawSegment(p, x, step - gap, contentRect.height, skew, new Color32(255, 255, 255, 5));
                         float portion = Mathf.Clamp01(progress / 100f * segments - i);
                         if (portion > 0f) DrawSegment(p, x, (step - gap) * portion, contentRect.height, skew, HudDrawing.Yellow);
                     }

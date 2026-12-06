@@ -46,6 +46,10 @@ namespace AnimalGame.MapTest
         [Header("Opening woodpecker")]
         [SerializeField] private SpriteRenderer woodpeckerAppearance;
 
+        [Header("Gameplay music")]
+        [SerializeField] private AudioClip gameplayMusic;
+        [SerializeField, Range(0f, 1f)] private float gameplayMusicVolume = 1f;
+
         private const float SkipHoldDuration = 1f;
         private const float RestartPeckInterval = 3f;
         private const float TestRumbleDuration = .18f;
@@ -346,6 +350,17 @@ namespace AnimalGame.MapTest
             if (!SaveSystem.HasPlayedFirstTowerRavenFlyover)
                 gameObject.AddComponent<CommunicationsRavenFlyover>().Bind(
                     firstTower, robot, mapCamera, hud, woodpeckerAppearance);
+
+            if (gameplayMusic != null)
+            {
+                var music = gameObject.AddComponent<AudioSource>();
+                music.playOnAwake = false;
+                music.clip = gameplayMusic;
+                music.loop = true;
+                music.spatialBlend = 0f;
+                music.volume = gameplayMusicVolume;
+                music.Play();
+            }
         }
 
         private bool AdvanceSkipHold(float deltaTime, bool held)

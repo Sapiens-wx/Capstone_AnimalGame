@@ -113,7 +113,7 @@ namespace AnimalGame.Tutorial
             guide.style.borderLeftWidth = 3; guide.style.borderLeftColor = Gold;
             guide.style.borderBottomWidth = 1; guide.style.borderBottomColor = (Color)new Color32(61, 61, 61, 255);
             guide.style.overflow = Overflow.Hidden;
-            var eyebrow = AddLabel("TutorialRefitEyebrow", 16, 4, 280, 20, 16, new Color32(217, 217, 210, 255));
+            var eyebrow = AddLabel("TutorialRefitEyebrow", 16, 4, 280, 20, 16, new Color32(255, 255, 255, 176));
             eyebrow.text = "TUTORIAL";
             titleLabel = AddLabel("TutorialRefitTitle", 16, 25, 280, 27, 20, Gold);
             titleLabel.style.unityFontStyleAndWeight = FontStyle.Bold;

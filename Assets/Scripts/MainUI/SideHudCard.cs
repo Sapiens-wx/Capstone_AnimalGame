@@ -10,11 +10,11 @@ namespace AnimalGame.MainUI
         internal const float PanelWidth = 355f;
         internal const float PanelHeight = 565f;
         internal static readonly Color Gold = new Color(212f / 255f, 184f / 255f, 84f / 255f);
-        internal static readonly Color Muted = new Color(.72f, .74f, .74f);
+        internal static readonly Color Muted = new Color(1f, 1f, 1f, 0.501f);
 
         internal const float TabWidth = 58f;
         internal const float TabHeight = 218f;
-        internal static readonly Color Divider = new Color(.8f, .82f, .81f, .65f);
+        internal static readonly Color Divider = new Color(1f, 1f, 1f, 0.409f);
 
         internal static float ScreenFit(Vector2 size) => Mathf.Min(size.x / DesignWidth, size.y / DesignHeight);
 
@@ -130,13 +130,13 @@ namespace AnimalGame.MainUI
                 if (w <= 0 || h <= 0) return;
                 float cut = IsTab ? 10 : 22;
                 Painter2D p = context.painter2D;
-                p.fillColor = new Color(.015f, .021f, .021f, .93f);
+                p.fillColor = new Color(.02f, .02f, .02f, .93f);
                 p.BeginPath(); p.MoveTo(new Vector2(cut, 1));
                 p.LineTo(new Vector2(w - cut, 1)); p.LineTo(new Vector2(w - 1, cut));
                 p.LineTo(new Vector2(w - 1, h - cut)); p.LineTo(new Vector2(w - cut, h - 1));
                 p.LineTo(new Vector2(cut, h - 1)); p.LineTo(new Vector2(1, h - cut));
                 p.LineTo(new Vector2(1, cut)); p.ClosePath(); p.Fill();
-                p.strokeColor = whiteOutline ? Color.white : new Color(.91f, .93f, .92f, .95f);
+                p.strokeColor = whiteOutline ? Color.white : new Color(1f, 1f, 1f, 0.796f);
                 p.lineWidth = 1.6f;
                 p.Stroke();
                 p.strokeColor = Gold;

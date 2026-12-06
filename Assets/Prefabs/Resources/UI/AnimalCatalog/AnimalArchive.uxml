@@ -58,7 +58,7 @@
                         <ui:Label text="Next Species" picking-mode="Ignore" class="photo-action-caption" />
                     </ui:Button>
                 </ui:VisualElement>
-                <ui:VisualElement class="workspace" style="border-right-color: rgb(155, 156, 147); border-right-width: 1px;">
+                <ui:VisualElement class="workspace" style="border-right-color: rgba(255, 255, 255, 0.329); border-right-width: 1px;">
                     <ui:VisualElement name="photos-page" class="page row" style="display: flex;">
                         <archive:ArchiveGridElement name="archive-grid" picking-mode="Ignore" />
                         <ui:VisualElement name="photo-index">
@@ -205,7 +205,7 @@
                             <ui:Label text="Y" picking-mode="Ignore" class="photo-action-circle" />
                         </ui:Button>
                     </ui:VisualElement>
-                    <ui:VisualElement class="footer" style="border-right-width: 0; border-right-color: rgb(155, 156, 147);">
+                    <ui:VisualElement class="footer" style="border-right-width: 0; border-right-color: rgba(255, 255, 255, 0.329);">
                         <ui:Label name="record-count" />
                         <ui:VisualElement name="species-recognition" style="display: none;">
                             <ui:Label text="Species Recognition" />

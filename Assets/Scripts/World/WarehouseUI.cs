@@ -156,11 +156,7 @@ namespace AnimalGame.World
             if (state == InventoryInteractionState.Move)
             {
                 bool atSource = warehouseSelected == moveSourceInWarehouse && slot == moveSource;
-                if (!atSource && SelectedStore.Items[slot] != null)
-                {
-                    view.SetStatus("Choose an empty slot.");
-                    return;
-                }
+                if (!atSource && SelectedStore.Items[slot] != null) return;
                 Browse();
                 if (!atSource)
                 {
@@ -172,7 +168,6 @@ namespace AnimalGame.World
             if (SelectedStore.Items[slot] == null) return;
             SelectedStore.MarkViewed(slot);
             state = InventoryInteractionState.Menu;
-            view.SetStatus(string.Empty);
             view.ShowMenu(warehouseSelected, slot);
             SelectAction(0);
         }
@@ -202,16 +197,7 @@ namespace AnimalGame.World
                 view.SetMoveSource(warehouseSelected, moveSource);
                 return;
             }
-            string itemName = SelectedStore.Items[slot].ItemName;
-            var result = SelectedStore.TransferTo(slot, warehouseSelected ? cargo : warehouse);
-            string target = warehouseSelected ? "Cargo" : "Storage";
-            if (result.Added == 0) view.SetStatus($"{target} is full.");
-            else
-            {
-                string verb = warehouseSelected ? "Withdrew" : "Stored";
-                string remainder = result.Remaining > 0 ? $"  /  {result.Remaining} left in place." : string.Empty;
-                view.SetStatus($"{verb} {result.Added} × {itemName}.{remainder}");
-            }
+            SelectedStore.TransferTo(slot, warehouseSelected ? cargo : warehouse);
         }
 
         private void Browse()
@@ -224,7 +210,6 @@ namespace AnimalGame.World
                 waitForNavigationRelease = heldDirection != Vector2Int.zero;
             }
             state = InventoryInteractionState.Browse;
-            view.SetStatus(string.Empty);
         }
 
         private void Back()
