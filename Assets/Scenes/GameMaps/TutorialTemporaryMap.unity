@@ -254,6 +254,7 @@ MonoBehaviour:
   showRobotTerrainData: 0
   animalInfoLibrary: {fileID: 11400000, guid: 62482c67885b0b940acca9f5e07160f0, type: 2}
   initialPhotoCamera: {fileID: 11400000, guid: 59638854e8cb4d759d806e6d41931a9c, type: 2}
+  interestScanDetectsAnimals: 1
   showFrameRate: 0
   frameRateRefreshInterval: 0.25
   map: {fileID: 0}
@@ -2032,11 +2033,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -19.1
+      value: 18.31
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -13.5
+      value: 12.2
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.z
@@ -13025,11 +13026,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -21.7
+      value: 17.4
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -13.3
+      value: 11.4
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.z
@@ -16172,7 +16173,7 @@ MonoBehaviour:
   smoothContourEdges: 0
   minimumContourOpacity: 0.15
   maximumContourOpacity: 1
-  outsideRevealDarkening: 0.85
+  outsideRevealDarkening: 0.3
   minimumContourWidth: 0.7
   maximumContourWidth: 3.68
   maximumContourCoverage: 0.3
