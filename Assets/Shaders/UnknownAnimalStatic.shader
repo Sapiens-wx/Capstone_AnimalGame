@@ -78,8 +78,10 @@ Shader "Animal Game/Unknown Animal Static"
             float _RevealProgress;
             float _AnimationPhase;
             float _ShapePhase;
+            #include "ViewAperture.cginc"
             float _PlayerUiClipEnabled;
             float4 _PlayerUiClipCenterPixels;
+            float4 _PlayerUiClipHalfExtentsPixels;
             float _PlayerUiClipRadiusPixels;
             float _PlayerUiClipSoftnessPixels;
 
@@ -418,8 +420,8 @@ Shader "Animal Game/Unknown Animal Static"
                 float2 screenUv = input.screenPosition.xy
                                   / max(0.0001, input.screenPosition.w);
                 float2 screenPixels = screenUv * _ScreenParams.xy;
-                float distanceFromCenter = length(
-                    screenPixels - _PlayerUiClipCenterPixels.xy);
+                float distanceFromCenter = ViewApertureDistance(screenPixels - _PlayerUiClipCenterPixels.xy,
+                    max(0.0, _PlayerUiClipRadiusPixels), _PlayerUiClipHalfExtentsPixels.xy);
                 float clipRadius = max(
                     0.0,
                     _PlayerUiClipRadiusPixels);

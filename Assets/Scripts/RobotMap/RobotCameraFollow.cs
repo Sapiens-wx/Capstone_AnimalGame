@@ -28,6 +28,8 @@ namespace AnimalGame.RobotMap
 
         public void FollowBalanceTarget(RobotBalanceController balanceController)
         {
+            positionDampingOverride = -1f;
+            positionDampingOverrideEndTime = float.PositiveInfinity;
             balanceTargetSource = balanceController;
             Target = balanceTargetSource != null
                 ? balanceTargetSource.CameraFollowTarget

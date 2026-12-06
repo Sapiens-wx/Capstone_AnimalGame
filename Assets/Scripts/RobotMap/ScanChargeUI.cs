@@ -342,6 +342,27 @@ namespace AnimalGame.RobotMap
             discoveryScanController = controller;
         }
 
+        internal Transform DroneScanOrigin { get; private set; }
+        private bool waitForScanRelease;
+
+        internal void SetDroneScanOrigin(Transform origin)
+        {
+            if (state is ScanVisualState.Charging or ScanVisualState.Charged)
+                BiologicalScanChargeCancelled?.Invoke();
+            DroneScanOrigin = origin;
+            ResetScanGesture();
+            EnterIdle(false);
+            ClearFullyChargedCameraShake();
+            ResetScanCameraZoomImmediate();
+            waitForScanRelease = IsScanInputHeld();
+        }
+
+        internal bool TryGetDroneVisionPixels(out Rect rectangle)
+        {
+            rectangle = default;
+            return DroneScanOrigin != null && mainUI != null && mainUI.TryGetDroneVisionPixels(out rectangle);
+        }
+
         private void Awake()
         {
             PlayerUiOrganicVisibility.ConfigureSpriteShader(
@@ -375,10 +396,16 @@ namespace AnimalGame.RobotMap
             UpdateReleaseRing(deltaTime);
 
             bool usingStationPlug = AnimalGame.MapTest.HeightMapPlayerSceneBootstrap.StationPlugOwnsInput;
-            bool inputAvailable = !usingStationPlug && !AnimalGame.MainUI.MainUI.BlocksGameplay
-                && (mainUI == null || mainUI.TryGetRingScreenGeometry(out _, out _))
-                && (photoMode == null || !photoMode.IsInputLocked);
-            bool rawScanHeld = inputAvailable && IsScanInputHeld();
+            bool droneScan = DroneScanOrigin != null;
+            bool inputAvailable = !usingStationPlug && (droneScan
+                ? !AnimalGame.MainUI.MainUI.GameplayModalOpen
+                    && AnimalGame.MapTest.HeightMapPlayerSceneBootstrap.inst?.Drone?.CanScan == true
+                : !AnimalGame.MainUI.MainUI.BlocksGameplay
+                    && (mainUI == null || mainUI.TryGetRingScreenGeometry(out _, out _))
+                    && (photoMode == null || !photoMode.IsInputLocked));
+            bool held = IsScanInputHeld();
+            if (!held) waitForScanRelease = false;
+            bool rawScanHeld = inputAvailable && held && !waitForScanRelease;
             bool scanHeld;
             if (inputAvailable)
             {
@@ -439,9 +466,12 @@ namespace AnimalGame.RobotMap
                     break;
             }
 
-            UpdateScanCameraZoom(deltaTime);
-            ApplyScanCameraZoom();
-            UpdateFullyChargedCameraShake(scanHeld, deltaTime);
+            if (!droneScan)
+            {
+                UpdateScanCameraZoom(deltaTime);
+                ApplyScanCameraZoom();
+                UpdateFullyChargedCameraShake(scanHeld, deltaTime);
+            }
         }
 
         private bool UpdateScanGesture(bool rawScanHeld, float deltaTime)
@@ -477,7 +507,7 @@ namespace AnimalGame.RobotMap
             {
                 if (biologicalScanHoldActive)
                     ScanHoldReleased?.Invoke();
-                else
+                else if (DroneScanOrigin == null)
                     RegisterShortScanTap();
 
                 rawScanHoldElapsed = 0f;
@@ -527,6 +557,11 @@ namespace AnimalGame.RobotMap
 
         private void UpdateOrganicVisibilityClip()
         {
+            if (TryGetDroneVisionPixels(out Rect rectangle))
+            {
+                PlayerUiOrganicVisibility.SetRectClip(rectangle, organicVisibilityClipSoftnessPixels);
+                return;
+            }
             if (mainUI != null && !mainUI.TryGetRingScreenGeometry(out _, out _))
             {
                 PlayerUiOrganicVisibility.DisableClip();

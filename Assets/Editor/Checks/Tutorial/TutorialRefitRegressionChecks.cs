@@ -184,7 +184,7 @@ namespace AnimalGame.Editor
         {
             var asset = AssetDatabase.LoadAssetAtPath<TutorialTextContent>("Assets/Data/Tutorial/TutorialText.asset");
             Require(asset != null && asset.Refit != null, "The scene's normal text asset contains the new editable chapter.");
-            var tokens = new TutorialTextTokens().Add("confirm", "A").Add("cancel", "B").Add("photo", "X")
+            var tokens = new TutorialTextTokens().Add("confirm", "A").Add("cancel", "B").Add("photo", "RB")
                 .Add("rb", "RB").Add("lb", "LB").Add("rt", "RT").Add("lt", "LT")
                 .Add("lens", "Zoom Lens 300").Add("distance", 4f);
             foreach (RefitTutorialStep step in Enum.GetValues(typeof(RefitTutorialStep)))
@@ -196,7 +196,7 @@ namespace AnimalGame.Editor
                 Require(!tokens.Format(item.Message).Contains("{"), "Every " + step + " message has supported placeholders.");
             }
             string controls = tokens.Format(asset.Refit.NewLensControls.Message);
-            Require(controls.Contains("X") && controls.Contains("right stick", StringComparison.OrdinalIgnoreCase)
+            Require(controls.Contains("RB") && controls.Contains("right stick", StringComparison.OrdinalIgnoreCase)
                 && controls.Contains("frame", StringComparison.OrdinalIgnoreCase),
                 "The final editable instruction explicitly opens the camera and teaches right-stick frame movement.");
             string exterior = tokens.Format(asset.Refit.OpenWorkbench.Message);

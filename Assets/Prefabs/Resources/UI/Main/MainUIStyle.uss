@@ -27,10 +27,6 @@ Label {
     right: 6.3%;
     top: 12%;
     bottom: 12%;
-    background-image: url('PauseControlsGuide.png');
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
 }
 
 .pause-menu {
@@ -96,6 +92,40 @@ Label {
 .map-frame-active > #CompassHost,
 .map-frame-active > #LevelIndicator {
     visibility: hidden;
+}
+
+.drone-view > .ground-hud {
+    display: none;
+}
+
+.drone-view > #HudView > #Inventory,
+.drone-view > #HudView > #ViewRing > #OuterRing,
+.drone-view > #HudView > #ViewRing > #InnerRing {
+    visibility: hidden;
+}
+
+.drone-coordinates {
+    -unity-text-align: middle-center;
+    letter-spacing: 1px;
+}
+
+.drone-range-limit {
+    position: absolute;
+    left: 50%;
+    top: 85%;
+    translate: -50% 0;
+    -unity-text-align: middle-center;
+    color: #D4B854;
+    background-color: rgba(0, 0, 0, 0.86);
+    border-bottom-width: 1px;
+    border-bottom-color: #D4B854;
+    white-space: nowrap;
+}
+
+.drone-link {
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.85);
 }
 
 .hud-view {

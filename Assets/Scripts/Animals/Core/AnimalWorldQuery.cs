@@ -41,9 +41,13 @@ namespace AnimalGame.Animals
         {
             if (Player == null || InitialViewRadiusMeters <= 0f) return false;
             var map = viewMap;
-            Vector2 delta = InteractionShape.ToQuery(Player.transform.position, map)
-                - InteractionShape.ToQuery(animal.transform.position, map);
-            return delta.magnitude > AnimalSpawner.OuterRadiusMultiplier * InitialViewRadiusMeters;
+            Vector2 position = InteractionShape.ToQuery(animal.transform.position, map);
+            float outer = AnimalSpawner.OuterRadiusMultiplier * InitialViewRadiusMeters;
+            if ((InteractionShape.ToQuery(Player.MapPosition, map) - position).sqrMagnitude <= outer * outer)
+                return false;
+            var level = HeightMapPlayerSceneBootstrap.inst;
+            return level == null || level.gameObject.scene != Scene || level.Drone?.HasDroneView != true
+                || (InteractionShape.ToQuery(level.Drone.Position, map) - position).sqrMagnitude > outer * outer;
         }
 
         public bool Sweep(AnimalAgent animal, Vector2 start, Vector2 end)

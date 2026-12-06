@@ -56,8 +56,10 @@ Shader "AnimalGame/Animal Turn Deformation"
             float4x4 _TurnVisualToRenderer;
             float4 _TurnHeadTail;
             float _TurnBendRadians;
+            #include "ViewAperture.cginc"
             float _PlayerUiClipEnabled;
             float4 _PlayerUiClipCenterPixels;
+            float4 _PlayerUiClipHalfExtentsPixels;
             float _PlayerUiClipRadiusPixels;
             float _PlayerUiClipSoftnessPixels;
 
@@ -116,8 +118,8 @@ Shader "AnimalGame/Animal Turn Deformation"
                 float2 screenUv = input.screenPosition.xy
                                   / max(0.0001, input.screenPosition.w);
                 float2 screenPixels = screenUv * _ScreenParams.xy;
-                float distanceFromCenter = length(
-                    screenPixels - _PlayerUiClipCenterPixels.xy);
+                float distanceFromCenter = ViewApertureDistance(screenPixels - _PlayerUiClipCenterPixels.xy,
+                    max(0.0, _PlayerUiClipRadiusPixels), _PlayerUiClipHalfExtentsPixels.xy);
                 float radius = max(0.0, _PlayerUiClipRadiusPixels);
                 float softness = max(
                     0.001,

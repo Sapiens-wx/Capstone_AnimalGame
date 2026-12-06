@@ -245,7 +245,7 @@ namespace AnimalGame.Tutorial
         }
 
         private TutorialTextTokens Tokens() => new TutorialTextTokens().Add("confirm", "A").Add("cancel", "B")
-            .Add("photo", "X").Add("lb", "LB").Add("rb", "RB").Add("rt", "RT").Add("lt", "LT")
+            .Add("photo", "RB").Add("lb", "LB").Add("rb", "RB").Add("rt", "RT").Add("lt", "LT")
             .Add("lens", targetCamera != null ? targetCamera.DisplayName : "Zoom Lens 300")
             .Add("distance", Vector2.Distance(ToMap(bootstrap.robot.transform.position),
                 machine.IsInside ? WorkbenchMapPosition : EntranceMapPosition));

@@ -379,9 +379,7 @@ namespace AnimalGame.RobotMap
             // In particular, gamepad B must not also exit the underlying photo mode.
             if (IsReviewing) return;
 
-            bool togglePressed = Input.GetKeyDown(keyboardToggleKey)
-                                 || AdaptiveLegacyGamepadInput
-                                     .WasWestFaceButtonPressedThisFrame();
+            bool togglePressed = Input.GetKeyDown(keyboardToggleKey);
 
             // Keep mode changes locked during entry and exit transitions.
             switch (state)

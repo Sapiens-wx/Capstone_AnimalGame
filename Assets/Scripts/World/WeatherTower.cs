@@ -69,6 +69,7 @@ namespace AnimalGame.World
         public Transform ExitLift => exitLift;
         public Transform GroundDoor => groundDoor;
         public float HeightAboveGroundMeters => Mathf.SmoothStep(0f, towerHeightMeters, liftProgress);
+        internal float RoofElevationMeters => groundHeight + towerHeightMeters;
         private bool IsRiding => Phase == WeatherTowerPhase.Ascending || Phase == WeatherTowerPhase.Descending;
         private bool OnUpperView => liftProgress >= .5f;
         private float UpperFloorOpacity => Mathf.SmoothStep(0f, 1f, liftProgress);

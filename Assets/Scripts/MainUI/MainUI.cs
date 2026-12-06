@@ -112,8 +112,9 @@ namespace AnimalGame.MainUI
             || AnimalGame.World.WarehouseUI.BlocksGameplay
             || FieldSampleCaseInteractor.BlocksGameplay
             || (Active != null && Active.IsPauseMenuActive);
-        public static bool BlocksGameplay => OfficialMapOpening.IsPlaying || GoalModuleReprogramming.IsPlaying || WorldPanelOpen
+        internal static bool GameplayModalOpen => OfficialMapOpening.IsPlaying || GoalModuleReprogramming.IsPlaying || WorldPanelOpen
             || (Active != null && Active.isActiveAndEnabled && Active.pauseOwned);
+        public static bool BlocksGameplay => GameplayModalOpen || RobotDroneController.CapturesPlayerInput;
         public bool IsInventoryOpen => inventoryOpen;
         public bool IsCargoLocked { get; private set; }
         public event Action<bool> InventoryOpenChanged;
@@ -244,6 +245,7 @@ namespace AnimalGame.MainUI
 
             BindOpeningGoalHint();
             BindPauseMenu();
+            BindDroneHud();
             root.pickingMode = PickingMode.Ignore;
             foreach (VisualElement element in root.Query<VisualElement>().ToList())
                 element.pickingMode = PickingMode.Ignore;
@@ -376,9 +378,12 @@ namespace AnimalGame.MainUI
             AdvanceGameClock(AnimalGame.Animals.Communication.EarthlineUI.BlocksGameplay ? Time.unscaledDeltaTime : Time.deltaTime);
             RefreshTelemetry(DateTime.Now, telemetryNeedsRefresh);
             AdvanceOpeningCargoSlide(Time.unscaledDeltaTime);
-            UpdateRobotNotebookInput();
-            if (!IsCargoLocked && !OfficialMapOpening.IsPlaying && !GoalModuleReprogramming.IsPlaying)
-                InventoryController.Tick();
+            if (!RobotDroneController.CapturesPlayerInput)
+            {
+                UpdateRobotNotebookInput();
+                if (!IsCargoLocked && !OfficialMapOpening.IsPlaying && !GoalModuleReprogramming.IsPlaying)
+                    InventoryController.Tick();
+            }
             AdvancePanelAnimations(Time.unscaledDeltaTime);
             if (openingPresentation == null) UpdatePowerRingFlicker(Time.unscaledDeltaTime);
         }
@@ -593,10 +598,11 @@ namespace AnimalGame.MainUI
             HeightMapPlayerSceneBootstrap bootstrap = HeightMapPlayerSceneBootstrap.inst;
             if (bootstrap != null && bootstrap.robot != null)
             {
-                Vector2 forward = bootstrap.robot.Forward;
+                bool droneView = bootstrap.Drone?.HasDroneView == true;
+                Vector2 forward = droneView ? bootstrap.Drone.Forward : bootstrap.robot.Forward;
                 SetHeading(Mathf.Atan2(forward.x, forward.y) * Mathf.Rad2Deg);
                 var worldMap = AnimalGame.World.Map.WorldMapUI.Instance;
-                compass?.SetPins(worldMap != null && worldMap.gameObject.scene == bootstrap.gameObject.scene ? worldMap : null,
+                compass?.SetPins(!droneView && worldMap != null && worldMap.gameObject.scene == bootstrap.gameObject.scene ? worldMap : null,
                     bootstrap.robot.transform.position);
             }
         }
@@ -755,6 +761,11 @@ namespace AnimalGame.MainUI
             var bootstrap = HeightMapPlayerSceneBootstrap.inst;
             MapTestSceneController map = bootstrap != null ? bootstrap.map : null;
             RobotMover robot = bootstrap != null ? bootstrap.robot : null;
+            if (bootstrap?.Drone?.HasDroneView == true)
+            {
+                UpdateDroneCoordinates(map, bootstrap.Drone.Position);
+                return;
+            }
             if (map == null || robot == null
                 || !map.TrySampleGeographicWorldPosition(robot.MapPosition,
                     out float latitude, out float longitude, out float height))

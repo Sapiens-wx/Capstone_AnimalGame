@@ -223,7 +223,8 @@ namespace AnimalGame.RobotMap
             if (phase == ScannerPhase.Hidden)
                 return;
 
-            if (scannerRoot == null && !TryBindScannerVisuals())
+            bool droneScan = scanInput != null && scanInput.DroneScanOrigin != null;
+            if (!droneScan && scannerRoot == null && !TryBindScannerVisuals())
             {
                 phase = ScannerPhase.Hidden;
                 return;
@@ -237,7 +238,7 @@ namespace AnimalGame.RobotMap
                     float charge01 = scanInput != null
                         ? scanInput.Charge01
                         : 0f;
-                    ApplyDeployment(charge01);
+                    if (!droneScan) ApplyDeployment(charge01);
                     float formation01 = Mathf.InverseLerp(
                         signalFormationStartCharge01,
                         1f,
@@ -283,12 +284,13 @@ namespace AnimalGame.RobotMap
             if (!isActiveAndEnabled)
                 return;
 
-            if (!TryBindScannerVisuals())
-                return;
-
             DeactivateFormingSignals();
-            scannerRoot.gameObject.SetActive(true);
-            ApplyDeployment(0f);
+            if (scanInput == null || scanInput.DroneScanOrigin == null)
+            {
+                if (!TryBindScannerVisuals()) return;
+                scannerRoot.gameObject.SetActive(true);
+                ApplyDeployment(0f);
+            }
             BeginSignalFormation();
             phase = ScannerPhase.Charging;
             phaseElapsed = 0f;
@@ -300,13 +302,22 @@ namespace AnimalGame.RobotMap
                 return;
 
             DeactivateFormingSignals();
-            BeginRetraction();
+            if (scanInput != null && scanInput.DroneScanOrigin != null)
+                phase = ScannerPhase.Hidden;
+            else
+                BeginRetraction();
         }
 
         private void ReleaseFullyChargedBiologicalScan()
         {
-            if (!isActiveAndEnabled || !TryBindScannerVisuals())
+            if (!isActiveAndEnabled) return;
+            if (scanInput != null && scanInput.DroneScanOrigin != null)
+            {
+                LaunchFormedSignals();
+                phase = ScannerPhase.Hidden;
                 return;
+            }
+            if (!TryBindScannerVisuals()) return;
 
             scannerRoot.gameObject.SetActive(true);
             if (!signalFormationActive)
@@ -687,6 +698,8 @@ namespace AnimalGame.RobotMap
 
         private Vector2 GetSignalOriginWorld()
         {
+            if (scanInput != null && scanInput.DroneScanOrigin != null)
+                return scanInput.DroneScanOrigin.position;
             Transform origin = signalOrigin != null ? signalOrigin : transform;
             return origin.position;
         }

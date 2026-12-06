@@ -42,15 +42,17 @@ namespace AnimalGame.Animals
             if (AnimalAgent.ActiveAgentCount >= maximumAnimals) yield break;
 
             var map = level.map;
-            Vector2 center = InteractionShape.ToQuery(level.robot.transform.position, map);
+            Vector2 center = InteractionShape.ToQuery(ObservationPosition(level), map);
             float radius = level.InitialViewRadiusMeters;
             float outer = radius * OuterRadiusMultiplier;
+            float inner = ExclusionRadius(level, radius);
+            if (inner >= outer) yield break;
             Vector2 extent = Vector2.one * outer;
             Vector2 boundsMin = center - extent, boundsMax = center + extent;
             var origin = ToPoint(center);
             const int sides = 128;
             // Circumscribe the exclusion circle so every sampled point is at least 2R away.
-            var hole = Clipper.Ellipse(origin, radius * 2 * Scale / Mathf.Cos(Mathf.PI / sides), 0, sides);
+            var hole = Clipper.Ellipse(origin, inner * Scale / Mathf.Cos(Mathf.PI / sides), 0, sides);
             hole.Reverse();
             var ring = new Paths64 { Clipper.Ellipse(origin, outer * Scale, 0, sides), hole };
             var candidates = new List<Candidate>();
@@ -115,8 +117,8 @@ namespace AnimalGame.Animals
                             c.Probability = 0f;
                             continue;
                         }
-                        Vector2 currentCenter = InteractionShape.ToQuery(level.robot.transform.position, map);
-                        SpawnCandidate(c, map, currentCenter, radius * 2f, outer);
+                        Vector2 currentCenter = InteractionShape.ToQuery(ObservationPosition(level), map);
+                        SpawnCandidate(c, map, currentCenter, ExclusionRadius(level, radius), outer);
                         if (AnimalAgent.ActiveAgentCount >= maximumAnimals) yield break;
                     }
                     float next = c.Probability - c.Info.ProbabilityReduction;
@@ -130,6 +132,25 @@ namespace AnimalGame.Animals
             level != null && level.robot != null && map != null && level.map == map
             && map.HasGeneratedMap && !map.HasPendingHeightLoads
             && AnimalAgent.ActiveAgentCount < maximumAnimals;
+
+        private static Vector2 ObservationPosition(HeightMapPlayerSceneBootstrap level) =>
+            level.Drone?.HasDroneView == true ? level.Drone.Position : level.robot.MapPosition;
+
+        private static float ExclusionRadius(HeightMapPlayerSceneBootstrap level, float groundRadius)
+        {
+            float radius = groundRadius * 2f;
+            if (!level.scanChargeUi.TryGetDroneVisionPixels(out Rect viewport)) return radius;
+
+            Camera camera = level.mapCamera;
+            Vector2 origin = InteractionShape.ToQuery(level.Drone.Position, level.map);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 pixel = new((i & 1) == 0 ? viewport.xMin : viewport.xMax, i < 2 ? viewport.yMin : viewport.yMax, 0f);
+                Vector2 corner = InteractionShape.ToQuery(camera.ScreenToWorldPoint(pixel), level.map);
+                radius = Mathf.Max(radius, (corner - origin).magnitude);
+            }
+            return radius;
+        }
 
         private static IEnumerator NextSpawnFrame()
         {

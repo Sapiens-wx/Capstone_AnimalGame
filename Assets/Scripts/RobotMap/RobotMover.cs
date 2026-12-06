@@ -554,7 +554,9 @@ namespace AnimalGame.RobotMap
             bool armInputCaptured = IsArmInputCaptured;
             bool useDriveTriggers = useTriggerThrottleGamepadMode || armInputCaptured;
             float steering = ReadDriveSteering(armInputCaptured, useDriveTriggers, out float stickThrottle);
-            bool suppressTriggerThrottle = StepSpiderAnchorInput(triggers, steering, Time.deltaTime > 0f && !driveBlocked
+            bool droneInput = RobotDroneController.CapturesPlayerInput;
+            bool suppressTriggerThrottle = StepSpiderAnchorInput(droneInput ? Vector2.zero : triggers,
+                droneInput ? 0f : steering, Time.deltaTime > 0f && !driveBlocked && !droneInput
                 && MovementMode == RobotMovementMode.Driven && !IsPhotoModeInputLocked
                 && (!IsRecoveryWinchPulling || AnchorPhase != SpiderAnchorPhase.Stowed)
                 && balanceController?.IsTippedOver != true, Time.deltaTime);
@@ -596,13 +598,10 @@ namespace AnimalGame.RobotMap
             if (invertTriggerThrottle && !armInputCaptured) triggerThrottle = -triggerThrottle;
             float gamepadThrottle = useDriveTriggers ? ApplyAxisDeadZone(triggerThrottle, triggerDeadZone) : stickThrottle;
             float throttle = SelectStrongerInput(keyboardThrottle, gamepadThrottle);
-            if (IsPhotoModeInputLocked)
+            if (IsPhotoModeInputLocked || droneInput)
             {
                 throttle = 0f;
                 steering = 0f;
-            }
-            if (IsPhotoModeInputLocked)
-            {
                 ClearHeavyPullMotion();
                 CurrentSpeed = 0f;
                 CurrentTurnSpeed = 0f;
@@ -1386,10 +1385,7 @@ namespace AnimalGame.RobotMap
             float targetTurnSpeed = steeringLocked
                 ? 0f
                 : steering * BaseTurnSpeed * turnScale;
-            float turnChangeRate = steeringLocked
-                                   || Mathf.Approximately(steering, 0f)
-                ? ScaleMotion(turnDeceleration)
-                : ScaleMotion(turnAcceleration);
+            float turnChangeRate = TurnChangeRate(steeringLocked ? 0f : steering);
             CurrentTurnSpeed = Mathf.MoveTowards(
                 CurrentTurnSpeed,
                 targetTurnSpeed,
@@ -1974,23 +1970,53 @@ namespace AnimalGame.RobotMap
             return Mathf.Sign(value) * remappedMagnitude;
         }
 
-        private float GetSpeedChangeRate(float throttle, float targetSpeed)
+        private float GetSpeedChangeRate(float throttle, float targetSpeed) =>
+            GetSpeedChangeRate(throttle, targetSpeed, CurrentSpeed, UnloadedCruiseSpeed(targetSpeed < 0f));
+
+        private float GetSpeedChangeRate(float throttle, float targetSpeed, float currentSpeed, float relevantTopSpeed)
         {
             if (Mathf.Approximately(throttle, 0f))
                 return ScaleMotion(coastDeceleration);
 
-            bool isBraking = !Mathf.Approximately(CurrentSpeed, 0f)
-                             && Mathf.Sign(targetSpeed) != Mathf.Sign(CurrentSpeed);
+            bool isBraking = !Mathf.Approximately(currentSpeed, 0f)
+                             && Mathf.Sign(targetSpeed) != Mathf.Sign(currentSpeed);
             if (isBraking)
                 return ScaleMotion(brakingDeceleration);
 
-            float relevantTopSpeed = UnloadedCruiseSpeed(targetSpeed < 0f);
             float normalizedSpeed = relevantTopSpeed > 0f
-                ? Mathf.Clamp01(Mathf.Abs(CurrentSpeed) / relevantTopSpeed)
+                ? Mathf.Clamp01(Mathf.Abs(currentSpeed) / relevantTopSpeed)
                 : 0f;
 
             return ScaleMotion(
                 Mathf.Lerp(launchAcceleration, runningAcceleration, normalizedSpeed));
+        }
+
+        private float TurnChangeRate(float steering) =>
+            ScaleMotion(Mathf.Approximately(steering, 0f) ? turnDeceleration : turnAcceleration);
+
+        internal void ReadDroneFlightInput(out float throttle, out float steering, out float lift)
+        {
+            Vector2 triggers = AdaptiveLegacyGamepadInput.ReadDriveTriggers();
+            float axis = (triggers.y - triggers.x) * (invertTriggerThrottle ? -1f : 1f);
+            throttle = SelectStrongerInput(ReadKeyboardAxis(KeyCode.S, KeyCode.None, KeyCode.W, KeyCode.None),
+                ApplyAxisDeadZone(axis, triggerDeadZone));
+            steering = ReadDriveSteering(false, true, out _);
+            lift = SelectStrongerInput(ReadKeyboardAxis(KeyCode.Q, KeyCode.None, KeyCode.E, KeyCode.None),
+                ApplyAxisDeadZone(AdaptiveLegacyGamepadInput.ReadRightStick().y, stickDeadZone));
+        }
+
+        internal float TrackForwardSpeed => DriveSpeed(forwardSpeed);
+
+        internal void StepDroneFlightDrive(float throttle, float steering, float dt,
+            ref float speed, ref float turn, ref float reverseDirection, ref float yaw)
+        {
+            if (!Mathf.Approximately(speed, 0f)) reverseDirection = Mathf.Sign(speed);
+            else if (Mathf.Approximately(steering, 0f) || Mathf.Approximately(turn, 0f)) reverseDirection = 1f;
+            turn = Mathf.MoveTowards(turn, steering * BaseTurnSpeed, TurnChangeRate(steering) * dt);
+            yaw -= turn * reverseDirection * dt;
+            float topSpeed = DriveSpeed(throttle < 0f ? reverseSpeed : forwardSpeed);
+            float target = throttle * topSpeed;
+            speed = Mathf.MoveTowards(speed, target, GetSpeedChangeRate(throttle, target, speed, topSpeed) * dt);
         }
 
         private void UpdateWaterFlow(float deltaTime)

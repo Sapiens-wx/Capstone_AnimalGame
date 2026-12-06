@@ -153,6 +153,11 @@ namespace AnimalGame.Demos.CheckpointRefit
                 player.EquipBackModule(view.SelectedBackModule);
                 view.RefreshEquipment();
             }
+            else if (view.SelectedSlotIndex == 3)
+            {
+                player.EquipExpansionModule(view.SelectedExpansionModule);
+                view.RefreshEquipment();
+            }
         }
 
         private void LateUpdate() => RefreshMarker();

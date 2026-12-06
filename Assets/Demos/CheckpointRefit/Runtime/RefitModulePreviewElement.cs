@@ -9,7 +9,7 @@ namespace AnimalGame.Demos.CheckpointRefit
     {
         private static readonly Color Outline = new Color32(255, 255, 255, 197);
         private static readonly Color Detail = new Color32(255, 255, 255, 53);
-        private readonly Image winchPreview;
+        private readonly Image spritePreview;
         private string kind = "unavailable";
         private float scale;
         private Vector2 offset;
@@ -21,7 +21,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             set
             {
                 kind = value ?? "unavailable";
-                winchPreview.style.display = kind == "winch" ? DisplayStyle.Flex : DisplayStyle.None;
+                spritePreview.style.display = kind is "winch" or "drone" ? DisplayStyle.Flex : DisplayStyle.None;
                 MarkDirtyRepaint();
             }
         }
@@ -30,25 +30,25 @@ namespace AnimalGame.Demos.CheckpointRefit
         {
             pickingMode = PickingMode.Ignore;
             focusable = false;
-            winchPreview = new Image
+            spritePreview = new Image
             {
-                name = "refit-winch-artwork",
+                name = "refit-module-artwork",
                 pickingMode = PickingMode.Ignore,
                 scaleMode = ScaleMode.ScaleToFit
             };
-            winchPreview.style.position = Position.Absolute;
-            winchPreview.style.left = winchPreview.style.right = Length.Percent(10f);
-            winchPreview.style.top = winchPreview.style.bottom = Length.Percent(7f);
-            winchPreview.style.display = DisplayStyle.None;
-            hierarchy.Add(winchPreview);
+            spritePreview.style.position = Position.Absolute;
+            spritePreview.style.left = spritePreview.style.right = Length.Percent(10f);
+            spritePreview.style.top = spritePreview.style.bottom = Length.Percent(7f);
+            spritePreview.style.display = DisplayStyle.None;
+            hierarchy.Add(spritePreview);
             generateVisualContent += Draw;
         }
 
-        internal void SetWinchSprite(Sprite sprite) => winchPreview.sprite = sprite;
+        internal void SetModuleSprite(Sprite sprite) => spritePreview.sprite = sprite;
 
         private void Draw(MeshGenerationContext context)
         {
-            if (kind == "winch" || contentRect.width < 2 || contentRect.height < 2) return;
+            if (kind is "winch" or "drone" || contentRect.width < 2 || contentRect.height < 2) return;
             Painter2D painter = context.painter2D;
             painter.lineCap = LineCap.Butt;
             painter.lineJoin = LineJoin.Miter;

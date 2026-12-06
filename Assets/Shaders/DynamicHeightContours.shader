@@ -25,6 +25,7 @@ Shader "AnimalGame/Dynamic Height Contours"
         _SurfaceRevealEnabled ("Surface UI Reveal Enabled", Float) = 0
         _SurfaceRevealCenterPixels ("Surface UI Centre", Vector) = (0, 0, 0, 0)
         _SurfaceRevealRadiusPixels ("Surface UI Radius", Float) = 430
+        _SurfaceRevealHalfExtentsPixels ("Surface UI Half Extents", Vector) = (0, 0, 0, 0)
         _SurfaceRevealEdgePixels ("Surface UI Edge", Float) = 4
         _OutsideRevealDarkening ("Outside Reveal Darkening", Range(0, 1)) = 0.3
         _WaterMaskTex ("Static Water Range And Depth", 2D) = "black" {}
@@ -104,8 +105,10 @@ Shader "AnimalGame/Dynamic Height Contours"
             float _SurfaceEnabled;
             float _OverlaySurfaceVisibility;
             float _EnclosedRoomSurfaceFade;
+            #include "ViewAperture.cginc"
             float _SurfaceRevealEnabled;
             float4 _SurfaceRevealCenterPixels;
+            float4 _SurfaceRevealHalfExtentsPixels;
             float _SurfaceRevealRadiusPixels;
             float _SurfaceRevealEdgePixels;
             float _OutsideRevealDarkening;
@@ -195,10 +198,9 @@ Shader "AnimalGame/Dynamic Height Contours"
                 if (_SurfaceRevealEnabled > 0.5)
                 {
                     float2 pixelPosition = screenUv * _ScreenParams.xy;
-                    float distanceFromUiCentre = distance(
-                        pixelPosition,
-                        _SurfaceRevealCenterPixels.xy);
                     float revealRadius = max(1.0, _SurfaceRevealRadiusPixels);
+                    float distanceFromUiCentre = ViewApertureDistance(pixelPosition - _SurfaceRevealCenterPixels.xy,
+                        revealRadius, _SurfaceRevealHalfExtentsPixels.xy);
                     float revealEdge = min(
                         max(0.0, _SurfaceRevealEdgePixels),
                         revealRadius);

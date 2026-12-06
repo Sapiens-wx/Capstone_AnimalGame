@@ -381,6 +381,8 @@ namespace AnimalGame.RobotMap
                 return false;
 
             subject.GetComponent<AnimalTurnDeformation>()?.SynchronizeForQuery();
+            Rect rectangle = default;
+            bool rectangular = scanInput != null && scanInput.TryGetDroneVisionPixels(out rectangle);
             foreach (SpriteRenderer body in subject.BodyRenderers)
             {
                 if (body == null || body.sprite == null || !body.enabled
@@ -418,6 +420,12 @@ namespace AnimalGame.RobotMap
                 maximum = Vector2.Min(maximum, viewport.max);
                 if (minimum.x >= maximum.x || minimum.y >= maximum.y)
                     continue;
+                if (rectangular)
+                {
+                    if (rectangle.Overlaps(Rect.MinMaxRect(minimum.x, minimum.y, maximum.x, maximum.y)))
+                        return true;
+                    continue;
+                }
                 Vector2 closest = new Vector2(
                     Mathf.Clamp(center.x, minimum.x, maximum.x),
                     Mathf.Clamp(center.y, minimum.y, maximum.y));

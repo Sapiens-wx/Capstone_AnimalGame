@@ -338,7 +338,7 @@ namespace AnimalGame.Editor
             return false;
         }
         private static TutorialTextTokens Tokens() => new TutorialTextTokens().Add("confirm", "A").Add("cancel", "B")
-            .Add("photo", "X").Add("lb", "LB").Add("rb", "RB").Add("rt", "RT").Add("lt", "LT")
+            .Add("photo", "RB").Add("lb", "LB").Add("rb", "RB").Add("rt", "RT").Add("lt", "LT")
             .Add("lens", "Zoom Lens 300").Add("distance", 0f);
         private static void Capture(VisualElement root, RenderTexture texture, string filename)
         {

@@ -19,6 +19,7 @@ namespace AnimalGame.RobotMap
         private Material[] bodyHatchMaterials;
         private Sprite bodyHatchSprite;
         private float bodyHatchOpen01;
+        internal bool DroneRequestsOpenHatches { get; set; }
         private bool caseStowLatchPending;
         internal bool CaseStowLatchPending => caseStowLatchPending;
         public bool AreBodyHatchesClosed => bodyHatchOpen01 <= .001f;
@@ -91,7 +92,7 @@ namespace AnimalGame.RobotMap
 
         private void StepBodyHatches(float dt)
         {
-            float target = armController != null && armController.ShouldOpenBodyHatches ? 1f : 0f;
+            float target = DroneRequestsOpenHatches || (armController != null && armController.ShouldOpenBodyHatches) ? 1f : 0f;
             float previous = bodyHatchOpen01;
             float duration = target > bodyHatchOpen01 ? bodyHatchOpenDuration : bodyHatchCloseDuration;
             bodyHatchOpen01 = Mathf.MoveTowards(bodyHatchOpen01, target, dt / duration);

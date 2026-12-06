@@ -42,6 +42,7 @@ namespace AnimalGame.Save
         public bool readElynConversation;
         public RobotLegType equippedLegs = InitialLegs;
         public RobotBackModule equippedBackModule;
+        public RobotExpansionModule equippedExpansionModule;
         public bool playedFirstTowerRavenFlyover;
         public bool playedOfficialMapOpening;
         public bool completedOfficialMapTutorial;

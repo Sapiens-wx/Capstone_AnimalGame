@@ -284,7 +284,7 @@ namespace AnimalGame.Editor
                     case Phase.EnterPhoto:
                         if (!bootstrap.photoMode.IsActive || bootstrap.photoMode.IsEntering) return;
                         if (lesson.Progress.Step != PhotographyTutorialStep.FrameSubject) return;
-                        Record("A real controller X press enters the unchanged fixed-prime photo mode.");
+                        Record("A real controller RB press opens fixed-prime photo mode.");
                         Begin(Phase.Compose); break;
                     case Phase.Compose:
                         if (!composeDiagnosticCaptured && Seconds >= 3f)
@@ -602,7 +602,7 @@ namespace AnimalGame.Editor
                 { lastTapPhase = (int)phase; tapFirstFrame = Time.frameCount; }
                 if (Time.frameCount - tapFirstFrame < 3)
                 {
-                    GamepadButton button = phase == Phase.EnterPhoto ? GamepadButton.West
+                    GamepadButton button = phase == Phase.EnterPhoto ? GamepadButton.RightShoulder
                         : phase == Phase.Collapse ? GamepadButton.DpadDown
                         : phase == Phase.NeutralAfterResult ? GamepadButton.DpadLeft : GamepadButton.East;
                     state = state.WithButton(button);

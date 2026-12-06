@@ -69,6 +69,7 @@ namespace AnimalGame.MainUI
                 });
             }
             pauseControlsGuide = ring.Q("PauseControlsGuide");
+            BindPauseControlsArtwork();
             pauseSlots = new SaveSlotList(ring.Q("PauseSaveSlots"));
             if (pausePanel is PausePanel.Save or PausePanel.Load)
             {
@@ -225,9 +226,59 @@ namespace AnimalGame.MainUI
             if (pauseMenuProgress == 0f) ResetPauseMenu();
         }
 
+        private void BindPauseControlsArtwork()
+        {
+            if (pauseControlsGuide == null || pauseControlsGuide.Q("ControlsArtwork") != null) return;
+            var texture = Resources.Load<Texture2D>("UI/Main/PauseControlsGuide");
+            var artwork = new VisualElement { name = "ControlsArtwork", pickingMode = PickingMode.Ignore };
+            artwork.style.position = Position.Absolute;
+            pauseControlsGuide.Add(artwork);
+
+            // Keep the authored controller and leader lines. Its old X caption
+            // occupies the right end of this row, which is drawn as live text.
+            const float rightColumn = .758f, captionTop = .345f, captionBottom = .413f;
+            AddGuideRegion(artwork, texture, new Rect(0f, 0f, 1f, captionTop));
+            AddGuideRegion(artwork, texture, new Rect(0f, captionBottom, 1f, 1f - captionBottom));
+            AddGuideRegion(artwork, texture, new Rect(0f, captionTop, rightColumn, captionBottom - captionTop));
+            var expansion = new Label("Use expansion") { pickingMode = PickingMode.Ignore };
+            expansion.style.position = Position.Absolute;
+            expansion.style.left = Length.Percent(rightColumn * 100f);
+            expansion.style.top = Length.Percent(captionTop * 100f);
+            expansion.style.height = Length.Percent((captionBottom - captionTop) * 100f);
+            expansion.style.color = HudDrawing.Yellow;
+            expansion.style.unityFontDefinition = FontDefinition.FromFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            expansion.style.unityFontStyleAndWeight = FontStyle.Bold;
+            expansion.style.unityTextAlign = TextAnchor.MiddleLeft;
+            artwork.Add(expansion);
+
+            pauseControlsGuide.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                Vector2 area = evt.newRect.size;
+                float width = Mathf.Min(area.x, area.y * texture.width / texture.height);
+                float height = width * texture.height / texture.width;
+                artwork.style.width = width;
+                artwork.style.height = height;
+                artwork.style.left = (area.x - width) * .5f;
+                artwork.style.top = (area.y - height) * .5f;
+                expansion.style.fontSize = width * .029f;
+            });
+        }
+
+        private static void AddGuideRegion(VisualElement parent, Texture2D texture, Rect region)
+        {
+            var section = new Image { image = texture, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore,
+                uv = new Rect(region.x, 1f - region.yMax, region.width, region.height) };
+            section.style.position = Position.Absolute;
+            section.style.left = Length.Percent(region.x * 100f);
+            section.style.top = Length.Percent(region.y * 100f);
+            section.style.width = Length.Percent(region.width * 100f);
+            section.style.height = Length.Percent(region.height * 100f);
+            parent.Add(section);
+        }
+
         private bool CanOpenPauseMenu()
         {
-            if (BlocksGameplay || Time.timeScale <= 0f || DebugUI.BlocksOtherPanels
+            if (GameplayModalOpen || Time.timeScale <= 0f || DebugUI.BlocksOtherPanels
                 || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput
                 || TutorialTipOverLesson.BlocksGameplayForReading(gameObject)
                 || !TryGetRingScreenGeometry(out _, out _)) return false;
@@ -304,7 +355,7 @@ namespace AnimalGame.MainUI
         {
             float blend = Mathf.SmoothStep(0f, 1f, pausePanelProgress);
             outerRing.InteriorCover = blend;
-            innerRing.style.opacity = 1f - blend;
+            innerRing.style.opacity = blend > 0f ? new StyleFloat(1f - blend) : StyleKeyword.Null;
             float controlsOpacity = visiblePausePanel == PausePanel.Controls ? blend : 0f;
             pauseControlsGuide.style.opacity = controlsOpacity;
             pauseControlsGuide.style.display = controlsOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;

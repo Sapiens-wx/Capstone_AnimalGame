@@ -263,12 +263,12 @@ namespace AnimalGame.Tutorial
             }
             PhotographyLessonText text = Text;
             TutorialStepText item = text.GetStep(progress.Step) ?? defaultText.GetStep(progress.Step);
-            string photo = "X", rb = "RB", save = "Y", cancel = "B", rt = "RT", lt = "LT", lb = "LB";
+            string rb = "RB", save = "Y", cancel = "B", rt = "RT", lt = "LT", lb = "LB";
 #if ENABLE_INPUT_SYSTEM
             if (Gamepad.current != null && Gamepad.current.layout.Contains("Dual"))
-            { photo = "□"; rb = "R1"; save = "△"; cancel = "○"; rt = "R2"; lt = "L2"; lb = "L1"; }
+            { rb = "R1"; save = "△"; cancel = "○"; rt = "R2"; lt = "L2"; lb = "L1"; }
 #endif
-            var tokens = new TutorialTextTokens().Add("photo", photo).Add("rb", rb).Add("save", save)
+            var tokens = new TutorialTextTokens().Add("photo", rb).Add("rb", rb).Add("save", save)
                 .Add("cancel", cancel).Add("rt", rt).Add("lt", lt).Add("lb", lb)
                 .Add("value", progress.Value).Add("target", progress.Target);
             string message = item.Message, action = item.Action, glyph = item.ControlGlyph, detail = item.Detail;

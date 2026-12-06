@@ -499,7 +499,7 @@ namespace AnimalGame.Editor
                     Tap(ref state, target > terminal.View.SelectedModuleIndex ? GamepadButton.DpadRight : GamepadButton.DpadLeft);
             }
             if (phase == Phase.CloseWorkbench || phase == Phase.CloseNormally || phase == Phase.ExitFinalCamera) Tap(ref state, GamepadButton.East);
-            if (phase == Phase.OpenFinalCamera) Tap(ref state, GamepadButton.West);
+            if (phase == Phase.OpenFinalCamera) Tap(ref state, GamepadButton.RightShoulder);
             if (phase == Phase.MoveFinalFrame) state.rightStick = new Vector2(.7f, .35f);
             if (phase == Phase.FinalHide || phase == Phase.FinalShow) Tap(ref state, GamepadButton.DpadDown);
             report.queuedLeftStick = state.leftStick; report.queuedRightTrigger = state.rightTrigger;

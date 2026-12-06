@@ -49,6 +49,7 @@ public sealed class RobotTumbleUiRotation : MonoBehaviour
 
     private float CalculateTargetRotation()
     {
+        if (HeightMapPlayerSceneBootstrap.inst?.Drone?.HasDroneView == true) return 0f;
         if (tumble == null || tumble.State == RobotTumbleState.Upright)
         {
             tumbleDirectionLocked = false;

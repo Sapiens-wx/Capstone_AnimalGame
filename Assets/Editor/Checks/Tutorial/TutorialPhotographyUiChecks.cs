@@ -368,12 +368,12 @@ namespace AnimalGame.Editor
 
         private static TutorialTextTokens Tokens()
         {
-            string photo = "X", rb = "RB", save = "Y", cancel = "B", rt = "RT", lt = "LT", lb = "LB";
+            string rb = "RB", save = "Y", cancel = "B", rt = "RT", lt = "LT", lb = "LB";
 #if ENABLE_INPUT_SYSTEM
             if (UnityEngine.InputSystem.Gamepad.current != null && UnityEngine.InputSystem.Gamepad.current.layout.Contains("Dual"))
-            { photo = "□"; rb = "R1"; save = "△"; cancel = "○"; rt = "R2"; lt = "L2"; lb = "L1"; }
+            { rb = "R1"; save = "△"; cancel = "○"; rt = "R2"; lt = "L2"; lb = "L1"; }
 #endif
-            return new TutorialTextTokens().Add("photo", photo).Add("rb", rb).Add("save", save)
+            return new TutorialTextTokens().Add("photo", rb).Add("rb", rb).Add("save", save)
                 .Add("cancel", cancel).Add("rt", rt).Add("lt", lt).Add("lb", lb).Add("value", .5f).Add("target", 1f);
         }
 

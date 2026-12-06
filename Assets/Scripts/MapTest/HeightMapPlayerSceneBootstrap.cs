@@ -91,6 +91,7 @@ namespace AnimalGame.MapTest
             playerSpawnMapPositionMeters;
 
         private AnimalWorldQuery animalWorld;
+        internal RobotDroneController Drone { get; private set; }
         private GameMainUI playerHud;
         private VegetationSpriteDeformation.Driver vegetationDeformation;
         public float InitialViewRadiusMeters => animalWorld?.InitialViewRadiusMeters ?? 0f;
@@ -224,6 +225,8 @@ namespace AnimalGame.MapTest
             vegetationDeformation = new VegetationSpriteDeformation.Driver(this, marker);
             mainUiObject.GetComponent<AnimalGame.MainUI.MainUIProjection>()?.Initialize(mapCamera);
             bioScan.Initialize(scanChargeUi, mapCamera, interestScanDetectsAnimals, interestScanRevealsAnimalAppearance);
+            Drone = robotObject.AddComponent<RobotDroneController>();
+            Drone.Initialize(this, marker);
             photoModeUi.Initialize(photoMode, mapCamera);
             if (animalInfoLibrary != null) photoResultUi.Library = animalInfoLibrary;
             photoResultUi.Initialize(photoMode, photoModeUi, mapCamera, map);
@@ -373,6 +376,7 @@ namespace AnimalGame.MapTest
 
         private void OnGUI()
         {
+            if (Drone?.HasDroneView == true) return;
             Matrix4x4 previousGuiMatrix =
                 RobotTumbleUiRotation.BeginImmediateModeGuiRotation();
             try

@@ -32,7 +32,8 @@ namespace AnimalGame.Save
         private const int OfficialMapOpeningVersion = 20;
         private const int PlayerFloorAndSeparateTutorialVersion = 21;
         private const int MapAndEquipmentVersion = 22;
-        private const int FileVersion = MapAndEquipmentVersion;
+        private const int ExpansionModuleVersion = 23;
+        private const int FileVersion = ExpansionModuleVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -288,6 +289,12 @@ namespace AnimalGame.Save
                         throw new InvalidDataException("Unknown equipped back module in game save.");
                 }
             }
+            if (version >= ExpansionModuleVersion)
+            {
+                save.equippedExpansionModule = (RobotExpansionModule)reader.ReadByte();
+                if (save.equippedExpansionModule is not (RobotExpansionModule.None or RobotExpansionModule.Drone))
+                    throw new InvalidDataException("Unknown equipped expansion module in game save.");
+            }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -405,6 +412,7 @@ namespace AnimalGame.Save
                     writer.Write(data.completedOfficialMapTutorial);
                     writer.Write((byte)data.equippedLegs);
                     writer.Write((byte)data.equippedBackModule);
+                    writer.Write((byte)data.equippedExpansionModule);
                 }
             });
         }
@@ -424,6 +432,15 @@ namespace AnimalGame.Save
                 throw new ArgumentOutOfRangeException(nameof(module));
             Initialize();
             Current.equippedBackModule = module;
+            Changed?.Invoke();
+        }
+
+        internal static void SetEquippedExpansionModule(RobotExpansionModule module)
+        {
+            if (module is not (RobotExpansionModule.None or RobotExpansionModule.Drone))
+                throw new ArgumentOutOfRangeException(nameof(module));
+            Initialize();
+            Current.equippedExpansionModule = module;
             Changed?.Invoke();
         }
 

@@ -23,6 +23,8 @@ namespace AnimalGame.Rendering
             Shader.PropertyToID("_PlayerUiClipCenterPixels");
         private static readonly int ClipRadiusPixelsProperty =
             Shader.PropertyToID("_PlayerUiClipRadiusPixels");
+        private static readonly int ClipHalfExtentsPixelsProperty =
+            Shader.PropertyToID("_PlayerUiClipHalfExtentsPixels");
         private static readonly int ClipSoftnessPixelsProperty =
             Shader.PropertyToID("_PlayerUiClipSoftnessPixels");
 
@@ -91,12 +93,22 @@ namespace AnimalGame.Rendering
             float radiusPixels,
             float softnessPixels)
         {
+            ApplyClip(centerPixels, radiusPixels, Vector2.zero, softnessPixels);
+        }
+
+        internal static void SetRectClip(Rect rectangle, float softnessPixels) =>
+            ApplyClip(rectangle.center, Mathf.Min(rectangle.width, rectangle.height) * .5f,
+                rectangle.size * .5f, softnessPixels);
+
+        private static void ApplyClip(Vector2 centerPixels, float radiusPixels, Vector2 halfExtents, float softnessPixels)
+        {
             Shader.SetGlobalVector(
                 ClipCenterPixelsProperty,
                 new Vector4(centerPixels.x, centerPixels.y, 0f, 0f));
             Shader.SetGlobalFloat(
                 ClipRadiusPixelsProperty,
                 Mathf.Max(0f, radiusPixels));
+            Shader.SetGlobalVector(ClipHalfExtentsPixelsProperty, new Vector4(halfExtents.x, halfExtents.y, 0f, 0f));
             Shader.SetGlobalFloat(
                 ClipSoftnessPixelsProperty,
                 Mathf.Max(0f, softnessPixels));
@@ -106,6 +118,7 @@ namespace AnimalGame.Rendering
         public static void DisableClip()
         {
             Shader.SetGlobalFloat(ClipEnabledProperty, 0f);
+            Shader.SetGlobalVector(ClipHalfExtentsPixelsProperty, Vector4.zero);
         }
 
         private static void ApplyClipMaterialToRegisteredRenderers()

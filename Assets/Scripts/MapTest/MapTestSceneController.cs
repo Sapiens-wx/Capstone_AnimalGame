@@ -789,8 +789,16 @@ namespace AnimalGame.MapTest
             Vector2 center = surfaceRevealUi != null ? surfaceRevealUi.GetUiCenterScreenPoint()
                 : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             float radius = surfaceRevealUi != null ? surfaceRevealUi.GetUiRingScreenRadiusPixels() : DefaultSurfaceRevealRadiusPixels;
+            Vector2 halfExtents = Vector2.zero;
+            if (surfaceRevealUi != null && surfaceRevealUi.TryGetDroneVisionPixels(out Rect rectangle))
+            {
+                center = rectangle.center;
+                halfExtents = rectangle.size * .5f;
+                radius = Mathf.Min(halfExtents.x, halfExtents.y);
+            }
             contourMaterial.SetVector("_SurfaceRevealCenterPixels", new Vector4(center.x, center.y, 0, 0));
             contourMaterial.SetFloat("_SurfaceRevealRadiusPixels", Mathf.Max(1, radius));
+            contourMaterial.SetVector("_SurfaceRevealHalfExtentsPixels", new Vector4(halfExtents.x, halfExtents.y, 0, 0));
             // The pause overlay dims the whole world. Fade out the map-only dimming so the two do not stack.
             float pauseShade = surfaceRevealUi != null ? surfaceRevealUi.PauseWorldShadeProgress : 0f;
             contourMaterial.SetFloat(OutsideRevealDarkeningId, Mathf.Clamp01(outsideRevealDarkening) * (1f - pauseShade));

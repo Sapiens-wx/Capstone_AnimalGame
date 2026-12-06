@@ -470,6 +470,7 @@ namespace AnimalGame.RobotMap
         public float CurrentZoomOffsetFraction { get; private set; }
         public float BaseOrthographicSize => Mathf.Max(0.01f, baseOrthographicSize);
         public float ElevationAdjustedOrthographicSize => BaseOrthographicSize * elevationZoomMultiplier;
+        internal RobotDroneController DronePresentation { private get; set; }
 
         private Camera attachedCamera;
         private RobotMover mover;
@@ -479,6 +480,7 @@ namespace AnimalGame.RobotMap
         private RobotSelfRightingController selfRighting;
         private RobotHeightMotionDetector heightMotion;
         private float baseOrthographicSize;
+        private float? droneZoomMultiplier;
         private float elevationZoomMultiplier = 1f;
         private UnityEngine.Object weatherTowerZoomOwner;
         private float weatherTowerZoomSize;
@@ -981,6 +983,12 @@ namespace AnimalGame.RobotMap
             elevationZoomMultiplier = Mathf.Max(1f, multiplier);
         }
 
+        internal void SetDroneZoomMultiplier(float? multiplier)
+        {
+            if (droneZoomMultiplier.HasValue != multiplier.HasValue) ResetShakeState();
+            droneZoomMultiplier = multiplier;
+        }
+
         internal bool TryAcquireWeatherTowerZoom(UnityEngine.Object owner)
         {
             if (owner == null || (weatherTowerZoomOwner != null && weatherTowerZoomOwner != owner))
@@ -1326,6 +1334,13 @@ namespace AnimalGame.RobotMap
 
         private void LateUpdate()
         {
+            if (droneZoomMultiplier is float droneZoom && attachedCamera != null)
+            {
+                ApplyDroneCameraView(droneZoom);
+                StopGamepadRumble();
+                StorePreviousMotionState();
+                return;
+            }
             // A paused frame has zero delta time, but must still stop the physical motors.
             if (!enableGamepadRumble)
                 StopGamepadRumble();
@@ -2089,6 +2104,26 @@ namespace AnimalGame.RobotMap
             // Roof framing is in world axes and stays independent of shake and camera heading.
             if (weatherTowerRoofView != Vector2.zero)
                 transform.position += (Vector3)(weatherTowerRoofView * WeatherTowerViewRadius);
+            if (DronePresentation != null)
+                DronePresentation.PresentArtwork(attachedCamera.orthographicSize, BaseOrthographicSize,
+                    DronePresentation.SampleAirflow());
+        }
+
+        private void ApplyDroneCameraView(float zoom)
+        {
+            float size = BaseOrthographicSize * zoom;
+            attachedCamera.orthographicSize = size;
+            if (DronePresentation == null) return;
+            Vector3 airflow = DronePresentation.SampleAirflow();
+            DronePresentation.PresentArtwork(size, BaseOrthographicSize, airflow);
+
+            float worldUnitsPerPixel = 2f * size / 1080f;
+            float intensity = enableCameraShake ? globalIntensity : 0f;
+            CurrentLocalPositionOffset = (Vector2)airflow * (worldUnitsPerPixel * intensity);
+            CurrentRotationOffsetDegrees = airflow.z * intensity;
+            Quaternion heading = transform.rotation;
+            transform.position += heading * (Vector3)CurrentLocalPositionOffset;
+            transform.rotation = heading * Quaternion.Euler(0f, 0f, CurrentRotationOffsetDegrees);
         }
 
         private float GetComposedBaseOrthographicSize()

@@ -109,6 +109,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         public PhotoCameraDefinition SelectedCamera => SelectedSlotIndex == 1 ? GetCameraModule(SelectedModuleIndex) : null;
         public RobotLegType SelectedLegs => (RobotLegType)SelectedModuleIndex;
         public RobotBackModule SelectedBackModule => GetBackModule(SelectedModuleIndex);
+        public RobotExpansionModule SelectedExpansionModule => GetExpansionModule(SelectedModuleIndex);
         public UIDocument Document => document != null ? document : (document = GetComponent<UIDocument>());
         internal VisualElement ScreenElement => screen;
 
@@ -132,7 +133,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         public bool IsModuleAvailable(int slotIndex, int moduleIndex)
         {
             if (slotIndex == 0) return player != null && (moduleIndex == (int)RobotLegType.Tracks || moduleIndex == (int)RobotLegType.Spider);
-            if (slotIndex == 2) return player != null && moduleIndex is 0 or 1;
+            if (slotIndex is 2 or 3) return player != null && moduleIndex is 0 or 1;
             if (slotIndex != 1) return false;
             var camera = GetCameraModule(moduleIndex);
             return camera != null && (camera == zoomLens300 || (cameraEquipment != null && cameraEquipment.IsUnlocked(camera)));
@@ -142,6 +143,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         {
             if (slotIndex == 0) return player != null && (int)player.EquippedLegs == moduleIndex;
             if (slotIndex == 2) return IsModuleAvailable(slotIndex, moduleIndex) && player.EquippedBackModule == GetBackModule(moduleIndex);
+            if (slotIndex == 3) return IsModuleAvailable(slotIndex, moduleIndex) && player.EquippedExpansionModule == GetExpansionModule(moduleIndex);
             return slotIndex == 1 && cameraEquipment != null && cameraEquipment.IsInstalled(GetCameraModule(moduleIndex));
         }
 
@@ -719,11 +721,14 @@ namespace AnimalGame.Demos.CheckpointRefit
             bool selectedDamagedCamera = SelectedSlotIndex == 1 && SelectedCamera != null && SelectedCamera == damagedPrime50;
             bool spider = SelectedSlotIndex == 0 && SelectedLegs == RobotLegType.Spider && selectedAvailable;
             bool emptyBack = SelectedSlotIndex == 2 && SelectedBackModule == RobotBackModule.None;
+            bool emptyExpansion = SelectedSlotIndex == 3 && SelectedExpansionModule == RobotExpansionModule.None;
+            bool remove = emptyBack || emptyExpansion;
             string kind = !selectedAvailable ? "unavailable" : SelectedSlotIndex switch
             {
                 0 => spider ? "spider" : "tracks",
                 1 => "camera",
                 2 => emptyBack ? "empty-back" : "winch",
+                3 => emptyExpansion ? "empty-back" : "drone",
                 _ => "unavailable"
             };
             string title = selectedAvailable ? GetModuleName(SelectedModuleIndex) : "NO MODULE DATA";
@@ -735,7 +740,8 @@ namespace AnimalGame.Demos.CheckpointRefit
                     ? "Damaged 50 mm prime camera. Black-and-white photographs with severe blur and heavy grain."
                     : "Variable-zoom lens in good condition. Captures the unit's original photographic finish.",
                 "winch" => $"Tap Y to plant, then tap Y to toggle tension. Drive toward the winch under tension to climb up to {RobotMover.RecoveryWinchAssistedClimbAngle:0}°. Hold Y nearby to pick it up. It recalls beyond cable reach.",
-                "empty-back" => "The rear mount is empty.",
+                "drone" => "Press X to deploy. Fly with RT, LT and the left stick. Use the right stick to climb or descend. Hold LB and release to scan. Hold B to return.",
+                "empty-back" => emptyExpansion ? "The expansion slot is empty." : "The rear mount is empty.",
                 _ => "No module data available."
             };
             string code = SlotNames[SelectedSlotIndex] + (selectedAvailable ? (selectedInstalled ? " / INSTALLED" : " / AVAILABLE") : " / \u2014");
@@ -759,13 +765,14 @@ namespace AnimalGame.Demos.CheckpointRefit
                 "tracks" => "TRACKED ASSEMBLY",
                 "camera" => selectedDamagedCamera ? "CONDITION / DAMAGED" : "CONDITION / GOOD",
                 "winch" => $"CABLE REACH / {RobotMover.RecoveryWinchRangeMeters:0} M",
+                "drone" => $"FLIGHT RADIUS / {RobotDroneController.FlightRadiusMeters:0} M",
                 _ => "\u2014"
             };
-            string equipControl = emptyBack ? "A / ENTER   REMOVE" : "A / ENTER   EQUIP";
+            string equipControl = remove ? "A / ENTER   REMOVE" : "A / ENTER   EQUIP";
             if (equipButton != null)
             {
                 equipButton.text = selectedAvailable ? (selectedInstalled ? "INSTALLED" : equipControl) : "/";
-                equipButton.tooltip = selectedAvailable ? (selectedInstalled ? "Currently installed" : emptyBack ? "Remove back module" : "Equip selected module") : "Module unavailable";
+                equipButton.tooltip = selectedAvailable ? (selectedInstalled ? "Currently installed" : remove ? "Remove module" : "Equip selected module") : "Module unavailable";
                 equipButton.EnableInClassList("refit-equip-unavailable", !selectedAvailable);
                 equipButton.SetEnabled(CanEquipSelection);
             }
@@ -775,11 +782,12 @@ namespace AnimalGame.Demos.CheckpointRefit
                 equipFooterButton.SetEnabled(CanEquipSelection);
                 equipFooterButton.style.display = CanEquipSelection ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            if (kind == "winch")
+            if (kind is "winch" or "drone")
             {
-                Sprite sprite = player.GetComponent<RobotRecoveryWinchView>()?.WinchSprite;
-                inspectionPreview?.SetWinchSprite(sprite);
-                modalPreview?.SetWinchSprite(sprite);
+                Sprite sprite = kind == "drone" ? player.GetComponent<RobotMarkerView>().DroneArtwork
+                    : player.GetComponent<RobotRecoveryWinchView>()?.WinchSprite;
+                inspectionPreview?.SetModuleSprite(sprite);
+                modalPreview?.SetModuleSprite(sprite);
             }
             if (inspectionPreview != null) inspectionPreview.ModuleKind = kind;
             if (modalPreview != null) modalPreview.ModuleKind = kind;
@@ -797,10 +805,13 @@ namespace AnimalGame.Demos.CheckpointRefit
             1 => GetCameraModule(index)?.DisplayName,
             2 when index == 0 => "RECOVERY WINCH",
             2 when index == 1 => "EMPTY BACK",
+            3 when index == 0 => "DRONE",
+            3 when index == 1 => "EMPTY EXPANSION",
             _ => null
         };
 
         private static RobotBackModule GetBackModule(int index) => index == 0 ? RobotBackModule.RecoveryWinch : RobotBackModule.None;
+        private static RobotExpansionModule GetExpansionModule(int index) => index == 0 ? RobotExpansionModule.Drone : RobotExpansionModule.None;
 
         private static void SetPreviewCaption(Label label, bool spider, bool available)
         {

@@ -215,6 +215,8 @@ namespace AnimalGame.RobotMap
         public float BodyDiameter => bodyDiameter;
         public float VisualBodyDiameter => bodyDiameter * visualBodyDiameterRatio;
         public Material ForegroundSpriteMaterial => foregroundSpriteMaterial;
+        [SerializeField] private Sprite droneArtwork;
+        internal Sprite DroneArtwork => droneArtwork;
         public Sprite RolloverSignSprite => rolloverSignSprite;
         public float RolloverSignVisibleDiameterPixels =>
             rolloverSignVisibleDiameterPixels;

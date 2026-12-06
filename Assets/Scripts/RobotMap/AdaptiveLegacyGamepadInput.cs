@@ -251,6 +251,17 @@ namespace AnimalGame.RobotMap
             return Input.GetKeyDown(KeyCode.JoystickButton3);
         }
 
+        internal static bool IsEastFaceButtonHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (TryGetInputSystemGamepad(out Gamepad gamepad))
+                return gamepad.buttonEast.isPressed;
+#endif
+            RefreshDeviceIfNeeded();
+            return Input.GetKey(ActiveFamily == LegacyGamepadFamily.Sony
+                ? KeyCode.JoystickButton2 : KeyCode.JoystickButton1);
+        }
+
         public static bool IsNorthFaceButtonHeld()
         {
 #if ENABLE_INPUT_SYSTEM

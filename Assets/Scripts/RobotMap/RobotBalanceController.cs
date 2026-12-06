@@ -530,7 +530,7 @@ namespace AnimalGame.RobotMap
             Vector2 rawGamepad = ReadRightStickSafely();
             Vector2 keyboard = Vector2.zero;
             Vector2 gamepad = Vector2.zero;
-            if (photoModeActive)
+            if (photoModeActive || RobotDroneController.CapturesPlayerInput)
             {
                 // Photo mode owns the right stick. Keep all manual balance
                 // input neutral while slope and inertia forces continue to run.
