@@ -174,8 +174,9 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     case Phase.PadOpen:
                         if (!Settled()) break;
                         CheckOpen(); selectedBeforeHold = terminal.View.SelectedModuleIndex;
-                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedModuleIndex == 0,
-                            "Maintenance initially selects the installed TRACKS module in LEGS.");
+                        Record(terminal.View.SelectedSlotIndex == 0 && terminal.View.SelectedLegs == RobotLegType.Spider
+                            && terminal.View.IsSelectedModuleInstalled && player.EquippedLegs == RobotLegType.Spider,
+                            "Maintenance initially selects the new player's installed SPIDER LEGS card.");
                         Record(!terminal.View.IsInspectionOpen, "The opening A press does not activate the inspection window.");
                         Begin(Phase.PadHeld); break;
                     case Phase.PadHeld:
@@ -189,6 +190,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         CheckpointRefitPreviewValidation.CheckSourceArtworkDependency(player);
                         report.checks.Add("Player snapshot renders the actual body at high resolution, follows its source tint, excludes the direction glyph, and preserves the live source.");
                         CheckAllInitialModules();
+                        CheckLegSwap();
                         navigationExpectedSlot = (terminal.View.SelectedSlotIndex + 1) % terminal.View.SlotCount;
                         SendPad(new GamepadState { leftStick = Vector2.down });
                         Begin(Phase.PadDown); break;
@@ -257,7 +259,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         int slotBefore = terminal.View.SelectedSlotIndex;
                         int moduleBefore = terminal.View.SelectedModuleIndex;
                         terminal.View.NavigateSlot(1);
-                        terminal.View.NavigateModule(1);
+                        terminal.View.NavigateModule(2);
                         Record(terminal.View.SelectedSlotIndex != slotBefore,
                             "Body-slot navigation updates the selected slot without equipping an item.");
                         Record(terminal.View.SelectedModuleIndex != moduleBefore,
@@ -444,7 +446,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             UIDocument document = terminal.View.GetComponent<UIDocument>();
             Require(document != null && document.rootVisualElement.panel != null, "UI document did not attach to a live panel.");
             CheckpointRefitPreviewValidation.CheckModulePresentation(terminal.View);
-            report.checks.Add("Selected slot retains its installed initial equipment and text-free unavailable slash bars, with no live equip action.");
+            report.checks.Add("Slot cards show equipment status and reserve slash bars for unavailable modules.");
         }
 
         private void CheckAllInitialModules()
@@ -462,7 +464,32 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             }
             terminal.View.NavigateSlot(initialSlot - terminal.View.SelectedSlotIndex);
             terminal.View.NavigateModule(initialModule - terminal.View.SelectedModuleIndex);
-            report.checks.Add("All four slots preserve TRACKS and the good-condition ZOOM 300 defaults; every other entry is a text-free slash bar.");
+            report.checks.Add("All four slots distinguish available modules, installed defaults and empty cards.");
+        }
+
+        private void CheckLegSwap()
+        {
+            CheckpointRefitView view = terminal.View;
+            var lens = terminal.CameraEquipment.CurrentCamera;
+            view.NavigateModule(-1);
+            Require(view.SelectedLegs == RobotLegType.Tracks && player.EquippedLegs == RobotLegType.Spider
+                && view.IsSelectedModuleAvailable && !view.IsSelectedModuleInstalled,
+                "Browsing TRACKS must leave the player's spider legs installed.");
+            view.OpenInspection();
+            view.RequestEquipSelected();
+            Require(view.IsInspectionOpen && player.EquippedLegs == RobotLegType.Spider, "Inspection must not install the selected legs.");
+            view.CloseInspection();
+            view.RequestEquipSelected();
+            Require(player.EquippedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 1),
+                "Submitting TRACKS must equip the bound player through the live terminal.");
+            view.NavigateSlot(1); view.NavigateSlot(-1);
+            Require(view.SelectedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled,
+                "Returning to LEGS after a swap must select installed tracks.");
+            view.NavigateModule(1);
+            view.RequestEquipSelected();
+            Require(player.EquippedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 0)
+                && terminal.CameraEquipment.CurrentCamera == lens, "Reinstalling spider legs must preserve the camera.");
+            report.checks.Add("The live LEGS terminal installs TRACKS and reinstalls SPIDER LEGS without changing the camera or equipping during inspection.");
         }
 
         private void CheckInventoryClosed()

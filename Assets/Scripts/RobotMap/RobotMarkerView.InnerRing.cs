@@ -210,7 +210,7 @@ namespace AnimalGame.RobotMap
                 Quaternion.Euler(0f, 0f, innerRingAngle + jamOffset), Quaternion.identity,
                 Mathf.Max(armBlend, photoBlend))
                 * Quaternion.Euler(0f, 0f, recycleTwist * armBlend);
-            float fullSpeed = speed < 0f ? mover.UnloadedReverseSpeed : mover.DefaultMoveSpeed;
+            float fullSpeed = mover.UnloadedCruiseSpeed(speed < 0f);
             float motion = tumbling ? 1f : fallen ? 0f
                 : Mathf.Clamp01(Mathf.Abs(speed) / Mathf.Max(.01f, fullSpeed));
             innerRingMotionBlend = Mathf.Lerp(innerRingMotionBlend, motion, 1f - Mathf.Exp(-8f * dt));

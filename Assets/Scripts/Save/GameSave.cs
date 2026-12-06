@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
+using AnimalGame.RobotMap;
 
 namespace AnimalGame.Save
 {
@@ -9,6 +10,7 @@ namespace AnimalGame.Save
     public sealed class GameSave
     {
         public static readonly DateTime InitialGameTime = new DateTime(3164, 8, 4);
+        internal const RobotLegType InitialLegs = RobotLegType.Spider;
         public DateTime gameTime = InitialGameTime;
         public List<AnimalPhotoRecord> photos = new();
         public List<SpeciesProgress> speciesProgress = new();
@@ -19,6 +21,7 @@ namespace AnimalGame.Save
         public bool reprogrammedGoalModule;
         public List<string> notebookEntries = new();
         public bool readElynConversation;
+        public RobotLegType equippedLegs = InitialLegs;
         public bool playedFirstTowerRavenFlyover;
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();

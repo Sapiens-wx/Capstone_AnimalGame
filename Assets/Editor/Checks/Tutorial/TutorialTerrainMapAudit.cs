@@ -40,7 +40,8 @@ namespace AnimalGame.Editor
         {
             public bool passed;
             public string error;
-            public float levelOneMax, levelThreeStart, maxDownhill, maxStep, footprintLength, footprintWidth;
+            public float tutorialSafeSlopeMax, levelTwoStart, levelThreeStart, maxDownhill, maxStep, footprintLength, footprintWidth;
+            public bool levelTwoStartInclusive;
             public Vector2 scanPosition;
             public int scanCandidates, scanMarkers, passableVisible, unsafeVisible;
             public List<Point> points = new List<Point>();
@@ -141,7 +142,10 @@ namespace AnimalGame.Editor
         {
             var report = new Report
             {
-                levelOneMax = evaluator.LevelOneMaximumUphillAngle, levelThreeStart = evaluator.LevelThreeUphillAngle,
+                tutorialSafeSlopeMax = evaluator.LevelOneMaximumUphillAngle,
+                levelTwoStart = evaluator.LevelTwoUphillAngle,
+                levelTwoStartInclusive = evaluator.ClassifyUphillSlope(evaluator.LevelTwoUphillAngle) == UphillSlopeLevel.LevelTwo,
+                levelThreeStart = evaluator.LevelThreeUphillAngle,
                 maxDownhill = evaluator.MaximumDownhillSlopeAngle, maxStep = evaluator.MaximumStepHeightMeters,
                 footprintLength = evaluator.RobotFootprintLengthMeters, footprintWidth = evaluator.RobotFootprintWidthMeters
             };

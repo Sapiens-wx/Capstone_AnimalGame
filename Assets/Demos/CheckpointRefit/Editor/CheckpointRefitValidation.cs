@@ -106,8 +106,22 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 view.Show("ORDER CHECK", "ORDER-01"); fixture.Layout();
                 Check(!view.IsRepairPage && fixture.Root.Q<Button>("refit-tab").resolvedStyle.display == DisplayStyle.Flex,
                     "Reopening the unrestricted demo must restore the Refit tab and default page.");
-                Check(view.SelectedSlotIndex == 0 && view.IsSelectedModuleInstalled,
-                    "The installed tracked undercarriage must remain the first LEGS module.");
+                var player = fixture.Controller.GetComponent<RobotMover>();
+                int installedLeg = (int)player.EquippedLegs;
+                Check(view.SelectedSlotIndex == 0 && view.SelectedModuleIndex == installedLeg && view.IsSelectedModuleInstalled
+                    && fixture.Root.focusController.focusedElement == fixture.Root.Q<Button>("refit-module-" + installedLeg),
+                    "Opening LEGS must focus the player's equipped chassis in its fixed card position.");
+                int otherLeg = 1 - installedLeg;
+                view.NavigateModule(otherLeg - installedLeg);
+                view.Hide();
+                view.BindEquipment(player, fixture.Equipment, zoom, damaged);
+                view.Show("ORDER CHECK", "ORDER-01"); fixture.Layout();
+                Check(view.SelectedModuleIndex == otherLeg && !view.IsSelectedModuleInstalled
+                    && fixture.Root.focusController.focusedElement == fixture.Root.Q<Button>("refit-module-" + otherLeg),
+                    "Reopening this terminal must retain the last browsed card without changing the player's legs.");
+                view.NavigateSlot(1); view.NavigateSlot(-1);
+                Check(view.SelectedModuleIndex == installedLeg && view.IsSelectedModuleInstalled,
+                    "Returning from CAMERA to LEGS must select the equipped chassis.");
                 view.NavigateSlot(1); fixture.Layout();
                 Check(view.GetCameraModule(0) == zoom && view.GetCameraModule(1) == damaged
                     && view.GetCameraModule(2) == null && view.SelectedModuleIndex == 0 && view.IsSelectedModuleInstalled,
@@ -195,7 +209,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 Controller = owner.AddComponent<PhotoModeController>(); Controller.SetCamera(zoom);
                 Equipment = owner.AddComponent<RefitCameraEquipment>(); Equipment.Configure(Controller, zoom);
                 if (unlockDamaged) Equipment.Unlock(damaged);
-                View.BindCameraEquipment(Equipment, zoom, damaged);
+                View.BindEquipment(owner.GetComponent<RobotMover>(), Equipment, zoom, damaged);
             }
 
             public void Layout()

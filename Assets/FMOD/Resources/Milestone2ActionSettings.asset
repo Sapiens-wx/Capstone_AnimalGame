@@ -362,6 +362,7 @@ MonoBehaviour:
   engineMinimumPitch: 0.25
   engineMaximumPitch: 0.85
   engineGainMultiplier: 0.2
+  spiderFootfallGain: 1
   armMovementThreshold: 0.01
   armReferenceSpeed: 1
   armJointReferenceSpeed: 90

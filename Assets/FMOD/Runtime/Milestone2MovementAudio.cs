@@ -52,6 +52,7 @@ namespace Capstone.Audio
         private const float WadingSlipGain = .015f;
         private readonly Milestone2ActionSettings settings;
         private readonly Milestone2ActionVoices voices;
+        private readonly SpiderFootfallAudio footfalls = new SpiderFootfallAudio();
         private RobotMover source;
         private RobotHeightMotionDetector height;
         private RobotTumbleController tumble;
@@ -59,7 +60,7 @@ namespace Capstone.Audio
         private Vector2 previousPosition;
         private float previousAngle, engineRpm, engineDirection, forwardReference, linearStillElapsed, turnStillElapsed;
         private bool linearMotion, turnMotion, engineReleasing;
-        private bool hasBaseline, wasMoving, slipEpisode, wasAirborne, groundTurnLooping;
+        private bool hasBaseline, wasMoving, slipEpisode, wasAirborne, wasSpider, groundTurnLooping;
         private bool tumbleSlideActive;
         private TerrainAudioFall terrainFall;
         private readonly bool hasSurfaceAudio;
@@ -77,6 +78,8 @@ namespace Capstone.Audio
         internal RobotMover Source => source;
         internal RobotHeightMotionDetector HeightSource => height;
         internal RobotTumbleController TumbleSource => tumble;
+        internal void PreloadFootfalls() => footfalls.Preload();
+        internal void DisposeFootfalls() => footfalls.Dispose();
 
         internal Milestone2MovementAudio(Milestone2ActionSettings settings, Milestone2ActionVoices voices)
         {
@@ -127,6 +130,14 @@ namespace Capstone.Audio
             float turnSpeed = Mathf.Abs(Mathf.DeltaAngle(previousAngle, angle)) / deltaTime;
             bool airborne = height != null && height.isActiveAndEnabled && height.HasData && height.IsAirborne;
             bool driven = source.MovementMode == RobotMovementMode.Driven;
+            bool spider = source.HasSpiderLegs;
+            if (spider != wasSpider)
+            {
+                // Material exit fades, including an older tile's, belong to the retired chassis.
+                if (spider) StopTrackContactImmediately();
+                else footfalls.Stop();
+                wasSpider = spider;
+            }
             bool wasRolling = linearMotion || (slipEpisode && turnMotion);
             bool translating = false, turning = false;
             if (driven && !airborne)
@@ -148,6 +159,7 @@ namespace Capstone.Audio
 
             if (airborne && !wasAirborne)
             {
+                footfalls.Stop();
                 voices.Stop(Milestone2ActionCue.Slide, true);
                 slipEpisode = false;
                 if (driven) voices.Play(Milestone2ActionCue.Airborne);
@@ -229,11 +241,16 @@ namespace Capstone.Audio
 
             // Slipping does not remove terrain contact. Keep the delivered ground
             // layer for actual sliding translation or uncontrolled ground rotation.
-            bool rolling = driven && !airborne && (translating || (slip && turning));
+            bool rolling = !spider && driven && !airborne && (translating || (slip && turning));
             float strength = SurfaceSpeedFraction(speed, longitudinalSpeed);
             if (slip) strength = Mathf.Max(strength, Mathf.Clamp01(turnSpeed / Mathf.Max(.01f, source.BaseTurnSpeed)));
             float rollGain = SurfaceGain(strength);
             bool inWater = source.CurrentWaterSpeedMultiplier < 1f;
+            if (spider && driven && !airborne && !landed)
+            {
+                float gain = source.SpiderFootfallStrengthThisFrame * settings.SpiderFootfallGain;
+                if (gain > 0f) footfalls.Play(FootfallSurface(inWater), gain);
+            }
             bool skidMix = slip || (driven && !airborne && !tumbleSlideActive && voices.IsAlive(Milestone2ActionCue.Slide));
             float slipGain = GroundedSlipGain * rollGain;
             if (skidMix && inWater)
@@ -249,7 +266,7 @@ namespace Capstone.Audio
                     && !source.CurrentClimbableSurface.IsActive && !inWater, deltaTime, resumeTerrain);
             }
             bool groundMove = rolling && surfaceCue == Milestone2ActionCue.Count && !(skidMix && inWater);
-            bool groundTurn = settings.StationaryTurnGroundAudioEnabled && driven && !airborne
+            bool groundTurn = !spider && settings.StationaryTurnGroundAudioEnabled && driven && !airborne
                 && !slip && !translating && turning;
             if (resumeTerrain)
             {
@@ -371,6 +388,20 @@ namespace Capstone.Audio
 
         private void StopGroundImmediately(bool preserveTumbleSlide = false)
         {
+            footfalls.Stop();
+            StopTrackContactImmediately();
+            if (!preserveTumbleSlide)
+            {
+                voices.Stop(Milestone2ActionCue.Slide, true);
+                voices.SetPitch(Milestone2ActionCue.Slide, 1f);
+                tumbleSlideActive = false;
+                tumbleSlideRemaining = 0f;
+            }
+            slipEpisode = false;
+        }
+
+        private void StopTrackContactImmediately()
+        {
             if (hasSurfaceAudio)
             {
                 // A previous surface can still be in its exit fade at takeoff.
@@ -382,15 +413,34 @@ namespace Capstone.Audio
             }
             voices.Stop(Milestone2ActionCue.GroundMove, true);
             voices.Stop(Milestone2ActionCue.GroundTurn, true);
-            if (!preserveTumbleSlide)
-            {
-                voices.Stop(Milestone2ActionCue.Slide, true);
-                voices.SetPitch(Milestone2ActionCue.Slide, 1f);
-                tumbleSlideActive = false;
-                tumbleSlideRemaining = 0f;
-            }
-            slipEpisode = false;
             groundTurnLooping = false;
+        }
+
+        private SpiderFootfallSurface FootfallSurface(bool inWater)
+        {
+            if (source.HasTowerSupport) return SpiderFootfallSurface.Hard;
+            var support = source.CurrentClimbableSurface.Source;
+            if (support != null)
+                return (support.Kind & WorldInteractionKind.Vegetation) != 0
+                    ? SpiderFootfallSurface.Soft : SpiderFootfallSurface.Hard;
+            var map = TerrainMap;
+            if (!WorldTerrainQuery.TrySampleWorldPosition(map, source.MapPosition, out var terrain))
+                return inWater ? SpiderFootfallSurface.Water : SpiderFootfallSurface.Hard;
+            // At a shoreline the speed multiplier still describes the start of the step.
+            // Only actual water at the committed contact can splash; a painted tile is dry.
+            if (terrain == TerrainKind.Water &&
+                (!map.TrySampleStaticWaterWorldPosition(source.MapPosition, out float depth) || depth <= 0.0001f))
+                return SpiderFootfallSurface.Hard;
+            return SpiderFootfallAudio.SurfaceFor(terrain);
+        }
+
+        private MapTestSceneController TerrainMap
+        {
+            get
+            {
+                var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                return bootstrap != null && bootstrap.robot == source ? bootstrap.map : null;
+            }
         }
 
         private void UpdateSurface(bool rollingOnTerrain, float deltaTime, bool immediateExit)
@@ -401,9 +451,7 @@ namespace Capstone.Audio
                 surfaceSampleRemaining -= deltaTime;
                 if (surfaceSampleRemaining > 0f) return;
                 surfaceSampleRemaining = 0.08f;
-                var bootstrap = HeightMapPlayerSceneBootstrap.inst;
-                var map = bootstrap != null && bootstrap.robot == source ? bootstrap.map : null;
-                if (WorldTerrainQuery.TrySampleWorldPosition(map, source.MapPosition, out var terrain))
+                if (WorldTerrainQuery.TrySampleWorldPosition(TerrainMap, source.MapPosition, out var terrain))
                 {
                     switch (terrain)
                     {
@@ -671,6 +719,7 @@ namespace Capstone.Audio
             previousPosition = source.MapPosition;
             previousAngle = source.transform.eulerAngles.z;
             wasAirborne = height != null && height.HasData && height.IsAirborne;
+            wasSpider = source.HasSpiderLegs;
             terrainFall.Update(height, wasAirborne);
             hasBaseline = true;
         }

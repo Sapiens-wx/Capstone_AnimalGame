@@ -68,12 +68,13 @@ namespace AnimalGame.RobotMap
         public void Knockback(Vector2 worldDirection, float worldDistance)
         {
             if (mover != null && mover.IgnoreAnimalDetection) return;
-            velocity += worldDirection.normalized * worldDistance * 5f;
+            if (mover == null || !mover.IsSpiderAnchored)
+                velocity += worldDirection.normalized * worldDistance * 5f;
             Impacted?.Invoke(worldDirection);
         }
         private void LateUpdate()
         {
-            if (mover != null && mover.IgnoreAnimalDetection) { velocity = Vector2.zero; return; }
+            if (mover != null && (mover.IgnoreAnimalDetection || mover.IsSpiderAnchored)) { velocity = Vector2.zero; return; }
             if (mover == null || Time.deltaTime <= 0f || velocity.sqrMagnitude <= .00001f) return;
             float damping = Mathf.Exp(-5f * Time.deltaTime);
             Vector2 displacement = velocity * ((1f - damping) / 5f);

@@ -15,6 +15,8 @@ namespace AnimalGame.RobotMap
         public const string BalanceCanvasName = "Robot Balance UI";
         public bool IsBalanceDisplayVisible => showBalanceDisplay;
         public float ControlRingRadiusPixels => controlRingDiameterPixels * 0.5f;
+        private const float SpiderCenteredRingAlpha = 0.08f;
+        private static readonly Color SpiderAnchorColor = new Color(212f / 255f, 184f / 255f, 84f / 255f);
 
         [Header("Visibility")]
         [SerializeField] private bool showBalanceDisplay = true;
@@ -202,10 +204,11 @@ namespace AnimalGame.RobotMap
             RectTransform graphicRect = graphic.rectTransform;
             graphicRect.anchoredPosition = new Vector2(originScreen.x, originScreen.y);
 
-            RobotBalanceState state = selfRighting != null
-                                      && selfRighting.HasBalancePresentation
+            bool recovering = selfRighting != null && selfRighting.HasBalancePresentation;
+            bool tumbling = tumble != null && tumble.HasTumbleBalanceState;
+            RobotBalanceState state = recovering
                 ? selfRighting.DisplayedBalanceState
-                : tumble != null && tumble.HasTumbleBalanceState
+                : tumbling
                     ? tumble.TumbleBalanceState
                     : balance.CurrentState;
             Vector2 screenDirection = Vector2.zero;
@@ -219,9 +222,14 @@ namespace AnimalGame.RobotMap
             }
 
             Vector2 displayOffset = screenDirection * state.Magnitude;
+            float supportScale = recovering || tumbling ? 1f : balance.GroundSupportScale;
+            float ringRadius = ControlRingRadiusPixels * supportScale;
+            bool showSpiderSupport = supportScale < 1f;
+            bool anchored = !recovering && !tumbling && balance.IsSpiderAnchored;
+            float pointRange = showSpiderSupport ? ringRadius : pointTravelRangePixels;
+            Vector2 pointOffset = Vector2.ClampMagnitude(displayOffset, displayedOverflowLimit) * pointRange;
             displayedBodyScreen = originScreen;
-            displayedPointScreen = displayedBodyScreen
-                + Vector2.ClampMagnitude(displayOffset, displayedOverflowLimit) * pointTravelRangePixels;
+            displayedPointScreen = displayedBodyScreen + pointOffset;
             hasDisplayedScreenPositions = true;
             float tumbleOpacityMultiplier = tumble != null
                                              && tumble.HasTumbleBalanceState
@@ -239,7 +247,7 @@ namespace AnimalGame.RobotMap
             Color displayedGuideColor = WithAlpha(
                 ringColor,
                 Mathf.Lerp(
-                    centeredGuideAlpha,
+                    showSpiderSupport ? Mathf.Max(centeredGuideAlpha, SpiderCenteredRingAlpha) : centeredGuideAlpha,
                     edgeGuideAlpha,
                     visibilityProgress)
                 * opacityMultiplier);
@@ -250,21 +258,22 @@ namespace AnimalGame.RobotMap
                     edgeGuideAlpha,
                     visibilityProgress)
                 * opacityMultiplier);
-            Color activePointColor = selfRighting != null
-                                     && selfRighting.UseRecoveryBalancePointColor
+            Color activePointColor = anchored ? SpiderAnchorColor : selfRighting != null
+                && selfRighting.UseRecoveryBalancePointColor
                 ? selfRightingBalancePointColor
                 : pointColor;
             Color displayedPointColor = WithAlpha(
                 activePointColor,
-                Mathf.Lerp(
+                (anchored ? 1f : Mathf.Lerp(
                     centeredPointAlpha,
                     edgePointAlpha,
-                    visibilityProgress)
+                    visibilityProgress))
                 * opacityMultiplier);
             int trailSampleCount = UpdateTumbleBalanceTrail(displayOffset);
             graphic.SetBalance(
-                displayOffset,
-                controlRingDiameterPixels * 0.5f,
+                pointOffset,
+                state.Magnitude,
+                ringRadius,
                 pointTravelRangePixels,
                 lineStartInsetPixels,
                 lineEndInsetPixels,
@@ -556,7 +565,8 @@ namespace AnimalGame.RobotMap
     [AddComponentMenu("")]
     public sealed class RobotBalanceGraphic : MaskableGraphic
     {
-        private Vector2 normalizedOffset;
+        private Vector2 pointOffset;
+        private float pointMagnitude;
         private float ringRadius = 75f;
         private float pointTravelRange = 75f;
         private float lineStartInset;
@@ -579,7 +589,8 @@ namespace AnimalGame.RobotMap
         private Color32 tumbleTrailColor;
 
         public void SetBalance(
-            Vector2 newNormalizedOffset,
+            Vector2 newPointOffset,
+            float newPointMagnitude,
             float newRingRadius,
             float newPointTravelRange,
             float newLineStartInset,
@@ -595,7 +606,8 @@ namespace AnimalGame.RobotMap
             Color newLineColor,
             Color newPointColor)
         {
-            normalizedOffset = newNormalizedOffset;
+            pointOffset = newPointOffset;
+            pointMagnitude = newPointMagnitude;
             ringRadius = newRingRadius;
             pointTravelRange = newPointTravelRange;
             lineStartInset = newLineStartInset;
@@ -645,19 +657,12 @@ namespace AnimalGame.RobotMap
         {
             vertexHelper.Clear();
             Vector2 center = rectTransform.rect.center;
-            float magnitude = normalizedOffset.magnitude;
-            Vector2 direction = magnitude > 0.0001f
-                ? normalizedOffset / magnitude
-                : Vector2.zero;
-            float displayedMagnitude = Mathf.Min(magnitude, overflowLimit);
-            Vector2 pointCenter = center
-                                  + direction
-                                  * displayedMagnitude
-                                  * pointTravelRange;
+            Vector2 direction = pointOffset.normalized;
+            Vector2 pointCenter = center + pointOffset;
             float pointRadius = Mathf.Lerp(
                 minimumPointRadius,
                 maximumPointRadius,
-                Mathf.Clamp01(magnitude));
+                Mathf.Clamp01(pointMagnitude));
 
             float connectionDistance = Vector2.Distance(center, pointCenter);
             float safeStartInset = Mathf.Min(

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using AnimalGame.Animals.Communication;
 using AnimalGame.Animals;
+using AnimalGame.RobotMap;
 using UnityEngine;
 
 namespace AnimalGame.Save
@@ -27,7 +28,8 @@ namespace AnimalGame.Save
         private const int GoalModuleReprogrammingVersion = 16;
         private const int NotebookEntriesVersion = 17;
         private const int ElynConversationReadVersion = 18;
-        private const int FileVersion = ElynConversationReadVersion;
+        private const int EquippedLegsVersion = 19;
+        private const int FileVersion = EquippedLegsVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -221,6 +223,12 @@ namespace AnimalGame.Save
             // Earlier saves stored Elyn's authored messages separately. A saved text message was a player reply.
             else save.readElynConversation = save.conversations.Exists(thread => thread.contact == ContactId.Elyn
                 && thread.messages.Exists(message => message.kind == MessageKind.Text));
+            if (version >= EquippedLegsVersion)
+            {
+                save.equippedLegs = (RobotLegType)reader.ReadByte();
+                if (save.equippedLegs is not (RobotLegType.Tracks or RobotLegType.Spider))
+                    throw new InvalidDataException("Unknown equipped legs in game save.");
+            }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -324,8 +332,18 @@ namespace AnimalGame.Save
                     writer.Write(data.reprogrammedGoalModule);
                     WriteIds(writer, data.notebookEntries);
                     writer.Write(data.readElynConversation);
+                    writer.Write((byte)data.equippedLegs);
                 }
             });
+        }
+
+        internal static void SetEquippedLegs(RobotLegType legs)
+        {
+            if (legs is not (RobotLegType.Tracks or RobotLegType.Spider))
+                throw new ArgumentOutOfRangeException(nameof(legs));
+            Initialize();
+            Current.equippedLegs = legs;
+            Changed?.Invoke();
         }
 
         public static bool IsStationSynced(string stationId)

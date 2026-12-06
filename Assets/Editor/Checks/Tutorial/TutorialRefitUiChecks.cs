@@ -267,7 +267,7 @@ namespace AnimalGame.Editor
                 var damaged = AssetDatabase.LoadAssetAtPath<PhotoCameraDefinition>("Assets/Data/Animals/Photo/Rendering/HalflyBrokenPrimeCamera50.asset");
                 Require(Zoom != null && damaged != null, "The menu fixture uses both real camera definitions.");
                 camera.SetCamera(damaged); Equipment = fixture.AddComponent<RefitCameraEquipment>(); Equipment.Configure(camera, Zoom); Equipment.Unlock(damaged);
-                View.BindCameraEquipment(Equipment, Zoom, damaged);
+                View.BindEquipment(camera.GetComponent<RobotMover>(), Equipment, Zoom, damaged);
             }
 
             private GameObject Create(string name, bool active = true)

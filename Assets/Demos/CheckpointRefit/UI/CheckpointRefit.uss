@@ -236,6 +236,7 @@
 .refit-screen .refit-modal-close { margin-left: 0; }
 .refit-screen .refit-modal-image { position: relative; width: 1160px; height: 650px; background-color: rgb(12, 12, 12); border-width: 2px; border-color: rgb(77, 77, 73); }
 .refit-screen .refit-modal-no-data { position: absolute; left: 0; right: 0; bottom: 45px; -unity-text-align: middle-center; font-size: 25px; color: rgb(225, 225, 217); -unity-font-style: bold; letter-spacing: 4px; }
+.refit-screen .refit-text-preview { top: 0; bottom: 0; }
 .refit-screen .refit-modal-caption { margin-top: 25px; color: rgb(225, 225, 217); -unity-font-style: bold; font-size: 22px; }
 
 .refit-screen .repair-content { display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0; }

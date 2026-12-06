@@ -1069,6 +1069,7 @@ MonoBehaviour:
   innerRingScanExpandDuration: 0.08
   innerRingScanRecoverDuration: 0.2
   bodyHatchShader: {fileID: 4800000, guid: e37c770fc45340e4b62604f486daba3f, type: 3}
+  spiderAnchorArtworkShader: {fileID: 4800000, guid: b019b77dffc34ad0980498d11ec24020, type: 3}
   bodyHatchArcDegrees: 50
   bodyHatchHingeAngleDegrees: 30
   bodyHatchOpenDegrees: 50

@@ -85,7 +85,7 @@ namespace AnimalGame.RobotArm
                 : Mathf.Max(angle + angularDelta, Mathf.Min(-followAngle, angle));
             float boundaryTimeFraction = Mathf.Abs(angularDelta) > .000001f
                 ? Mathf.Clamp01((angularDelta - (nextAngle - angle)) / angularDelta) : 0f;
-            normalBoundaryTurnDelta = -normalRateInput.x * mover.BaseTurnSpeed
+            normalBoundaryTurnDelta = -normalRateInput.x * mover.ActiveSteeringSpeed
                 * mover.GrabMovementMultiplier * stepDelta * boundaryTimeFraction;
 
             float radialDelta = normalRateInput.y * linearSpeed * mover.GrabMovementMultiplier * stepDelta;
@@ -148,8 +148,10 @@ namespace AnimalGame.RobotArm
             normalBodyFollowActive = true;
             // Only the frame time left after reaching the arm limit turns the body.
             // Fast lateral hand input must not increase the player's body turn speed.
-            Quaternion requested = Quaternion.Euler(0f, 0f, transform.eulerAngles.z + normalBoundaryTurnDelta);
+            float before = transform.eulerAngles.z;
+            Quaternion requested = Quaternion.Euler(0f, 0f, before + normalBoundaryTurnDelta);
             ConstrainBodyPose(transform.position, transform.rotation, transform.position, requested);
+            mover.ReportArmSteering(Mathf.DeltaAngle(before, transform.eulerAngles.z));
         }
 
         private void ValidateNormalArmInput()

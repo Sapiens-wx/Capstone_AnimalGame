@@ -184,6 +184,7 @@ namespace AnimalGame.Editor
 
         private static void CheckPushSpeedResponse()
         {
+            using var tracks = new TrackedRobotTestSave();
             Scene scene = EditorSceneManager.NewPreviewScene();
             try
             {

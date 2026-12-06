@@ -746,6 +746,7 @@ namespace AnimalGame.Editor
 
         private static void CheckPullMovementAndRelease()
         {
+            using var tracks = new TrackedRobotTestSave();
             var releaseDistances = new List<float>();
             foreach (float dt in new[] { 1f / 30f, 1f / 60f, 1f / 120f })
             {

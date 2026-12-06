@@ -617,6 +617,7 @@ namespace AnimalGame.Editor
 
         private static void CheckLowSpeedAcceleration()
         {
+            using var tracks = new TrackedRobotTestSave();
             using var f = new Fixture();
             float radius = Climb(f.Bush(Vector2.zero)).GetShape(null).Radius;
             var resistance = new ClimbableEntryResistance();

@@ -25,7 +25,7 @@ namespace AnimalGame.RobotMap
         Slip
     }
 
-    public sealed class RobotMover : MonoBehaviour
+    public sealed partial class RobotMover : MonoBehaviour
     {
         private const float OpeningDriveImpactInterval = 2.05f;
         private const float OpeningTurnImpactInterval = 3.6f;
@@ -307,7 +307,8 @@ namespace AnimalGame.RobotMap
         {
             if (owner == null || collisionRoot == null || IgnoreCollisionAndTerrain
                 || (HasTowerSupport && towerSupportOwner != owner)
-                || (riding && MovementMode != RobotMovementMode.Driven && MovementMode != RobotMovementMode.TowerLift))
+                || (riding && (IsSpiderAnchored
+                    || (MovementMode != RobotMovementMode.Driven && MovementMode != RobotMovementMode.TowerLift))))
                 return false;
 
             bool entering = !HasTowerSupport;
@@ -347,6 +348,7 @@ namespace AnimalGame.RobotMap
         public float DefaultMoveSpeed => ScaleMotion(forwardSpeed);
         private float DriveSpeed(float configuredSpeed) => DebugMoveSpeed.HasValue
             ? DebugMoveSpeed.Value * (configuredSpeed / forwardSpeed) : ScaleMotion(configuredSpeed);
+        internal float UnloadedCruiseSpeed(bool reverse) => DriveSpeed(reverse ? reverseSpeed : forwardSpeed) * MeanDriveFraction;
 
         public void SetIgnoreCollisionAndTerrain(bool value)
         {
@@ -364,7 +366,8 @@ namespace AnimalGame.RobotMap
 
         public float CurrentTurnSpeed { get; private set; }
         public float BaseTurnSpeed => ScaleMotion(turnSpeed);
-        public float UnloadedReverseSpeed => DriveSpeed(reverseSpeed);
+        public float ActiveSteeringSpeed => BaseTurnSpeed * ActiveSteeringScale(out _);
+        public float UnloadedReverseSpeed => UnloadedCruiseSpeed(true);
         public bool HeavyPullMovementBlocked { get; private set; }
         public float CurrentTerrainTurnSpeed { get; private set; }
         public Vector2 CurrentTerrainVelocity { get; private set; }
@@ -453,7 +456,7 @@ namespace AnimalGame.RobotMap
             ClearHeavyPullMotion();
             HeavyPullMovementBlocked = false;
             traversalEvaluator = evaluator;
-            if (evaluator != null) evaluator.CollisionQueryIgnore = transform;
+            if (evaluator != null) evaluator.CollisionBody = this;
             WorldInteraction.MarkHierarchySpatialDirty(transform);
             if (balanceController == null)
                 balanceController = GetComponent<RobotBalanceController>();
@@ -532,22 +535,30 @@ namespace AnimalGame.RobotMap
 
         private void Update()
         {
+            SpiderFootfallStrengthThisFrame = 0f;
             openingDriveFaultInput = Vector2.zero;
             ClimbableLandedThisFrame = false;
             ClimbableResistanceVelocityLossThisFrame = Vector2.zero;
             climbableNormalSpeedLimit = float.PositiveInfinity;
             HeavyPullMovementBlocked = false;
-            if (Time.deltaTime <= 0f) return;
-            if (!IgnoreCollisionAndTerrain && animalCombat != null && animalCombat.IsDisplaced)
-            { ClearMotionForExternalControl(); return; }
-            if (GoalModuleReprogramming.LocksMovement(this) || !IgnoreCollisionAndTerrain && (MovementMode != RobotMovementMode.Driven
+            bool driveBlocked = GoalModuleReprogramming.LocksMovement(this) || !IgnoreCollisionAndTerrain && (MovementMode != RobotMovementMode.Driven
                 || (armController != null && (armController.StationPlugActive
                     || (armController.CaseSearchActive && !armController.CaseCarryReady)))
-                || FieldSampleCaseInteractor.BlocksDriving))
+                || FieldSampleCaseInteractor.BlocksDriving);
+            Vector2 triggers = AdaptiveLegacyGamepadInput.ReadDriveTriggers();
+            bool armInputCaptured = IsArmInputCaptured;
+            bool useDriveTriggers = useTriggerThrottleGamepadMode || armInputCaptured;
+            float steering = ReadDriveSteering(armInputCaptured, useDriveTriggers, out float stickThrottle);
+            bool suppressTriggerThrottle = StepSpiderAnchorInput(triggers, steering, Time.deltaTime > 0f && !driveBlocked
+                && MovementMode == RobotMovementMode.Driven && !IsPhotoModeInputLocked
+                && balanceController?.IsTippedOver != true, Time.deltaTime);
+            if (Time.deltaTime <= 0f) { pendingArmPivotDegrees = 0f; return; }
+            if (driveBlocked || (!IgnoreCollisionAndTerrain && animalCombat != null && animalCombat.IsDisplaced))
             {
-                ClearMotionForExternalControl();
+                if (!IsSpiderAnchored) ClearMotionForExternalControl();
                 return;
             }
+            if (AdvanceSpiderAnchor(Time.deltaTime)) return;
 
             if (hasCommittedPosition && ((Vector2)transform.position - lastCommittedPosition).sqrMagnitude > 0.000001f)
             {
@@ -575,48 +586,10 @@ namespace AnimalGame.RobotMap
                 KeyCode.None,
                 KeyCode.W,
                 KeyCode.None);
-            float keyboardSteering = ReadKeyboardAxis(
-                KeyCode.A,
-                KeyCode.None,
-                KeyCode.D,
-                KeyCode.None);
-            float rawGamepadSteering =
-                AdaptiveLegacyGamepadInput.ReadSteering();
-            float gamepadThrottle;
-            float gamepadSteering;
-            if (useTriggerThrottleGamepadMode)
-            {
-                gamepadSteering = ApplyAxisDeadZone(
-                    rawGamepadSteering,
-                    stickDeadZone);
-                float triggerThrottle = ReadTriggerThrottleSafely();
-                if (invertTriggerThrottle)
-                    triggerThrottle = -triggerThrottle;
-                gamepadThrottle = ApplyAxisDeadZone(
-                    triggerThrottle,
-                    triggerDeadZone);
-            }
-            else
-            {
-                Vector2 gamepadMovement = ApplyRadialDeadZone(
-                    new Vector2(
-                        rawGamepadSteering,
-                        AdaptiveLegacyGamepadInput.ReadMove()));
-                gamepadThrottle = gamepadMovement.y;
-                gamepadSteering = gamepadMovement.x;
-            }
-
+            float triggerThrottle = suppressTriggerThrottle ? 0f : triggers.y - triggers.x;
+            if (invertTriggerThrottle && !armInputCaptured) triggerThrottle = -triggerThrottle;
+            float gamepadThrottle = useDriveTriggers ? ApplyAxisDeadZone(triggerThrottle, triggerDeadZone) : stickThrottle;
             float throttle = SelectStrongerInput(keyboardThrottle, gamepadThrottle);
-            float steering = SelectStrongerInput(keyboardSteering, gamepadSteering);
-            // L3 reserves the left stick for the arm. Triggers drive and the
-            // right stick steers; keyboard WASD remains independent of IJKL.
-            if (IsArmInputCaptured)
-            {
-                gamepadThrottle = ApplyAxisDeadZone(ReadTriggerThrottleSafely(), triggerDeadZone);
-                gamepadSteering = ApplyAxisDeadZone(AdaptiveLegacyGamepadInput.ReadRightStick().x, stickDeadZone);
-                throttle = SelectStrongerInput(keyboardThrottle, gamepadThrottle);
-                steering = SelectStrongerInput(keyboardSteering, gamepadSteering);
-            }
             if (IsPhotoModeInputLocked)
             {
                 throttle = 0f;
@@ -628,14 +601,15 @@ namespace AnimalGame.RobotMap
                 CurrentSpeed = 0f;
                 CurrentTurnSpeed = 0f;
             }
-            CurrentThrottleInput = throttle;
+            ApplyDriveThrottle(throttle);
             if (IgnoreCollisionAndTerrain)
             {
                 CurrentThrottleIntent = throttle;
                 UpdateTurning(steering, false);
-                UpdateDriveSpeed(throttle, throttle * DriveSpeed(throttle >= 0f ? forwardSpeed : reverseSpeed),
+                UpdateDriveSpeed(throttle, throttle * UnloadedCruiseSpeed(throttle < 0f),
                     1f, 1f, 0f, Time.deltaTime);
-                TryMoveSafely((Vector2)transform.up * (CurrentSpeed * Time.deltaTime), null);
+                float distance = GetDriveStepDistance(CurrentSpeed, Time.deltaTime, out float advance);
+                TryMoveDriveStep((Vector2)transform.up * distance, advance, null);
                 return;
             }
             AdvanceOpeningDriveFault(throttle, steering, Time.deltaTime);
@@ -645,8 +619,8 @@ namespace AnimalGame.RobotMap
                 steering *= balanceController.SteeringAuthority;
             }
             CurrentThrottleIntent = throttle;
-            UnresistedMovementIntentWorld = (Vector2)transform.up * (throttle >= 0f
-                ? throttle * DriveSpeed(forwardSpeed) : throttle * DriveSpeed(reverseSpeed));
+            UnresistedMovementIntentWorld = (Vector2)transform.up
+                * (throttle * UnloadedCruiseSpeed(throttle < 0f));
             WorldInteraction heldObject = armController != null ? armController.HeldObject : null;
             if (heldObject != null && heldObject.TryGetComponent(out HeavyGarbagePull _))
             {
@@ -766,9 +740,7 @@ namespace AnimalGame.RobotMap
             float movementThrottle = suppressPlayerDrive ? 0f : throttle;
             if (suppressPlayerDrive)
                 CurrentSpeed = 0f;
-            float baseTargetSpeed = movementThrottle >= 0f
-                ? movementThrottle * DriveSpeed(forwardSpeed)
-                : movementThrottle * DriveSpeed(reverseSpeed);
+            float baseTargetSpeed = movementThrottle * UnloadedCruiseSpeed(movementThrottle < 0f);
             CurrentWaterSpeedMultiplier =
                 CalculateStaticWaterSpeedMultiplier();
             float normalSurfaceSpeedMultiplier = topSpeedMultiplier
@@ -784,7 +756,8 @@ namespace AnimalGame.RobotMap
                 ? armController.HeldMotionRoot : null;
             float pushSpeedMultiplier = 1f;
             float probeSpeed = Mathf.Abs(targetSpeed) >= Mathf.Abs(CurrentSpeed) ? targetSpeed : CurrentSpeed;
-            Vector2 pushProbe = (Vector2)transform.up * probeSpeed * Time.deltaTime;
+            Vector2 pushProbe = (Vector2)transform.up
+                * GetDriveStepDistance(probeSpeed, Time.deltaTime, out _);
             PrepareMovementPlan(pushProbe, heldTransform);
             movementPlan.Evaluate();
             pushSpeedMultiplier = movementPlan.SpeedMultiplier;
@@ -798,18 +771,48 @@ namespace AnimalGame.RobotMap
                 ClimbableResistanceVelocityLossThisFrame += (Vector2)transform.up
                     * (speedWithoutAreaResistance - CurrentSpeed);
 
-            Vector2 desiredVelocity = (Vector2)transform.up * CurrentSpeed
-                                      + CurrentTerrainVelocity + CurrentWaterFlowVelocity;
+            float driveDistance = GetDriveStepDistance(CurrentSpeed, Time.deltaTime, out float phaseAdvance);
             Vector2 releaseStep = StepHeavyReleaseVelocity(Time.deltaTime);
-            Vector2 desiredDisplacement = desiredVelocity * Time.deltaTime + releaseStep;
+            Vector2 desiredDisplacement = (Vector2)transform.up * driveDistance
+                + (CurrentTerrainVelocity + CurrentWaterFlowVelocity) * Time.deltaTime + releaseStep;
             bool reversing = Vector2.Dot(desiredDisplacement, transform.up) < 0f;
             climbableNormalSpeedLimit = ScaleMotion(reversing ? reverseSpeed : forwardSpeed)
                 * CurrentWaterSpeedMultiplier * GrabMovementMultiplier * pushSpeedMultiplier;
-            if (!TryMoveSafely(desiredDisplacement, heldTransform,
+            if (!TryMoveDriveStep(desiredDisplacement, phaseAdvance, heldTransform,
                     releaseStep.sqrMagnitude > 0f))
                 return;
             RotateSafely(-CurrentTerrainTurnSpeed * Time.deltaTime);
             ApplyDownhillHeadingRecovery();
+        }
+
+        private bool TryMoveDriveStep(Vector2 displacement, float phaseAdvance, Transform heldTransform,
+            bool stopUnsafeDownhill = false)
+        {
+            committedCameraStride = Vector2.zero;
+            if (phaseAdvance == 0f)
+                return TryMoveSafely(displacement, heldTransform, stopUnsafeDownhill);
+            Vector2 start = transform.position;
+            bool finishingStride = FinishingSpiderStride;
+            bool reachesBoundary = finishingStride && phaseAdvance >= 1f - spiderStridePhase;
+            // Same two limits as the stride clock. Sample before contact resistance changes CurrentSpeed.
+            float signedStrideLength = Mathf.Clamp(CurrentSpeed * SpiderMaxStrideSeconds, -SpiderStrideLength, SpiderStrideLength);
+            if (!TryMoveSafely(displacement, heldTransform, stopUnsafeDownhill))
+            {
+                if (finishingStride) StopSpiderWalk();
+                return false;
+            }
+            float fraction = 0f;
+            if (displacement.sqrMagnitude > 0f)
+            {
+                // A partially obstructed step advances only as far as the committed body motion.
+                fraction = Mathf.Clamp01(Vector2.Dot((Vector2)transform.position - start, displacement)
+                    / displacement.sqrMagnitude);
+                CommitSpiderStride(phaseAdvance, fraction);
+                committedCameraStride = (Vector2)transform.up * (signedStrideLength * fraction);
+            }
+            if (finishingStride && (reachesBoundary || fraction < 0.999f))
+                StopSpiderWalk();
+            return true;
         }
 
         private bool TryMoveSafely(Vector2 desiredDisplacement, Transform heldTransform,
@@ -958,7 +961,7 @@ namespace AnimalGame.RobotMap
 
         public bool ApplyAnimalImpact(Vector2 displacement)
         {
-            if (HasTowerSupport) return false;
+            if (HasTowerSupport || IsSpiderAnchored) return false;
             if (IgnoreCollisionAndTerrain) return TryMoveSafely(displacement, null);
             PrepareMovementPlan(displacement, armController != null && armController.HeldObject != null ? armController.HeldObject.transform : null);
             if (!movementPlan.Evaluate() || !movementPlan.Commit()) return false;
@@ -979,6 +982,7 @@ namespace AnimalGame.RobotMap
 
         public void ConstrainCollisionPose(Vector3 end, Quaternion endRotation)
         {
+            if (IsSpiderAnchored) return;
             Vector3 start = transform.position;
             Quaternion rotation = transform.rotation;
             MapTestSceneController map = traversalEvaluator != null ? traversalEvaluator.Map : null;
@@ -1015,7 +1019,7 @@ namespace AnimalGame.RobotMap
         public void SetHeavyPullConstraint(Object owner, Vector2 targetPosition,
             Vector2 pullDirection, float speedLimit)
         {
-            if (owner == null || MovementMode != RobotMovementMode.Driven
+            if (owner == null || SpiderAnchorBlocksSteering || MovementMode != RobotMovementMode.Driven
                 || IsPhotoModeInputLocked || overallMotionScale <= 0f
                 || !IsFinite(targetPosition) || !IsFinite(pullDirection)
                 || !IsFinite(speedLimit) || pullDirection.sqrMagnitude < 0.000001f)
@@ -1026,7 +1030,9 @@ namespace AnimalGame.RobotMap
             heavyPullOwner = owner;
             heavyPullTargetPosition = targetPosition;
             heavyPullDirection = pullDirection.normalized;
-            heavyPullSpeedLimit = Mathf.Clamp(speedLimit, 0f, UnloadedReverseSpeed);
+            // The pull constraint limits actual retreat, including the fastest part of a stride.
+            heavyPullSpeedLimit = Mathf.Clamp(speedLimit, 0f, UnloadedReverseSpeed)
+                / (HasSpiderLegs ? SpiderPeakToMean : 1f);
             heavyPullConstraintFrame = Time.frameCount;
         }
 
@@ -1051,10 +1057,14 @@ namespace AnimalGame.RobotMap
                 heavyPullTargetPosition - (Vector2)transform.position, heavyPullDirection));
             float speed = Mathf.Min(heavyPullSpeedLimit, UnloadedReverseSpeed,
                 Mathf.Max(0f, Vector2.Dot(UnresistedMovementIntentWorld, heavyPullDirection)));
-            Vector2 step = heavyPullDirection * Mathf.Min(remaining, speed * Mathf.Max(0f, deltaTime));
+            float meanDistance = speed * Mathf.Max(0f, deltaTime);
+            float phaseAdvance = GetStridePhaseAdvance(meanDistance, deltaTime);
+            float stride = DriveStepDistance(meanDistance, phaseAdvance);
+            float distance = Mathf.Min(remaining, stride);
+            Vector2 step = heavyPullDirection * distance;
             Transform heldTransform = armController != null && armController.HeldObject != null
                 ? armController.HeldMotionRoot : null;
-            if (!TryMoveSafely(step, heldTransform, true))
+            if (!TryMoveDriveStep(step, stride > remaining ? phaseAdvance * (remaining / stride) : phaseAdvance, heldTransform, true))
                 HeavyPullMovementBlocked = true;
         }
 
@@ -1063,7 +1073,7 @@ namespace AnimalGame.RobotMap
             ClearHeavyPullConstraint(heavyPullOwner);
             heavyReleaseVelocity = Vector2.zero;
             heavyReleaseDeceleration = 0f;
-            if (MovementMode != RobotMovementMode.Driven || IsPhotoModeInputLocked
+            if (SpiderAnchorBlocksSteering || MovementMode != RobotMovementMode.Driven || IsPhotoModeInputLocked
                 || overallMotionScale <= 0f || !IsFinite(direction) || !IsFinite(speed)
                 || !IsFinite(decayTime) || direction.sqrMagnitude < 0.000001f)
                 return;
@@ -1092,6 +1102,7 @@ namespace AnimalGame.RobotMap
 
         private void FreezeDrivenMotion()
         {
+            pendingArmPivotDegrees = 0f;
             CurrentWaterFlowVelocity = Vector2.zero;
             CurrentSpeed = 0f;
             CurrentTurnSpeed = 0f;
@@ -1120,6 +1131,13 @@ namespace AnimalGame.RobotMap
         private static bool IsFinite(Vector2 value) => IsFinite(value.x) && IsFinite(value.y);
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
+        private void ApplyDriveThrottle(float throttle)
+        {
+            CurrentThrottleInput = throttle;
+            if (throttle == 0f && HasSpiderLegs && !FinishingSpiderStride)
+                StopSpiderWalk();
+        }
+
         private void UpdateDriveSpeed(float throttle, float targetSpeed,
             float surfaceSpeedMultiplier, float pushSpeedMultiplier,
             float accelerationBonus, float deltaTime)
@@ -1135,16 +1153,18 @@ namespace AnimalGame.RobotMap
             targetSpeed *= pushSpeedMultiplier;
             float speedChangeRate = GetSpeedChangeRate(throttle, targetSpeed)
                                     + accelerationBonus;
-            float nextSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed,
-                speedChangeRate * deltaTime);
-            if (pushSpeedMultiplier < 1f)
+            // Keep the throttle and braking response times proportional to the lower cruise speed.
+            if (HasSpiderLegs) speedChangeRate *= SpiderDriveAccelerationScale;
+            float nextSpeed = FinishingSpiderStride ? CurrentSpeed
+                : Mathf.MoveTowards(CurrentSpeed, targetSpeed, speedChangeRate * deltaTime);
+            if (pushSpeedMultiplier < 1f || HasSpiderLegs)
             {
                 // Apply contact resistance before this frame moves the robot or garbage.
                 // A fixed speed cap avoids multiplying the remaining momentum every frame.
                 float pushScale = surfaceSpeedMultiplier * pushSpeedMultiplier;
                 nextSpeed = Mathf.Clamp(nextSpeed,
-                    -DriveSpeed(reverseSpeed) * pushScale,
-                    DriveSpeed(forwardSpeed) * pushScale);
+                    -UnloadedCruiseSpeed(true) * pushScale,
+                    UnloadedCruiseSpeed(false) * pushScale);
             }
             return nextSpeed;
         }
@@ -1184,6 +1204,8 @@ namespace AnimalGame.RobotMap
 
         private void OnDisable()
         {
+            ClearSpiderAnchor();
+            ResetSpiderStride();
             openingDriveFaultInput = Vector2.zero;
             CurrentWaterFlow = Vector2.zero;
             CurrentWaterFlowVelocity = Vector2.zero;
@@ -1195,7 +1217,7 @@ namespace AnimalGame.RobotMap
         {
             Vector2 capturedWorldVelocity = (Vector2)transform.up * CurrentSpeed
                                             + CurrentTerrainVelocity + CurrentWaterFlowVelocity + heavyReleaseVelocity;
-            if (MovementMode != RobotMovementMode.Driven)
+            if (IsSpiderAnchored || MovementMode != RobotMovementMode.Driven)
                 return Vector2.zero;
 
             MovementMode = RobotMovementMode.ExternalTumble;
@@ -1257,6 +1279,13 @@ namespace AnimalGame.RobotMap
 
         private void ClearMotionForExternalControl()
         {
+            ClearSpiderAnchor();
+            ClearDrivenMotion();
+        }
+
+        private void ClearDrivenMotion()
+        {
+            ResetSpiderStride();
             ClearSurfaceMotion();
             ClearHeavyPullMotion();
             HeavyPullMovementBlocked = false;
@@ -1299,6 +1328,26 @@ namespace AnimalGame.RobotMap
             StepTurning(steering, steeringLocked, Time.deltaTime);
         }
 
+        private float ActiveSteeringScale(out bool stationarySpider)
+        {
+            stationarySpider = false;
+            if (SpiderAnchorBlocksSteering) return 0f;
+            if (!HasSpiderLegs) return 1f;
+            float motionSquared = Mathf.Max(Mathf.Max(CurrentSpeed * CurrentSpeed, CurrentTerrainVelocity.sqrMagnitude),
+                Mathf.Max(CurrentWaterFlowVelocity.sqrMagnitude, heavyReleaseVelocity.sqrMagnitude));
+            bool noDriveInput = CurrentThrottleInput == 0f;
+            stationarySpider = noDriveInput && motionSquared == 0f;
+            // Any effective throttle is a travelling turn. Ignore speed noise up to 0.001 world units/s.
+            return noDriveInput && motionSquared <= 0.001f * 0.001f ? 1.30f : 0.595f;
+        }
+
+        internal void ReportArmSteering(float committedDegrees)
+        {
+            if (committedDegrees == 0f || !isActiveAndEnabled || IsMovementLocked || Time.timeScale == 0f) return;
+            ActiveSteeringScale(out bool stationarySpider);
+            if (stationarySpider) pendingArmPivotDegrees += committedDegrees;
+        }
+
         private void StepTurning(float steering, bool steeringLocked, float deltaTime)
         {
             bool isSteering = !steeringLocked && !Mathf.Approximately(steering, 0f);
@@ -1307,9 +1356,12 @@ namespace AnimalGame.RobotMap
                 lastMovingSpeedSign = 1f;
             wasSteering = isSteering;
 
+            bool stationarySpider = false;
+            float turnScale = steeringLocked ? 1f : ActiveSteeringScale(out stationarySpider);
+
             float targetTurnSpeed = steeringLocked
                 ? 0f
-                : steering * BaseTurnSpeed;
+                : steering * BaseTurnSpeed * turnScale;
             float turnChangeRate = steeringLocked
                                    || Mathf.Approximately(steering, 0f)
                 ? ScaleMotion(turnDeceleration)
@@ -1317,10 +1369,20 @@ namespace AnimalGame.RobotMap
             CurrentTurnSpeed = Mathf.MoveTowards(
                 CurrentTurnSpeed,
                 targetTurnSpeed,
-                turnChangeRate * deltaTime);
+                turnChangeRate * turnScale * deltaTime);
 
             float reverseDirection = lastMovingSpeedSign;
+            bool pivotInput = stationarySpider && isSteering;
+            float previousHeading = pivotInput ? transform.eulerAngles.z : 0f;
             RotateSafely(-CurrentTurnSpeed * reverseDirection * deltaTime);
+            if (stationarySpider)
+            {
+                // Consume the arm's separately committed boundary turn once. Opposite commands cancel.
+                float degrees = pivotInput ? Mathf.DeltaAngle(previousHeading, transform.eulerAngles.z) : 0f;
+                degrees += pendingArmPivotDegrees;
+                if (degrees != 0f) RecordSpiderPivotTurn(degrees);
+            }
+            pendingArmPivotDegrees = 0f;
         }
 
         private Vector2 CalculateTerrainTargetVelocity(
@@ -1343,7 +1405,7 @@ namespace AnimalGame.RobotMap
             }
 
             Vector2 terrainVelocity = Vector2.zero;
-            float levelOneAngle = traversalEvaluator.LevelOneMaximumUphillAngle;
+            float levelTwoAngle = traversalEvaluator.LevelTwoUphillAngle;
             float levelThreeAngle = traversalEvaluator.LevelThreeUphillAngle;
             float surfaceAngle = groundResult.MaximumSurfaceSlopeAngle;
             float directionalAngle = Mathf.Abs(groundResult.SignedSlopeAngle);
@@ -1355,7 +1417,7 @@ namespace AnimalGame.RobotMap
                 terrainVelocityAcceleration = ScaleMotion(
                     levelTwoSlideAcceleration);
                 float levelTwoProgress = Mathf.InverseLerp(
-                    levelOneAngle,
+                    levelTwoAngle,
                     levelThreeAngle,
                     directionalAngle);
                 float slideSpeed = DriveSpeed(forwardSpeed)
@@ -1392,18 +1454,15 @@ namespace AnimalGame.RobotMap
                                    * GetLevelThreeSlideMultiplier();
             }
 
-            if (groundResult.SignedSlopeAngle > levelOneAngle)
+            if (groundResult.SignedSlopeAngle >= levelTwoAngle)
             {
                 if (groundResult.UphillLevel == UphillSlopeLevel.LevelTwo)
                 {
                     float levelTwoProgress = Mathf.InverseLerp(
-                        levelOneAngle,
+                        levelTwoAngle,
                         levelThreeAngle,
                         groundResult.MaximumUphillAngle);
-                    topSpeedMultiplier = Mathf.Lerp(
-                        1f,
-                        levelTwoMinimumTopSpeedMultiplier,
-                        levelTwoProgress);
+                    topSpeedMultiplier = GetLevelTwoUphillSpeedMultiplier(levelTwoProgress);
                 }
                 else if (groundResult.UphillLevel == UphillSlopeLevel.LevelThree)
                 {
@@ -1457,6 +1516,9 @@ namespace AnimalGame.RobotMap
 
             return terrainVelocity;
         }
+
+        private float GetLevelTwoUphillSpeedMultiplier(float progress) =>
+            Mathf.Lerp(1f, HasSpiderLegs ? 0.75f : levelTwoMinimumTopSpeedMultiplier, progress);
 
         private float GetLevelThreeForwardSpeedMultiplier()
         {
@@ -1854,6 +1916,20 @@ namespace AnimalGame.RobotMap
             return Mathf.Abs(first) >= Mathf.Abs(second) ? first : second;
         }
 
+        private float ReadDriveSteering(bool armInputCaptured, bool useDriveTriggers, out float stickThrottle)
+        {
+            float keyboard = ReadKeyboardAxis(KeyCode.A, KeyCode.None, KeyCode.D, KeyCode.None);
+            // L3 reserves the left stick for the arm. Right stick steers while the triggers drive.
+            float stickX = armInputCaptured ? AdaptiveLegacyGamepadInput.ReadRightStick().x : AdaptiveLegacyGamepadInput.ReadSteering();
+            stickThrottle = 0f;
+            if (useDriveTriggers)
+                return SelectStrongerInput(keyboard, ApplyAxisDeadZone(stickX, stickDeadZone));
+
+            Vector2 stick = ApplyRadialDeadZone(new Vector2(stickX, AdaptiveLegacyGamepadInput.ReadMove()));
+            stickThrottle = stick.y;
+            return SelectStrongerInput(keyboard, stick.x);
+        }
+
         private Vector2 ApplyRadialDeadZone(Vector2 value)
         {
             float magnitude = value.magnitude;
@@ -1874,11 +1950,6 @@ namespace AnimalGame.RobotMap
             return Mathf.Sign(value) * remappedMagnitude;
         }
 
-        private static float ReadTriggerThrottleSafely()
-        {
-            return AdaptiveLegacyGamepadInput.ReadTriggerThrottle();
-        }
-
         private float GetSpeedChangeRate(float throttle, float targetSpeed)
         {
             if (Mathf.Approximately(throttle, 0f))
@@ -1889,9 +1960,7 @@ namespace AnimalGame.RobotMap
             if (isBraking)
                 return ScaleMotion(brakingDeceleration);
 
-            float relevantTopSpeed = targetSpeed >= 0f
-                ? DriveSpeed(forwardSpeed)
-                : DriveSpeed(reverseSpeed);
+            float relevantTopSpeed = UnloadedCruiseSpeed(targetSpeed < 0f);
             float normalizedSpeed = relevantTopSpeed > 0f
                 ? Mathf.Clamp01(Mathf.Abs(CurrentSpeed) / relevantTopSpeed)
                 : 0f;

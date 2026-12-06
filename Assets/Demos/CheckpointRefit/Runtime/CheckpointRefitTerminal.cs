@@ -123,7 +123,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             beginGoalReprogramming = begin;
         }
 
-        private void BindCameraEquipment()
+        private void BindEquipment()
         {
             PhotoModeController controller = player.GetComponentInChildren<PhotoModeController>(true);
             cameraEquipment = null;
@@ -134,15 +134,20 @@ namespace AnimalGame.Demos.CheckpointRefit
                 cameraEquipment.Configure(controller, zoomLens300);
                 cameraEquipment.Unlock(damagedPrime50);
             }
-            view.BindCameraEquipment(cameraEquipment, zoomLens300, damagedPrime50);
+            view.BindEquipment(player, cameraEquipment, zoomLens300, damagedPrime50);
         }
 
-        private void EquipSelectedCamera()
+        private void EquipSelectedModule()
         {
             if (!IsOpen || releasing || lease == null || !PlayerPresent || view == null
-                || view.IsInspectionOpen || view.SelectedSlotIndex != 1 || cameraEquipment == null) return;
-            PhotoCameraDefinition selected = view.SelectedCamera;
-            if (cameraEquipment.TryEquip(selected)) view.RefreshEquipment();
+                || view.IsInspectionOpen) return;
+            if (view.SelectedSlotIndex == 0)
+            {
+                player.EquipLegs(view.SelectedLegs);
+                view.RefreshEquipment();
+            }
+            else if (view.SelectedSlotIndex == 1 && cameraEquipment.TryEquip(view.SelectedCamera))
+                view.RefreshEquipment();
         }
 
         private void LateUpdate() => RefreshMarker();
@@ -307,7 +312,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             {
                 if (!refitLocked)
                 {
-                    BindCameraEquipment();
+                    BindEquipment();
                     // The lease disables arm behaviours, so snapshot initialized artwork first.
                     playerPreview.Capture(player);
                 }
@@ -524,7 +529,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 return false;
             }
             view.CloseRequested += Close;
-            view.EquipRequested += EquipSelectedCamera;
+            view.EquipRequested += EquipSelectedModule;
             view.Hide();
             return true;
         }
@@ -534,7 +539,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (view != null)
             {
                 view.CloseRequested -= Close;
-                view.EquipRequested -= EquipSelectedCamera;
+                view.EquipRequested -= EquipSelectedModule;
             }
             view = null;
             if (uiInstance == null) return;

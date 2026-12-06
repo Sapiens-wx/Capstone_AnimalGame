@@ -64,7 +64,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 string text = string.Join(" ", card.Query<TextElement>().ToList().Where(IsShown).Select(element => element.text)).Trim();
                 if (available)
                 {
-                    string title = view.SelectedSlotIndex == 0 ? "TRACKS" : view.GetCameraModule(module)?.DisplayName;
+                    string title = view.SelectedSlotIndex == 0 ? (module == 0 ? "TRACKS" : "SPIDER LEGS") : view.GetCameraModule(module)?.DisplayName;
                     Require(!string.IsNullOrEmpty(title) && text.Contains(title)
                         && text.Contains(installed ? "INSTALLED" : "AVAILABLE"),
                         "Available equipment must show its actual name and installation state.");
@@ -77,8 +77,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             Require(view.IsSelectedModuleAvailable == selectedAvailable, "Selected module availability state is inconsistent.");
             Button equip = root.Q<Button>("refit-equip");
             Require(equip != null, "Missing equipment action.");
-            Require(!equip.enabledInHierarchy || (view.SelectedSlotIndex == 1 && selectedAvailable && !selectedInstalled),
-                "Only an available, uninstalled camera may offer an enabled Equip action.");
+            Require(equip.enabledInHierarchy == ((view.SelectedSlotIndex == 0 || view.SelectedSlotIndex == 1) && selectedAvailable && !selectedInstalled),
+                "Equip must be enabled exactly for available, uninstalled mobility and camera modules.");
             if (selectedAvailable && view.SelectedSlotIndex == 1)
             {
                 Label hint = root.Q<Label>("refit-equip-hint");

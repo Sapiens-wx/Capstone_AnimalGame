@@ -153,7 +153,7 @@ namespace AnimalGame.RobotMap
                 return;
             }
 
-            if (mover.IsMovementLocked)
+            if (mover.IsMovementLocked || mover.IsSpiderAnchored)
             {
                 SynchronizeToCurrentGround();
                 return;
