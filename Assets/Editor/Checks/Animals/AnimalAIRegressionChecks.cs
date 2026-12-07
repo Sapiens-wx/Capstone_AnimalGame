@@ -29,6 +29,7 @@ namespace AnimalGame.Editor
             CheckNaturalSpawnGroups();
             CheckFeedingAndCapacity();
             CheckEscapeDirection();
+            CheckEscapeSteering();
             CheckActionsAndPause();
             CheckAerialAndPlayerExclusion();
             CheckSpeciesAdapters();
@@ -274,6 +275,60 @@ namespace AnimalGame.Editor
             animal.Perception.Remember(east.transform); animal.Perception.Remember(north.transform);
             Vector2 direction = animal.Perception.EscapeDirection();
             Require(direction.x < -.5f && direction.y < -.5f, "Escape did not bisect largest empty sector");
+        }
+        public static void CheckEscapeSteering()
+        {
+            using var f = new Fixture();
+            var animal = f.Animal("Escaping animal", new Vector2(10f, 10f));
+            var threat = f.New("Escape threat", Vector3.zero).transform;
+            Set(animal.Config, "fleeSpeedMetersPerSecond", 1f);
+            animal.Perception.Remember(threat);
+            var action = new RunAwayAction();
+            const float dt = .04f;
+            Func<float, float, bool> allow = (_, angle) => angle > 10f;
+            animal.Motor.SegmentFilter = (start, end) =>
+            {
+                Vector2 travel = end - start;
+                return allow(travel.magnitude, Vector2.SignedAngle(Vector2.right, travel));
+            };
+
+            void Step(float expectedAngle, bool flee = true)
+            {
+                Vector2 start = animal.Motor.CurrentMapPosition;
+                threat.position = f.Map.MapPositionToWorld(start - Vector2.right);
+                if (flee) action.Tick(animal.Context, dt);
+                else animal.Motor.SetTarget(start + Vector2.right, 1f);
+                animal.Motor.Tick(dt);
+                Vector2 travel = animal.Motor.CurrentMapPosition - start;
+                Near(travel.magnitude, dt, "Escape steering changed the movement distance");
+                Require(Mathf.Abs(Vector2.SignedAngle(Vector2.right, travel) - expectedAngle) < .25f,
+                    "Escape steering chose the wrong heading, expected " + expectedAngle);
+            }
+
+            Step(30f);
+            allow = (distance, angle) => Mathf.Abs(angle) > 10f || distance < .06f;
+            for (int i = 0; i < 5; i++) Step(30f);
+
+            allow = (_, _) => true;
+            Step(30f);
+            Step(30f);
+            allow = (distance, angle) => Mathf.Abs(angle) > 10f || distance < .06f;
+            Step(30f);
+            allow = (_, _) => true;
+            for (int i = 0; i < 3; i++) Step(30f);
+            allow = (distance, angle) => Mathf.Abs(angle) > 10f || Mathf.Abs(distance - dt) > .002f;
+            Step(30f);
+            allow = (_, _) => true;
+            Step(0f);
+
+            allow = (_, angle) => angle > 10f;
+            Step(30f);
+            allow = (_, angle) => angle > 45f || angle < -20f;
+            Step(60f);
+            allow = (_, angle) => angle < -20f;
+            Step(-30f);
+            allow = (_, _) => true;
+            Step(0f, flee: false);
         }
         private static void CheckActionsAndPause()
         {

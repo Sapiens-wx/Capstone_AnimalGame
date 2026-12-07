@@ -2,6 +2,8 @@
 
 # 动物 AI 实现约定
 
+- 通用 `RunAwayAction` 会保持已选的绕行方向，前方连续 0.15 秒具备一个碰撞体直径的通行距离后恢复直行。当前绕行方向受阻时先试同侧偏转，再试另一侧。
+
 - 以下脚本路径均相对于 `Scripts/Animals/`。
 - `Behaviours/Species/`：物种专属的 `XxxBehaviour`，只实现该物种的差异逻辑。
 - `Behaviours/Common/`：通用 Behaviour、可复用 Action 和 `XxxActionDefinition`；鸟类通用逻辑也放在这里。

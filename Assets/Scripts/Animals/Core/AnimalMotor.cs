@@ -9,6 +9,7 @@ namespace AnimalGame.Animals
     [AddComponentMenu("Animal Game/Animals/Animal Motor")]
     public sealed class AnimalMotor : MonoBehaviour
     {
+        private const float EscapeClearanceSeconds = .15f;
         private static readonly float[] avoidanceAngles =
         {
             0f,
@@ -58,6 +59,10 @@ namespace AnimalGame.Animals
         private float blockedTime;
         private bool wasDisplaced;
         private bool facingLocked;
+        private bool isEscapeTarget;
+        private Vector2 escapeAvoidanceDirection;
+        private int escapeAvoidanceSide;
+        private float escapeClearanceTime;
         // Optional constraints apply to the actual avoidance step as well as planned segments.
         public System.Func<Vector2, Vector2, bool> SegmentFilter { get; set; }
         public bool IsFacingLocked => facingLocked;
@@ -97,6 +102,9 @@ namespace AnimalGame.Animals
                 speedMetersPerSecond,
                 false);
         }
+
+        internal bool SetEscapeTarget(Vector2 mapPositionMeters, float speedMetersPerSecond) =>
+            SetTargetInternal(mapPositionMeters, speedMetersPerSecond, false, escapeTarget: true);
 
         /// <summary>
         /// Starts an unobstructed straight-line flight to a playable map
@@ -157,7 +165,8 @@ namespace AnimalGame.Animals
         private bool SetTargetInternal(
             Vector2 mapPositionMeters,
             float speedMetersPerSecond,
-            bool aerialMovement)
+            bool aerialMovement,
+            bool escapeTarget = false)
         {
             if (map == null || !map.TrySampleMapPosition(mapPositionMeters, out _))
                 return false;
@@ -166,6 +175,8 @@ namespace AnimalGame.Animals
             aerialPath = null;
             targetSpeedMetersPerSecond = Mathf.Max(0f, speedMetersPerSecond);
             IsAerialMovement = aerialMovement;
+            if (isEscapeTarget && !escapeTarget) ResetEscapeAvoidance();
+            isEscapeTarget = escapeTarget;
             if (!HasTarget || HasArrived) { Result = AnimalMovementResult.Moving; blockedTime = 0f; }
             HasTarget = true;
             HasArrived = false;
@@ -179,6 +190,8 @@ namespace AnimalGame.Animals
             HasArrived = false;
             CurrentSpeedMetersPerSecond = 0f;
             IsAerialMovement = false;
+            isEscapeTarget = false;
+            ResetEscapeAvoidance();
             Result = AnimalMovementResult.Stopped;
             blockedTime = 0f;
         }
@@ -220,6 +233,7 @@ namespace AnimalGame.Animals
                     HasArrived = true;
                     CurrentSpeedMetersPerSecond = 0f;
                     IsAerialMovement = false;
+                    ResetEscapeAvoidance();
                     Result = AnimalMovementResult.Reached;
                 }
                 else
@@ -232,6 +246,7 @@ namespace AnimalGame.Animals
                             currentMapPosition,
                             toTarget / distance,
                             step,
+                            deltaTime,
                             out Vector2 movementDirection))
                     {
                         if (!facingLocked) desiredFacingMapDirection = movementDirection;
@@ -269,6 +284,8 @@ namespace AnimalGame.Animals
             HasArrived = true;
             CurrentSpeedMetersPerSecond = 0f;
             IsAerialMovement = false;
+            isEscapeTarget = false;
+            ResetEscapeAvoidance();
             GetComponent<AnimalTurnDeformation>()?.ResetDeformation();
             return true;
         }
@@ -292,13 +309,13 @@ namespace AnimalGame.Animals
             Vector2 currentMapPosition,
             Vector2 directDirection,
             float step,
-            out Vector2 movementDirection)
+            out Vector2 movementDirection,
+            int side = 0)
         {
-            for (int index = 0; index < avoidanceAngles.Length; index++)
+            foreach (float angle in avoidanceAngles)
             {
-                Vector2 candidateDirection = Rotate(
-                    directDirection,
-                    avoidanceAngles[index]);
+                if (side != 0 && angle * side <= 0f) continue;
+                Vector2 candidateDirection = Rotate(directDirection, angle);
                 Vector2 candidatePosition = currentMapPosition
                                             + candidateDirection * step;
                 if (!CanTraverseSegment(currentMapPosition, candidatePosition))
@@ -314,14 +331,62 @@ namespace AnimalGame.Animals
             return false;
         }
 
+        private void ResetEscapeAvoidance()
+        {
+            escapeAvoidanceDirection = Vector2.zero;
+            escapeAvoidanceSide = 0;
+            escapeClearanceTime = 0f;
+        }
+
+        private bool TryChooseEscapeDirection(Vector2 position, Vector2 direct, float step, float deltaTime,
+            out Vector2 movementDirection)
+        {
+            if (escapeAvoidanceSide == 0)
+            {
+                if (!TryChooseMovementDirection(position, direct, step, out movementDirection)) return false;
+                if (movementDirection == direct) return true;
+            }
+            else
+            {
+                float probeDistance = config.BodyRadiusMeters * 2f;
+                bool clear = CanTraverseSegment(position, position + direct * probeDistance);
+                escapeClearanceTime = clear ? escapeClearanceTime + deltaTime : 0f;
+                if (escapeClearanceTime >= EscapeClearanceSeconds
+                    && (probeDistance == step || CanTraverseSegment(position, position + direct * step)))
+                {
+                    ResetEscapeAvoidance();
+                    movementDirection = direct;
+                    return true;
+                }
+
+                // Keep the same heading while it is inside the existing 120-degree steering range.
+                if (Vector2.Dot(direct, escapeAvoidanceDirection) >= -.5f
+                    && CanTraverseSegment(position, position + escapeAvoidanceDirection * step))
+                {
+                    movementDirection = escapeAvoidanceDirection;
+                    return true;
+                }
+                if (!TryChooseMovementDirection(position, direct, step, out movementDirection, escapeAvoidanceSide)
+                    && !TryChooseMovementDirection(position, direct, step, out movementDirection, -escapeAvoidanceSide))
+                    return false;
+            }
+
+            escapeAvoidanceDirection = movementDirection;
+            escapeAvoidanceSide = Vector2.SignedAngle(direct, movementDirection) > 0f ? 1 : -1;
+            return true;
+        }
+
         private bool TryChooseMovementDirectionForCurrentMode(
             Vector2 currentMapPosition,
             Vector2 directDirection,
             float step,
+            float deltaTime,
             out Vector2 movementDirection)
         {
             if (!IsAerialMovement)
             {
+                if (isEscapeTarget)
+                    return TryChooseEscapeDirection(currentMapPosition, directDirection, step, deltaTime, out movementDirection);
                 return TryChooseMovementDirection(
                     currentMapPosition,
                     directDirection,
@@ -443,6 +508,7 @@ namespace AnimalGame.Animals
                 && AnimalTerrainQuery.TrySample(map, position, out var ground)
                 && ground.SlopeDegrees > config.SlideSlopeDegrees + .001f;
             if (!steep && !wasDisplaced && impactVelocity.sqrMagnitude <= .001f) return false;
+            ResetEscapeAvoidance();
             wasDisplaced = true;
             // Passive movement uses solid sweeps, but may enter dangerous slopes/water.
             if (!IsAerialMovement && !IsPerchedMovement && AnimalTerrainQuery.TrySample(map, position, out var sampledGround))
