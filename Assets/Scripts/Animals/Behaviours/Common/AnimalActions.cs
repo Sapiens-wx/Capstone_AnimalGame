@@ -15,6 +15,29 @@ namespace AnimalGame.Animals
         { elapsed += deltaTime; return elapsed >= duration ? AnimalActionStatus.Succeeded : AnimalActionStatus.Running; }
     }
 
+    public sealed class HowlAction : IdleAction
+    {
+        private float soundCountdown;
+
+        public HowlAction(float duration) : base(duration) { }
+        public override string Name => "Howl";
+
+        public override void Enter(AnimalContext context)
+        {
+            base.Enter(context);
+            soundCountdown = 0f;
+            var emitter = context.Agent.SoundEmitter;
+            emitter?.PlayActivityClip(context.Config.ChooseHowlEntryClip());
+            emitter?.TickRepeated(AnimalSoundKind.Howling, ref soundCountdown, 0f);
+        }
+
+        public override AnimalActionStatus Tick(AnimalContext context, float deltaTime)
+        {
+            context.Agent.SoundEmitter?.TickRepeated(AnimalSoundKind.Howling, ref soundCountdown, deltaTime);
+            return base.Tick(context, deltaTime);
+        }
+    }
+
     public class RoamAction : AnimalAction
     {
         private readonly float duration;

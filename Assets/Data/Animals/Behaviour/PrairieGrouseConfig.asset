@@ -12,6 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: PrairieGrouseConfig
   m_EditorClassIdentifier: 
+  randomCallClips:
+  - {fileID: 8300000, guid: bfe205e0eccd6ac4f8c721c822c8f380, type: 3}
+  - {fileID: 8300000, guid: c328ea9793dee3c4dbb6c66e7c84ae45, type: 3}
+  randomCallIntervalSeconds: {x: 8, y: 16}
+  audioAttenuationViewRadiusMultiplier: 1.2
   maximumHealth: 3
   initialHealthRange: {x: 3, y: 3}
   corpseNutrition: 3

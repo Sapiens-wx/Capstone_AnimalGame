@@ -1,3 +1,4 @@
+using AnimalGame.World;
 using UnityEngine;
 
 namespace AnimalGame.Animals
@@ -79,6 +80,8 @@ namespace AnimalGame.Animals
         [SerializeField] private bool showSoundRangeGizmos = true;
 
         private AnimalAgent agent;
+        private AudioSource activityAudioSource;
+        private float randomCallCountdown;
         private float movementSoundCountdown;
         private AnimalSoundKind currentMovementSoundKind;
         private bool hasMovementSoundKind;
@@ -86,6 +89,8 @@ namespace AnimalGame.Animals
         public void Initialize(AnimalAgent owner)
         {
             agent = owner;
+            if (owner.Config.HasRandomCalls)
+                randomCallCountdown = owner.Config.ChooseRandomCallInterval();
             movementSoundCountdown = 0f;
             hasMovementSoundKind = false;
         }
@@ -94,6 +99,8 @@ namespace AnimalGame.Animals
         {
             if (agent == null || agent.Motor == null)
                 return;
+
+            TickActivityAudio(deltaTime);
 
             if (agent.Motor.IsPerchedMovement || agent.Motor.CurrentSpeedMetersPerSecond <= 0.03f)
             {
@@ -119,6 +126,64 @@ namespace AnimalGame.Animals
 
             Emit(movementKind);
             movementSoundCountdown = ChooseRepeatInterval(movementKind);
+        }
+
+        public void PlayActivityClip(AudioClip clip)
+        {
+            if (clip == null || !Application.isPlaying || !isActiveAndEnabled)
+                return;
+
+            if (activityAudioSource == null)
+            {
+                activityAudioSource = gameObject.AddComponent<AudioSource>();
+                activityAudioSource.playOnAwake = false;
+                activityAudioSource.spatialBlend = 1f;
+                activityAudioSource.dopplerLevel = 0f;
+                // The camera listener handles panning. Gain uses the player's position in map meters.
+                activityAudioSource.rolloffMode = AudioRolloffMode.Custom;
+                activityAudioSource.SetCustomCurve(AudioSourceCurveType.CustomRolloff,
+                    AnimationCurve.Constant(0f, 1f, 1f));
+            }
+
+            activityAudioSource.volume = ActivityVolume();
+            activityAudioSource.PlayOneShot(clip);
+        }
+
+        private void TickActivityAudio(float deltaTime)
+        {
+            if (activityAudioSource != null && activityAudioSource.isPlaying)
+                activityAudioSource.volume = ActivityVolume();
+
+            AnimalSpeciesConfig config = agent.Config;
+            if (!config.HasRandomCalls || agent.IsHidden || agent.CurrentState == AnimalState.Hiding)
+                return;
+
+            randomCallCountdown -= deltaTime;
+            if (randomCallCountdown > 0f)
+                return;
+
+            PlayActivityClip(config.ChooseRandomCallClip());
+            randomCallCountdown = config.ChooseRandomCallInterval();
+        }
+
+        private float ActivityVolume()
+        {
+            AnimalSpeciesConfig config = agent.Config;
+            float volume = config.WorldAudioVolume;
+            float viewMultiplier = config.AudioAttenuationViewRadiusMultiplier;
+            float range = viewMultiplier > 0f
+                ? agent.Map.PlayerViewRadiusMeters * viewMultiplier
+                : config.AudioAttenuationDistanceMeters;
+            if (range <= 0f)
+                return viewMultiplier > 0f ? 0f : volume;
+
+            var player = agent.Simulation.World.Player;
+            if (player == null)
+                return 0f;
+
+            Vector2 playerPosition = InteractionShape.ToQuery(player.transform.position, agent.Map);
+            float attenuation = Mathf.Clamp01(1f - Vector2.Distance(agent.Motor.CurrentMapPosition, playerPosition) / range);
+            return volume * attenuation;
         }
 
         public void Emit(AnimalSoundKind soundKind)

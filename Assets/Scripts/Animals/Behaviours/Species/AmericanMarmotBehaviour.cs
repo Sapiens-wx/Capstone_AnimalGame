@@ -13,7 +13,7 @@ namespace AnimalGame.Animals
         public AnimalBurrow HomeBurrow { get; private set; }
         public AnimalBurrow HidingBurrow { get; set; }
         private float safeTime, alertTime;
-        private bool alarmPlayed;
+        private bool alarmPlayed, playerAlarmPlayed;
         public override bool SupportsAggression => false;
         public override Vector2 ActivityCenter => Agent.HomeMapPosition;
         public override void Initialize(AnimalAgent agent)
@@ -30,10 +30,22 @@ namespace AnimalGame.Animals
             if (Vector2.Distance(Motor.CurrentMapPosition, Agent.HomeMapPosition) > Config.ActivityRadiusMeters)
                 BeginRuntimeAction(new BurrowAction(.1f, false, true));
         }
-        public override void EnterCurious() { alertTime = 0f; alarmPlayed = false; }
+        public override void EnterCurious()
+        {
+            alertTime = 0f;
+            alarmPlayed = false;
+            playerAlarmPlayed = false;
+        }
         public override void TickCurious(float dt)
         {
             base.TickCurious(dt);
+            var player = Agent.Simulation.World.Player;
+            if (!playerAlarmPlayed && player != null && Agent.Runtime.Threats.Contains(player.transform))
+            {
+                playerAlarmPlayed = true;
+                Agent.SoundEmitter?.PlayActivityClip(Config.ChoosePlayerAlertClip());
+            }
+
             alertTime += dt;
             if (!alarmPlayed && alertTime >= alarmDelaySeconds)
             { alarmPlayed = true; Agent.SoundEmitter?.Emit(AnimalSoundKind.Alarm); }

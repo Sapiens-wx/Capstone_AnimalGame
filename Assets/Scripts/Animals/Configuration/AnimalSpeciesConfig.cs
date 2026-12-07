@@ -8,6 +8,44 @@ namespace AnimalGame.Animals
         menuName = "Animal Game/Animals/Animal Species Config")]
     public sealed class AnimalSpeciesConfig : ScriptableObject
     {
+        [Header("World Audio")]
+        [SerializeField] private AudioClip peckEntryClip;
+        [SerializeField] private AudioClip fleeEntryClip;
+        [Tooltip("One clip is selected when the animal notices the player before fleeing.")]
+        [SerializeField] private List<AudioClip> playerAlertClips = new();
+        [Tooltip("One clip is selected when the animal begins howling.")]
+        [SerializeField] private List<AudioClip> howlEntryClips = new();
+        [Tooltip("One clip is selected at random whenever the call timer elapses.")]
+        [SerializeField] private List<AudioClip> randomCallClips = new();
+        [Tooltip("Random delay between calls in gameplay seconds when clips are assigned.")]
+        [SerializeField] private Vector2 randomCallIntervalSeconds = new Vector2(8f, 16f);
+        [Tooltip("Playback volume for this species' world audio clips before distance attenuation.")]
+        [SerializeField, Range(0f, 1f)] private float worldAudioVolume = 1f;
+        [Tooltip("Player distance in map meters where audio becomes silent. Zero disables attenuation when the view radius multiplier is also zero.")]
+        [SerializeField, Min(0f)] private float audioAttenuationDistanceMeters;
+        [Tooltip("When positive, use this multiple of the current player view radius instead of a fixed distance.")]
+        [SerializeField, Min(0f)] private float audioAttenuationViewRadiusMultiplier;
+
+        public AudioClip PeckEntryClip => peckEntryClip;
+        public AudioClip FleeEntryClip => fleeEntryClip;
+        public bool HasRandomCalls => randomCallClips.Count > 0;
+        public float WorldAudioVolume => Mathf.Clamp01(worldAudioVolume);
+        public float AudioAttenuationDistanceMeters => Mathf.Max(0f, audioAttenuationDistanceMeters);
+        public float AudioAttenuationViewRadiusMultiplier => Mathf.Max(0f, audioAttenuationViewRadiusMultiplier);
+
+        internal AudioClip ChoosePlayerAlertClip() => playerAlertClips.Count == 0
+            ? null : playerAlertClips[Random.Range(0, playerAlertClips.Count)];
+
+        internal AudioClip ChooseHowlEntryClip() => howlEntryClips.Count == 0
+            ? null : howlEntryClips[Random.Range(0, howlEntryClips.Count)];
+
+        internal AudioClip ChooseRandomCallClip() => randomCallClips[Random.Range(0, randomCallClips.Count)];
+
+        public float ChooseRandomCallInterval()
+        {
+            float minimum = Mathf.Max(.05f, randomCallIntervalSeconds.x);
+            return Random.Range(minimum, Mathf.Max(minimum, randomCallIntervalSeconds.y));
+        }
 
         [Header("Life And Corpse")]
         [SerializeField, Min(1f)] private float maximumHealth = 100f;

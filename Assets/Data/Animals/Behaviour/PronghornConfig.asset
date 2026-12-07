@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: PronghornConfig
   m_EditorClassIdentifier: 
+  randomCallClips:
+  - {fileID: 8300000, guid: c0a993929b2854c49a51fbd58532cf22, type: 3}
+  - {fileID: 8300000, guid: 90417bde19c3414409a422fd28bbb19f, type: 3}
+  randomCallIntervalSeconds: {x: 10, y: 20}
+  worldAudioVolume: 0.42
+  audioAttenuationViewRadiusMultiplier: 1
   maximumHealth: 10
   initialHealthRange: {x: 10, y: 10}
   corpseNutrition: 10

@@ -111,14 +111,13 @@ namespace AnimalGame.Animals
         private readonly float duration, maxSlope;
         private readonly TerrainKind terrain;
         private readonly AnimalState restingState;
-        private readonly bool howl;
         private Vector2 target;
         private bool valid, resting;
-        private float elapsed, travel, soundCountdown;
+        private float elapsed, travel;
         public RestAtTerrainAction(float duration, TerrainKind terrain, float maxSlope = 90f,
-            AnimalState restingState = AnimalState.Resting, bool howl = false)
-        { this.duration = duration; this.terrain = terrain; this.maxSlope = maxSlope; this.restingState = restingState; this.howl = howl; }
-        public override string Name => howl ? "HowlOnRock" : restingState == AnimalState.Eating ? "GrazeOnTerrain" : "RestAtTerrain";
+            AnimalState restingState = AnimalState.Resting)
+        { this.duration = duration; this.terrain = terrain; this.maxSlope = maxSlope; this.restingState = restingState; }
+        public override string Name => restingState == AnimalState.Eating ? "GrazeOnTerrain" : "RestAtTerrain";
         public override AnimalState PhotoState => resting ? restingState : AnimalState.Moving;
         public override void Enter(AnimalContext c)
         {
@@ -137,7 +136,6 @@ namespace AnimalGame.Animals
             }
             if (!AnimalTerrainQuery.TrySample(c.Agent.Map, c.Motor.CurrentMapPosition, out var ground)
                 || !AnimalDailyTargets.Matches(ground.Terrain, terrain) || ground.SlopeDegrees >= maxSlope) return AnimalActionStatus.Failed;
-            if (howl && c.Agent.SoundEmitter != null) c.Agent.SoundEmitter.TickRepeated(AnimalSoundKind.Howling, ref soundCountdown, dt);
             elapsed += dt;
             return elapsed >= duration ? AnimalActionStatus.Succeeded : AnimalActionStatus.Running;
         }

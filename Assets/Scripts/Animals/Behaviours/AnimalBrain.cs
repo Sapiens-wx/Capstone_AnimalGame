@@ -95,8 +95,7 @@ namespace AnimalGame.Animals
                 context.Motor.Stop();
                 context.Motor.ClearMovementOverrides();
                 beforeEnter?.Invoke();
-                State = state;
-                context.Agent.OnStateEntered(state);
+                EnterState(state);
                 if (action != null) { overrideAction = action; action.Enter(context); }
                 else { current = CreateState(state); current?.Enter(context); }
             }
@@ -134,14 +133,20 @@ namespace AnimalGame.Animals
                     overrideAction = null;
                     context.Motor.Stop();
                     context.Motor.ClearMovementOverrides();
-                    State = next;
                     pendingAction = null;
-                    context.Agent.OnStateEntered(next);
+                    EnterState(next);
                     current = CreateState(next);
                     current?.Enter(context);
                 }
             }
             finally { updating = false; }
+        }
+
+        private void EnterState(AnimalState state)
+        {
+            AnimalState previous = State;
+            State = state;
+            context.Agent.OnStateEntered(state, previous);
         }
 
         private AnimalStateBase CreateState(AnimalState state)

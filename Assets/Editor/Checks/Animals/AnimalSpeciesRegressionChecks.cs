@@ -200,6 +200,24 @@ namespace AnimalGame.Editor
                 Require(graze.PhotoState == AnimalState.Eating, "Grass grazing never entered eating phase");
                 Require(graze.Tick(animal.Context, .2f) == AnimalActionStatus.Succeeded, "Grass grazing duration failed");
                 graze.Exit(animal.Context);
+
+                var howl = AssetDatabase.LoadAssetAtPath<TerrainAnimalActionDefinition>(
+                    "Assets/Data/Animals/Behaviour/SpeciesActions/Howl.asset");
+                Require(howl != null && howl.CanRunForDebug(animal.Context, out _), "Howl required a rock in the grass-only fixture");
+                var howling = new AnimalDailyBehaviourSettings(AnimalDailyBehaviourKind.Idle, 1f, .2f, .2f);
+                Set(howling, "action", howl);
+                Set(howling, "cooldownSeconds", 4f);
+                Set(animal.Config, "dailyBehaviours", new List<AnimalDailyBehaviourSettings> { howling });
+                Vector2 howlPosition = animal.Motor.CurrentMapPosition;
+                Require(animal.Motor.SetTarget(howlPosition + Vector2.right, 1f), "Could not set initial movement before howling");
+                f.Tick(.05f);
+                Require(animal.Brain.CurrentActionName == "Howl" && animal.DailyPhotoState == AnimalState.Resting
+                    && !animal.Motor.HasTarget && animal.Motor.CurrentMapPosition == howlPosition,
+                    "The scheduled howl did not start immediately in place");
+                f.Tick(.1f);
+                Require(animal.Brain.CurrentActionName == "Howl", "Howl ended before its configured duration");
+                f.Tick(.15f);
+                Require(animal.Brain.CurrentActionName != "Howl", "Howl ignored its configured duration or cooldown");
             }
             finally { Object.DestroyImmediate(definition); }
         }

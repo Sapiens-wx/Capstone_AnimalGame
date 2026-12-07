@@ -8,7 +8,7 @@
 - 成年雪羊支持灌木/草地进食、观察、平坦岩石休息、岩石踱步、成对冲撞。幼体复用同一物种配置及战斗逻辑，仅缩小视觉并排除成年打架，可在 MountainGoatBehaviour 上指定幼体 Sprite。双方预期互撞不会触发普通惊扰；旁观者正常受伤并惊扰，外界威胁或死亡会取消双方会话。成员进入逃跑等状态时不会被取消操作拉回日常。
 - 雪羊逃跑优先避开近距离威胁，再选可通行上坡；无上坡后反向下坡，保持方向越过谷底再开始上坡，规划间隔默认 0.7–0.9 秒。参数在 MountainGoatBehaviour 调整。所有移动继续使用现有局部避障，受阻时有限重选，不包含全局寻路；一直保持逃离，直至通用移除条件生效。
 - 狼复用原日常调度、群体捕猎、逃跑、尸体预约和进食冷却。嗅探一个短段后寻找食谱内尸体，使用 CorpseOnly 捕猎策略靠近并进食，途中不会改追活猎物。惊扰时朝威胁慢退，所有激怒入口均被能力检查拦截。
-- 嚎叫通过现有 AnimalSoundEmitter 的 Howling 声波配置表现；本次未新增角色动画或音频素材，后续可根据当前动作名绑定趴下、嗅探、撒尿及打架动画。
+- 狼抽中嚎叫后会原地停下，从 WolfConfig 的 Howl Entry Clips 随机播放一段。嚎叫期间沿用 AnimalSoundEmitter 的 Howling 声波配置。后续可根据当前动作名绑定趴下、嗅探、撒尿及打架动画。
 - 验证菜单：`Animal Game / Validation / Run Goat And Wolf AI Checks`。批处理入口 `AnimalGame.Editor.AnimalSpeciesRegressionChecks.RunBatch` 同时运行现有动物、空间索引和垃圾兼容检查。Brain.CurrentActionName 可查看雪羊逃跑子阶段与打架阶段。
 
 本次实现对应项目 `docs/animal_ai.md`，并采用对话中补充的规则：接触时登记攻击、冷却一秒，一秒后扣血；滑落后恢复行为且不造成摔落伤害。局部导航优化仍为后续工作，麝鼠找水算法保持原样。
@@ -66,7 +66,7 @@
 - 旱獭初始化时在出生点实例化 `Prefabs/Environment/Vegetation/MarmotBurrow.prefab`；洞穴没有贴图或碰撞。日常活动围绕自己的洞穴，逃跑可借用其他洞穴；洞口 Alert Radius 内连续 5 秒无威胁后出洞，期间保留身份和血量。
 - 松鸡继承 `GenericAnimalBehaviour`，日常短飞 3–6 米并选择可站立落点；逃跑持续飞行。飞行可拍照，地面近战不能命中。
 - 豪猪使用健康或枯死的 `TreeHabitat`；步行到树旁后直接切换到树上状态，无爬树动画。树上不激怒，现有地面捕猎者停止捕猎；地面激怒时背对威胁并竖刺，被捕猎者实际伤害时反伤 3 点，威胁离开 Alert Radius 后恢复日常。
-- 旱獭警报及豪猪进食、啃树皮分别对应 `AnimalSoundEmitter` 的 Alarm / Eating / Bark Eating Event。未提供新音频素材，事件引用可自行绑定；已有独立声波表现。豪猪竖刺使用现有指示器贴图组成的占位表现，可通过 Quill Visual 替换。
+- 旱獭在警觉阶段首次察觉玩家时，从 GroundhogConfig 的 Player Alert Clips 随机播放一段，原有警报声波按既定延迟发出。豪猪的 Eating / Bark Eating Event 可在 `AnimalSoundEmitter` 配置。豪猪竖刺使用现有指示器贴图组成的占位表现，可通过 Quill Visual 替换。
 - 重建资源：`Animal Game / Animals / Build Specific Animal Prototypes`。此菜单会覆盖这五种动物的配置与 Prefab，正常打开编辑器不会自动重建。
 - 专项检查：`Animal Game / Validation / Run Specific Animal AI Checks`。批处理入口 `SpecificAnimalRegressionChecks.RunBatch`；实际运行及暂停恢复检查入口 `SpecificAnimalRegressionChecks.RunPlayModeBatch`。
 

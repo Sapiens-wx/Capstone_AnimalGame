@@ -204,7 +204,7 @@ namespace AnimalGame.Animals
             if (Application.isPlaying) gameObject.SetActive(false);
             return false;
         }
-        internal void OnStateEntered(AnimalState state)
+        internal void OnStateEntered(AnimalState state, AnimalState previousState)
         {
             PerceptionSuppressed = state == AnimalState.Hiding || state == AnimalState.Dead || state == AnimalState.Despawned;
             outsideAlertTimer = 0f;
@@ -219,6 +219,8 @@ namespace AnimalGame.Animals
             }
             if (state == AnimalState.Fleeing || state == AnimalState.Aggressive)
             {
+                if (state == AnimalState.Fleeing && previousState != AnimalState.Fleeing)
+                    soundEmitter?.PlayActivityClip(config.FleeEntryClip);
                 ReactionVersion++;
                 Runtime.Group?.Reaction(this, Perception.PrimaryThreat);
             }

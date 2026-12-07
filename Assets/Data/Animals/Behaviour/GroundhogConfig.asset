@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: GroundhogConfig
   m_EditorClassIdentifier: 
+  playerAlertClips:
+  - {fileID: 8300000, guid: 02424fa241090a84a9c1754c674922ea, type: 3}
+  - {fileID: 8300000, guid: 48b8e64e4cd40374e9752491ffcb7cbd, type: 3}
+  audioAttenuationViewRadiusMultiplier: 1.2
   maximumHealth: 3
   initialHealthRange: {x: 3, y: 3}
   corpseNutrition: 3

@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: AmericanBisonConfig
   m_EditorClassIdentifier: 
+  randomCallClips:
+  - {fileID: 8300000, guid: 0769081c85ceaef4188b4023834253ff, type: 3}
+  - {fileID: 8300000, guid: b8984b096db505c489ae54b8b5923db6, type: 3}
+  - {fileID: 8300000, guid: c7f018122dab6c040927489a3a1edd25, type: 3}
+  randomCallIntervalSeconds: {x: 5, y: 15}
+  audioAttenuationViewRadiusMultiplier: 1.2
   maximumHealth: 20
   initialHealthRange: {x: 20, y: 20}
   corpseNutrition: 20

@@ -12,6 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: MountainGoatConfig
   m_EditorClassIdentifier: 
+  randomCallClips:
+  - {fileID: 8300000, guid: 9463f7697728bce43bd465060daa5223, type: 3}
+  randomCallIntervalSeconds: {x: 10, y: 20}
+  worldAudioVolume: 0.5
+  audioAttenuationViewRadiusMultiplier: 1
   maximumHealth: 10
   initialHealthRange: {x: 10, y: 10}
   corpseNutrition: 100

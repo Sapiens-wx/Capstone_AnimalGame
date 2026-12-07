@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: NorthAmericanPorcupineConfig
   m_EditorClassIdentifier: 
+  randomCallClips:
+  - {fileID: 8300000, guid: 279e989a9945820418e45829f63b80d5, type: 3}
+  randomCallIntervalSeconds: {x: 8, y: 16}
+  audioAttenuationViewRadiusMultiplier: 1.2
   maximumHealth: 5
   initialHealthRange: {x: 5, y: 5}
   corpseNutrition: 5

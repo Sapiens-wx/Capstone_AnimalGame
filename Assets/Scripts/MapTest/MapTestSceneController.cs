@@ -122,14 +122,27 @@ namespace AnimalGame.MapTest
         private WorldMapShoreline shoreline;
         internal WorldMapShoreline Shoreline => shoreline ??= new WorldMapShoreline(levelAsset);
 
+        private float SurfaceRevealRadiusPixels =>
+            surfaceRevealUi != null ? surfaceRevealUi.GetUiRingScreenRadiusPixels() : DefaultSurfaceRevealRadiusPixels;
+
+        internal float PlayerViewRadiusMeters
+        {
+            get
+            {
+                if (mapCamera == null || mapCamera.pixelHeight <= 0) return 0f;
+                float worldUnitsPerMeter = MapMetersToWorldDistance(Vector2.right, 1f);
+                return worldUnitsPerMeter > 0f
+                    ? SurfaceRevealRadiusPixels * (2f * mapCamera.orthographicSize / mapCamera.pixelHeight) / worldUnitsPerMeter
+                    : 0f;
+            }
+        }
+
         internal void GetPhotoSnapshotCircle(out Vector2 centerPixels, out float radiusPixels)
         {
             centerPixels = surfaceRevealUi != null
                 ? surfaceRevealUi.GetUiCenterScreenPoint()
                 : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            radiusPixels = surfaceRevealUi != null
-                ? surfaceRevealUi.GetUiRingScreenRadiusPixels()
-                : DefaultSurfaceRevealRadiusPixels;
+            radiusPixels = SurfaceRevealRadiusPixels;
         }
 
         public Bounds WorldBounds
@@ -788,7 +801,7 @@ namespace AnimalGame.MapTest
             if (contourMaterial == null) return;
             Vector2 center = surfaceRevealUi != null ? surfaceRevealUi.GetUiCenterScreenPoint()
                 : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            float radius = surfaceRevealUi != null ? surfaceRevealUi.GetUiRingScreenRadiusPixels() : DefaultSurfaceRevealRadiusPixels;
+            float radius = SurfaceRevealRadiusPixels;
             Vector2 halfExtents = Vector2.zero;
             if (surfaceRevealUi != null && surfaceRevealUi.TryGetDroneVisionPixels(out Rect rectangle))
             {

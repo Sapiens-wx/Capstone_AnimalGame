@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e42ea6af259ac874fabc89fccca67a0b, type: 3}
   m_Name: PileatedWoodpeckerConfig
   m_EditorClassIdentifier: 
+  peckEntryClip: {fileID: 8300000, guid: d9f6b871b5d083c4b8cbd47d6d0bb5f2, type: 3}
+  fleeEntryClip: {fileID: 8300000, guid: d5a49f810745454498ac3e65fa8e0904, type: 3}
+  randomCallClips: []
+  randomCallIntervalSeconds: {x: 8, y: 16}
+  audioAttenuationDistanceMeters: 0
+  audioAttenuationViewRadiusMultiplier: 1.2
   activityRadiusMeters: 45
   dailyMoveSpeedMetersPerSecond: 9.5
   fleeSpeedMetersPerSecond: 12

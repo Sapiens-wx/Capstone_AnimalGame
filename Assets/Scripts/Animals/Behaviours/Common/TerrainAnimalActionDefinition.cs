@@ -22,7 +22,6 @@ namespace AnimalGame.Animals
                 case ActionKind.RestOnRock:
                     valid = AnimalDailyTargets.Terrain(c, TerrainKind.Rock, 10f, out _); break;
                 case ActionKind.WanderOnRock:
-                case ActionKind.Howl:
                     valid = AnimalDailyTargets.Terrain(c, TerrainKind.Rock, 90f, out _); break;
                 case ActionKind.RestNearPlant:
                 case ActionKind.Mark:
@@ -47,7 +46,7 @@ namespace AnimalGame.Animals
             ActionKind.WanderOnRock => new TerrainWanderAction(duration, speedMultiplier),
             ActionKind.RestNearPlant => new RestNearPlantAction(duration),
             ActionKind.Sniff => new SniffWanderAction(duration, speedMultiplier),
-            ActionKind.Howl => new RestAtTerrainAction(duration, TerrainKind.Rock, 90f, AnimalState.Resting, true),
+            ActionKind.Howl => new HowlAction(duration),
             ActionKind.Mark => new RestNearPlantAction(duration, true),
             ActionKind.Spar => new SparringAction(duration),
             _ => new IdleAction(duration)

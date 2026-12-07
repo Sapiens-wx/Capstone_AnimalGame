@@ -69,6 +69,13 @@ namespace AnimalGame.Animals
             this.pecksPerSound = Mathf.Max(1, pecksPerSound); nextSoundStrike = this.pecksPerSound;
         }
         protected override bool IsTreeValid() => base.IsTreeValid() && tree.IsDead;
+        public override void Enter(AnimalContext c)
+        {
+            base.Enter(c);
+            if (IsTreeValid())
+                c.Agent.SoundEmitter?.PlayActivityClip(c.Config.PeckEntryClip);
+        }
+
         protected override void TickPerched(AnimalContext c, float dt)
         {
             peckElapsed += dt;
