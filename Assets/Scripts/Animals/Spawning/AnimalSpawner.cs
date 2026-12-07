@@ -21,6 +21,10 @@ namespace AnimalGame.Animals
             public readonly List<Vegetation> Plants = new();
             public double Area;
             public float Probability;
+            public bool HasWonSpawnRoll;
+            public AnimalGroup Group;
+            public Vector2 GroupSpawnCenter;
+            public Vegetation GroupVegetation;
         }
 
         private IEnumerator Start()
@@ -101,31 +105,38 @@ namespace AnimalGame.Animals
                 int j = Random.Range(0, i + 1);
                 (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
             }
-            bool remaining;
-            do
+            try
             {
-                remaining = false;
-                foreach (var c in candidates)
+                bool remaining;
+                do
                 {
-                    if (c.Probability <= 0f) continue;
-                    if (c.Probability >= 1f || Random.value < c.Probability)
+                    remaining = false;
+                    foreach (var c in candidates)
                     {
-                        yield return NextSpawnFrame();
-                        if (!CanContinueCheck(level, map)) yield break;
-                        if (c.Plants.Count == 0 && c.Triangles == null && !Triangulate(c))
+                        if (c.Probability <= 0f) continue;
+                        if (c.Probability >= 1f || Random.value < c.Probability)
                         {
-                            c.Probability = 0f;
-                            continue;
+                            yield return NextSpawnFrame();
+                            if (!CanContinueCheck(level, map)) yield break;
+                            if (c.Plants.Count == 0 && c.Triangles == null && !Triangulate(c))
+                            {
+                                c.Probability = 0f;
+                                continue;
+                            }
+                            Vector2 currentCenter = InteractionShape.ToQuery(ObservationPosition(level), map);
+                            SpawnCandidate(c, map, currentCenter, ExclusionRadius(level, radius), outer);
+                            if (AnimalAgent.ActiveAgentCount >= maximumAnimals) yield break;
                         }
-                        Vector2 currentCenter = InteractionShape.ToQuery(ObservationPosition(level), map);
-                        SpawnCandidate(c, map, currentCenter, ExclusionRadius(level, radius), outer);
-                        if (AnimalAgent.ActiveAgentCount >= maximumAnimals) yield break;
+                        float next = c.Probability - c.Info.ProbabilityReduction;
+                        c.Probability = next < c.Probability ? next : 0f;
+                        remaining |= c.Probability > 0f;
                     }
-                    float next = c.Probability - c.Info.ProbabilityReduction;
-                    c.Probability = next < c.Probability ? next : 0f;
-                    remaining |= c.Probability > 0f;
-                }
-            } while (remaining);
+                } while (remaining);
+            }
+            finally
+            {
+                foreach (var c in candidates) c.Group?.ChooseRandomLeader();
+            }
         }
 
         private bool CanContinueCheck(HeightMapPlayerSceneBootstrap level, MapTestSceneController map) =>
@@ -179,17 +190,54 @@ namespace AnimalGame.Animals
 
         private static void SpawnCandidate(Candidate c, MapTestSceneController map, Vector2 center, float inner, float outer)
         {
-            Vector2 point;
-            Vegetation vegetation = null;
+            bool firstGroupRoll = c.Info.IsSocial && !c.HasWonSpawnRoll;
+            c.HasWonSpawnRoll = true;
+            if (c.Group?.Members.Count > 0)
+            {
+                Vegetation groupVegetation = c.GroupVegetation;
+                if (c.Plants.Count > 0 && (groupVegetation == null || !groupVegetation.isActiveAndEnabled)) return;
+                Vector2 groupCenter = c.GroupSpawnCenter;
+                Vector2 memberPoint = groupCenter + Direction(Random.value * Mathf.PI * 2f)
+                    * (Random.Range(2f, 3f) * GroupSpacing(c));
+                SpawnAt(c, map, center, inner, outer, memberPoint, groupVegetation, groupCenter);
+                return;
+            }
+
+            if (!TrySampleSpawnPoint(c, map, out Vector2 point, out Vegetation vegetation)) return;
+            if (!firstGroupRoll)
+            {
+                SpawnAt(c, map, center, inner, outer, point, vegetation, point);
+                return;
+            }
+
+            float radius = GroupSpacing(c) / Mathf.Sqrt(3f);
+            float angle = Random.value * Mathf.PI * 2f;
+            for (int i = 0; i < 3; i++)
+            {
+                Vector2 memberPoint = point + Direction(angle + i * Mathf.PI * 2f / 3f) * radius;
+                SpawnAt(c, map, center, inner, outer, memberPoint, vegetation, point);
+            }
+        }
+
+        private static float GroupSpacing(Candidate c) => c.Info.Prefab.Config.BodyRadiusMeters * 2f + .1f;
+
+        private static Vector2 Direction(float angle) => new(Mathf.Cos(angle), Mathf.Sin(angle));
+
+        private static bool TrySampleSpawnPoint(Candidate c, MapTestSceneController map, out Vector2 point,
+            out Vegetation vegetation)
+        {
+            vegetation = null;
             if (c.Plants.Count > 0)
             {
                 vegetation = c.Plants[Random.Range(0, c.Plants.Count)];
-                if (vegetation == null || !vegetation.isActiveAndEnabled) return;
+                if (vegetation == null || !vegetation.isActiveAndEnabled)
+                {
+                    point = default;
+                    return false;
+                }
                 var plant = vegetation.GetShape(map);
-                float angle = Random.value * Mathf.PI * 2f;
-                point = plant.Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle))
+                point = plant.Center + Direction(Random.value * Mathf.PI * 2f)
                     * (plant.Radius + c.Info.Prefab.Config.BodyRadiusMeters + .01f);
-                if (!Contains(c.Region, point)) return;
             }
             else
             {
@@ -201,6 +249,13 @@ namespace AnimalGame.Animals
                 float u = Mathf.Sqrt(Random.value);
                 point = Vector2.Lerp(InMeters(t[0]), Vector2.Lerp(InMeters(t[1]), InMeters(t[2]), Random.value), u);
             }
+            return true;
+        }
+
+        private static void SpawnAt(Candidate c, MapTestSceneController map, Vector2 center, float inner, float outer,
+            Vector2 point, Vegetation vegetation, Vector2 groupCenter)
+        {
+            if ((c.Info.IsSocial || vegetation != null) && !Contains(c.Region, point)) return;
             float distanceSquared = (point - center).sqrMagnitude;
             if (distanceSquared < inner * inner || distanceSquared > outer * outer) return;
             if ((c.Info.MinimumAltitude > 0 || c.Info.MaximumAltitude < int.MaxValue)
@@ -211,9 +266,22 @@ namespace AnimalGame.Animals
             var animal = Instantiate(c.Info.Prefab, map.MapPositionToWorld(point), c.Info.Prefab.transform.rotation, map.transform);
             if (vegetation != null && animal.Behaviour is TreeBirdBehaviour bird)
                 bird.BindBirthTree(vegetation.GetComponentInParent<TreeHabitat>(), false);
-            if (animal.TryInitialize(spawnedAtRuntime: true)) return;
-            animal.gameObject.SetActive(false);
-            Destroy(animal.gameObject);
+            if (!animal.TryInitialize(spawnedAtRuntime: true))
+            {
+                animal.gameObject.SetActive(false);
+                Destroy(animal.gameObject);
+                return;
+            }
+            if (!c.Info.IsSocial) return;
+            animal.Runtime.Group?.Remove(animal);
+            c.Group ??= new AnimalGroup();
+            if (c.Group.Members.Count == 0)
+            {
+                c.GroupSpawnCenter = groupCenter;
+                c.GroupVegetation = vegetation;
+                animal.Simulation.RegisterSpawnGroup(c.Group);
+            }
+            c.Group.Add(animal);
         }
 
         private static Point64 ToPoint(Vector2 p) => new Point64((double)p.x * Scale, (double)p.y * Scale);

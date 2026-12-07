@@ -5,6 +5,7 @@ using AnimalGame.Animals;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.World;
+using Clipper2Lib;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -25,6 +26,7 @@ namespace AnimalGame.Editor
             CheckDelayedDamage();
             CheckHiddenIdentityAndPhoto();
             CheckGroupPropagation();
+            CheckNaturalSpawnGroups();
             CheckFeedingAndCapacity();
             CheckEscapeDirection();
             CheckActionsAndPause();
@@ -182,6 +184,66 @@ namespace AnimalGame.Editor
             group.Tick(.5f); Require(b.CurrentState == AnimalState.Fleeing || b.CurrentState == AnimalState.Aggressive, "Trigger removal cancelled propagation");
             Require(group.Leader == b, "Leader was not replaced");
             int version = b.ReactionVersion; group.Tick(1f); Require(b.ReactionVersion == version, "Propagation looped");
+        }
+        public static void CheckNaturalSpawnGroups()
+        {
+            using var f = new Fixture();
+            var info = ScriptableObject.CreateInstance<AnimalSpawnInfo>();
+            var random = UnityEngine.Random.state;
+            try
+            {
+                info.Prefab = f.Animal("Spawn template", new Vector2(3f, 3f));
+                info.IsSocial = true;
+                Type spawner = typeof(AnimalSpawner);
+                const BindingFlags privateStatic = BindingFlags.Static | BindingFlags.NonPublic;
+                Type candidateType = spawner.GetNestedType("Candidate", BindingFlags.NonPublic);
+                MethodInfo triangulate = spawner.GetMethod("Triangulate", privateStatic);
+                MethodInfo spawn = spawner.GetMethod("SpawnCandidate", privateStatic);
+                FieldInfo groupField = candidateType.GetField("Group");
+
+                Paths64 Square(long min, long max) => new() { new Path64
+                {
+                    new Point64(min, min), new Point64(max, min), new Point64(max, max), new Point64(min, max)
+                } };
+                object Candidate(long location)
+                {
+                    object candidate = Activator.CreateInstance(candidateType, true);
+                    Set(candidate, "Info", info);
+                    Set(candidate, "Region", Square(location, location + 10000));
+                    Require((bool)triangulate.Invoke(null, new[] { candidate }), "Spawn test region did not triangulate");
+                    Set(candidate, "Region", Square(location - 30000, location + 40000));
+                    return candidate;
+                }
+                void Roll(object candidate, float inner = 0f) =>
+                    spawn.Invoke(null, new object[] { candidate, f.Map, Vector2.zero, inner, 100f });
+
+                UnityEngine.Random.InitState(122);
+                object social = Candidate(120000);
+                Roll(social);
+                var group = (AnimalGroup)groupField.GetValue(social);
+                Require(group?.Members.Count == 3, "First winning roll should spawn three members");
+                for (int i = 0; i < 3; i++)
+                    for (int j = i + 1; j < 3; j++)
+                    {
+                        AnimalAgent a = group.Members[i], b = group.Members[j];
+                        float distance = Vector2.Distance(a.Motor.CurrentMapPosition, b.Motor.CurrentMapPosition);
+                        Require(distance > a.Config.BodyRadiusMeters * 2f, "Spawned group members overlap");
+                    }
+                Roll(social);
+                Require(group.Members.Count == 4, "Later winning roll should add one to the same group");
+
+                object blocked = Candidate(230000);
+                Roll(blocked, 90f);
+                Require(groupField.GetValue(blocked) == null, "Rejected spawn should leave no group");
+                Roll(blocked);
+                Require(((AnimalGroup)groupField.GetValue(blocked))?.Members.Count == 1,
+                    "A failed first placement should still consume the three-animal roll");
+            }
+            finally
+            {
+                UnityEngine.Random.state = random;
+                Object.DestroyImmediate(info);
+            }
         }
         private static void CheckFeedingAndCapacity()
         {

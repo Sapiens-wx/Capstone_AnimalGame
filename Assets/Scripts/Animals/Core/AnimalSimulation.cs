@@ -10,6 +10,7 @@ namespace AnimalGame.Animals
         private static readonly Dictionary<int, AnimalSimulation> scenes = new();
         private readonly List<AnimalAgent> animals = new();
         private readonly Dictionary<string, AnimalGroup> groups = new();
+        private readonly List<AnimalGroup> spawnGroups = new();
         public AnimalWorldQuery World { get; private set; }
         public float Time { get; private set; }
         private struct PendingHit
@@ -80,6 +81,10 @@ namespace AnimalGame.Animals
             if (!groups.TryGetValue(id, out AnimalGroup group)) groups.Add(id, group = new AnimalGroup());
             return group;
         }
+        internal void RegisterSpawnGroup(AnimalGroup group)
+        {
+            if (!spawnGroups.Contains(group)) spawnGroups.Add(group);
+        }
         private void Update() { Tick(UnityEngine.Time.deltaTime); }
         public void Tick(float deltaTime)
         {
@@ -101,6 +106,12 @@ namespace AnimalGame.Animals
                 else if (hit.Target.TryGetComponent(out AnimalGame.RobotMap.PlayerCombatReceiver player)) player.Damage(hit.Damage);
             }
             foreach (AnimalGroup group in groups.Values) group.Tick(Time);
+            for (int i = spawnGroups.Count - 1; i >= 0; i--)
+            {
+                AnimalGroup group = spawnGroups[i];
+                if (group.Members.Count == 0) spawnGroups.RemoveAt(i);
+                else group.Tick(Time);
+            }
             // Disabling/destroying an agent during Tick may remove it from this list.
             for (int i = animals.Count - 1; i >= 0; i--)
                 if (i < animals.Count && animals[i] != null && animals[i].isActiveAndEnabled)

@@ -9,6 +9,7 @@ namespace AnimalGame.Animals
     {
         [Range(0f, 1f)] public float BaseSpawnProbability;
         [Range(0f, 1f)] public float ProbabilityReduction;
+        public bool IsSocial;
         public AnimalAgent Prefab;
         public VegetationKind BoundVegetation;
         public int MinimumAltitude;
