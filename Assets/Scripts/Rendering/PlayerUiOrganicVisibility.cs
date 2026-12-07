@@ -16,6 +16,8 @@ namespace AnimalGame.Rendering
             "Animal Game/Unknown Animal Static";
         private const string AnimalTurnDeformationShaderName =
             "AnimalGame/Animal Turn Deformation";
+        private const string WolfStrokeAnimationShaderName =
+            "AnimalGame/Wolf Stroke Animation";
 
         private static readonly int ClipEnabledProperty =
             Shader.PropertyToID("_PlayerUiClipEnabled");
@@ -138,7 +140,8 @@ namespace AnimalGame.Rendering
 
             return shader.name == ClippedSpriteShaderName
                    || shader.name == UnknownAnimalShaderName
-                   || shader.name == AnimalTurnDeformationShaderName;
+                   || shader.name == AnimalTurnDeformationShaderName
+                   || shader.name == WolfStrokeAnimationShaderName;
         }
 
         private static Material GetOrCreateClippedSpriteMaterial()

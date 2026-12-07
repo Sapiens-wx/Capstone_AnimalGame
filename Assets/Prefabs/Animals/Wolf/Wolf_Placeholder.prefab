@@ -26,9 +26,9 @@ Transform:
   m_GameObject: {fileID: 1186607624325325979}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.0492, z: 0}
-  m_LocalScale: {x: 0.4407, y: 0.4407, z: 0.4407}
-  m_ConstrainProportionsScale: 1
+  m_LocalPosition: {x: 0, y: -0.0505221, z: 0}
+  m_LocalScale: {x: 0.5843682, y: 0.4869735, z: 0.4869735}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3351961163244372313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -601,11 +601,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   visualRoot: {fileID: 3351961163244372313}
   bodyRenderer: {fileID: 1874912894510113343}
-  turnMaterial: {fileID: 2100000, guid: a752f28975e7427d898658ca3dfdbb9a, type: 2}
+  turnMaterial: {fileID: 2100000, guid: c9ea591cce52499aa56763f063540ab8, type: 2}
+  strokeRig: {fileID: 11400000, guid: a85c68b71f9a46b891d0e53b78f6242a, type: 2}
   followTimeSeconds: 0.12
   maximumBendDegrees: 22
-  headAnchor: {x: 0, y: 0.550152}
-  tailAnchor: {x: 0, y: -0.648552}
+  headAnchor: {x: 0, y: 0.6215013}
+  tailAnchor: {x: 0, y: -0.7128061}
 --- !u!1 &3470056907385243293
 GameObject:
   m_ObjectHideFlags: 0
