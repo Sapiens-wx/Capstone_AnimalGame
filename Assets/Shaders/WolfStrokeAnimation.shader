@@ -63,6 +63,9 @@ Shader "AnimalGame/Wolf Stroke Animation"
             float4 _StrokeFlip;
             float4 _StrokeRowsX[8];
             float4 _StrokeRowsY[8];
+            // Ten independent strips, each with seventeen pairs of endpoints.
+            float4 _PounceRows[170];
+            float4 _PounceUv[10];
             float _StrokeEnabled;
 
             #include "ViewAperture.cginc"
@@ -106,12 +109,27 @@ Shader "AnimalGame/Wolf Stroke Animation"
 
                 float4 rendererPoint = input.vertex;
                 float2 flip = _StrokeEnabled >= 0.5 ? _StrokeFlip.xy : _Flip.xy;
-                rendererPoint.xy = DeformStrokeVertex(rendererPoint.xy) * flip;
+                if (_StrokeEnabled > 1.5)
+                {
+                    float column = input.texcoord.x * 10.0;
+                    int part = (int)floor(column);
+                    float side = step(0.5, frac(column));
+                    float along = 1.0 - input.texcoord.y;
+                    int row = (int)floor(saturate(along) * 16.0 + 0.5);
+                    float4 ends = _PounceRows[part * 17 + row];
+                    rendererPoint.xy = lerp(ends.xy, ends.zw, side) * flip;
+                    float4 uv = _PounceUv[part];
+                    output.texcoord = lerp(uv.xy, uv.zw, float2(side, along));
+                }
+                else
+                {
+                    rendererPoint.xy = DeformStrokeVertex(rendererPoint.xy) * flip;
+                    output.texcoord = input.texcoord;
+                }
                 output.vertex = UnityObjectToClipPos(rendererPoint);
                 #ifdef PIXELSNAP_ON
                 output.vertex = UnityPixelSnap(output.vertex);
                 #endif
-                output.texcoord = input.texcoord;
                 output.color = input.color * _Color * _RendererColor;
                 output.screenPosition = ComputeScreenPos(output.vertex);
                 return output;

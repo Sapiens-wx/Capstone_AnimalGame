@@ -29,6 +29,11 @@ namespace AnimalGame.Animals
         private double wolfTailHeading;
         private Vector4[] strokeRowsX;
         private Vector4[] strokeRowsY;
+        private Matrix4x4[] wolfTurnMap;
+        private double wolfMotionTime, wolfSwishPhase;
+        private float WolfWalkMix => Mathf.SmoothStep(0f, 1f, gaitAmount);
+        private float WolfRunMix => WolfWalkMix * Mathf.SmoothStep(0f, 1f, gaitRun);
+        private float WolfSwishRate => .53f + .13f * WolfWalkMix + .39f * WolfRunMix;
 
         private void AdvanceWolfTail(double previousFollowing, float deltaTime)
         {
@@ -88,13 +93,22 @@ namespace AnimalGame.Animals
             }
 
             Vector3 flip = new Vector3(renderer.flipX ? -1f : 1f, renderer.flipY ? -1f : 1f, 1f);
+            var motor = agent?.Motor;
+            bool layered = rig.PounceLayers != null && (motor == null ||
+                !(motor.IsDisplaced || motor.IsAerialMovement || motor.IsPerchedMovement));
+            float pounce = layered ? gaitAmount * gaitRun : 0f;
             if (posed)
-                BuildWolfStrokePose(renderer, mesh, flip);
+                BuildWolfStrokePose(renderer, mesh, flip, pounce);
+            if (layered && mesh.Pounce == null)
+                mesh.Pounce = CreatePounceSprite(rig.PounceLayers);
+            Sprite target = layered ? mesh.Pounce : mesh.Runtime;
+            if (renderer.sprite != target)
+                renderer.sprite = target;
 
             const int columns = WolfStrokeRig.GridColumns;
             const int rows = WolfStrokeRig.GridRows;
             renderer.GetPropertyBlock(binding.Properties);
-            binding.Properties.SetFloat(StrokeEnabledId, 1f);
+            binding.Properties.SetFloat(StrokeEnabledId, layered ? 2f : 1f);
             binding.Properties.SetVector(StrokeFlipId, new Vector4(flip.x, flip.y, 0f, 0f));
             binding.Properties.SetTexture(StrokeWeights0Id, rig.Weights0);
             binding.Properties.SetTexture(StrokeWeights1Id, rig.Weights1);
@@ -102,15 +116,53 @@ namespace AnimalGame.Animals
             binding.Properties.SetVector(StrokeGridId, new Vector4(columns, rows, 1f / (columns + 1), 1f / (rows + 1)));
             binding.Properties.SetVectorArray(StrokeRowsXId, strokeRowsX);
             binding.Properties.SetVectorArray(StrokeRowsYId, strokeRowsY);
-            renderer.SetPropertyBlock(binding.Properties);
-
-            if (posed)
+            if (layered)
+            {
+                // Pose the brushstrokes in the wolf's forward frame first. Then carry each
+                // finished stroke through its own turn/retreat transform, including flips.
+                bool turning = retreatBlend > 0f || Mathf.Abs(bendDegrees) > .0001f
+                    || Math.Abs(wolfTailHeading - followingHeading) > .0001;
+                if (turning)
+                {
+                    wolfTurnMap ??= new Matrix4x4[WolfStrokeRig.InfluenceCount];
+                    for (int ink = 0; ink < wolfTurnMap.Length; ink++)
+                        wolfTurnMap[ink] = StrokeMatrix(ink);
+                    BuildWolfStrokePose(renderer, mesh, flip, pounce, true);
+                    for (int ink = 0; ink < wolfTurnMap.Length; ink++)
+                        wolfTurnMap[ink] = RemoveWalkingPose(wolfTurnMap[ink], strokeRowsX[ink], strokeRowsY[ink]);
+                }
+                ApplyPounce(renderer, mesh, flip, pounce, turning ? wolfTurnMap : null);
+            }
+            else if (posed)
                 SetStrokeBounds(renderer, mesh, flip);
             else
                 SetStraightBounds(renderer);
+            renderer.SetPropertyBlock(binding.Properties);
         }
 
-        private void BuildWolfStrokePose(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip)
+        private Matrix4x4 StrokeMatrix(int ink)
+        {
+            Matrix4x4 m = Matrix4x4.identity;
+            Vector4 x = strokeRowsX[ink], y = strokeRowsY[ink];
+            m.SetRow(0, new Vector4(x.x, x.y, 0f, x.z));
+            m.SetRow(1, new Vector4(y.x, y.y, 0f, y.z));
+            return m;
+        }
+
+        // Remove the straight stride from the combined transform. Both are planar affine maps.
+        private static Matrix4x4 RemoveWalkingPose(Matrix4x4 posed, Vector4 x, Vector4 y)
+        {
+            float det = x.x * y.y - x.y * y.x;
+            float xx = (posed.m00 * y.y - posed.m01 * y.x) / det;
+            float xy = (posed.m01 * x.x - posed.m00 * x.y) / det;
+            float yx = (posed.m10 * y.y - posed.m11 * y.x) / det;
+            float yy = (posed.m11 * x.x - posed.m10 * x.y) / det;
+            posed.SetRow(0, new Vector4(xx, xy, 0f, posed.m03 - xx * x.z - xy * y.z));
+            posed.SetRow(1, new Vector4(yx, yy, 0f, posed.m13 - yx * x.z - yy * y.z));
+            return posed;
+        }
+
+        private void BuildWolfStrokePose(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip, float pounce, bool straight = false)
         {
             Matrix4x4 mirror = Matrix4x4.Scale(flip);
             Matrix4x4 rendererToVisual = visualRoot.worldToLocalMatrix * renderer.localToWorldMatrix;
@@ -122,7 +174,7 @@ namespace AnimalGame.Animals
             Vector2 tail = visualMirror.MultiplyPoint3x4(tailAnchor);
             Vector2 bodyAxis = (head - tail).normalized;
             float length = Vector2.Distance(head, tail);
-            if (retreatBlend > 0f)
+            if (retreatBlend > 0f && !straight)
             {
                 // Apply retreat after the stroke poses so it only changes their
                 // position along the body axis, even while they are turning.
@@ -137,11 +189,11 @@ namespace AnimalGame.Animals
                 retreat.SetRow(1, new Vector4(x.y, y.y, 0f, shift.y));
                 toRenderer *= retreat;
             }
-            float turnLag = Mathf.Clamp(bendDegrees, -WolfTurnLagLimit, WolfTurnLagLimit);
+            float turnLag = straight ? 0f : Mathf.Clamp(bendDegrees, -WolfTurnLagLimit, WolfTurnLagLimit);
             float turnRadians = turnLag * Mathf.Deg2Rad;
             float twist = turnRadians * 2.1f;
             float turnAmount = Mathf.Abs(turnLag) / WolfTurnLagLimit;
-            float tailDelay = Mathf.Clamp((float)(wolfTailHeading - followingHeading) / 6f, -2f, 2f) * Mathf.Deg2Rad;
+            float tailDelay = straight ? 0f : Mathf.Clamp((float)(wolfTailHeading - followingHeading) / 6f, -2f, 2f) * Mathf.Deg2Rad;
             const float torsoTurnWeight = .45f;
             float torsoTurn = twist * torsoTurnWeight;
             Vector2 bodySide = new Vector2(-bodyAxis.y, bodyAxis.x);
@@ -152,23 +204,14 @@ namespace AnimalGame.Animals
             float spreadBand = Mathf.Max(.0001f, .13f * length);
             Vector2 turnSway = bodySide * (Mathf.Sin(twist) * length * .015f);
 
-            // The gallop drives both ends away from the middle on extension, and
-            // pulls them back together on the next half of the same stride.
             float stridePhase = gaitPhase * (2f * Mathf.PI);
-            float gallopWave = Mathf.Cos(gallopPhase * (2f * Mathf.PI));
-            float gallopStrength = gaitAmount * gaitRun;
-            float gallopStretch = gallopWave * (.156f * gallopStrength);
-            // Give each stroke its own reach during extension. Ease off during
-            // a sharp turn so the gap opens without pinching the bent mesh.
-            float gallopReach = .065f * length * gallopStrength * Mathf.SmoothStep(0f, 1f, gallopWave)
-                * (1f - .62f * turnAmount);
-            Vector2 movedHead = head + bodyAxis * (.5f * length * gallopStretch);
-            SetStrokeRows(0, toVisual, toRenderer, head, movedHead, bodyAxis, torsoTurn, 0f, bodyAxis, gallopStretch);
+            SetStrokeRows(0, toVisual, toRenderer, head, head, bodyAxis, torsoTurn, 0f);
 
             Sprite sprite = mesh.Source;
-            float yaw = Mathf.Lerp(4f, 8f, gaitRun) * Mathf.Deg2Rad;
-            float stretch = Mathf.Lerp(.03f, .08f, gaitRun);
-            float travel = Mathf.Lerp(.015f, .022f, gaitRun) * length;
+            float walk = gaitAmount - pounce;
+            const float yaw = 4f * Mathf.Deg2Rad;
+            const float stretch = .03f;
+            float travel = .015f * length;
             float spreadDistance = .045f * length * turnAmount;
             var strokes = mesh.Rig.Strokes;
             int strokeCount = Mathf.Min(strokes.Count, WolfStrokeRig.InfluenceCount - 1);
@@ -181,7 +224,7 @@ namespace AnimalGame.Animals
                 float cycle = stridePhase + stroke.Phase * (2f * Mathf.PI);
                 float wave = Mathf.Sin(cycle);
                 float offset = Mathf.Cos(cycle);
-                float motion = gaitAmount * stroke.MotionWeight * Mathf.Lerp(1f, stroke.RunMotionScale, gaitRun);
+                float motion = walk * stroke.MotionWeight;
                 float relativeLag = stroke.TurnWeight - torsoTurnWeight;
                 float followTail = Mathf.SmoothStep(0f, 1f, (stroke.TurnWeight - .18f) / .82f);
                 float trailingTurn = tailDelay * followTail;
@@ -194,19 +237,18 @@ namespace AnimalGame.Animals
                 float axialScale = (1f + wave * stretch * motion) * (1f + (extension - compression) * turnAmount);
                 float side = Mathf.Clamp(Vector2.Dot(pivotFromHead, bodySide) / spreadBand, -1f, 1f);
                 Vector2 spread = bodySide * (side * spreadDistance);
-                Vector2 stridePivot = StretchAlong(pivotFromHead, bodyAxis, gallopStretch) + bodyAxis * (gallopReach * stroke.GallopReach);
-                Vector2 movedPivot = movedHead + RotateStroke(stridePivot, torsoTurn + trailingTurn * .08f)
+                Vector2 movedPivot = head + RotateStroke(pivotFromHead, torsoTurn + trailingTurn * .08f)
                     + turnSway * relativeLag + spread + bodyAxis * (offset * travel * motion);
                 SetStrokeRows(i + 1, toVisual, toRenderer, pivot, movedPivot, axis,
-                    localTurn + wave * yaw * motion, axialScale - 1f, bodyAxis, gallopStretch);
+                    localTurn + wave * yaw * motion, axialScale - 1f);
             }
         }
 
         private void SetStrokeRows(int index, Matrix4x4 toVisual, Matrix4x4 toRenderer,
-            Vector2 pivot, Vector2 movedPivot, Vector2 axis, float angle, float stretch, Vector2 bodyAxis, float gallopStretch)
+            Vector2 pivot, Vector2 movedPivot, Vector2 axis, float angle, float stretch)
         {
-            Vector2 x = RotateStroke(StretchAlong(StretchAlong(Vector2.right, axis, stretch), bodyAxis, gallopStretch), angle);
-            Vector2 y = RotateStroke(StretchAlong(StretchAlong(Vector2.up, axis, stretch), bodyAxis, gallopStretch), angle);
+            Vector2 x = RotateStroke(StretchAlong(Vector2.right, axis, stretch), angle);
+            Vector2 y = RotateStroke(StretchAlong(Vector2.up, axis, stretch), angle);
             Vector2 offset = movedPivot - x * pivot.x - y * pivot.y;
             var pose = Matrix4x4.identity;
             pose.m00 = x.x;

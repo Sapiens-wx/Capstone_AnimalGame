@@ -32,19 +32,52 @@ namespace AnimalGame.EditorTools
             if (rig.Source == null || !AssetDatabase.Contains(rig))
                 throw new InvalidOperationException("Save the rig asset and assign its source sprite before baking.");
 
-            bool[] bright = ReadBrightPixels(rig.Source, out int width, out int height);
+            bool[] bright = ReadBrightPixels(rig.Source, out int width, out int height, out bool[] dark);
             var components = FindStrokes(rig, bright, width, height);
             BakeGrid(rig, components, width, height, out Color32[] first, out Color32[] second);
 
             var data = new SerializedObject(rig);
             data.FindProperty("weights0").objectReferenceValue = WriteTexture(rig, rig.Weights0, "Weights 0–3", first);
             data.FindProperty("weights1").objectReferenceValue = WriteTexture(rig, rig.Weights1, "Weights 4–7", second);
+            data.FindProperty("pounceLayers").objectReferenceValue = components.Length == WolfStrokeRig.InfluenceCount - 1
+                ? BakePounceLayers(rig.Source, components, dark, width, height) : null;
+            BakeRibbonMass(data.FindProperty("ribbonMass"), components, height);
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(rig);
             AssetDatabase.SaveAssetIfDirty(rig);
         }
 
-        private static bool[] ReadBrightPixels(Sprite sprite, out int width, out int height)
+        private static void BakeRibbonMass(SerializedProperty target, List<Vector2>[] strokes, int height)
+        {
+            const int sections = WolfStrokeRig.RibbonSections;
+            target.arraySize = strokes.Length * (sections + 1);
+            for (int ink = 0; ink < strokes.Length; ink++)
+            {
+                var rows = new Vector3[sections + 1];
+                RectInt crop = WolfStrokeRig.InkCrop(ink + 1);
+                foreach (Vector2 pixel in strokes[ink])
+                {
+                    float u = Mathf.Clamp01((pixel.x - crop.x) / crop.width);
+                    float v = Mathf.Clamp01((height - pixel.y - crop.y) / crop.height) * sections;
+                    int row = Mathf.Min((int)v, sections - 1);
+                    v -= row;
+                    float diagonal = Mathf.Max(0f, u + v - 1f);
+                    rows[row] += new Vector3(1f - u - v + diagonal, u - diagonal, u * (1f - v));
+                    rows[row + 1] += new Vector3(v - diagonal, diagonal, u * v);
+                }
+                for (int row = 0; row <= sections; row++)
+                {
+                    Vector3 mass = rows[row];
+                    float total = mass.x + mass.y;
+                    mass.z = total > 0f ? mass.z / total : .5f;
+                    mass.x /= strokes[ink].Count;
+                    mass.y /= strokes[ink].Count;
+                    target.GetArrayElementAtIndex(ink * (sections + 1) + row).vector3Value = mass;
+                }
+            }
+        }
+
+        private static bool[] ReadBrightPixels(Sprite sprite, out int width, out int height, out bool[] dark)
         {
             // Decode the source file in the Editor so the game texture can stay compressed and non-readable.
             string path = AssetDatabase.GetAssetPath(sprite);
@@ -62,6 +95,7 @@ namespace AnimalGame.EditorTools
                 width = Mathf.RoundToInt(rect.width);
                 height = Mathf.RoundToInt(rect.height);
                 var bright = new bool[width * height];
+                dark = new bool[bright.Length];
                 Color32[] pixels = decoded.GetPixels32();
                 for (int y = 0; y < height; y++)
                 {
@@ -71,6 +105,7 @@ namespace AnimalGame.EditorTools
                         Color32 pixel = pixels[row + x];
                         bright[y * width + x] = pixel.a >= 128
                             && 54 * pixel.r + 183 * pixel.g + 19 * pixel.b >= 128 * 256;
+                        dark[y * width + x] = pixel.a >= 128 && !bright[y * width + x];
                     }
                 }
                 return bright;
@@ -79,6 +114,51 @@ namespace AnimalGame.EditorTools
             {
                 DestroyImmediate(decoded);
             }
+        }
+
+        private static Texture2D BakePounceLayers(Sprite source, List<Vector2>[] strokes, bool[] dark, int width, int height)
+        {
+            int stride = width * (strokes.Length + 1);
+            var pixels = new Color32[stride * height];
+            for (int y = 0; y < height; y++)
+            {
+                int first = width, last = -1;
+                for (int x = 0; x < width; x++)
+                {
+                    if (!dark[y * width + x]) continue;
+                    first = Mathf.Min(first, x);
+                    last = x;
+                }
+                // Reconstruct the black torso underneath the independently moving white marks.
+                for (int x = first; x <= last; x++)
+                    pixels[y * stride + x] = new Color32(0, 0, 0, 255);
+                for (int x = width; x < stride; x++)
+                    pixels[y * stride + x] = new Color32(255, 255, 255, 0);
+            }
+            for (int i = 0; i < strokes.Length; i++)
+                foreach (Vector2 p in strokes[i])
+                    pixels[(int)p.y * stride + (i + 1) * width + (int)p.x] = new Color32(255, 255, 255, 255);
+
+            string dir = Path.GetDirectoryName(AssetDatabase.GetAssetPath(source));
+            string path = Path.Combine(dir, source.name + "_PounceLayers.png").Replace('\\', '/');
+            var image = new Texture2D(stride, height, TextureFormat.RGBA32, false);
+            try
+            {
+                image.SetPixels32(pixels);
+                image.Apply();
+                File.WriteAllBytes(path, image.EncodeToPNG());
+            }
+            finally { DestroyImmediate(image); }
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Default;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static List<Vector2>[] FindStrokes(WolfStrokeRig rig, bool[] bright, int width, int height)

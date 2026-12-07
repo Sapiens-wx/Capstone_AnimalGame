@@ -37,10 +37,13 @@ namespace AnimalGame.Animals
         {
             public Sprite Source;
             public Sprite Runtime;
+            public Sprite Pounce;
             public Vector2[] Vertices;
             public WolfStrokeRig Rig;
             public float[] Weights;
             public int Users;
+
+            public bool Owns(Sprite sprite) => sprite == Runtime || (Pounce != null && sprite == Pounce);
         }
 
         private sealed class BodyBinding
@@ -67,7 +70,7 @@ namespace AnimalGame.Animals
         private struct HeadingState
         {
             public float Wrapped, Bend, GaitPhase, GallopPhase, GaitAmount, GaitRun, RetreatBlend, RetreatShiverPhase;
-            public double Continuous, Following, WolfTailHeading;
+            public double Continuous, Following, WolfTailHeading, WolfMotionTime, WolfSwishPhase;
             public bool Initialized;
         }
 
@@ -89,7 +92,10 @@ namespace AnimalGame.Animals
         private static void ResetMeshCache()
         {
             foreach (SpriteMesh mesh in Meshes.Values)
+            {
                 DestroyRuntimeSprite(mesh.Runtime);
+                DestroyRuntimeSprite(mesh.Pounce);
+            }
             Meshes.Clear();
         }
 
@@ -121,6 +127,8 @@ namespace AnimalGame.Animals
                 continuousHeading = frameStartHeading.Continuous;
                 followingHeading = frameStartHeading.Following;
                 wolfTailHeading = frameStartHeading.WolfTailHeading;
+                wolfMotionTime = frameStartHeading.WolfMotionTime;
+                wolfSwishPhase = frameStartHeading.WolfSwishPhase;
                 bendDegrees = frameStartHeading.Bend;
                 headingInitialized = frameStartHeading.Initialized;
                 gaitPhase = frameStartHeading.GaitPhase;
@@ -138,6 +146,8 @@ namespace AnimalGame.Animals
                     Continuous = continuousHeading,
                     Following = followingHeading,
                     WolfTailHeading = wolfTailHeading,
+                    WolfMotionTime = wolfMotionTime,
+                    WolfSwishPhase = wolfSwishPhase,
                     Bend = bendDegrees,
                     Initialized = headingInitialized,
                     GaitPhase = gaitPhase,
@@ -169,6 +179,7 @@ namespace AnimalGame.Animals
             bendDegrees = 0f;
             gaitPhase = gallopPhase = gaitAmount = gaitRun = 0f;
             retreatBlend = retreatShiverPhase = 0f;
+            wolfMotionTime = wolfSwishPhase = 0d;
         }
 
         private void TickVisuals(float deltaTime)
@@ -211,7 +222,10 @@ namespace AnimalGame.Animals
                 if (strokeRig != null)
                 {
                     AdvanceWolfTail(previousFollowing, deltaTime);
+                    float previousRate = WolfSwishRate;
                     AdvanceWolfGait(deltaTime);
+                    wolfMotionTime += deltaTime;
+                    wolfSwishPhase += .5d * (previousRate + WolfSwishRate) * deltaTime;
                 }
             }
             ApplyToBody();
@@ -227,7 +241,7 @@ namespace AnimalGame.Animals
             }
 
             if (binding != null && (binding.Renderer != renderer
-                || (binding.Mesh != null && (binding.Mesh.Rig != strokeRig || renderer.sprite != binding.Mesh.Runtime))))
+                || (binding.Mesh != null && (binding.Mesh.Rig != strokeRig || !binding.Mesh.Owns(renderer.sprite)))))
                 RestoreBody();
 
             if (strokeRig != null && binding?.Mesh == null
@@ -257,7 +271,7 @@ namespace AnimalGame.Animals
             Vector4 anchors = new Vector4(headAnchor.x, headAnchor.y, tailAnchor.x, tailAnchor.y);
             float radians = bendDegrees * Mathf.Deg2Rad;
             SpriteRenderer renderer = binding.Renderer;
-            if (renderer == null || binding.Mesh == null || renderer.sprite != binding.Mesh.Runtime)
+            if (renderer == null || binding.Mesh == null || !binding.Mesh.Owns(renderer.sprite))
                 return;
             if (binding.Mesh.Rig != null)
             {
@@ -384,6 +398,7 @@ namespace AnimalGame.Animals
             if (Meshes.TryGetValue(key, out SpriteMesh current) && ReferenceEquals(current, mesh))
                 Meshes.Remove(key);
             DestroyRuntimeSprite(mesh.Runtime);
+            DestroyRuntimeSprite(mesh.Pounce);
         }
 
         private static void DestroyRuntimeSprite(Sprite sprite)
@@ -400,7 +415,7 @@ namespace AnimalGame.Animals
             SpriteRenderer renderer = binding.Renderer;
             if (renderer != null)
             {
-                if (binding.Mesh != null && renderer.sprite == binding.Mesh.Runtime)
+                if (binding.Mesh != null && binding.Mesh.Owns(renderer.sprite))
                     renderer.sprite = binding.Mesh.Source;
                 if (renderer.sharedMaterial == binding.AppliedMaterial)
                     renderer.sharedMaterial = binding.OriginalMaterial;

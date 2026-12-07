@@ -71,7 +71,7 @@
 
 - `AnimalTurnDeformation` ????? `bodyRenderer`????? Renderer ???
 
-- 狼用专属 Wolf Stroke Animation Shader 和 WolfStrokeRig。笔触随转向扇开，奔跑时前后沿身体轴伸展和收拢。源精灵修改后，在配置 Inspector 中运行 Bake Stroke Weights 刷新权重。Shader 与拍照、扫描边界共用姿态。其他物种接入笔触动画时，各用自己的 Shader。
+- 狼使用 WolfStrokeRig 和专属 Shader，在同一身体渲染器上绘制躯干与七道白色笔触。站立时各笔触错开节奏向外舒展、拉伸和回收，慢走时叠加步态。尾根带动尾尖延迟换向，奔跑时收窄摆幅。满速每秒 2.1 步，前肢向外划弧再内收，最大前伸领先后腰 67.2 个原图像素，落定约 0.113 秒后，后腰用约 0.09 秒追上。源精灵修改后，用配置 Inspector 的 Bake Stroke Weights 刷新权重、分层贴图和笔触重心。拍照与扫描共用当前姿态的边界。其他物种使用各自的 Shader。
 
 - 植物交互统一在根节点的 `Vegetation : WorldInteraction`；动物视线使用 `SightBlocking` 标记的线段四叉树查询，不维护植物遮挡列表。
 

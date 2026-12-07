@@ -10,6 +10,15 @@ namespace AnimalGame.Animals
         public const int GridColumns = 24;
         public const int GridRows = 64;
         public const int InfluenceCount = 8;
+        public const int RibbonSections = 16;
+        // Bounds of the torso and seven bright components in top-left source pixels.
+        private static readonly RectInt[] InkCrops =
+        {
+            new RectInt(4, 1, 82, 193), new RectInt(19, 3, 22, 51), new RectInt(49, 4, 24, 47),
+            new RectInt(68, 42, 19, 21), new RectInt(3, 69, 22, 57), new RectInt(44, 85, 22, 85),
+            new RectInt(3, 172, 72, 75), new RectInt(32, 222, 28, 55)
+        };
+        public static RectInt InkCrop(int ink) => InkCrops[ink];
 
         [Serializable]
         public sealed class Stroke
@@ -26,8 +35,6 @@ namespace AnimalGame.Animals
             [SerializeField, Range(0f, 1f)] private float motionWeight = 1f;
             [Tooltip("Multiplier on this stroke's motion at full running speed.")]
             [SerializeField, Range(0f, 1f)] private float runMotionScale = 1f;
-            [Tooltip("Independent displacement during gallop extension. Positive moves toward the head.")]
-            [SerializeField, Range(-1f, 1f)] private float gallopReach;
             [Tooltip("How much this stroke shortens when it is on the inside of a turn.")]
             [SerializeField, Range(0f, 1f)] private float turnCompressionWeight;
             [Tooltip("How much this stroke stretches when it is on the outside of a turn.")]
@@ -41,12 +48,16 @@ namespace AnimalGame.Animals
             public float TurnWeight => turnWeight;
             public float MotionWeight => motionWeight;
             public float RunMotionScale => runMotionScale;
-            public float GallopReach => gallopReach;
             public float TurnCompressionWeight => turnCompressionWeight;
             public float TurnStretchWeight => turnStretchWeight;
         }
 
         [SerializeField] private Sprite source;
+        [Tooltip("Torso and seven isolated ink strokes, baked from the source sprite.")]
+        [SerializeField] private Texture2D pounceLayers;
+        // Per ribbon row: left/right shares of the visible ink, and its center across that row.
+        [SerializeField, HideInInspector] private Vector3[] ribbonMass;
+        internal Vector3 RibbonMass(int ink, int row) => ribbonMass[(ink - 1) * (RibbonSections + 1) + row];
         [Tooltip("Distance from the nearest stroke where the body influence starts taking over, in source pixels.")]
         [SerializeField, Min(0)] private float neutralStartPixels = 6;
         [Tooltip("Distance from the nearest stroke where the body has full influence, in source pixels.")]
@@ -56,6 +67,7 @@ namespace AnimalGame.Animals
         [SerializeField, HideInInspector] private Texture2D weights1;
 
         public Sprite Source => source;
+        public Texture2D PounceLayers => pounceLayers;
         public float NeutralStartPixels => neutralStartPixels;
         public float NeutralEndPixels => neutralEndPixels;
         public IReadOnlyList<Stroke> Strokes => strokes;
