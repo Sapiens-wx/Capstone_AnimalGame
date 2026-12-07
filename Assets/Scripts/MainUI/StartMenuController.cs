@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using AnimalGame.Save;
@@ -42,14 +43,15 @@ namespace AnimalGame.MainUI
         private GameMenuNavigation navigation;
         private int selection;
         private bool satelliteInFront;
-        private bool slotsFocused, loading;
+        private bool slotsFocused, enterGameRequested;
+        private AsyncOperation gameSceneLoad;
 
         private void OnEnable()
         {
             action = SlotAction.None;
             navigation = default;
             selection = 0;
-            slotsFocused = loading = false;
+            slotsFocused = false;
             root = GetComponent<UIDocument>().rootVisualElement;
             stage = root.Q("StartMenuStage");
             options = stage.Q("StartMenuOptions");
@@ -75,6 +77,38 @@ namespace AnimalGame.MainUI
             options.RegisterCallback<GeometryChangedEvent>(PositionRows);
         }
 
+        private IEnumerator Start()
+        {
+            // Let the menu process input and render its first frame before starting the preload.
+            yield return null;
+
+            string path = gameScenePath;
+            if (!GameSceneTransition.CanLoad(path)) yield break;
+
+            AsyncOperation operation = GameSceneTransition.Load(path);
+            operation.allowSceneActivation = enterGameRequested;
+            gameSceneLoad = operation;
+
+            int nextProgress = 10;
+            void LogProgress(AsyncOperation load)
+            {
+                int progress = load.isDone ? 100 : Mathf.Min(99, Mathf.FloorToInt(load.progress * 100f + .001f));
+                while (nextProgress <= progress)
+                {
+                    Debug.Log($"Loading game scene {path}: {nextProgress}%");
+                    nextProgress += 10;
+                }
+            }
+
+            // Single-scene activation unloads this menu and stops its coroutine.
+            operation.completed += LogProgress;
+            while (nextProgress < 100 && !operation.isDone)
+            {
+                LogProgress(operation);
+                yield return null;
+            }
+        }
+
         private void OnDisable()
         {
             root.UnregisterCallback<GeometryChangedEvent>(FitStage);
@@ -83,8 +117,8 @@ namespace AnimalGame.MainUI
 
         private void Update()
         {
-            if (loading) return;
             UpdateGlobe(Time.unscaledTimeAsDouble - globeStartTime);
+            if (enterGameRequested) return;
             bool back = GameMenuNavigation.BackPressed;
             bool confirm = GameMenuNavigation.GamepadConfirmPressed || GameMenuNavigation.KeyboardConfirmPressed;
             try
@@ -146,15 +180,16 @@ namespace AnimalGame.MainUI
 
         private void EnterGame(int slot, bool newGame)
         {
-            if (!GameSceneTransition.CanLoad(gameScenePath))
+            if (gameSceneLoad == null && !GameSceneTransition.CanLoad(gameScenePath))
             {
                 status.text = "Game scene unavailable";
                 return;
             }
             if (newGame) SaveSystem.StartNewGame(slot);
             else if (!SaveSystem.TryLoadSlot(slot)) return;
-            GameSceneTransition.Load(gameScenePath);
-            loading = true;
+            status.text = "Loading...";
+            enterGameRequested = true;
+            if (gameSceneLoad != null) gameSceneLoad.allowSceneActivation = true;
         }
 
         private void ShowSlots(SlotAction next)
