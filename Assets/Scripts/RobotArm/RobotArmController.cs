@@ -232,6 +232,15 @@ namespace AnimalGame.RobotArm
             photoMode = GetComponent<PhotoModeController>();
         }
         private void Start() { EnsureVisuals(); }
+
+        internal (SpriteRenderer Lower, SpriteRenderer Upper, Vector2 WidthScales, Vector2 Lengths) GetAnchorArtwork()
+        {
+            if (right == null) EnsureVisuals();
+            return (right.LowerSprite, right.UpperSprite,
+                new Vector2(Mathf.Abs(right.LowerScale.x), Mathf.Abs(right.UpperScale.x)),
+                new Vector2(right.LowerBaseLength, right.UpperLength));
+        }
+
         private void EnsureVisuals()
         {
             if (left != null || marker == null || marker.MarkerVisualRoot == null) return;
@@ -654,6 +663,7 @@ namespace AnimalGame.RobotArm
 #endif
         private void ConstrainBodyPose(Vector3 start, Quaternion rotation, Vector3 end, Quaternion endRotation)
         {
+            if (mover.IsSpiderAnchored) return;
             if (!initialized || deploymentTime <= 0f) { mover.ConstrainCollisionPose(end, endRotation); return; }
             float scale = Mathf.Max(.0001f, marker.MarkerVisualRoot.lossyScale.x);
             float distance = Vector3.Distance(start, end) / scale

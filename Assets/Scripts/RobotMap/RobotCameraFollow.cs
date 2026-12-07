@@ -65,6 +65,16 @@ namespace AnimalGame.RobotMap
                 Target = balanceTargetSource.CameraFollowTarget;
         }
 
+        private Vector3 GetFollowPosition()
+        {
+            Vector3 point = Target.position;
+            if (balanceTargetSource == null || positionDampingOverride >= 0f)
+                return point;
+
+            // Only ordinary spider driving supplies a stride offset. Keep the actual balance target intact.
+            return point - (Vector3)balanceTargetSource.SpiderCameraStrideOffset;
+        }
+
         public void SnapToTarget()
         {
             ResolveBalanceTarget();
@@ -74,7 +84,7 @@ namespace AnimalGame.RobotMap
             cameraDistance = Mathf.Max(
                 0.1f,
                 Mathf.Abs(transform.position.z - Target.position.z));
-            followPoint = Target.position;
+            followPoint = GetFollowPosition();
             followAngle = followTargetRotation
                 ? Target.eulerAngles.z
                 : transform.eulerAngles.z;
@@ -110,7 +120,7 @@ namespace AnimalGame.RobotMap
                 : positionDamping;
             followPoint = Vector3.SmoothDamp(
                 followPoint,
-                Target.position,
+                GetFollowPosition(),
                 ref followVelocity,
                 Mathf.Max(0.0001f, activePositionDamping));
 

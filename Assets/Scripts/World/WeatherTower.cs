@@ -332,7 +332,7 @@ namespace AnimalGame.World
 
         private bool CanUseLiftControls() =>
             !IsRiding && IsScenePlayer(player) && !player.IgnoreCollisionAndTerrain
-            && !player.IsMovementLocked && !player.IsPhotoModeInputLocked
+            && !player.IsMovementLocked && !player.IsPhotoModeInputLocked && !player.IsSpiderAnchored
             && Mathf.Abs(player.CurrentSpeed) <= MaxBoardingSpeed
             && (arm == null || arm.State == RobotArmState.Retracted
                 || (UsesStationPlugs && (arm.CanStartStationPlug || arm.StationPlugSeated)))
@@ -452,7 +452,7 @@ namespace AnimalGame.World
                 interaction.RequiresQueryScope = true;
         }
 
-        private void ResetTower()
+        internal void ResetTower()
         {
             CancelPlugInteraction();
             if (player != null) player.ClearTowerSupport(this);

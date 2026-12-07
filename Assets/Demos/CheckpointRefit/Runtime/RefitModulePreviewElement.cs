@@ -9,6 +9,7 @@ namespace AnimalGame.Demos.CheckpointRefit
     {
         private static readonly Color Outline = new Color32(255, 255, 255, 197);
         private static readonly Color Detail = new Color32(255, 255, 255, 53);
+        private readonly Image winchPreview;
         private string kind = "unavailable";
         private float scale;
         private Vector2 offset;
@@ -17,19 +18,37 @@ namespace AnimalGame.Demos.CheckpointRefit
         public string ModuleKind
         {
             get => kind;
-            set { kind = value ?? "unavailable"; MarkDirtyRepaint(); }
+            set
+            {
+                kind = value ?? "unavailable";
+                winchPreview.style.display = kind == "winch" ? DisplayStyle.Flex : DisplayStyle.None;
+                MarkDirtyRepaint();
+            }
         }
 
         public RefitModulePreviewElement()
         {
             pickingMode = PickingMode.Ignore;
             focusable = false;
+            winchPreview = new Image
+            {
+                name = "refit-winch-artwork",
+                pickingMode = PickingMode.Ignore,
+                scaleMode = ScaleMode.ScaleToFit
+            };
+            winchPreview.style.position = Position.Absolute;
+            winchPreview.style.left = winchPreview.style.right = Length.Percent(10f);
+            winchPreview.style.top = winchPreview.style.bottom = Length.Percent(7f);
+            winchPreview.style.display = DisplayStyle.None;
+            hierarchy.Add(winchPreview);
             generateVisualContent += Draw;
         }
 
+        internal void SetWinchSprite(Sprite sprite) => winchPreview.sprite = sprite;
+
         private void Draw(MeshGenerationContext context)
         {
-            if (contentRect.width < 2 || contentRect.height < 2) return;
+            if (kind == "winch" || contentRect.width < 2 || contentRect.height < 2) return;
             Painter2D painter = context.painter2D;
             painter.lineCap = LineCap.Butt;
             painter.lineJoin = LineJoin.Miter;
@@ -49,6 +68,15 @@ namespace AnimalGame.Demos.CheckpointRefit
             offset = contentRect.center - new Vector2(300f, 200f) * scale;
             if (kind == "tracks") DrawTracks(painter);
             else if (kind == "camera") DrawCamera(painter);
+            else if (kind == "empty-back") DrawBackMount(painter);
+        }
+
+        private void DrawBackMount(Painter2D painter)
+        {
+            Stroke(painter, new Color32(158, 158, 158, 255), 2.2f);
+            Capsule(painter, 300, 200, 130, 39);
+            Ellipse(painter, 199, 200, 12, 12);
+            Ellipse(painter, 401, 200, 12, 12);
         }
 
         private void DrawTracks(Painter2D painter)

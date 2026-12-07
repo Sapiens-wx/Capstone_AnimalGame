@@ -1,4 +1,5 @@
 using AnimalGame.Animals;
+using AnimalGame.Garbage;
 using AnimalGame.RobotMap;
 using AnimalGame.RobotArm;
 using AnimalGame.Save;
@@ -39,6 +40,8 @@ namespace AnimalGame.MapTest
 
         [Header("Interest Scan")]
         [SerializeField] private bool interestScanDetectsAnimals = true;
+        [Tooltip("Reveal the animal's known appearance when an interest scan hits it.")]
+        [SerializeField] private bool interestScanRevealsAnimalAppearance = true;
 
         [Header("Performance Display")]
         [SerializeField] private bool showFrameRate = true;
@@ -90,10 +93,17 @@ namespace AnimalGame.MapTest
 
         private AnimalWorldQuery animalWorld;
         private GameMainUI playerHud;
+        private GarbageSceneSnapshot initialGarbage;
+        private TutorialRecyclingLesson recyclingLesson;
         private VegetationSpriteDeformation.Driver vegetationDeformation;
         public float InitialViewRadiusMeters => animalWorld?.InitialViewRadiusMeters ?? 0f;
         private System.Collections.IEnumerator Start()
         {
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                if ((recyclingLesson = root.GetComponentInChildren<TutorialRecyclingLesson>(true)) != null) break;
+            initialGarbage = GarbageSceneSnapshot.Capture(gameObject.scene);
+            if (SaveSystem.Current.sceneGarbage.TryGetValue(gameObject.scene.name, out var garbage))
+                ApplyGarbage(garbage);
             if (SaveSystem.Current.playerLocations.TryGetValue(gameObject.scene.name, out var location)
                 && location.Floor != SavedPlayerFloor.Exterior)
                 RestoreSavedTowerFloor(location);
@@ -221,7 +231,7 @@ namespace AnimalGame.MapTest
             marker.BindScanInnerRing(scanChargeUi);
             vegetationDeformation = new VegetationSpriteDeformation.Driver(this, marker);
             mainUiObject.GetComponent<AnimalGame.MainUI.MainUIProjection>()?.Initialize(mapCamera);
-            bioScan.Initialize(scanChargeUi, mapCamera, interestScanDetectsAnimals);
+            bioScan.Initialize(scanChargeUi, mapCamera, interestScanDetectsAnimals, interestScanRevealsAnimalAppearance);
             photoModeUi.Initialize(photoMode, mapCamera);
             if (animalInfoLibrary != null) photoResultUi.Library = animalInfoLibrary;
             photoResultUi.Initialize(photoMode, photoModeUi, mapCamera, map);
@@ -246,15 +256,48 @@ namespace AnimalGame.MapTest
                 UpdatePlayerHeight();
         }
 
-        private void RestoreSavedTowerFloor(PlayerSaveLocation location)
+        internal GarbageSceneSnapshot CaptureGarbage()
+        {
+            var snapshot = GarbageSceneSnapshot.Capture(gameObject.scene);
+            recyclingLesson?.CaptureGarbageProgress(snapshot);
+            return snapshot;
+        }
+
+        internal void ApplyLoadedGame(GameSave save)
+        {
+            var scene = gameObject.scene;
+            var location = save.playerLocations.TryGetValue(scene.name, out var savedLocation)
+                ? savedLocation : new PlayerSaveLocation(map.MapPositionToWorld(playerSpawnMapPositionMeters));
+            WeatherTower tower = location.Floor == SavedPlayerFloor.Exterior ? null : FindSavedTower(location);
+            armController.CancelArmControl();
+            ApplyGarbage(save.sceneGarbage.TryGetValue(scene.name, out var garbage) ? garbage : initialGarbage);
+            SaveSystem.UseLoadedGame(save);
+            robot.SupportingWeatherTower?.ResetTower();
+            selfRightingController.ResetSystem();
+            tumble.RestoreUprightForLoad();
+            robot.Teleport(location.Position);
+            robot.transform.SetPositionAndRotation(location.Position, Quaternion.Euler(0f, 0f, playerSpawnRotationDegrees));
+            if (tower != null) tower.RestorePlayerFloor(location.Floor);
+            WorldInteraction.MarkHierarchySpatialDirty(robot.transform);
+            cameraFollow.SnapToTarget();
+        }
+
+        private void ApplyGarbage(GarbageSceneSnapshot snapshot)
+        {
+            var teaching = snapshot.Apply(gameObject.scene, map, robot);
+            recyclingLesson?.RestoreGarbageProgress(this, snapshot, teaching);
+        }
+
+        private void RestoreSavedTowerFloor(PlayerSaveLocation location) => FindSavedTower(location).RestorePlayerFloor(location.Floor);
+
+        private WeatherTower FindSavedTower(PlayerSaveLocation location)
         {
             foreach (WeatherTower tower in FindObjectsByType<WeatherTower>(FindObjectsSortMode.None))
             {
                 if (tower.gameObject.scene != gameObject.scene || tower.StationId != location.StationId) continue;
-                tower.RestorePlayerFloor(location.Floor);
-                return;
+                return tower;
             }
-            throw new System.InvalidOperationException($"Saved station {location.StationId} is missing from {gameObject.scene.name}.");
+            throw new System.IO.InvalidDataException($"Saved station {location.StationId} is missing from {gameObject.scene.name}.");
         }
 
         private void Update()

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 136688b4f43a4c80b87b16cc7206c317, type: 3}
+  m_Name: CargoItemCatalog
+  m_EditorClassIdentifier:
+  items:
+  - {fileID: 11400000, guid: f033bc3a57d7e6848a20706ce75cfbf1, type: 2}
+  - {fileID: 11400000, guid: 4cb9dfc202c74b118e627a9f4703a283, type: 2}
+  - {fileID: 11400000, guid: d45c614c695744edb0bc78d133db5606, type: 2}
+  - {fileID: 11400000, guid: 18af5d91ce6f42429db22c786b0ba911, type: 2}

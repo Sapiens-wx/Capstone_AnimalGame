@@ -1547,6 +1547,7 @@ namespace AnimalGame.RobotMap
 
             if (!triggeredMajorImpact
                 && previousMotionInitialized
+                && !mover.SpiderAnchorBlocksSteering
                 && Time.time >= nextDiscreteImpactTime)
             {
                 // Do not turn authored entry resistance into a generic braking
@@ -1601,7 +1602,7 @@ namespace AnimalGame.RobotMap
                 return;
             }
 
-            if (mover == null)
+            if (mover == null || mover.SpiderAnchorBlocksSteering)
             {
                 AddScanChargeVibration();
                 return;
@@ -2019,7 +2020,11 @@ namespace AnimalGame.RobotMap
         private Vector2 ApplyShakeToCamera()
         {
             UpdateOpeningDriveImpactFeedback(out Vector3 openingDriveCamera, out Vector2 openingDriveMotors);
-            // Grip, break, recycle, lift and drive-fault motion have explicit motor pulses; none may
+            float anchorProgress = GetSpiderAnchorImpactProgress();
+            Vector3 anchorImpact = anchorProgress < 1f
+                ? SpiderAnchorCameraImpulse(anchorProgress, 2f * GetComposedBaseOrthographicSize() / 1080f)
+                : Vector3.zero;
+            // Grip, break, recycle, lift, drive-fault and anchor motion have explicit motor pulses; none may
             // generate an additional rumble tail through the chassis camera amplitudes.
             regularRumblePositionOffset = Vector2.ClampMagnitude(
                 (springPosition + continuousPosition) * globalIntensity, GetMaximumPositionOffset());
@@ -2029,11 +2034,12 @@ namespace AnimalGame.RobotMap
             Vector3 recycleSample = GetMediumRecycleCameraSample();
             Vector2 localOffset = Vector2.ClampMagnitude(
                 (springPosition + continuousPosition + garbageGrabCameraPosition + heavyGarbageBreakCameraPosition) * globalIntensity
-                    + (Vector2)(weatherTowerLiftCameraOffset + openingDriveCamera) * globalIntensity + (Vector2)recycleSample,
+                    + (Vector2)(weatherTowerLiftCameraOffset + openingDriveCamera + anchorImpact) * globalIntensity
+                    + (Vector2)recycleSample,
                 GetMaximumPositionOffset());
             float rotationOffset = Mathf.Clamp(
                 (springRotation + continuousRotation + garbageGrabCameraRotation + heavyGarbageBreakCameraRotation
-                    + weatherTowerLiftCameraOffset.z + openingDriveCamera.z) * globalIntensity
+                    + weatherTowerLiftCameraOffset.z + openingDriveCamera.z + anchorImpact.z) * globalIntensity
                     + recycleSample.z,
                 -GetMaximumRotationDegrees(),
                 GetMaximumRotationDegrees());
@@ -2053,6 +2059,26 @@ namespace AnimalGame.RobotMap
                                  * Quaternion.Euler(0f, 0f, rotationOffset);
             ApplyComposedCameraView(zoomOffset);
             return openingDriveMotors;
+        }
+
+        private float GetSpiderAnchorImpactProgress() =>
+            mover != null && Application.isFocused && !applicationPaused ? mover.AnchorImpactProgress : 1f;
+
+        internal static Vector3 SpiderAnchorCameraImpulse(float progress, float worldUnitsPerReferencePixel)
+        {
+            float decay = Mathf.Pow(1f - progress, 2.35f);
+            float angle = progress * (.14f * Mathf.PI * 2f);
+            return new Vector3(
+                Mathf.Sin(angle * 13f) * 7f * worldUnitsPerReferencePixel,
+                Mathf.Sin(angle * 17f + .78f) * 5f * worldUnitsPerReferencePixel,
+                Mathf.Sin(angle * 12f) * .78f) * decay;
+        }
+
+        internal static Vector2 SpiderAnchorMotorImpulse(float progress)
+        {
+            const float fullStrengthFraction = .38f;
+            float strength = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fullStrengthFraction, 1f, progress));
+            return Vector2.one * strength;
         }
 
         private void ApplyComposedCameraView(float zoomOffset)
@@ -2208,6 +2234,11 @@ namespace AnimalGame.RobotMap
                 outputLow = Mathf.Max(outputLow, plugLow);
             if (plugHigh >= minimumRumbleOutput)
                 outputHigh = Mathf.Max(outputHigh, plugHigh);
+            Vector2 anchorMotors = SpiderAnchorMotorImpulse(GetSpiderAnchorImpactProgress()) * globalIntensity;
+            if (anchorMotors.x >= minimumRumbleOutput)
+                outputLow = Mathf.Max(outputLow, Mathf.Clamp01(anchorMotors.x));
+            if (anchorMotors.y >= minimumRumbleOutput)
+                outputHigh = Mathf.Max(outputHigh, Mathf.Clamp01(anchorMotors.y));
             Vector2 grabOutput = GetGarbageGrabMotorSpeeds(Time.time);
             Vector2 breakOutput = GetHeavyGarbageBreakMotorSpeeds(Time.time);
             Vector2 recycleOutput = GetMediumRecycleMotorSpeeds(Time.time);

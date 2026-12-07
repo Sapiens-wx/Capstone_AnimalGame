@@ -267,22 +267,23 @@ namespace AnimalGame.RobotMap
         {
             mediumRecycleVisualOffset = localOffset;
             mediumRecycleVisualRotation = rotationDegrees;
-            ApplyMediumRecycleVisualRecoil();
+            ApplyChassisVisualOffsets();
         }
 
         public void ClearMediumRecycleVisualRecoil()
         {
             mediumRecycleVisualOffset = Vector2.zero;
             mediumRecycleVisualRotation = 0f;
-            ApplyMediumRecycleVisualRecoil();
+            ApplyChassisVisualOffsets();
         }
 
-        private void ApplyMediumRecycleVisualRecoil()
+        private void ApplyChassisVisualOffsets()
         {
             if (bodyVisualRoot == null) return;
-            bodyVisualRoot.localPosition = mediumRecycleBodyBasePosition + (Vector3)mediumRecycleVisualOffset;
+            bodyVisualRoot.localPosition = mediumRecycleBodyBasePosition
+                + (Vector3)(mediumRecycleVisualOffset + spiderAnchorVisualOffset);
             bodyVisualRoot.localRotation = mediumRecycleBodyBaseRotation
-                * Quaternion.Euler(0f, 0f, mediumRecycleVisualRotation);
+                * Quaternion.Euler(0f, 0f, mediumRecycleVisualRotation + spiderAnchorVisualRotation);
         }
 
         private void Update()
@@ -294,9 +295,9 @@ namespace AnimalGame.RobotMap
             UpdateDirectionIndicatorSurfaceProjection();
             SynchronizeRolloverSignVisibility();
 
-            bool movementLocked = mover != null && mover.IsMovementLocked;
+            bool movementLocked = mover != null && (mover.IsMovementLocked || mover.SpiderAnchorBlocksSteering);
             UpdateDriveBob();
-            ApplyMediumRecycleVisualRecoil();
+            ApplyChassisVisualOffsets();
             if (tail != null)
                 tail.enabled = showMotionTail && !movementLocked;
 
@@ -318,7 +319,7 @@ namespace AnimalGame.RobotMap
             if (markerVisualRoot == null)
                 return;
 
-            if (mover != null && mover.IsMovementLocked)
+            if (mover != null && (mover.IsMovementLocked || mover.IsSpiderAnchored))
             {
                 StopDriveBob();
                 return;
@@ -326,7 +327,7 @@ namespace AnimalGame.RobotMap
 
             float signedDriveSpeed = mover != null ? mover.CurrentSpeed : 0f;
             float absoluteDriveSpeed = Mathf.Abs(signedDriveSpeed);
-            float targetBlend = showDriveBob
+            float targetBlend = showDriveBob && (mover == null || !mover.SpiderAnchorBlocksSteering)
                 ? Mathf.InverseLerp(
                     0f,
                     Mathf.Max(0.01f, driveBobFullStrengthSpeed),
@@ -1001,6 +1002,7 @@ namespace AnimalGame.RobotMap
         private void OnDisable()
         {
             innerRingSpinSpeed = 0f;
+            HideSpiderAnchorArtwork();
             ClearMediumRecycleVisualRecoil();
             ResetPhotoInnerRing();
             ResetScanInnerRing();
@@ -1011,6 +1013,7 @@ namespace AnimalGame.RobotMap
         private void OnDestroy()
         {
             DisposeBodyHatches();
+            spiderAnchorArtwork?.Dispose();
             DisposeGoalReprogrammingWaveform();
             UnbindScanInnerRing();
             if (photoMode != null) photoMode.PhotoCaptured -= HandleInnerRingPhotoCaptured;

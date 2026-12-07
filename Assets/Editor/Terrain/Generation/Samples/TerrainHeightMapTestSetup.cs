@@ -181,7 +181,9 @@ namespace AnimalGame.Editor
                 Require(result.HasData, "Traversal has no ledge data.");
                 report.AppendLine($"Traversal ledge X={x}: step={result.MaximumStepHeight:F3}m, passable={result.IsPassable}, hardStop={result.RequiresHardStop}, reason={result.BlockReason}");
             }
-            report.AppendLine($"Existing traversal thresholds: level one <= {evaluator.LevelOneMaximumUphillAngle} deg, level three >= {evaluator.LevelThreeUphillAngle} deg, step limit {evaluator.MaximumStepHeightMeters} m.");
+            float levelTwo = evaluator.LevelTwoUphillAngle;
+            string entry = evaluator.ClassifyUphillSlope(levelTwo) == UphillSlopeLevel.LevelTwo ? ">=" : ">";
+            report.AppendLine($"Traversal thresholds for the active chassis: level two {entry} {levelTwo} deg, level three >= {evaluator.LevelThreeUphillAngle} deg, step limit {evaluator.MaximumStepHeightMeters} m.");
         }
 
         private static void CheckHeight(MapTestSceneController map, StringBuilder report, string name, Vector2 position, float expected)

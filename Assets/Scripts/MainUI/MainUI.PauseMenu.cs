@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using AnimalGame.AnimalDebug;
+using AnimalGame.Garbage;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
@@ -198,17 +199,28 @@ namespace AnimalGame.MainUI
                         if (floor != SavedPlayerFloor.Exterior && string.IsNullOrEmpty(stationId))
                             throw new InvalidDataException("The player's tower has no station ID.");
                         SaveSystem.SaveToSlot(slot, bootstrap.gameObject.scene.name,
-                            new PlayerSaveLocation(player.transform.position, floor, stationId));
+                            new PlayerSaveLocation(player.transform.position, floor, stationId), (Power, Integrity), Inventory,
+                            bootstrap.CaptureGarbage());
                     }
                     else
-                        SaveSystem.SaveToSlot(slot);
+                        SaveSystem.SaveToSlot(slot, gameObject.scene.name, null, (Power, Integrity), Inventory,
+                            GarbageSceneSnapshot.Capture(gameObject.scene));
                     pauseSlots.Refresh();
                     pauseSlots.SetFocused(true);
                 }
-                else if (SaveSystem.TryLoadSlot(slot))
+                else if (SaveSystem.Slots.Read(slot) is { } game)
                 {
-                    GameSceneTransition.Load(gameObject.scene.path);
-                    changingSceneFromPause = true;
+                    var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                    if (bootstrap != null) bootstrap.ApplyLoadedGame(game);
+                    else
+                    {
+                        if (game.sceneGarbage.TryGetValue(gameObject.scene.name, out var garbage))
+                            garbage.Apply(gameObject.scene, null, null);
+                        SaveSystem.UseLoadedGame(game);
+                    }
+                    ApplyLoadedHud(game);
+                    SaveSystem.NotifyLoaded();
+                    ClosePauseMenu();
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)

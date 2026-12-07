@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.Animals.UI;
 using AnimalGame.MainUI;
+using AnimalGame.RobotMap;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -85,6 +86,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Button equipFooterButton;
         private Button inspectionCloseButton;
         private RefitCameraEquipment cameraEquipment;
+        private RobotMover player;
         private PhotoCameraDefinition zoomLens300;
         private PhotoCameraDefinition damagedPrime50;
         private PhotoCameraDefinition displayedInstalledCamera;
@@ -105,11 +107,19 @@ namespace AnimalGame.Demos.CheckpointRefit
         public bool IsSelectedModuleAvailable => IsModuleAvailable(SelectedSlotIndex, SelectedModuleIndex);
         public bool IsSelectedModuleInstalled => IsModuleInstalled(SelectedSlotIndex, SelectedModuleIndex);
         public PhotoCameraDefinition SelectedCamera => SelectedSlotIndex == 1 ? GetCameraModule(SelectedModuleIndex) : null;
+        public RobotLegType SelectedLegs => (RobotLegType)SelectedModuleIndex;
+        public RobotBackModule SelectedBackModule => GetBackModule(SelectedModuleIndex);
         public UIDocument Document => document != null ? document : (document = GetComponent<UIDocument>());
         internal VisualElement ScreenElement => screen;
 
-        public void BindCameraEquipment(RefitCameraEquipment equipment, PhotoCameraDefinition zoomCamera, PhotoCameraDefinition damagedCamera)
+        public void BindEquipment(RobotMover owner, RefitCameraEquipment equipment, PhotoCameraDefinition zoomCamera, PhotoCameraDefinition damagedCamera)
         {
+            if (player != owner)
+            {
+                SelectedSlotIndex = 0;
+                SelectedModuleIndex = (int)owner.EquippedLegs;
+            }
+            player = owner;
             cameraEquipment = equipment;
             zoomLens300 = zoomCamera;
             damagedPrime50 = damagedCamera;
@@ -121,7 +131,8 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         public bool IsModuleAvailable(int slotIndex, int moduleIndex)
         {
-            if (slotIndex == 0) return moduleIndex == 0;
+            if (slotIndex == 0) return player != null && (moduleIndex == (int)RobotLegType.Tracks || moduleIndex == (int)RobotLegType.Spider);
+            if (slotIndex == 2) return player != null && moduleIndex is 0 or 1;
             if (slotIndex != 1) return false;
             var camera = GetCameraModule(moduleIndex);
             return camera != null && (camera == zoomLens300 || (cameraEquipment != null && cameraEquipment.IsUnlocked(camera)));
@@ -129,7 +140,8 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         public bool IsModuleInstalled(int slotIndex, int moduleIndex)
         {
-            if (slotIndex == 0) return moduleIndex == 0;
+            if (slotIndex == 0) return player != null && (int)player.EquippedLegs == moduleIndex;
+            if (slotIndex == 2) return IsModuleAvailable(slotIndex, moduleIndex) && player.EquippedBackModule == GetBackModule(moduleIndex);
             return slotIndex == 1 && cameraEquipment != null && cameraEquipment.IsInstalled(GetCameraModule(moduleIndex));
         }
 
@@ -144,8 +156,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Button ActiveRepairButton => IsGoalReprogrammingRequired ? goalReprogramConfirm : repairConfirm;
         private bool CanUseRefit => IsVisible && !IsInspectionOpen && !IsRepairPage && !IsPageSwitchPending;
 
-        private bool CanEquipSelection => SelectedSlotIndex == 1 && IsSelectedModuleAvailable
-            && !IsSelectedModuleInstalled && cameraEquipment != null && cameraEquipment.IsAvailable;
+        private bool CanEquipSelection => IsSelectedModuleAvailable && !IsSelectedModuleInstalled
+            && (SelectedSlotIndex != 1 || (cameraEquipment != null && cameraEquipment.IsAvailable));
 
         private void OnEnable()
         {
@@ -667,7 +679,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (!CanUseRefit) return;
             RefreshCameraModuleOrder();
             SelectedSlotIndex = Wrap(index, SlotNames.Length);
-            SelectedModuleIndex = 0;
+            SelectedModuleIndex = SelectedSlotIndex == 0 ? (int)player.EquippedLegs : 0;
             RefreshSelection();
         }
 
@@ -688,13 +700,13 @@ namespace AnimalGame.Demos.CheckpointRefit
                 if (button == null) continue;
                 bool available = IsModuleAvailable(SelectedSlotIndex, i);
                 bool installed = IsModuleInstalled(SelectedSlotIndex, i);
-                string name = SelectedSlotIndex == 0 ? "TRACKS" : GetCameraModule(i)?.DisplayName;
+                string name = GetModuleName(i);
                 bool longName = available && name != null && name.Length > 22;
                 button.EnableInClassList("refit-selected", i == SelectedModuleIndex);
                 button.EnableInClassList("refit-module-unavailable", !available);
                 button.EnableInClassList("refit-module-long-name", longName);
                 button.tooltip = available ? name + (installed ? " / Installed" : " / Available") : "Module unavailable";
-                SetCardLabel(button, "refit-module-code", (i + 1).ToString("00") + (SelectedSlotIndex == 0 ? " / INITIAL" : " / CAMERA"), available);
+                SetCardLabel(button, "refit-module-code", (i + 1).ToString("00") + " / " + SlotNames[SelectedSlotIndex], available);
                 SetCardLabel(button, "refit-module-name", name, available);
                 SetCardLabel(button, "refit-module-state", installed ? "INSTALLED" : "AVAILABLE", available);
                 var slash = button.Q<VisualElement>(className: "refit-module-slash");
@@ -705,15 +717,27 @@ namespace AnimalGame.Demos.CheckpointRefit
             bool selectedAvailable = IsSelectedModuleAvailable;
             bool selectedInstalled = IsSelectedModuleInstalled;
             bool selectedDamagedCamera = SelectedSlotIndex == 1 && SelectedCamera != null && SelectedCamera == damagedPrime50;
-            string kind = selectedAvailable ? (SelectedSlotIndex == 0 ? "tracks" : "camera") : "unavailable";
-            string title = selectedAvailable ? (SelectedSlotIndex == 0 ? "TRACKS" : SelectedCamera.DisplayName) : "NO MODULE DATA";
-            string description = selectedAvailable
-                ? (SelectedSlotIndex == 0
-                    ? "Standard tracked undercarriage. Installed as the unit's initial mobility assembly."
-                    : (selectedDamagedCamera
-                        ? "Damaged 50 mm prime camera. Black-and-white photographs with severe blur and heavy grain."
-                        : "Variable-zoom lens in good condition. Captures the unit's original photographic finish."))
-                : "No module data available.";
+            bool spider = SelectedSlotIndex == 0 && SelectedLegs == RobotLegType.Spider && selectedAvailable;
+            bool emptyBack = SelectedSlotIndex == 2 && SelectedBackModule == RobotBackModule.None;
+            string kind = !selectedAvailable ? "unavailable" : SelectedSlotIndex switch
+            {
+                0 => spider ? "spider" : "tracks",
+                1 => "camera",
+                2 => emptyBack ? "empty-back" : "winch",
+                _ => "unavailable"
+            };
+            string title = selectedAvailable ? GetModuleName(SelectedModuleIndex) : "NO MODULE DATA";
+            string description = kind switch
+            {
+                "spider" => "Climbs steeper slopes. A narrower balance margin increases rollover risk.",
+                "tracks" => "Continuous tracks offer higher cruising speed and a wider balance margin.",
+                "camera" => selectedDamagedCamera
+                    ? "Damaged 50 mm prime camera. Black-and-white photographs with severe blur and heavy grain."
+                    : "Variable-zoom lens in good condition. Captures the unit's original photographic finish.",
+                "winch" => $"Tap Y to plant, then tap Y to toggle tension. Drive toward the winch under tension to climb up to {RobotMover.RecoveryWinchAssistedClimbAngle:0}°. Hold Y nearby to pick it up. It recalls beyond cable reach.",
+                "empty-back" => "The rear mount is empty.",
+                _ => "No module data available."
+            };
             string code = SlotNames[SelectedSlotIndex] + (selectedAvailable ? (selectedInstalled ? " / INSTALLED" : " / AVAILABLE") : " / \u2014");
             if (moduleId != null) moduleId.text = code;
             if (modalCode != null) modalCode.text = code;
@@ -729,29 +753,61 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
             if (descriptionText != null) descriptionText.text = description;
             if (modalCaption != null) modalCaption.text = description;
-            if (equipHint != null) equipHint.text = selectedAvailable
-                ? (SelectedSlotIndex == 0 ? "INITIAL CONFIGURATION" : (selectedDamagedCamera ? "CONDITION / DAMAGED" : "CONDITION / GOOD"))
-                : "\u2014";
+            if (equipHint != null) equipHint.text = kind switch
+            {
+                "spider" => "CLIMBING ASSEMBLY",
+                "tracks" => "TRACKED ASSEMBLY",
+                "camera" => selectedDamagedCamera ? "CONDITION / DAMAGED" : "CONDITION / GOOD",
+                "winch" => $"CABLE REACH / {RobotMover.RecoveryWinchRangeMeters:0} M",
+                _ => "\u2014"
+            };
+            string equipControl = emptyBack ? "A / ENTER   REMOVE" : "A / ENTER   EQUIP";
             if (equipButton != null)
             {
-                equipButton.text = selectedAvailable ? (selectedInstalled ? "INSTALLED" : "A / ENTER   EQUIP") : "/";
-                equipButton.tooltip = selectedAvailable ? (selectedInstalled ? "Currently installed" : "Equip selected camera") : "Module unavailable";
+                equipButton.text = selectedAvailable ? (selectedInstalled ? "INSTALLED" : equipControl) : "/";
+                equipButton.tooltip = selectedAvailable ? (selectedInstalled ? "Currently installed" : emptyBack ? "Remove back module" : "Equip selected module") : "Module unavailable";
                 equipButton.EnableInClassList("refit-equip-unavailable", !selectedAvailable);
                 equipButton.SetEnabled(CanEquipSelection);
             }
             if (equipFooterButton != null)
             {
+                equipFooterButton.text = equipControl;
                 equipFooterButton.SetEnabled(CanEquipSelection);
                 equipFooterButton.style.display = CanEquipSelection ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (kind == "winch")
+            {
+                Sprite sprite = player.GetComponent<RobotRecoveryWinchView>()?.WinchSprite;
+                inspectionPreview?.SetWinchSprite(sprite);
+                modalPreview?.SetWinchSprite(sprite);
             }
             if (inspectionPreview != null) inspectionPreview.ModuleKind = kind;
             if (modalPreview != null) modalPreview.ModuleKind = kind;
             inspectButton?.SetEnabled(selectedAvailable);
             inspectFooterButton?.SetEnabled(selectedAvailable);
             if (photoExpand != null) photoExpand.style.display = selectedAvailable ? DisplayStyle.Flex : DisplayStyle.None;
-            if (noData != null) noData.style.display = selectedAvailable ? DisplayStyle.None : DisplayStyle.Flex;
-            if (modalNoData != null) modalNoData.style.display = selectedAvailable ? DisplayStyle.None : DisplayStyle.Flex;
+            SetPreviewCaption(noData, spider, selectedAvailable);
+            SetPreviewCaption(modalNoData, spider, selectedAvailable);
             if (selectionMoved && CanUseRefit) moduleButtons[SelectedModuleIndex]?.Focus();
+        }
+
+        private string GetModuleName(int index) => SelectedSlotIndex switch
+        {
+            0 => index == (int)RobotLegType.Spider ? "SPIDER LEGS" : "TRACKS",
+            1 => GetCameraModule(index)?.DisplayName,
+            2 when index == 0 => "RECOVERY WINCH",
+            2 when index == 1 => "EMPTY BACK",
+            _ => null
+        };
+
+        private static RobotBackModule GetBackModule(int index) => index == 0 ? RobotBackModule.RecoveryWinch : RobotBackModule.None;
+
+        private static void SetPreviewCaption(Label label, bool spider, bool available)
+        {
+            if (label == null) return;
+            label.text = spider ? $"CRUISE SPEED  /  {Mathf.RoundToInt(100f * RobotMover.SpiderCruiseSpeedFraction)}% OF TRACKS" : string.Empty;
+            label.EnableInClassList("refit-text-preview", spider);
+            label.style.display = spider || !available ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private bool RefreshCameraModuleOrder()

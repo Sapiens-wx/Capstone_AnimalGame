@@ -29,6 +29,8 @@ namespace Capstone.Audio
         [SerializeField, Range(0.01f, 1f)] private float engineMinimumPitch = 0.25f;
         [SerializeField, Range(0.01f, 1f)] private float engineMaximumPitch = 0.85f;
         [SerializeField, Range(0f, 1f)] private float engineGainMultiplier = 0.2f;
+        [Tooltip("Gain for the spider legs' individual ground contacts, before the FMOD master bus.")]
+        [SerializeField, Range(0f, 1f)] private float spiderFootfallGain = 1f;
         [SerializeField, Min(0f)] private float armMovementThreshold = 0.01f;
         [SerializeField, Min(0.01f)] private float armReferenceSpeed = 1f;
         [SerializeField, Min(0.01f)] private float armJointReferenceSpeed = 90f;
@@ -63,6 +65,7 @@ namespace Capstone.Audio
         internal float EngineMinimumPitch => Mathf.Clamp(engineMinimumPitch, 0.01f, 1f);
         internal float EngineMaximumPitch => Mathf.Clamp(engineMaximumPitch, EngineMinimumPitch, 1f);
         internal float EngineGainMultiplier => Mathf.Clamp01(engineGainMultiplier);
+        internal float SpiderFootfallGain => Mathf.Clamp01(spiderFootfallGain);
         internal float ArmMovementThreshold => Mathf.Max(0f, armMovementThreshold);
         internal float ArmReferenceSpeed => Mathf.Max(0.01f, armReferenceSpeed);
         internal float ArmJointReferenceSpeed => Mathf.Max(0.01f, armJointReferenceSpeed);

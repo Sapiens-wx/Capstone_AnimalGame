@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
+using AnimalGame.Garbage;
+using AnimalGame.MainUI.Inventory;
+using AnimalGame.RobotMap;
 using UnityEngine;
 
 namespace AnimalGame.Save
@@ -27,8 +30,12 @@ namespace AnimalGame.Save
     public sealed class GameSave
     {
         public static readonly DateTime InitialGameTime = new DateTime(3164, 8, 4);
+        internal const RobotLegType InitialLegs = RobotLegType.Spider;
         public DateTime gameTime = InitialGameTime;
         public readonly Dictionary<string, PlayerSaveLocation> playerLocations = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, GarbageSceneSnapshot> sceneGarbage = new(StringComparer.Ordinal);
+        public (float Power, float Integrity)? playerVitals;
+        internal InventoryStore cargo;
         public List<AnimalPhotoRecord> photos = new();
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();
@@ -38,11 +45,14 @@ namespace AnimalGame.Save
         public bool reprogrammedGoalModule;
         public List<string> notebookEntries = new();
         public bool readElynConversation;
+        public RobotLegType equippedLegs = InitialLegs;
+        public RobotBackModule equippedBackModule;
         public bool playedFirstTowerRavenFlyover;
         public bool playedOfficialMapOpening;
         public bool completedOfficialMapTutorial;
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();
+        public void ClearGarbageSnapshots() => sceneGarbage.Clear();
         public SpeciesProgress Progress(AnimalSpecies species) => speciesProgress.Find(p => p.species == species);
         internal bool HasOpenedConversation(ContactId contact) => conversations.Exists(thread => thread.contact == contact);
     }

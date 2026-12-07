@@ -153,7 +153,7 @@ namespace AnimalGame.RobotMap
                 return;
             }
 
-            if (mover.IsMovementLocked)
+            if (mover.IsMovementLocked || mover.IsSpiderAnchored)
             {
                 SynchronizeToCurrentGround();
                 return;
@@ -171,7 +171,7 @@ namespace AnimalGame.RobotMap
                 return;
 
             Vector2 planarVelocity = (Vector2)transform.up * mover.CurrentSpeed
-                                     + mover.CurrentTerrainVelocity;
+                                     + mover.CurrentTerrainVelocity + mover.RecoveryWinchPullVelocity;
             if (planarVelocity.sqrMagnitude > 0.000001f)
                 lastTravelWorldDirection = planarVelocity.normalized;
 

@@ -61,6 +61,10 @@ namespace AnimalGame.RobotMap
     [RequireComponent(typeof(RobotMover))]
     public sealed class RobotBalanceController : MonoBehaviour
     {
+        private const float SpiderSupportRatio = 0.72f;
+        private const float WinchBalanceOffset = .12f;
+        private const float WinchSlopeLoadShare = .48f;
+
         [Header("Physical Balance Model")]
         [Tooltip("Height of the robot centre of mass above its support plane, in logical map metres. A higher centre of mass creates more displacement on the same slope.")]
         [SerializeField, Min(0.05f)] private float centerOfMassHeightMeters = 0.9f;
@@ -138,6 +142,11 @@ namespace AnimalGame.RobotMap
         [SerializeField, Min(0f)] private float cameraFollowOffsetAtRing = 1.25f;
 
         public RobotBalanceState CurrentState { get; private set; }
+        internal bool IsSpiderAnchored => mover.IsSpiderAnchored;
+        internal float GroundSupportScale =>
+            mover.HasSpiderLegs && (IsSpiderAnchored
+                || (!mover.CurrentClimbableSurface.IsActive && mover.CurrentTraversalResult.HasData))
+                ? SpiderSupportRatio : 1f;
         public bool IsTippedOver { get; private set; }
         public RobotTipOverInfo CurrentTipOver { get; private set; }
 
@@ -151,6 +160,11 @@ namespace AnimalGame.RobotMap
                 return cameraFollowTarget;
             }
         }
+
+        internal Vector2 SpiderCameraStrideOffset =>
+            !IsTippedOver && mover != null && mover.MovementMode == RobotMovementMode.Driven
+            && (photoMode == null || !photoMode.IsActive)
+                ? mover.SpiderCameraStrideOffset : Vector2.zero;
 
         public float DriveAuthority => IsTippedOver
             ? 0f
@@ -188,6 +202,7 @@ namespace AnimalGame.RobotMap
         private float selfRightingInertiaDuration;
         private bool balanceGamepadInputArmed = true;
         private bool wasOnClimbable;
+        private Vector2 spiderAnchorInitialBalance;
         private void Awake()
         {
             mover = GetComponent<RobotMover>();
@@ -203,7 +218,8 @@ namespace AnimalGame.RobotMap
 
         private void LateUpdate()
         {
-            if (mover == null || mover.IgnoreCollisionAndTerrain)
+            if (mover == null || mover.IgnoreCollisionAndTerrain || IsSpiderAnchored
+                || mover.AnchorPhase == SpiderAnchorPhase.Braking)
                 return;
 
             if (IsTippedOver)
@@ -225,12 +241,22 @@ namespace AnimalGame.RobotMap
 
         private void SimulateBalance(float deltaTime)
         {
-
-            Vector2 automaticBalance = CalculateSlopeBalanceLocal() + CalculateInertiaBalanceLocal();
+            bool climbable = mover.CurrentClimbableSurface.IsActive;
+            float supportScale = GroundSupportScale;
+            Vector2 slopeBalance = CalculateSlopeBalanceLocal() / supportScale;
+            Vector2 automaticBalance = slopeBalance + CalculateInertiaBalanceLocal() / supportScale;
+            Vector2 winchTension = mover.RecoveryWinchTensionWorld;
+            if (winchTension.sqrMagnitude > 0f)
+            {
+                Vector2 localTension = new Vector2(Vector2.Dot(winchTension, transform.right), Vector2.Dot(winchTension, transform.up));
+                // On a supported climb the taut cable carries part of the load along its axis.
+                float supportedLoad = mover.RecoveryWinchAssistsClimb
+                    ? Mathf.Max(0f, -Vector2.Dot(slopeBalance, localTension.normalized)) * WinchSlopeLoadShare : 0f;
+                automaticBalance += localTension * (WinchBalanceOffset + supportedLoad);
+            }
             Vector2 waterBalance = mover.CurrentWaterFlow * waterFlowBalanceMultiplier;
             automaticBalance += new Vector2(Vector2.Dot(waterBalance, transform.right),
                 Vector2.Dot(waterBalance, transform.up));
-            bool climbable = mover.CurrentClimbableSurface.IsActive;
             if (wasOnClimbable && !climbable && currentCounterbalanceLocal.sqrMagnitude < 0.000001f)
                 balanceVelocityLocal = Vector2.zero; // Do not carry automatic slope spring momentum off the prop.
             wasOnClimbable = climbable;
@@ -315,6 +341,19 @@ namespace AnimalGame.RobotMap
             ClearSelfRightingInertia();
             PublishState();
             CenterCameraFollowTarget();
+        }
+
+        internal void BeginSpiderAnchorCentering()
+        {
+            spiderAnchorInitialBalance = currentBalanceLocal;
+            balanceVelocityLocal = Vector2.zero;
+        }
+
+        internal void UpdateSpiderAnchorCentering(float progress)
+        {
+            currentBalanceLocal = spiderAnchorInitialBalance * (1f - Mathf.SmoothStep(0f, 1f, progress));
+            UpdateCameraFollowTarget();
+            PublishState();
         }
 
         internal void RestoreUprightFromSelfRighting(
@@ -460,7 +499,7 @@ namespace AnimalGame.RobotMap
         private void UpdateMeasuredAcceleration(float deltaTime)
         {
             Vector2 worldVelocity = (Vector2)transform.up * mover.CurrentSpeed
-                                    + mover.CurrentTerrainVelocity + mover.CurrentWaterFlowVelocity;
+                                    + mover.CurrentTerrainVelocity + mover.CurrentWaterFlowVelocity + mover.RecoveryWinchPullVelocity;
             if (!velocityInitialized)
             {
                 previousWorldVelocity = worldVelocity;

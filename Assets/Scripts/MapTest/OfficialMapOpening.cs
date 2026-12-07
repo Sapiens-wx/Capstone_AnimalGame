@@ -227,7 +227,8 @@ namespace AnimalGame.MapTest
             map.SetOpeningScanTime(0f);
             marker.SetOpeningPresentation(0f, 0f, 0f, 0f);
             arms.SetOpeningPresentation(0f, 0f, 0f);
-            robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
+            if (!SaveSystem.Current.playerVitals.HasValue)
+                robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
             hud.BeginOpeningPresentation(PlayTypingSound);
         }
 
@@ -240,7 +241,7 @@ namespace AnimalGame.MapTest
                 {
                     bool needsRepair = !SaveSystem.IsRepairTutorialComplete(tower.StationId);
                     hud.ResumeOpeningTutorialHud(needsRepair);
-                    if (needsRepair)
+                    if (needsRepair && !SaveSystem.Current.playerVitals.HasValue)
                         robot.GetComponent<PlayerCombatReceiver>().InitializeIntegrity(hud, StartingIntegrity);
                 }
                 StartGameplay(tower);
@@ -263,6 +264,14 @@ namespace AnimalGame.MapTest
 
             openingAudio.PlayWoodpeckerLanding();
             previousFrameTime = Time.unscaledTimeAsDouble;
+        }
+
+        internal float InitialIntegrityFor(GameSave game)
+        {
+            if (!game.playedOfficialMapOpening) return StartingIntegrity;
+            if (game.completedOfficialMapTutorial) return 1f;
+            return game.completedRepairTutorialIds.Contains(signalTower.GetComponent<WeatherTower>().StationId)
+                ? 1f : StartingIntegrity;
         }
 
         private void LateUpdate()

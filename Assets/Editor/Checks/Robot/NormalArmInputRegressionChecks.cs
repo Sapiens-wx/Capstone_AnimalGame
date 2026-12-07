@@ -289,9 +289,26 @@ namespace AnimalGame.Editor
                     "Weak outward input started body follow at the boundary");
                 f.TickSeconds(.5f, Vector2.left * sign);
                 Require(f.Following && Mathf.Abs(Mathf.DeltaAngle(0f, f.Root.transform.eulerAngles.z)
-                    - sign * f.Mover.BaseTurnSpeed * .5f) < .15f,
+                    - sign * f.Mover.ActiveSteeringSpeed * .5f) < .15f,
                     "Sustained outward input failed to turn the body at player maximum speed");
                 Require(Mathf.Abs(f.Angle - boundary) < .1f, "Body follow pushed arms beyond their local limit");
+                if (f.Mover.HasSpiderLegs)
+                {
+                    float accepted = Mathf.DeltaAngle(0f, f.Root.transform.eulerAngles.z);
+                    Require(Mathf.Abs((float)Get(f.Mover, "pendingArmPivotDegrees") - accepted) < .002f,
+                        "Arm-follow foot travel differed from the chassis turn actually committed.");
+                    Call(f.Mover, "StepTurning", 0f, false, 1f / fps);
+                    float contactPhase = (float)Get(f.Mover, "spiderPivotPhase");
+                    Call(f.Mover, "StepTurning", 0f, false, 1f / fps);
+                    Require(contactPhase > 0f && contactPhase == (float)Get(f.Mover, "spiderPivotPhase"),
+                        "A committed arm-follow turn was lost or counted twice.");
+                }
+                Quaternion beforeTravel = f.Root.transform.rotation;
+                SetProperty(f.Mover, nameof(RobotMover.CurrentSpeed), 0.02f);
+                f.TickSeconds(.5f, Vector2.left * sign);
+                Require(Mathf.Abs(Mathf.DeltaAngle(beforeTravel.eulerAngles.z, f.Root.transform.eulerAngles.z)
+                    - sign * f.Mover.ActiveSteeringSpeed * .5f) < .15f && Mathf.Abs(f.Angle - boundary) < .1f,
+                    "Creeping at the arm boundary did not follow the travelling steering rate.");
                 Quaternion heading = f.Root.transform.rotation;
                 f.Tick(1, Vector2.right * sign);
                 Require(!f.Following && f.Angle * sign < boundary * sign - .1f
@@ -313,12 +330,12 @@ namespace AnimalGame.Editor
                 float remainingTime = 1f / fps - gap / angularSpeed;
                 f.Tick(1, Vector2.left * sign);
                 float bodyAngle = Mathf.DeltaAngle(0f, f.Root.transform.eulerAngles.z);
-                float expected = sign * f.Mover.BaseTurnSpeed * remainingTime;
+                float expected = sign * f.Mover.ActiveSteeringSpeed * remainingTime;
                 Require(Mathf.Abs(f.Angle - sign * 70f) < .1f
                     && Mathf.Abs(bodyAngle - expected) < .05f,
                     "Crossing the boundary did not reserve body speed for the remaining frame time: FPS=" + fps
                     + ", duration=" + duration + ", expected=" + expected + ", actual=" + bodyAngle);
-                Require(Mathf.Abs(bodyAngle) <= f.Mover.BaseTurnSpeed / fps + .001f,
+                Require(Mathf.Abs(bodyAngle) <= f.Mover.ActiveSteeringSpeed / fps + .001f,
                     "Fast lateral arms made boundary body-follow exceed the player maximum turn speed");
             }
         }

@@ -70,6 +70,11 @@ namespace AnimalGame.MapTest
             BlockReason = blockReason;
         }
 
+        internal SlopeTraversalResult WithSupportedClimb() => new(
+            HasData, true, false, UphillSlopeLevel.LevelTwo, SlopeAngle, SignedSlopeAngle,
+            MaximumUphillAngle, MaximumDownhillAngle, MaximumSurfaceSlopeAngle, MaximumStepHeight,
+            SurfaceRoughness, DownhillWorldDirection, TraversalBlockReason.None);
+
         public static SlopeTraversalResult NoData =>
             new SlopeTraversalResult(
                 false,
@@ -210,6 +215,9 @@ namespace AnimalGame.MapTest
 
     public sealed class HeightMapTraversalEvaluator : MonoBehaviour
     {
+        private const float SpiderLevelTwoUphillAngle = 30f;
+        private const float SpiderLevelThreeUphillAngle = 59f;
+
         [Header("Robot Physical Contact Area")]
         [Tooltip("Length of the ground-contact footprint in logical map meters, measured along the requested movement direction. This defines the physical scale used to fit the ground plane.")]
         [SerializeField, Min(0.25f)] private float robotFootprintLengthMeters = 4f;
@@ -224,10 +232,10 @@ namespace AnimalGame.MapTest
         [SerializeField, Range(3, 11)] private int footprintLateralSamples = 5;
 
         [Header("Slope Ability")]
-        [Tooltip("Largest uphill angle treated as Level One. Level One does not change top speed and does not make the robot slide while idle.")]
+        [Tooltip("Largest uphill angle treated as Level One for tracks. Also used for gentle terrain when placing tutorial targets.")]
         [SerializeField, Range(0f, 89f)] private float levelOneMaximumUphillAngle = 12f;
 
-        [Tooltip("Uphill angle at which Level Three begins. Between the Level One limit and this value is Level Two. Level Three no longer hard-stops the robot; it produces strong downhill and lateral instability instead.")]
+        [Tooltip("Uphill angle at which tracks enter Level Three. Level Three produces downhill and lateral instability.")]
         [FormerlySerializedAs("blockSlopeAngle")]
         [SerializeField, Range(0f, 89f)] private float levelThreeUphillAngle = 45f;
 
@@ -273,17 +281,20 @@ namespace AnimalGame.MapTest
         private readonly float[] tumbleCurrentDetailScratch = new float[9];
         private readonly float[] tumbleDetailResidualScratch = new float[9];
 
+        private bool UsesSpiderLegs => CollisionBody != null && CollisionBody.HasSpiderLegs;
+        // The authored gentle-terrain limit remains fixed for tutorial placement and map generation.
         public float LevelOneMaximumUphillAngle => levelOneMaximumUphillAngle;
-        public float LevelThreeUphillAngle => levelThreeUphillAngle;
-        public float BlockSlopeAngle => levelThreeUphillAngle;
+        public float LevelTwoUphillAngle => UsesSpiderLegs ? SpiderLevelTwoUphillAngle : levelOneMaximumUphillAngle;
+        public float LevelThreeUphillAngle => UsesSpiderLegs ? SpiderLevelThreeUphillAngle : levelThreeUphillAngle;
+        public float BlockSlopeAngle => LevelThreeUphillAngle;
         public float MaximumDownhillSlopeAngle => maximumDownhillSlopeAngle;
         public float RobotFootprintLengthMeters => robotFootprintLengthMeters;
         public float RobotFootprintWidthMeters => robotFootprintWidthMeters;
         public float MaximumStepHeightMeters => maximumStepHeightMeters;
         public float MovementProbeDistanceMeters => movementProbeDistanceMeters;
         public float HardStopProbeDistanceMeters => hardStopProbeDistanceMeters;
-        public RobotMover CollisionBody => CollisionQueryIgnore != null ? CollisionQueryIgnore.GetComponent<RobotMover>() : null;
-        public Transform CollisionQueryIgnore { get; set; }
+        public RobotMover CollisionBody { get; internal set; }
+        public Transform CollisionQueryIgnore => CollisionBody != null ? CollisionBody.transform : null;
         public float PathSampleSpacingMeters => pathEvaluationSpacingMeters;
         public bool IsInitialized => map != null && map.HasGeneratedMap;
         public MapTestSceneController Map => map;
@@ -305,9 +316,9 @@ namespace AnimalGame.MapTest
         public UphillSlopeLevel ClassifyUphillSlope(float uphillAngle)
         {
             float angle = Mathf.Max(0f, uphillAngle);
-            if (angle <= levelOneMaximumUphillAngle)
+            if (UsesSpiderLegs ? angle < SpiderLevelTwoUphillAngle : angle <= levelOneMaximumUphillAngle)
                 return UphillSlopeLevel.LevelOne;
-            return angle < levelThreeUphillAngle
+            return angle < LevelThreeUphillAngle
                 ? UphillSlopeLevel.LevelTwo
                 : UphillSlopeLevel.LevelThree;
         }
@@ -1134,6 +1145,26 @@ namespace AnimalGame.MapTest
                 analysis.SurfaceRoughness,
                 analysis.DownhillMapDirection,
                 reason);
+        }
+
+        internal bool CanPlantRecoveryWinch(Vector2 worldPosition, Vector2 forward)
+        {
+            Vector2 worldPerMetre = InteractionShape.WorldUnitsPerQueryUnit(map);
+            Vector2 center = (worldPosition - (Vector2)map.WorldBounds.min) / worldPerMetre;
+            Vector2 forwardMeters = (forward / worldPerMetre).normalized;
+            Vector2 halfLength = forwardMeters * (robotFootprintLengthMeters * .5f);
+            Vector2 halfWidth = new Vector2(forwardMeters.y, -forwardMeters.x) * (robotFootprintWidthMeters * .5f);
+            float maxDepth = map.Presentation.MaximumPassableStaticWaterDepthMeters + .0001f;
+
+            for (int row = -1; row <= 1; row++)
+            for (int column = -1; column <= 1; column++)
+            {
+                Vector2 sample = center + halfLength * row + halfWidth * column;
+                if (!map.TrySampleMapPosition(sample, out _)
+                    || (map.TrySampleStaticWaterMapPosition(sample, out float depth) && depth > maxDepth))
+                    return false;
+            }
+            return true;
         }
 
         private bool IsStaticWaterTooDeep(

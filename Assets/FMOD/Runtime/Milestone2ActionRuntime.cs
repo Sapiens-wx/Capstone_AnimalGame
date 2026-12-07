@@ -57,6 +57,7 @@ namespace Capstone.Audio
             {
                 voices = new Milestone2ActionVoices(settings);
                 movement = new Milestone2MovementAudio(settings, voices);
+                movement.PreloadFootfalls();
                 arm = new Milestone2ArmAudio(settings, voices);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 SceneManager.sceneUnloaded += OnSceneUnloaded;
@@ -160,6 +161,7 @@ namespace Capstone.Audio
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneUnloaded -= OnSceneUnloaded;
             ReleaseBindings();
+            movement?.DisposeFootfalls();
             if (instance == this) instance = null;
         }
     }

@@ -1,4 +1,5 @@
 using AnimalGame.MapTest;
+using AnimalGame.Garbage;
 using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
@@ -177,13 +178,60 @@ namespace AnimalGame.Tutorial
 
         private void BeginLesson()
         {
-            progress = new RecyclingTutorialProgress();
+            progress ??= new RecyclingTutorialProgress();
             if (acceptedRecycle) progress.RegisterRecycled(true);
             hasStarted = true;
             photography.SetPresentationOwned(false);
             Panel.SetCollapsed(false); Panel.SetContinuePrompt(false);
             var owner = new GameObject("Recycling Tutorial Destination"); owner.transform.SetParent(transform, false);
             waypoint = owner.AddComponent<TutorialWaypointIndicator>(); waypoint.Configure(bootstrap, targetSprite);
+        }
+
+        internal void CaptureGarbageProgress(GarbageSceneSnapshot snapshot)
+        {
+            snapshot.TutorialSmallRecycled = acceptedRecycle || (targets != null && targets.HasRecycledWaste);
+            snapshot.TutorialPileBroken = largeTargets != null && largeTargets.HasBroken;
+            snapshot.TutorialFragmentRecycled = acceptedFragmentRecycle;
+            snapshot.TutorialStep = progress?.Step;
+        }
+
+        internal void RestoreGarbageProgress(HeightMapPlayerSceneBootstrap sceneBootstrap, GarbageSceneSnapshot snapshot,
+            Dictionary<TutorialGarbageRole, GarbageItem> teaching)
+        {
+            targets ??= GetComponent<TutorialDiscoveryTargets>();
+            largeTargets ??= GetComponent<TutorialLargeWasteTarget>();
+            largeTargets.Configure(sceneBootstrap);
+            if (hasStarted && !snapshot.TutorialStep.HasValue) ReleasePresentation(resetGarbage: false);
+            UnbindWaste();
+            UnbindFragment();
+            teaching.TryGetValue(TutorialGarbageRole.SmallTarget, out GarbageItem small);
+            teaching.TryGetValue(TutorialGarbageRole.LargeTarget, out GarbageItem pile);
+            teaching.TryGetValue(TutorialGarbageRole.RequiredFragment, out GarbageItem fragment);
+            targets?.RestoreGarbageTarget(small, snapshot.TutorialSmallRecycled);
+            largeTargets.RestoreGarbageTargets(pile, fragment, snapshot.TutorialPileBroken);
+
+            bool changed = acceptedRecycle != snapshot.TutorialSmallRecycled
+                || acceptedFragmentRecycle != snapshot.TutorialFragmentRecycled
+                || (progress?.HasBrokenLargeWaste ?? false) != snapshot.TutorialPileBroken
+                || progress?.Step != snapshot.TutorialStep;
+            acceptedRecycle = snapshot.TutorialSmallRecycled;
+            acceptedFragmentRecycle = snapshot.TutorialFragmentRecycled;
+            if (changed)
+            {
+                progress ??= new RecyclingTutorialProgress();
+                progress.RestoreGarbage(snapshot.TutorialStep, acceptedRecycle, snapshot.TutorialPileBroken, acceptedFragmentRecycle);
+                displayedStep = (RecyclingTutorialStep)(-1);
+            }
+            if (small != null)
+            {
+                targetWaste = small.GetComponent<WorldInteraction>();
+                targetWaste.Recycled += OnWasteRecycled;
+            }
+            if (fragment != null)
+            {
+                targetFragment = fragment.GetComponent<WorldInteraction>();
+                targetFragment.Recycled += OnFragmentRecycled;
+            }
         }
 
         private bool IsModal() => Time.timeScale <= 0f || Time.deltaTime <= 0f
@@ -417,7 +465,7 @@ namespace AnimalGame.Tutorial
                 else if (progress.Step == RecyclingTutorialStep.StowArms && bootstrap.armController != null
                     && bootstrap.armController.State == RobotArmState.Retracted && progress.NormalizedProgress < 1f)
                     message = Text.StowRecoveryMessage;
-                else if (targetWaste == null || !targetWaste.Available && !acceptedRecycle)
+                else if (!acceptedRecycle && (targetWaste == null || !targetWaste.Available))
                 { message = Text.TargetMissingMessage; status = Text.TargetMissingStatus; }
                 else if (progress.Step == RecyclingTutorialStep.RecycleWaste && progress.HasDroppedWaste)
                 { message = Text.DroppedMessage; status = Text.DroppedStatus; }
@@ -557,11 +605,12 @@ namespace AnimalGame.Tutorial
             Panel.SetCollapsed(false); Panel.SetContinuePrompt(false);
         }
 
-        private void ReleasePresentation()
+        private void ReleasePresentation(bool resetGarbage = true)
         {
             ClearInventoryPresentation(); recoveredMaterials.Clear(); visibleMaterials.Clear(); inventorySnapshot.Clear(); inventoryUi = null;
             UnbindWaste();
-            UnbindFragment(); acceptedFragmentRecycle = false; largeTargets?.ResetTarget();
+            UnbindFragment(); acceptedFragmentRecycle = false;
+            if (resetGarbage) largeTargets?.ResetTarget();
             inletOutline?.RemoveFromHierarchy(); inletOutline = null;
             if (waypoint != null) { waypoint.ClearTarget(); Destroy(waypoint.gameObject); waypoint = null; }
             if (Panel != null) { Panel.SetContinuePrompt(false); Panel.SetVisible(false); Panel.SetLessonHint(string.Empty); }

@@ -422,6 +422,22 @@ namespace AnimalGame.RobotMap
             SelfRightingVisualProgress01 = 0f;
         }
 
+        internal void RestoreUprightForLoad()
+        {
+            CancelSelfRightingVisual();
+            IsBalanceRecoveryActive = false;
+            BalanceRecoveryProgress01 = 0f;
+            State = RobotTumbleState.Upright;
+            CompletedStepCount = 0;
+            CurrentSpecificEnergy = 0f;
+            StepProgress01 = 0f;
+            FinalRockProgress01 = 0f;
+            FinalRockOffsetDegrees = 0f;
+            FinalRockMaximumAngleDegrees = 0f;
+            balance.ResetBalance();
+            mover.RestoreDrivenAfterCompletedTumble();
+        }
+
         internal bool CompleteSelfRighting(
             Vector2 landingBalanceWorldDirection,
             Vector2 inertiaWorldDirection,

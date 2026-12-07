@@ -1707,6 +1707,7 @@ namespace AnimalGame.Editor
         }
         private static void CheckTurning()
         {
+            using var tracks = new TrackedRobotTestSave(); // Authored 52.8 and 45 degrees/s tracked rates below.
             using (var f = new Fixture())
             {
                 RobotMover mover = f.Root.GetComponent<RobotMover>();
@@ -1819,9 +1820,15 @@ namespace AnimalGame.Editor
 
         private static void CheckStoppedSteering()
         {
-            using (var f = new Fixture())
+            Scene scene = EditorSceneManager.NewPreviewScene();
+            try
             {
-                RobotMover mover = f.Root.GetComponent<RobotMover>();
+                var root = new GameObject("Stationary steering check");
+                root.SetActive(false);
+                SceneManager.MoveGameObjectToScene(root, scene);
+                var mover = root.AddComponent<RobotMover>();
+                const float stepSeconds = 1f / 60f;
+                void Steer(float input) => Call(mover, "StepTurning", input, false, stepSeconds);
                 var speed = typeof(RobotMover).GetProperty("CurrentSpeed");
                 var turn = typeof(RobotMover).GetProperty("CurrentTurnSpeed");
                 Require((float)Get(mover, "lastMovingSpeedSign") == 1f,
@@ -1832,7 +1839,7 @@ namespace AnimalGame.Editor
                     speed.SetValue(mover, sign * .01f);
                     Require((float)Get(mover, "lastMovingSpeedSign") == sign,
                         "Nonzero speed did not update steering direction");
-                    Call(mover, "UpdateTurning", 1f, false);
+                    Steer(1f);
                     mover.SetPhotoModeInputLocked(true);
                     mover.SetPhotoModeInputLocked(false);
                     Require(mover.CurrentSpeed == 0f && (float)Get(mover, "lastMovingSpeedSign") == sign,
@@ -1841,30 +1848,31 @@ namespace AnimalGame.Editor
                     Require((float)Get(mover, "lastMovingSpeedSign") == sign,
                         "Approximately zero speed changed the remembered direction");
                     speed.SetValue(mover, 0f);
-                    f.Root.transform.rotation = Quaternion.identity;
+                    root.transform.rotation = Quaternion.identity;
                     turn.SetValue(mover, 100f);
-                    Call(mover, "UpdateTurning", 1f, false);
-                    Quaternion expected = Quaternion.Euler(0f, 0f, -100f * sign * Time.deltaTime);
-                    Require(Quaternion.Angle(f.Root.transform.rotation, expected) < .001f,
+                    Steer(1f);
+                    Quaternion expected = Quaternion.Euler(0f, 0f, -mover.CurrentTurnSpeed * sign * stepSeconds);
+                    Require(Quaternion.Angle(root.transform.rotation, expected) < .001f,
                         "Stationary steering did not use the last movement direction");
                     Require((float)Get(mover, "lastMovingSpeedSign") == sign,
                         "Continuous steering lost direction at rest");
-                    Call(mover, "UpdateTurning", 0f, false);
+                    Steer(0f);
                     Require((float)Get(mover, "lastMovingSpeedSign") == 1f,
                         "Releasing steering at rest did not reset direction");
-                    Call(mover, "UpdateTurning", 1f, false);
+                    Steer(1f);
                     Require((float)Get(mover, "lastMovingSpeedSign") == 1f,
                         "Resuming stationary steering restored the old reverse direction");
                 }
                 speed.SetValue(mover, -1f);
-                Call(mover, "UpdateTurning", 0f, false);
+                Steer(0f);
                 Require((float)Get(mover, "lastMovingSpeedSign") == -1f,
                     "Releasing steering while moving changed the movement direction");
                 speed.SetValue(mover, 0f);
-                Call(mover, "UpdateTurning", 1f, false);
+                Steer(1f);
                 Require((float)Get(mover, "lastMovingSpeedSign") == 1f,
                     "Starting a new turn at rest incorrectly retained reverse direction");
             }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
 
         private static void CheckHeldReplacement()

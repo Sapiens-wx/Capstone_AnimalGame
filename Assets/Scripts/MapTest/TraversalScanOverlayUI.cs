@@ -162,6 +162,7 @@ namespace AnimalGame.MapTest
         private Vector3 nearOrigin, nearAxisX, nearAxisY, farOrigin, farAxisX, farAxisY;
         private IMapHeightSource scanHeightField;
         private float scanContourInterval;
+        private RobotLegType scannedLegs;
         private int capturedProfileSamples, capturedCompletionFrames, generatedGridCount, totalGridCount;
         public int ScanFramesUsed { get; private set; }
         public int ProfileCheckCount { get; private set; }
@@ -245,14 +246,15 @@ namespace AnimalGame.MapTest
             if (map == null || evaluator == null || mapCamera == null)
                 return;
 
+            if (scanHeightField != null && (scanHeightField != map.RuntimeMap
+                || scanContourInterval != map.ContourIntervalMeters
+                || scannedLegs != robot.EquippedLegs)) ClearSnapshot();
             if (scanIsRevealing)
             {
                 RevealScanWave();
                 return;
             }
 
-            if (scanHeightField != null && (scanHeightField != map.RuntimeMap
-                || scanContourInterval != map.ContourIntervalMeters)) ClearSnapshot();
             UpdatePersistentSnapshot();
 
             if (refreshInProgress)
@@ -281,6 +283,7 @@ namespace AnimalGame.MapTest
             scanOrigin = robotMapPosition;
             scanHeightField = map.RuntimeMap;
             scanContourInterval = map.ContourIntervalMeters;
+            scannedLegs = robot.EquippedLegs;
             capturedProfileSamples = Mathf.Max(1, profileSamplesPerViewRadius);
             capturedCompletionFrames = Mathf.Max(1, scanCompletionFrames);
             scanStage = ScanStage.GridGeneration;
@@ -351,11 +354,6 @@ namespace AnimalGame.MapTest
 
         private void RevealScanWave()
         {
-            if (scanHeightField != map.RuntimeMap || scanContourInterval != map.ContourIntervalMeters)
-            {
-                ClearSnapshot();
-                return;
-            }
             if (scanStage != ScanStage.Finished) ProcessScanFrame();
             if (scanStage != ScanStage.Finished || Time.unscaledTime < scanStartedAt + scanWaveDuration) return;
             scanIsRevealing = false;

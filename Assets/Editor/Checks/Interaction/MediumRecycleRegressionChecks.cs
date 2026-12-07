@@ -361,6 +361,8 @@ namespace AnimalGame.Editor
                 f.Root.transform.SetPositionAndRotation(new Vector3(3f, -2f), Quaternion.Euler(0f, 0f, angle));
                 WorldInteraction item = f.Garbage();
                 Vector3 originalScale = item.LocalScale;
+                item.Recycled += () => Require(item.Owner == null && item.LocalScale == originalScale,
+                    "The recycle callback did not see released waste at its original scale.");
                 f.Begin(item);
                 Require(f.Arms.State == RobotArmState.Recycling && f.Arms.HeldObject == item
                     && item.Owner == f.Arms && f.Recycled == 0 && Near((float)Get(f.Arms, "recycleTime"), 0f),
@@ -391,13 +393,13 @@ namespace AnimalGame.Editor
                 for (int i = 0; i < totalSteps; i++)
                 {
                     f.Step(1f / 60f, false, i % 2 == 0);
-                    Require(item.LocalScale == originalScale, "An intact medium sprite changed scale at frame " + i);
+                    Require(f.Recycled != 0 || item.LocalScale == originalScale,
+                        "An intact medium sprite changed scale at frame " + i);
                     Require(f.Recycled == 0 || (float)Get(f.Arms, "recycleTime") >= Duration - .0001f,
                         "Medium waste completed before all stages ended");
                 }
                 f.Step(.05f, false, false);
-                Require(f.Recycled == 1 && !item.gameObject.activeSelf && item.Owner == null
-                    && f.Arms.HeldObject == null && item.LocalScale == originalScale,
+                Require(f.Recycled == 1 && item == null && f.Arms.HeldObject == null,
                     "The medium operation did not finish once after A and arm-mode release");
                 f.Step(Duration, false, false);
                 Require(f.Recycled == 1, "Completion repeated after the operation ended");
@@ -776,8 +778,8 @@ namespace AnimalGame.Editor
                     && f.Recycled == 0 && item.LocalScale == scale && !f.Mover.IsArmInputCaptured,
                     "Small processing did not retain its reduced feedback strength throughout the shared final fade");
                 f.Step(ProcessingFade * .5f + .001f, false, false);
-                Require(f.Recycled == 1 && !item.gameObject.activeSelf && item.LocalScale == scale
-                    && f.Arms.HeldObject == null && item.Owner == null && f.Mover.IsArmInputCaptured
+                Require(f.Recycled == 1 && item == null
+                    && f.Arms.HeldObject == null && f.Mover.IsArmInputCaptured
                     && f.Arms.IsArmModeActive && f.Arms.State == RobotArmState.OuterOperating
                     && Get(f.Arms, "mediumRecycleClip") == null && !(bool)Get(f.Arms, "recyclePresentationActive")
                     && PulseCount(f.Shake) == 0 && CameraSample(f.Shake) == Vector3.zero
@@ -827,8 +829,8 @@ namespace AnimalGame.Editor
                     && f.Recycled == 0 && item.LocalScale == scale,
                     "A garbage size did not use the changed common final-fade duration");
                 f.Step(settings.z * .5f + .001f, false, false);
-                Require(f.Recycled == 1 && f.Arms.HeldObject == null && !item.gameObject.activeSelf
-                    && item.LocalScale == scale && CameraSample(f.Shake) == Vector3.zero
+                Require(f.Recycled == 1 && f.Arms.HeldObject == null && item == null
+                    && CameraSample(f.Shake) == Vector3.zero
                     && Motors(f.Shake, Time.time) == Vector2.zero && PulseCount(f.Shake) == 0
                     && f.Body.localPosition == Vector3.zero && Get(f.Arms, "mediumRecycleClip") == null,
                     "An independent processing clock/shared release minimum did not determine its size's completion time");
@@ -1101,7 +1103,7 @@ namespace AnimalGame.Editor
                     && item.LocalScale == originalScale && f.Recycled == 0,
                     "Screen/controller processing did not use the same final fade envelope as the body animation");
                 f.Step(ProcessingFade * .5f + .001f, false, false);
-                Require(f.Recycled == 1 && f.Arms.HeldObject == null && !item.gameObject.activeSelf
+                Require(f.Recycled == 1 && f.Arms.HeldObject == null && item == null
                     && f.Mover.IsArmInputCaptured && f.Arms.IsArmModeActive
                     && f.Arms.State == RobotArmState.OuterOperating && Near(f.Mover.GrabMovementMultiplier, 1f)
                     && f.Mover.CurrentSpeed > 0f

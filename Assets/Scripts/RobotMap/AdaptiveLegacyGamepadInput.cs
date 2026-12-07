@@ -251,6 +251,21 @@ namespace AnimalGame.RobotMap
             return Input.GetKeyDown(KeyCode.JoystickButton3);
         }
 
+        public static bool IsNorthFaceButtonHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            bool hasInputSystemGamepad = false;
+            foreach (Gamepad gamepad in Gamepad.all)
+            {
+                if (gamepad == null || !gamepad.added) continue;
+                hasInputSystemGamepad = true;
+                if (gamepad.buttonNorth.isPressed) return true;
+            }
+            if (hasInputSystemGamepad) return false;
+#endif
+            return Input.GetKey(KeyCode.JoystickButton3);
+        }
+
         private enum DpadDirection { Left, Down }
         public static bool WasDpadLeftPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Left);
         public static bool WasDpadDownPressedThisFrame() => WasDpadPressedThisFrame(DpadDirection.Down);
@@ -276,23 +291,27 @@ namespace AnimalGame.RobotMap
 
         public static float ReadTriggerThrottle()
         {
+            Vector2 triggers = ReadDriveTriggers();
+            return triggers.y - triggers.x;
+        }
+
+        internal static Vector2 ReadDriveTriggers()
+        {
 #if ENABLE_INPUT_SYSTEM
             if (TryGetInputSystemGamepad(out Gamepad gamepad))
-            {
-                return Mathf.Clamp(
-                    gamepad.rightTrigger.ReadValue()
-                    - gamepad.leftTrigger.ReadValue(),
-                    -1f,
-                    1f);
-            }
+                return new Vector2(gamepad.leftTrigger.ReadValue(), gamepad.rightTrigger.ReadValue());
 #endif
 
             RefreshDeviceIfNeeded();
             if (!HasConnectedGamepad)
-                return 0f;
+                return Vector2.zero;
 
             if (ActiveFamily != LegacyGamepadFamily.Sony)
-                return ReadAxisSafely(XboxTriggerThrottleAxis);
+            {
+                // A combined legacy axis can drive in either direction but cannot report a chord.
+                float throttle = ReadAxisSafely(XboxTriggerThrottleAxis);
+                return new Vector2(Mathf.Max(0f, -throttle), Mathf.Max(0f, throttle));
+            }
 
             float rawLeft = ReadAxisSafely(SonyLeftTriggerAxis);
             float rawRight = ReadAxisSafely(SonyRightTriggerAxis);
@@ -307,7 +326,7 @@ namespace AnimalGame.RobotMap
             float right = NormalizeSeparateTrigger(
                 rawRight,
                 sonyRightTriggerIsBipolar);
-            return Mathf.Clamp(right - left, -1f, 1f);
+            return new Vector2(left, right);
         }
 
         public static void ForceDeviceRefresh()
