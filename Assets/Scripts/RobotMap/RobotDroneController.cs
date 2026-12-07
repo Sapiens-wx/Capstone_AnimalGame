@@ -519,7 +519,7 @@ namespace AnimalGame.RobotMap
             hud.SetDronePresentation(RelativeHeight, link, shutter, atLinkLimit);
         }
 
-        private void StowImmediately()
+        internal void StowImmediately()
         {
             SetPhase(Phase.Stowed);
             returnHold = 0f;

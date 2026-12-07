@@ -71,6 +71,8 @@
 
 - `AnimalTurnDeformation` ????? `bodyRenderer`????? Renderer ???
 
+- 狼用专属 Wolf Stroke Animation Shader 和 WolfStrokeRig。笔触随转向扇开，奔跑时前后沿身体轴伸展和收拢。源精灵修改后，在配置 Inspector 中运行 Bake Stroke Weights 刷新权重。Shader 与拍照、扫描边界共用姿态。其他物种接入笔触动画时，各用自己的 Shader。
+
 - 植物交互统一在根节点的 `Vegetation : WorldInteraction`；动物视线使用 `SightBlocking` 标记的线段四叉树查询，不维护植物遮挡列表。
 
 - `TiledLevelAsset` 引用由二进制 `.spawnregions` 导入的 `AnimalSpawnRegionsAsset`。在 Animal Spawn Regions 窗口增删动物、选择物种和编辑多边形，点击 Save 写盘。已知物种各保留一项，`Unknown` 条目不参与生成。

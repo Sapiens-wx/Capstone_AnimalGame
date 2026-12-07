@@ -768,7 +768,7 @@ namespace AnimalGame.RobotMap
             guideCentreLine.endColor = targetColor;
         }
 
-        private void ResetSystem()
+        internal void ResetSystem()
         {
             State = RobotSelfRightingState.Inactive;
             PullProgress01 = 0f;

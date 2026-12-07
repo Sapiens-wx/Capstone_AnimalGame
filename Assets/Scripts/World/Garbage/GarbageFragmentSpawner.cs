@@ -250,8 +250,7 @@ namespace AnimalGame.Garbage
                 motion.BeginFragmentSeparation(scatteredMotion, pullSeparationDuration);
             CancelPullPreview();
             PullBroken?.Invoke();
-            gameObject.SetActive(false);
-            DestroyRuntimeObject(gameObject);
+            RemoveSource();
             return true;
         }
 
@@ -554,7 +553,17 @@ namespace AnimalGame.Garbage
                 TrySpawnScatteredFragment(center, direction, speed, out _);
             }
             if (arm != null) arm.ReleaseHeldObject(source);
-            Destroy(gameObject);
+            RemoveSource();
+        }
+
+        private void RemoveSource()
+        {
+            if (TryGetComponent(out GarbageItem garbage)) garbage.RemoveFromScene();
+            else
+            {
+                gameObject.SetActive(false);
+                DestroyRuntimeObject(gameObject);
+            }
         }
 
         private bool TrySpawnHeldFragment(out WorldInteraction result)

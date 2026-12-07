@@ -6,6 +6,7 @@ using System.Reflection;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
 using AnimalGame.Animals.UI;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
 using UnityEditor;
@@ -74,8 +75,8 @@ namespace AnimalGame.Editor
                 data.equippedLegs = RobotLegType.Spider;
                 data.equippedBackModule = RobotBackModule.RecoveryWinch;
                 data.equippedExpansionModule = RobotExpansionModule.None;
-                // Empty log, notebook and location counts, four flags, and three equipment bytes.
-                const int laterFieldsSize = 3 * sizeof(int) + 4 * sizeof(bool) + 3 * sizeof(byte);
+                // Empty log, notebook, location and garbage scene counts, six flags, and three equipment bytes.
+                const int laterFieldsSize = 4 * sizeof(int) + 6 * sizeof(bool) + 3 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] withoutCommunications = File.ReadAllBytes(path);
                 Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));
@@ -325,6 +326,61 @@ namespace AnimalGame.Editor
             Require(roof.playerLocations["Map"].Floor == SavedPlayerFloor.Roof && roof.playerLocations["Map"].StationId == "WX-04"
                 && roof.playedOfficialMapOpening && !roof.completedOfficialMapTutorial
                 && roof.equippedLegs == RobotLegType.Tracks, "Map v21 keeps the roof, station ID and separate tutorial flag.");
+
+            static void WriteMapAndEquipment(BinaryWriter w)
+            {
+                w.Write(0); w.Write(true); w.Write(false); // No locations, opening played, tutorial pending.
+                w.Write((byte)RobotLegType.Spider); w.Write((byte)RobotBackModule.RecoveryWinch);
+            }
+            static void WriteVitals(BinaryWriter w)
+            {
+                w.Write(true); w.Write(.25f); w.Write(.75f);
+            }
+
+            var v22 = Read(22, WriteMapAndEquipment);
+            Require(v22.equippedLegs == RobotLegType.Spider && v22.equippedBackModule == RobotBackModule.RecoveryWinch
+                && v22.equippedExpansionModule == RobotExpansionModule.Drone && v22.playerVitals == null,
+                "v22 restores equipment, defaults the expansion to Drone and leaves vitals at scene defaults.");
+            foreach (var module in new[] { RobotExpansionModule.None, RobotExpansionModule.Drone })
+            {
+                var droneSave = Read(23, w => { WriteMapAndEquipment(w); w.Write((byte)module); });
+                Require(droneSave.equippedExpansionModule == module && droneSave.playerVitals == null,
+                    $"Andson v23 restores the saved expansion {module}.");
+            }
+            var vitalsSave = Read(23, w => { WriteMapAndEquipment(w); WriteVitals(w); });
+            Require(vitalsSave.playerVitals == (.25f, .75f) && vitalsSave.equippedExpansionModule == RobotExpansionModule.Drone,
+                "v23 with a vitals pair restores both values and defaults the expansion.");
+
+            foreach (int version in new[] { 24, 25 })
+            {
+                var mainSave = Read(version, w => {
+                    WriteMapAndEquipment(w); WriteVitals(w);
+                    w.Write(true); w.Write("scrap_metal"); w.Write(3); w.Write(false); // Cargo with one stack.
+                    for (int i = 1; i < 8; i++) w.Write(string.Empty); // Remaining original Cargo slots.
+                    if (version == 24) return;
+                    w.Write(1); w.Write("Test Map");
+                    w.Write(true); w.Write(false); w.Write(false); w.Write(byte.MaxValue); // Tutorial state.
+                    w.Write(1); w.Write("1234567890abcdef1234567890abcdef");
+                    w.Write((byte)0); w.Write((byte)0); // Small garbage, no tutorial role.
+                    w.Write(1f); w.Write(2f); w.Write(3f); // Position.
+                    w.Write(0f); w.Write(0f); w.Write(0f); w.Write(1f); // Rotation.
+                    for (int i = 0; i < 6; i++) w.Write(1f); // Local and world scale.
+                    w.Write(true); // Active.
+                });
+                Require(mainSave.playerVitals == (.25f, .75f) && mainSave.equippedExpansionModule == RobotExpansionModule.Drone,
+                    $"Main v{version} restores vitals and defaults the expansion.");
+
+                // v26 extends the v25 payload with the expansion byte. v24 also gains an empty garbage scene count.
+                byte[] original = File.ReadAllBytes(path);
+                original[4] = 26;
+                byte[] expected = original.Concat(new byte[version == 24 ? sizeof(int) + 1 : 1]).ToArray();
+                mainSave.equippedExpansionModule = RobotExpansionModule.None;
+                SaveSystem.WriteTo(path, mainSave);
+                var upgraded = SaveSystem.ReadSave(path);
+                Require(File.ReadAllBytes(path).SequenceEqual(expected) && upgraded.equippedExpansionModule == RobotExpansionModule.None
+                    && upgraded.playerVitals == mainSave.playerVitals,
+                    $"Upgrading v{version} preserves its equipment, vitals, Cargo and garbage bytes alongside the v26 expansion.");
+            }
         }
 
         private static void CheckSaveSlots()
@@ -377,7 +433,8 @@ namespace AnimalGame.Editor
 
                 SaveSystem.StartNewGame(1);
                 initializeGameplay.Invoke(null, null);
-                Require(SaveSystem.Current.gameTime == GameSave.InitialGameTime && store.LastSavedAt(1).HasValue,
+                Require(SaveSystem.Current.gameTime == GameSave.InitialGameTime && store.LastSavedAt(1).HasValue
+                    && store.Read(1).playerVitals == null,
                     "New Game writes zero progress and gameplay initialization keeps that selection.");
                 string secondPath = Path.Combine(directory, "animal-slot-02.bin");
                 File.SetLastWriteTime(secondPath, savedAt);
@@ -398,7 +455,8 @@ namespace AnimalGame.Editor
                 SaveSystem.Current.playedOfficialMapOpening = true;
                 SaveSystem.SaveToSlot(1, "Exterior Map", new PlayerSaveLocation(Vector3.zero));
                 SaveSystem.SaveToSlot(1, "Second Map", new PlayerSaveLocation(secondPosition, SavedPlayerFloor.Roof, "WX-05"));
-                SaveSystem.SaveToSlot(1, "First Map", new PlayerSaveLocation(firstPosition, SavedPlayerFloor.Ground, "WX-04"));
+                SaveSystem.SaveToSlot(1, "First Map", new PlayerSaveLocation(firstPosition, SavedPlayerFloor.Ground, "WX-04"),
+                    (.375f, .25f));
                 Require(store.LastSavedAt(1) > savedAt && SaveSystem.TryLoadSlot(1),
                     "Manual save writes and loads the selected slot.");
                 initializeGameplay.Invoke(null, null);
@@ -414,15 +472,20 @@ namespace AnimalGame.Editor
                     && SaveSystem.Current.playedOfficialMapOpening && !SaveSystem.Current.completedOfficialMapTutorial
                     && SaveSystem.IsStationSynced("WX-04")
                     && SaveSystem.Current.photos.Single().sent && SaveSystem.Current.conversations.Count == 1
-                    && SaveSystem.TryLoadSlot(0) && !SaveSystem.IsStationSynced("WX-04"),
-                    "Scene positions round-trip and explicit loads keep the selected slot.");
+                    && SaveSystem.Current.playerVitals == (.375f, .25f)
+                    && SaveSystem.TryLoadSlot(0) && !SaveSystem.IsStationSynced("WX-04")
+                    && SaveSystem.Current.playerVitals == null,
+                    "Scene positions and vitals round-trip and explicit loads keep the selected slot.");
 
                 store.Delete(0);
                 BootGameplay();
                 Require(SaveSystem.Current.playerLocations["First Map"].Position == firstPosition,
                     "Direct gameplay loads slot 02 when slot 01 is empty.");
-                SaveSystem.SaveToSlot(0);
+                SaveSystem.SaveToSlot(0, playerVitals: (0f, 0f));
+                Require(store.Read(0).playerVitals == (0f, 0f) && store.Read(1).playerVitals == (.375f, .25f),
+                    "Zero power and integrity round-trip without affecting another slot.");
 
+                CheckCargoSave();
                 for (int slot = 2; slot < SaveSlotStore.Count; slot++) SaveSystem.SaveToSlot(slot);
                 Require(store.FirstEmptySlot() == -1, "Exactly 12 occupied slots leave no space for another save.");
                 SaveSystem.StartNewGame(0);
@@ -440,6 +503,63 @@ namespace AnimalGame.Editor
                     Directory.Delete(directory);
                 }
             }
+        }
+
+        private static void CheckCargoSave()
+        {
+            var metal = AssetDatabase.LoadAssetAtPath<InventoryItem>("Assets/Data/Inventory/Items/MetalScrap.asset");
+            var synthetic = AssetDatabase.LoadAssetAtPath<InventoryItem>("Assets/Data/Inventory/Items/SyntheticScrap.asset");
+            var box = AssetDatabase.LoadAssetAtPath<InventoryItem>("Assets/Data/Inventory/Items/PortableSampleCase.asset");
+            Require(metal != null && synthetic != null && box != null, "Cargo definitions load.");
+            var cargo = new InventoryStore();
+            cargo.Add(metal, 13);
+            cargo.Move(1, 6);
+            var first = InventoryStore.CreateCase();
+            first.Add(synthetic, 7);
+            first.Move(0, 1);
+            var second = InventoryStore.CreateCase();
+            second.Set(0, metal, 2);
+            Require(cargo.TryAddCase(box, first) && cargo.TryAddCase(box, second)
+                && cargo.TryAddCase(box, InventoryStore.CreateCase())
+                && cargo.Move(2, 5) && cargo.Move(3, 7), "Cargo contains two filled boxes and an empty box.");
+
+            SaveSystem.SaveToSlot(2, cargo: cargo);
+            cargo.Set(0, null);
+            first.Set(1, null);
+            Require(SaveSystem.TryLoadSlot(2), "The slot containing Cargo loads.");
+            var restored = InitializeCargo(metal);
+            Require(restored.Items[0] == metal && restored.Quantity(0) == 10
+                && restored.Items[6] == metal && restored.Quantity(6) == 3 && restored.Items[2] == null,
+                "Cargo restores separate stacks and empty slots in their exact positions.");
+            var restoredFirst = restored.CaseAt(1);
+            var restoredSecond = restored.CaseAt(5);
+            var emptyBox = restored.CaseAt(7);
+            Require(restored.Items[1] == box && restored.Items[5] == box && restored.Items[7] == box
+                && restoredFirst != null && restoredFirst.Items[0] == null
+                && restoredFirst.Items[1] == synthetic && restoredFirst.Quantity(1) == 7
+                && restoredSecond != null && restoredSecond.Items[0] == metal && restoredSecond.Quantity(0) == 2
+                && restoredSecond.Items[1] == null && emptyBox != null && emptyBox.Items.All(item => item == null),
+                "Each box restores its own contents, including an empty box.");
+            Require(!restored.HasUnread && !restoredFirst.HasUnread && !restoredSecond.HasUnread,
+                "Reloaded Cargo and case contents are all marked read.");
+
+            SaveSystem.SaveToSlot(3, cargo: new InventoryStore());
+            Require(SaveSystem.TryLoadSlot(3) && InitializeCargo(metal).Items.All(item => item == null),
+                "A saved empty Cargo overrides the scene's starting items.");
+        }
+
+        private static InventoryStore InitializeCargo(InventoryItem defaultItem)
+        {
+            var gameObject = new GameObject("Cargo Save Check");
+            gameObject.SetActive(false);
+            try
+            {
+                var hud = gameObject.AddComponent<AnimalGame.MainUI.MainUI>();
+                var defaultsField = typeof(AnimalGame.MainUI.MainUI).GetField("defaultItems", BindingFlags.Instance | BindingFlags.NonPublic);
+                defaultsField.SetValue(hud, new List<InventoryItem> { defaultItem });
+                return hud.Inventory;
+            }
+            finally { Object.DestroyImmediate(gameObject); }
         }
 
         private static void RequireInvalidSave(string path, string message)

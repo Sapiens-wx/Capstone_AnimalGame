@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AnimalGame.Animals
+{
+    [CreateAssetMenu(menuName = "Animal Game/Visuals/Wolf Stroke Rig")]
+    public sealed class WolfStrokeRig : ScriptableObject
+    {
+        public const int GridColumns = 24;
+        public const int GridRows = 64;
+        public const int InfluenceCount = 8;
+
+        [Serializable]
+        public sealed class Stroke
+        {
+            [SerializeField] private string name;
+            [Tooltip("A point on the bright stroke, in normalized sprite coordinates (lower left origin).")]
+            [SerializeField] private Vector2 seed;
+            [Tooltip("Attachment point, in normalized sprite coordinates (lower left origin).")]
+            [SerializeField] private Vector2 pivot;
+            [Tooltip("The direction of stretch in the sprite's unscaled local axes.")]
+            [SerializeField] private Vector2 axis = Vector2.up;
+            [SerializeField] private float phase;
+            [SerializeField, Range(0f, 1f)] private float turnWeight;
+            [SerializeField, Range(0f, 1f)] private float motionWeight = 1f;
+            [Tooltip("Multiplier on this stroke's motion at full running speed.")]
+            [SerializeField, Range(0f, 1f)] private float runMotionScale = 1f;
+            [Tooltip("Independent displacement during gallop extension. Positive moves toward the head.")]
+            [SerializeField, Range(-1f, 1f)] private float gallopReach;
+            [Tooltip("How much this stroke shortens when it is on the inside of a turn.")]
+            [SerializeField, Range(0f, 1f)] private float turnCompressionWeight;
+            [Tooltip("How much this stroke stretches when it is on the outside of a turn.")]
+            [SerializeField, Range(0f, 1f)] private float turnStretchWeight;
+
+            public string Name => name;
+            public Vector2 Seed => seed;
+            public Vector2 Pivot => pivot;
+            public Vector2 Axis => axis.normalized;
+            public float Phase => phase;
+            public float TurnWeight => turnWeight;
+            public float MotionWeight => motionWeight;
+            public float RunMotionScale => runMotionScale;
+            public float GallopReach => gallopReach;
+            public float TurnCompressionWeight => turnCompressionWeight;
+            public float TurnStretchWeight => turnStretchWeight;
+        }
+
+        [SerializeField] private Sprite source;
+        [Tooltip("Distance from the nearest stroke where the body influence starts taking over, in source pixels.")]
+        [SerializeField, Min(0)] private float neutralStartPixels = 6;
+        [Tooltip("Distance from the nearest stroke where the body has full influence, in source pixels.")]
+        [SerializeField, Min(1)] private float neutralEndPixels = 22;
+        [SerializeField] private Stroke[] strokes = Array.Empty<Stroke>();
+        [SerializeField, HideInInspector] private Texture2D weights0;
+        [SerializeField, HideInInspector] private Texture2D weights1;
+
+        public Sprite Source => source;
+        public float NeutralStartPixels => neutralStartPixels;
+        public float NeutralEndPixels => neutralEndPixels;
+        public IReadOnlyList<Stroke> Strokes => strokes;
+        public Texture2D Weights0 => weights0;
+        public Texture2D Weights1 => weights1;
+
+        internal bool HasBakedWeights => MatchesWeightGrid(weights0) && MatchesWeightGrid(weights1);
+
+        private static bool MatchesWeightGrid(Texture2D texture) => texture != null && texture.isReadable
+            && texture.width == GridColumns + 1 && texture.height == GridRows + 1;
+    }
+}

@@ -395,8 +395,8 @@ namespace AnimalGame.World
             if (TryGetComponent<AnimalGame.Garbage.GarbageItem>(out var garbage))
                 AnimalGame.MainUI.Inventory.GarbageInventoryRewards.Grant(garbage);
             onRecycled?.Invoke();
-            // Default completion for the animation placeholder. Override for inventory/pooling.
-            gameObject.SetActive(false);
+            if (garbage != null) garbage.RemoveFromScene();
+            else gameObject.SetActive(false);
         }
     }
 }

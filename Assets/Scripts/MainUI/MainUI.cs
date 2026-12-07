@@ -60,7 +60,7 @@ namespace AnimalGame.MainUI
                     BlinkPeriod = newItemBlinkPeriod, StickDeadzone = inventoryStickDeadzone,
                     RepeatDelay = inventoryRepeatDelay, RepeatInterval = inventoryRepeatInterval
                 });
-                inventoryController.InitializeInventoryData(defaultItems);
+                inventoryController.InitializeInventoryData(defaultItems, SaveSystem.Current?.cargo);
                 return inventoryController;
             }
         }
@@ -173,6 +173,11 @@ namespace AnimalGame.MainUI
 
         private void Awake()
         {
+            if (SaveSystem.Current?.playerVitals is { } vitals)
+            {
+                Power = vitals.Power;
+                Integrity = vitals.Integrity;
+            }
             if (document == null) document = GetComponent<UIDocument>();
             if (animalDebugPrefab != null && Application.isPlaying)
             {
@@ -180,6 +185,36 @@ namespace AnimalGame.MainUI
                 animalDebugInstance = Instantiate(animalDebugPrefab);
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(animalDebugInstance, gameObject.scene);
             }
+        }
+
+        private void ApplyLoadedHud(GameSave game)
+        {
+            HideStationSignalPrompt();
+            var worldMap = AnimalGame.World.Map.WorldMapUI.Instance;
+            if (worldMap != null && worldMap.gameObject.scene == gameObject.scene)
+                worldMap.ClearUnknownSignal();
+            var player = HeightMapPlayerSceneBootstrap.inst;
+            var opening = player != null ? player.GetComponent<OfficialMapOpening>() : null;
+            Power = game.playerVitals?.Power ?? 1f;
+            Integrity = game.playerVitals?.Integrity ?? opening?.InitialIntegrityFor(game) ?? 1f;
+            if (player != null && player.robot != null)
+                player.robot.GetComponent<PlayerCombatReceiver>().RestoreAfterLoad(this);
+            InventoryController.RestoreInventoryData(defaultItems, game.cargo);
+            if (opening != null)
+            {
+                if (navigationRevealAge > 0f) HideNavigationReveal();
+                navigationRevealAge = -1f;
+                if (game.syncedStationIds.Count > 0) UnlockNavigationTelemetry();
+                else
+                {
+                    navigationTelemetryUnavailable = true;
+                    ApplyUnknownCoordinateLayout();
+                }
+                telemetryNeedsRefresh = true;
+            }
+            RefreshGameClock(CurrentGameTime, true);
+            if (robotNotebookView != null)
+                robotNotebookView.SetReprogrammed(SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
         }
         private void OnEnable()
         {

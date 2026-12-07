@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using AnimalGame.World;
 using UnityEngine;
 
@@ -8,6 +10,8 @@ namespace AnimalGame.Garbage
     [RequireComponent(typeof(ScannableInteractable))]
     public sealed class GarbageItem : MonoBehaviour
     {
+        private static readonly Dictionary<string, GarbageItem> liveIds = new(StringComparer.Ordinal);
+        [SerializeField, HideInInspector] private string persistentId;
         [SerializeField] private RecyclableSize size = RecyclableSize.Small;
         [Header("Scan outline flash")]
         [SerializeField, Min(.01f)] private float scanHitFlashDuration = .5f;
@@ -17,6 +21,9 @@ namespace AnimalGame.Garbage
         [SerializeField, Min(.01f)] private float scanEchoFlashDuration = .75f;
         [SerializeField, Range(0f, 1f)] private float scanEchoOpacity = .25f;
         public RecyclableSize Size => size;
+        public string PersistentId => persistentId;
+        internal TutorialGarbageRole TutorialRole { get; set; }
+        internal bool IsRemoved { get; private set; }
         public WorldInteraction Interaction { get; private set; }
         private ScannableInteractable scan;
         private SpriteRenderer outlineRenderer;
@@ -24,8 +31,12 @@ namespace AnimalGame.Garbage
         private float lastScanHitElapsed;
         private bool hasDirectScanHit;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetIdentityRegistry() => liveIds.Clear();
+
         private void Awake()
         {
+            EnsureIdentity();
             Interaction = GetComponent<WorldInteraction>();
             // Covers existing scene objects and dynamically created garbage as well as prefabs.
             if (!TryGetComponent(out scan))
@@ -34,6 +45,40 @@ namespace AnimalGame.Garbage
             outlineRenderer = scan.SpriteSource;
             if (outlineRenderer != null) originalOutlineColor = outlineRenderer.color;
             scan.ScanRevealed += HandleScanRevealed;
+        }
+
+        internal void EnsureIdentity()
+        {
+            if (string.IsNullOrEmpty(persistentId))
+                persistentId = Guid.NewGuid().ToString("N");
+            if (!Application.isPlaying) return;
+            while (liveIds.TryGetValue(persistentId, out GarbageItem owner) && owner != null && owner != this)
+                persistentId = Guid.NewGuid().ToString("N");
+            liveIds[persistentId] = this;
+        }
+
+        internal void SetSpawnedIdentity(string id)
+        {
+            if (Application.isPlaying && liveIds.TryGetValue(id, out GarbageItem owner) && owner != null && owner != this)
+                throw new System.IO.InvalidDataException($"Garbage {id} is already live.");
+            ReleaseIdentity();
+            persistentId = id;
+            if (Application.isPlaying) liveIds[id] = this;
+        }
+
+        private void ReleaseIdentity()
+        {
+            if (persistentId != null && liveIds.TryGetValue(persistentId, out GarbageItem owner) && owner == this)
+                liveIds.Remove(persistentId);
+        }
+
+        internal void RemoveFromScene()
+        {
+            IsRemoved = true;
+            ReleaseIdentity();
+            gameObject.SetActive(false);
+            if (Application.isPlaying) Destroy(gameObject);
+            else DestroyImmediate(gameObject);
         }
 
         private void LateUpdate() => RefreshScanOutlineColor();
@@ -46,6 +91,7 @@ namespace AnimalGame.Garbage
 
         private void OnDestroy()
         {
+            ReleaseIdentity();
             if (scan != null) scan.ScanRevealed -= HandleScanRevealed;
         }
 

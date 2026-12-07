@@ -11,12 +11,14 @@ namespace AnimalGame.Animals
     [DefaultExecutionOrder(140)]
     [DisallowMultipleComponent]
     [AddComponentMenu("Animal Game/Animals/Animal Turn Deformation")]
-    public sealed class AnimalTurnDeformation : MonoBehaviour
+    public sealed partial class AnimalTurnDeformation : MonoBehaviour
     {
         [SerializeField] private Transform visualRoot;
         [Tooltip("Body sprite to deform. Exclude the undiscovered field.")]
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Material turnMaterial;
+        [Tooltip("Wolf-only rig used by the Wolf Stroke Animation material.")]
+        [SerializeField] private WolfStrokeRig strokeRig;
         [SerializeField, Min(0.001f)] private float followTimeSeconds = 0.12f;
         [SerializeField, Range(0f, 45f)] private float maximumBendDegrees = 22f;
         [Tooltip("Head anchor in Visual Root local units, shared by all body layers.")]
@@ -36,6 +38,8 @@ namespace AnimalGame.Animals
             public Sprite Source;
             public Sprite Runtime;
             public Vector2[] Vertices;
+            public WolfStrokeRig Rig;
+            public float[] Weights;
             public int Users;
         }
 
@@ -48,7 +52,8 @@ namespace AnimalGame.Animals
             public readonly MaterialPropertyBlock Properties = new MaterialPropertyBlock();
         }
 
-        private static readonly Dictionary<Sprite, SpriteMesh> Meshes = new Dictionary<Sprite, SpriteMesh>();
+        private static readonly Dictionary<(Sprite, WolfStrokeRig), SpriteMesh> Meshes =
+            new Dictionary<(Sprite, WolfStrokeRig), SpriteMesh>();
         private BodyBinding binding;
         private AnimalAgent agent;
         private float previousWrappedAngle;
@@ -61,8 +66,8 @@ namespace AnimalGame.Animals
 
         private struct HeadingState
         {
-            public float Wrapped, Bend;
-            public double Continuous, Following;
+            public float Wrapped, Bend, GaitPhase, GallopPhase, GaitAmount, GaitRun, RetreatBlend, RetreatShiverPhase;
+            public double Continuous, Following, WolfTailHeading;
             public bool Initialized;
         }
 
@@ -115,8 +120,15 @@ namespace AnimalGame.Animals
                 previousWrappedAngle = frameStartHeading.Wrapped;
                 continuousHeading = frameStartHeading.Continuous;
                 followingHeading = frameStartHeading.Following;
+                wolfTailHeading = frameStartHeading.WolfTailHeading;
                 bendDegrees = frameStartHeading.Bend;
                 headingInitialized = frameStartHeading.Initialized;
+                gaitPhase = frameStartHeading.GaitPhase;
+                gallopPhase = frameStartHeading.GallopPhase;
+                gaitAmount = frameStartHeading.GaitAmount;
+                gaitRun = frameStartHeading.GaitRun;
+                retreatBlend = frameStartHeading.RetreatBlend;
+                retreatShiverPhase = frameStartHeading.RetreatShiverPhase;
             }
             else
             {
@@ -125,8 +137,15 @@ namespace AnimalGame.Animals
                     Wrapped = previousWrappedAngle,
                     Continuous = continuousHeading,
                     Following = followingHeading,
+                    WolfTailHeading = wolfTailHeading,
                     Bend = bendDegrees,
-                    Initialized = headingInitialized
+                    Initialized = headingInitialized,
+                    GaitPhase = gaitPhase,
+                    GallopPhase = gallopPhase,
+                    GaitAmount = gaitAmount,
+                    GaitRun = gaitRun,
+                    RetreatBlend = retreatBlend,
+                    RetreatShiverPhase = retreatShiverPhase
                 };
             }
             synchronizedFrame = frame;
@@ -145,8 +164,11 @@ namespace AnimalGame.Animals
             previousWrappedAngle = transform.eulerAngles.z;
             continuousHeading = previousWrappedAngle;
             followingHeading = continuousHeading;
+            wolfTailHeading = continuousHeading;
             headingInitialized = true;
             bendDegrees = 0f;
+            gaitPhase = gallopPhase = gaitAmount = gaitRun = 0f;
+            retreatBlend = retreatShiverPhase = 0f;
         }
 
         private void TickVisuals(float deltaTime)
@@ -172,6 +194,7 @@ namespace AnimalGame.Animals
                 float wrapped = transform.eulerAngles.z;
                 double step = Mathf.DeltaAngle(previousWrappedAngle, wrapped);
                 double previousHeading = continuousHeading;
+                double previousFollowing = followingHeading;
                 continuousHeading += step;
                 previousWrappedAngle = wrapped;
 
@@ -185,34 +208,36 @@ namespace AnimalGame.Animals
                     + (followingHeading - previousHeading + rampLag) * decay;
                 bendDegrees = Mathf.Clamp((float)(followingHeading - continuousHeading),
                     -maximumBendDegrees, maximumBendDegrees);
+                if (strokeRig != null)
+                {
+                    AdvanceWolfTail(previousFollowing, deltaTime);
+                    AdvanceWolfGait(deltaTime);
+                }
             }
             ApplyToBody();
         }
 
         private void EnsureBinding()
         {
-            if (binding == null || binding.Renderer != bodyRenderer)
+            SpriteRenderer renderer = bodyRenderer;
+            if (renderer == null)
             {
                 RestoreBody();
-                binding = new BodyBinding
-                {
-                    Renderer = bodyRenderer,
-                    OriginalMaterial = bodyRenderer != null ? bodyRenderer.sharedMaterial : null
-                };
+                return;
             }
 
-            SpriteRenderer renderer = binding.Renderer;
-            if (renderer == null)
+            if (binding != null && (binding.Renderer != renderer
+                || (binding.Mesh != null && (binding.Mesh.Rig != strokeRig || renderer.sprite != binding.Mesh.Runtime))))
+                RestoreBody();
+
+            if (strokeRig != null && binding?.Mesh == null
+                && (renderer.sprite == null || renderer.sprite != strokeRig.Source || !strokeRig.HasBakedWeights))
                 return;
-            if (binding.Mesh != null && renderer.sprite != binding.Mesh.Runtime)
-            {
-                Release(binding.Mesh);
-                binding.Mesh = null;
-                renderer.ResetLocalBounds();
-            }
+
+            binding ??= new BodyBinding { Renderer = renderer, OriginalMaterial = renderer.sharedMaterial };
             if (binding.Mesh == null && renderer.sprite != null)
             {
-                binding.Mesh = Acquire(renderer.sprite);
+                binding.Mesh = Acquire(renderer.sprite, strokeRig);
                 renderer.sprite = binding.Mesh.Runtime;
             }
             if (binding.AppliedMaterial != turnMaterial)
@@ -234,6 +259,12 @@ namespace AnimalGame.Animals
             SpriteRenderer renderer = binding.Renderer;
             if (renderer == null || binding.Mesh == null || renderer.sprite != binding.Mesh.Runtime)
                 return;
+            if (binding.Mesh.Rig != null)
+            {
+                ApplyWolfStrokePose(renderer);
+                return;
+            }
+
             Matrix4x4 toVisual = visualRoot.worldToLocalMatrix * renderer.localToWorldMatrix;
             Matrix4x4 toRenderer = renderer.worldToLocalMatrix * visualRoot.localToWorldMatrix;
             renderer.GetPropertyBlock(binding.Properties);
@@ -247,13 +278,7 @@ namespace AnimalGame.Animals
             // bypass without evaluating hundreds of trigonometric bends.
             if (Mathf.Abs(radians) <= 0.000001f)
             {
-                Bounds straight = binding.Mesh.Runtime.bounds;
-                Vector3 center = straight.center;
-                if (renderer.flipX) center.x = -center.x;
-                if (renderer.flipY) center.y = -center.y;
-                straight.center = center;
-                straight.Expand(new Vector3(0.0002f, 0.0002f, 0.01f));
-                renderer.localBounds = straight;
+                SetStraightBounds(renderer);
                 return;
             }
 
@@ -282,6 +307,17 @@ namespace AnimalGame.Animals
             renderer.localBounds = bounds;
         }
 
+        private void SetStraightBounds(SpriteRenderer renderer)
+        {
+            Bounds bounds = binding.Mesh.Runtime.bounds;
+            Vector3 center = bounds.center;
+            if (renderer.flipX) center.x = -center.x;
+            if (renderer.flipY) center.y = -center.y;
+            bounds.center = center;
+            bounds.Expand(new Vector3(0.0002f, 0.0002f, 0.01f));
+            renderer.localBounds = bounds;
+        }
+
         private static Vector2 BendPoint(Vector2 point, Vector2 head, Vector2 tail, float radians)
         {
             Vector2 headToTail = head - tail;
@@ -294,9 +330,10 @@ namespace AnimalGame.Animals
                 sine * offset.x + cosine * offset.y);
         }
 
-        private static SpriteMesh Acquire(Sprite source)
+        private static SpriteMesh Acquire(Sprite source, WolfStrokeRig rig)
         {
-            if (Meshes.TryGetValue(source, out SpriteMesh mesh) && mesh.Runtime != null)
+            var key = (source, rig);
+            if (Meshes.TryGetValue(key, out SpriteMesh mesh) && mesh.Runtime != null)
             {
                 mesh.Users++;
                 return mesh;
@@ -307,20 +344,22 @@ namespace AnimalGame.Animals
             Sprite runtime = Sprite.Create(source.texture, source.rect,
                 new Vector2(source.pivot.x / source.rect.width, source.pivot.y / source.rect.height),
                 source.pixelsPerUnit, 0, SpriteMeshType.FullRect, source.border, false);
-            runtime.name = source.name + " (Turn Grid)";
+            runtime.name = source.name + (rig != null ? " (Stroke Grid)" : " (Turn Grid)");
             Vector2 size = source.rect.size;
-            var pixels = new Vector2[(HorizontalCells + 1) * (VerticalCells + 1)];
-            var triangles = new ushort[HorizontalCells * VerticalCells * 6];
-            for (int y = 0; y <= VerticalCells; y++)
-                for (int x = 0; x <= HorizontalCells; x++)
-                    pixels[y * (HorizontalCells + 1) + x] = new Vector2(
-                        size.x * x / HorizontalCells, size.y * y / VerticalCells);
+            int columns = rig != null ? WolfStrokeRig.GridColumns : HorizontalCells;
+            int rows = rig != null ? WolfStrokeRig.GridRows : VerticalCells;
+            int stride = columns + 1;
+            var pixels = new Vector2[stride * (rows + 1)];
+            var triangles = new ushort[columns * rows * 6];
+            for (int y = 0; y <= rows; y++)
+                for (int x = 0; x <= columns; x++)
+                    pixels[y * stride + x] = new Vector2(size.x * x / columns, size.y * y / rows);
             int triangle = 0;
-            for (int y = 0; y < VerticalCells; y++)
-                for (int x = 0; x < HorizontalCells; x++)
+            for (int y = 0; y < rows; y++)
+                for (int x = 0; x < columns; x++)
                 {
-                    ushort bottomLeft = (ushort)(y * (HorizontalCells + 1) + x);
-                    ushort topLeft = (ushort)(bottomLeft + HorizontalCells + 1);
+                    ushort bottomLeft = (ushort)(y * stride + x);
+                    ushort topLeft = (ushort)(bottomLeft + stride);
                     triangles[triangle++] = bottomLeft;
                     triangles[triangle++] = topLeft;
                     triangles[triangle++] = (ushort)(bottomLeft + 1);
@@ -330,8 +369,10 @@ namespace AnimalGame.Animals
                 }
             runtime.OverrideGeometry(pixels, triangles);
             runtime.hideFlags = HideFlags.HideAndDontSave;
-            mesh = new SpriteMesh { Source = source, Runtime = runtime, Vertices = runtime.vertices, Users = 1 };
-            Meshes[source] = mesh;
+            mesh = new SpriteMesh { Source = source, Runtime = runtime, Vertices = runtime.vertices, Rig = rig, Users = 1 };
+            if (rig != null)
+                mesh.Weights = ReadStrokeWeights(mesh);
+            Meshes[key] = mesh;
             return mesh;
         }
 
@@ -339,8 +380,9 @@ namespace AnimalGame.Animals
         {
             if (--mesh.Users > 0)
                 return;
-            if (Meshes.TryGetValue(mesh.Source, out SpriteMesh current) && ReferenceEquals(current, mesh))
-                Meshes.Remove(mesh.Source);
+            var key = (mesh.Source, mesh.Rig);
+            if (Meshes.TryGetValue(key, out SpriteMesh current) && ReferenceEquals(current, mesh))
+                Meshes.Remove(key);
             DestroyRuntimeSprite(mesh.Runtime);
         }
 
@@ -364,6 +406,8 @@ namespace AnimalGame.Animals
                     renderer.sharedMaterial = binding.OriginalMaterial;
                 renderer.GetPropertyBlock(binding.Properties);
                 binding.Properties.SetFloat(BendId, 0f);
+                if (binding.Mesh?.Rig != null)
+                    binding.Properties.SetFloat(StrokeEnabledId, 0f);
                 renderer.SetPropertyBlock(binding.Properties);
                 renderer.ResetLocalBounds();
             }

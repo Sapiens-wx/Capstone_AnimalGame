@@ -88,6 +88,18 @@ namespace AnimalGame.Tutorial
 
         public void Suspend() { lastValid = false; confirmationArmed = false; }
 
+        internal void RestoreGarbage(RecyclingTutorialStep? step, bool recycledWaste, bool brokePile, bool recycledFragment)
+        {
+            Reset();
+            if (recycledWaste) RegisterRecycled(true);
+            if (brokePile) RegisterLargeWasteBroken(true);
+            if (recycledFragment) RegisterFragmentRecycled(true);
+            if (step.HasValue) Step = step.Value;
+            else if (recycledFragment) Step = RecyclingTutorialStep.StowArms;
+            else if (brokePile) Step = RecyclingTutorialStep.RecycleLargeWaste;
+            else if (recycledWaste) Step = RecyclingTutorialStep.RecycleWaste;
+        }
+
         /// <summary>Inventory animation runs while game time is paused; observe its real state without an A confirmation.</summary>
         public void SampleInventory(bool valid, bool open, float animationProgress)
         {

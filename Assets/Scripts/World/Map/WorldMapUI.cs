@@ -740,7 +740,12 @@ namespace AnimalGame.World.Map
 
         private void ClearSyncedUnknownSignal()
         {
-            if (!unknownSignalWorldPosition.HasValue || !SaveSystem.IsStationSynced(unknownSignalStationId)) return;
+            if (unknownSignalWorldPosition.HasValue && SaveSystem.IsStationSynced(unknownSignalStationId))
+                ClearUnknownSignal();
+        }
+
+        internal void ClearUnknownSignal()
+        {
             unknownSignalWorldPosition = null;
             unknownSignalStationId = null;
             frameUnknownSignalOnOpen = false;

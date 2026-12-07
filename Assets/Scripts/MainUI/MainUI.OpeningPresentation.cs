@@ -343,13 +343,18 @@ namespace AnimalGame.MainUI
             stationSignalPromptOpacity = 0f;
         }
 
+        private void HideStationSignalPrompt()
+        {
+            stationSignalMap = null;
+            stationSignalPrompt.style.display = DisplayStyle.None;
+        }
+
         private void AdvanceStationSignalPrompt(float deltaTime)
         {
             if (stationSignalMap == null) return;
             if (stationSignalMap.IsOpen)
             {
-                stationSignalMap = null;
-                stationSignalPrompt.style.display = DisplayStyle.None;
+                HideStationSignalPrompt();
                 return;
             }
 

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.Animals.Communication;
+using AnimalGame.Garbage;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotMap;
 using UnityEngine;
 
@@ -32,6 +34,9 @@ namespace AnimalGame.Save
         internal const RobotExpansionModule InitialExpansionModule = RobotExpansionModule.Drone;
         public DateTime gameTime = InitialGameTime;
         public readonly Dictionary<string, PlayerSaveLocation> playerLocations = new(StringComparer.Ordinal);
+        internal readonly Dictionary<string, GarbageSceneSnapshot> sceneGarbage = new(StringComparer.Ordinal);
+        public (float Power, float Integrity)? playerVitals;
+        internal InventoryStore cargo;
         public List<AnimalPhotoRecord> photos = new();
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();
@@ -49,6 +54,7 @@ namespace AnimalGame.Save
         public bool completedOfficialMapTutorial;
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();
+        public void ClearGarbageSnapshots() => sceneGarbage.Clear();
         public SpeciesProgress Progress(AnimalSpecies species) => speciesProgress.Find(p => p.species == species);
         internal bool HasOpenedConversation(ContactId contact) => conversations.Exists(thread => thread.contact == contact);
     }

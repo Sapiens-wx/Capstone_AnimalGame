@@ -23,13 +23,24 @@ namespace AnimalGame.EditorTools
         private const string SessionPrefix = "AnimalTurnDeformationValidation.";
         private const string MaterialPath = "Assets/Materials/Animals/AnimalTurnDeformation.mat";
         private const string ShaderName = "AnimalGame/Animal Turn Deformation";
+        private const string StrokeShaderName = "AnimalGame/Wolf Stroke Animation";
+        private const string WolfPath = "Assets/Prefabs/Animals/Wolf/Wolf_Placeholder.prefab";
+        private const int StrokeColumns = 24;
+        private const int StrokeRows = 64;
+        private const int InfluenceCount = 8;
+        private static readonly int StrokeEnabled = Shader.PropertyToID("_StrokeEnabled");
+        private static readonly int StrokeRowsX = Shader.PropertyToID("_StrokeRowsX");
+        private static readonly int StrokeRowsY = Shader.PropertyToID("_StrokeRowsY");
+        private static readonly int StrokeWeights0 = Shader.PropertyToID("_StrokeWeights0");
+        private static readonly int StrokeWeights1 = Shader.PropertyToID("_StrokeWeights1");
+        private static readonly int StrokeRect = Shader.PropertyToID("_StrokeRect");
         private static readonly string[] Prefabs =
         {
             "Assets/Prefabs/Animals/Muskrat/Muskrat_Placeholder.prefab",
             "Assets/Prefabs/Animals/PileatedWoodpecker/PileatedWoodpecker_Placeholder.prefab",
             "Assets/Prefabs/Animals/MountainGoat/MountainGoat_Placeholder.prefab",
             "Assets/Prefabs/Animals/MountainGoat/MountainGoat_Juvenile_Placeholder.prefab",
-            "Assets/Prefabs/Animals/Wolf/Wolf_Placeholder.prefab"
+            WolfPath
         };
         private static readonly int RendererToVisual = Shader.PropertyToID("_TurnRendererToVisual");
         private static readonly int VisualToRenderer = Shader.PropertyToID("_TurnVisualToRenderer");
@@ -102,14 +113,14 @@ namespace AnimalGame.EditorTools
                 Equal(triangles, Sprite.triangles, "Source triangles were modified");
             }
 
-            public void CheckRuntime(Sprite runtime)
+            public void CheckRuntime(Sprite runtime, int columns = 4, int rows = 24)
             {
                 Require(runtime != null && runtime != Sprite, "Body still uses the unsubdivided source Sprite");
                 Require(runtime.texture == Sprite.texture && runtime.rect == rect && runtime.pivot == pivot
                     && Mathf.Abs(runtime.pixelsPerUnit - pixelsPerUnit) < .0001f,
                     "Runtime subdivision changed texture, crop, pivot or pixels per unit");
-                Require(runtime.vertices.Length == 125 && runtime.triangles.Length == 576,
-                    "Runtime Sprite must have a 4 by 24 grid (125 vertices / 576 indices)");
+                Require(runtime.vertices.Length == (columns + 1) * (rows + 1) && runtime.triangles.Length == columns * rows * 6,
+                    $"Runtime Sprite {runtime.name} must use the {columns} by {rows} grid for its shader, got {runtime.vertices.Length} vertices and {runtime.triangles.Length} indices");
 
                 // Fit the source's affine position-to-UV transform. This also handles an atlas rotation.
                 int second = -1, third = -1;
@@ -165,13 +176,13 @@ namespace AnimalGame.EditorTools
                     Require(Turn != null, path + " has no AnimalTurnDeformation");
                     Visual = Field<Transform>(Turn, "visualRoot");
                     Bodies = new[] { Field<SpriteRenderer>(Turn, "bodyRenderer") };
-                    Require(Visual != null && Bodies != null && Bodies.Length == 1, "Expected a Visual Root and one body renderer: " + path);
+                    Require(Visual != null && Bodies[0] != null, "Expected a Visual Root and one body renderer: " + path);
                     Sources = new SpriteSnapshot[Bodies.Length];
                     for (int i = 0; i < Bodies.Length; i++) Sources[i] = new SpriteSnapshot(Bodies[i]);
                     if (Application.isPlaying)
                     {
                         foreach (MonoBehaviour behaviour in Root.GetComponentsInChildren<MonoBehaviour>(true))
-                            if (behaviour != Turn) behaviour.enabled = false;
+                            if (behaviour != null && behaviour != Turn) behaviour.enabled = false;
                         Root.transform.SetParent(null, false);
                         Root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                         // Disabled discovery scripts still receive Awake; restore their authored body state afterwards.
@@ -420,6 +431,7 @@ namespace AnimalGame.EditorTools
                 Check(report, "Subdivision, UV fidelity, shared cache, independent property blocks and cleanup", ValidateCacheAndLifecycle);
                 Check(report, "Visual-space mapping, mirrored vertices and renderer bounds", ValidateBounds);
                 Check(report, "Sprite replacement, juvenile scaling, visual offset and death", ValidateReplacementAndDeath);
+                Check(report, "Wolf stroke gait, turn, pause, photo bounds, clipping, and corpse restoration", () => ValidateStrokeAnimation(report));
                 Check(report, "Real animal straight / left / right GPU samples", () => ExportAnimals(report));
                 Check(report, "GPU deformation agrees with CPU mesh, transparency and player UI clip", () => ValidateGpuReference(report));
                 Check(report, "Shader remains supported with no compilation errors", ValidateShader);
@@ -482,7 +494,13 @@ namespace AnimalGame.EditorTools
                     && Mathf.Abs(f.Turn.MaximumBendDegrees - 22f) < .0001f, "Unexpected authored defaults: " + path);
                 Require(f.Visual.name == "Visual Root" && Vector2.Distance(f.Turn.HeadAnchor, f.Turn.TailAnchor) > .001f,
                     "Missing shared coordinate space or degenerate head / tail anchors: " + path);
-                Require(Field<Material>(f.Turn, "turnMaterial") == expected, "Prefab does not reference shared turn material: " + path);
+                Material assigned = Field<Material>(f.Turn, "turnMaterial");
+                ScriptableObject rig = Field<ScriptableObject>(f.Turn, "strokeRig");
+                if (path == WolfPath)
+                    Require(rig != null && assigned != null && assigned.shader.name == StrokeShaderName,
+                        "The Wolf must use the stroke rig and its dedicated material");
+                else
+                    Require(rig == null && assigned == expected, "A legacy animal must keep the shared turn material: " + path);
                 var selected = new HashSet<SpriteRenderer>(f.Bodies);
                 Require(selected.Count == 1, "Body renderer is listed twice: " + path);
                 foreach (SpriteRenderer body in f.Bodies)
@@ -497,7 +515,7 @@ namespace AnimalGame.EditorTools
                 try
                 {
                     foreach (SpriteRenderer body in f.Bodies)
-                        Require(body.sharedMaterial == expected, "Player UI visibility replaced the animal shader: " + path);
+                        Require(body.sharedMaterial == assigned, "Player UI visibility replaced the animal shader: " + path);
                 }
                 finally { PlayerUiOrganicVisibility.UnregisterRenderers(f.Bodies); }
             }
@@ -574,6 +592,7 @@ namespace AnimalGame.EditorTools
         {
             foreach (string path in Prefabs)
             {
+                if (path == WolfPath) continue;
                 Sprite[] generated;
                 using (var first = new Fixture(path))
                 using (var second = new Fixture(path))
@@ -629,6 +648,7 @@ namespace AnimalGame.EditorTools
         {
             foreach (string path in Prefabs)
             {
+                if (path == WolfPath) continue;
                 using var f = new Fixture(path);
                 foreach (int direction in new[] { -1, 1 })
                 foreach (int flips in new[] { 0, 1, 2, 3 })
@@ -699,6 +719,408 @@ namespace AnimalGame.EditorTools
             finally { Object.DestroyImmediate(replacement); Object.DestroyImmediate(texture); }
         }
 
+        private static void ValidateStrokeAnimation(Report report)
+        {
+            const int leftFlank = 4;
+            const int rightFlank = 5;
+            RequireGraphics();
+            using var f = new Fixture(WolfPath);
+            using var other = new Fixture(WolfPath);
+            foreach (var renderer in other.Root.GetComponentsInChildren<SpriteRenderer>(true))
+                renderer.enabled = false;
+            SpriteRenderer body = f.Bodies[0];
+            ShowOnlyBodies(f);
+            var agent = f.Root.GetComponent<AnimalAgent>();
+            var motor = f.Root.GetComponent<AnimalMotor>();
+            Require(agent != null && agent.Config != null && motor != null, "Wolf fixture is missing its authored movement data");
+            Require(Mathf.Approximately(agent.Config.TurnSpeedDegreesPerSecond, 210f), "Wolf facing should turn at 210°/s");
+            Set(agent, "<Motor>k__BackingField", motor);
+
+            f.Stop();
+            float framing = Framing(f);
+            Pixels source = Capture(f.Scene, f.Visual, framing);
+            f.Turn.enabled = true;
+            f.Reset();
+            other.Reset();
+            Sprite mesh = body.sprite;
+            var wolfRig = Field<WolfStrokeRig>(f.Turn, "strokeRig");
+            Require(Mathf.Abs(body.transform.localScale.x / body.transform.localScale.y - 1.2f) < .001f,
+                "Wolf sprite should be 20% wider in its local horizontal axis");
+            Vector2 Pivot(int stroke) => (Vector2.Scale(wolfRig.Strokes[stroke - 1].Pivot, mesh.rect.size)
+                - mesh.pivot) / mesh.pixelsPerUnit;
+            f.Sources[0].CheckRuntime(mesh, StrokeColumns, StrokeRows);
+            Require(other.Bodies[0].sprite == mesh, "Identical Wolf rigs must share their subdivided Sprite");
+            var neutral = new StrokePose(body);
+            Require(neutral.DistanceFromRest() < .00001f, "A stationary wolf must preserve its authored pose");
+            Pixels idle = Capture(f.Scene, f.Visual, framing);
+            Require(VisiblePixels(idle) > 30 && PixelDifference(source, idle) < .003f,
+                "The neutral stroke shader changed the source art or alpha");
+            WritePng(idle, "wolf-stroke-idle.png", report);
+
+            AnimalPhotoSubject photo = f.Root.GetComponent<AnimalPhotoSubject>();
+            Require(photo != null && photo.BodyRenderers.Count == 1 && photo.BodyRenderers[0] == body,
+                "Discovery and photo framing must still use the single Wolf body renderer");
+
+            const float step = 1f / 60f;
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", 0f);
+            Invoke(f.Turn, "SynchronizeFrame", step, 1000);
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", agent.Config.DailyMoveSpeedMetersPerSecond);
+            Invoke(f.Turn, "SynchronizeFrame", step, 1000);
+            var firstStep = new StrokePose(body);
+            Require(firstStep.DistanceFromRest() > .0001f, "The later simulation speed did not reach the shader this frame");
+            Invoke(f.Turn, "SynchronizeFrame", step, 1000);
+            Require(firstStep.Difference(new StrokePose(body)) < .00001f, "Repeated pose queries in one frame integrated the gait twice");
+            Require(photo.TryGetWorldBounds(out Bounds photoBounds) && photoBounds == body.bounds,
+                "The photo query did not get the deformed Wolf's bounds");
+            var photoPose = new StrokePose(body);
+            Require(photo.TryGetWorldBounds(out Bounds repeatedBounds) && repeatedBounds == photoBounds
+                && photoPose.Difference(new StrokePose(body)) < .00001f, "Repeated photo queries changed the same-frame pose");
+
+            float maxWalk = 0f, maxRun = 0f;
+            float strideTuck = 0f, strideReach = 0f;
+            StrokePose fullReach = null;
+            float previousStride = 0f, stridePeriod = 0f;
+            int lastStrideCrossing = -1;
+            bool leftExtended = false, rightExtended = false;
+            Pixels walk = null, run = null;
+            for (int phase = 0; phase < 2; phase++)
+            {
+                f.Reset();
+                Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", phase == 0
+                    ? agent.Config.DailyMoveSpeedMetersPerSecond : agent.Config.FleeSpeedMetersPerSecond);
+                float maximum = 0f;
+                for (int frame = 0; frame < 90; frame++)
+                {
+                    f.Tick(step);
+                    var pose = new StrokePose(body);
+                    float stride = pose.Stretch(0);
+                    float left = (1f + pose.Stretch(leftFlank)) / (1f + stride) - 1f;
+                    float right = (1f + pose.Stretch(rightFlank)) / (1f + stride) - 1f;
+                    if (phase == 0)
+                    {
+                        leftExtended |= left > .005f && right < -.005f;
+                        rightExtended |= right > .005f && left < -.005f;
+                    }
+                    float amplitude = Mathf.Max(Mathf.Abs(left), Mathf.Abs(right));
+                    if (frame >= 15)
+                    {
+                        maximum = Mathf.Max(maximum, amplitude);
+                        if (phase == 1)
+                        {
+                            strideTuck = Mathf.Min(strideTuck, stride);
+                            if (stride > strideReach)
+                            {
+                                strideReach = stride;
+                                fullReach = pose;
+                            }
+                            if (frame > 15 && previousStride < 0f && stride >= 0f)
+                            {
+                                if (lastStrideCrossing >= 0)
+                                    stridePeriod = (frame - lastStrideCrossing) * step;
+                                lastStrideCrossing = frame;
+                            }
+                            previousStride = stride;
+                        }
+                    }
+                    if (frame == 42)
+                    {
+                        CheckStrokeBounds(body, pose);
+                        if (phase == 0) walk = Capture(f.Scene, f.Visual, framing);
+                        else run = Capture(f.Scene, f.Visual, framing);
+                    }
+                }
+                if (phase == 0) maxWalk = maximum;
+                else maxRun = maximum;
+            }
+            report.measurements.Add($"Wolf flank stretch: walk={maxWalk:P2}, run={maxRun:P2}");
+            Require(leftExtended && rightExtended, "The two flanks are not stretching in opposite phases");
+            Require(maxWalk >= .027f && maxWalk <= .032f && maxRun >= .036f && maxRun <= .045f,
+                $"Expected full walking motion and restrained running motion: {maxWalk:P2}/{maxRun:P2}");
+            Require(strideTuck < -.15f && strideReach > .15f && fullReach != null,
+                "The Wolf's gallop did not reach the larger stretch and tuck");
+            Vector2 frontPivot = Pivot(2), backPivot = Pivot(7);
+            float extraFront = fullReach.TransformStroke(2, frontPivot).y - fullReach.TransformStroke(0, frontPivot).y;
+            float extraBack = fullReach.TransformStroke(7, backPivot).y - fullReach.TransformStroke(0, backPivot).y;
+            Require(extraFront > .13f && extraBack < -.075f,
+                "Wolf strokes did not reach apart independently of the body scale");
+            Require(Mathf.Abs(stridePeriod - 1f / 2.1f) <= step,
+                $"Expected a 2.1 Hz longitudinal gallop cycle, got a {stridePeriod:F3}s period");
+            report.measurements.Add($"Wolf gallop longitudinal scale: {1f + strideTuck:P1}–{1f + strideReach:P1}");
+            Require(VisiblePixels(walk) > 30 && VisiblePixels(run) > 30
+                && PixelDifference(idle, walk) > .0003f && PixelDifference(idle, run) > .0003f,
+                "The new shader did not render visible moving strokes at walk and run speeds");
+            WritePng(walk, "wolf-stroke-walk.png", report);
+            WritePng(run, "wolf-stroke-run.png", report);
+
+            var held = new StrokePose(body);
+            for (int i = 0; i < 10; i++) f.Tick(0);
+            Require(held.Difference(new StrokePose(body)) < .00001f, "Paused gait continued to advance");
+            Require(new StrokePose(other.Bodies[0]).DistanceFromRest() < .00001f,
+                "One Wolf's animated property block leaked into another");
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", 0f);
+            for (int i = 0; i < 13; i++) f.Tick(step);
+            Require(new StrokePose(body).DistanceFromRest() < .001f, "Wolf gait did not settle after 0.2 seconds");
+
+            var originalBrain = agent.Brain;
+            var retreatBrain = new AnimalBrain(null, null);
+            Set(agent, "<Brain>k__BackingField", retreatBrain);
+            motor.LockFacing(Vector2.up);
+            try
+            {
+                Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", agent.Config.DailyMoveSpeedMetersPerSecond * .4f);
+                Set(retreatBrain, "<State>k__BackingField", AnimalState.Daily);
+                f.Reset();
+                for (int i = 0; i < 16; i++) f.Tick(step);
+                var originalPose = new StrokePose(body);
+
+                Set(retreatBrain, "<State>k__BackingField", AnimalState.Curious);
+                f.Reset();
+                f.Tick(step);
+                Require(new StrokePose(body).Stretch(0) is < 0f and > -.05f,
+                    "Wolf retreat compaction should blend in gradually");
+                for (int i = 0; i < 15; i++) f.Tick(step);
+                var retreatPose = new StrokePose(body);
+                Vector2 origin = retreatPose.TransformStroke(0, Vector2.zero);
+                float width = Vector2.Distance(origin, retreatPose.TransformStroke(0, Vector2.right));
+                float height = Vector2.Distance(origin, retreatPose.TransformStroke(0, Vector2.up));
+                Require(Mathf.Abs(width - 1f) < .002f && Mathf.Abs(height - .86f) < .002f,
+                    $"Only the Wolf's length should shrink during retreat, got {width:P1} width and {height:P1} length");
+                var originalX = originalPose.Block.GetVectorArray(StrokeRowsX);
+                var retreatX = retreatPose.Block.GetVectorArray(StrokeRowsX);
+                for (int stroke = 0; stroke < InfluenceCount; stroke++)
+                    Require(Vector4.Distance(originalX[stroke], retreatX[stroke]) < .0001f,
+                        "Wolf retreat changed a stroke's horizontal position or shape");
+                float shiverMin = origin.y, shiverMax = origin.y;
+                for (int i = 0; i < 12; i++)
+                {
+                    f.Tick(step);
+                    float y = new StrokePose(body).TransformStroke(0, Vector2.zero).y;
+                    shiverMin = Mathf.Min(shiverMin, y);
+                    shiverMax = Mathf.Max(shiverMax, y);
+                }
+                Require(shiverMax - shiverMin is > .022f and < .03f,
+                    "The retreat shiver should oscillate quickly within a small longitudinal range");
+                CheckStrokeBounds(body, retreatPose, requireUnfolded: true);
+                Set(retreatBrain, "<State>k__BackingField", AnimalState.Fleeing);
+                for (int i = 0; i < 15; i++) f.Tick(step);
+                Require(Mathf.Abs(new StrokePose(body).Stretch(0)) < .001f,
+                    "Wolf compaction persisted after switching from retreat to fleeing");
+            }
+            finally
+            {
+                motor.ClearMovementOverrides();
+                Set(agent, "<Brain>k__BackingField", originalBrain);
+            }
+
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", agent.Config.FleeSpeedMetersPerSecond);
+            foreach (string state in new[] { "<IsAerialMovement>k__BackingField", "<IsPerchedMovement>k__BackingField", "wasDisplaced" })
+            {
+                Set(motor, state, true);
+                f.Reset();
+                for (int i = 0; i < 20; i++) f.Tick(step);
+                Require(new StrokePose(body).DistanceFromRest() < .00001f, "A non-ground movement played the gait: " + state);
+                Set(motor, state, false);
+            }
+
+            // Stress both lag signs across several full running cycles without relying
+            // on which foot happens to be loaded in the exported frame.
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", agent.Config.FleeSpeedMetersPerSecond);
+            foreach (int direction in new[] { -1, 1 })
+            {
+                f.Reset();
+                for (int frame = 0; frame < 63; frame++)
+                {
+                    f.Rotate(direction * (frame + 1) * 75f, step);
+                    if (frame < 15 || frame % 3 != 0) continue;
+                    Require(f.Turn.CurrentBendDegrees * direction < -21.9f,
+                        "Combined Wolf test did not reach its maximum turn lag");
+                    CheckStrokeBounds(body, new StrokePose(body), requireUnfolded: true);
+                }
+            }
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", 0f);
+
+            f.Reset();
+            f.Rotate(5);
+            float shallowCompression = new StrokePose(body).Stretch(leftFlank);
+            f.Reset();
+            f.Rotate(90);
+            var turnLeft = new StrokePose(body);
+            f.Reset();
+            f.Rotate(-90);
+            var turnRight = new StrokePose(body);
+            float headAngle = turnLeft.Angle(1), bodyAngle = turnLeft.Angle(leftFlank), tailAngle = turnLeft.Angle(7);
+            Require(Mathf.Abs(tailAngle) > 26f && Mathf.Abs(tailAngle) > Mathf.Abs(bodyAngle) + 4f
+                && Mathf.Abs(bodyAngle) > Mathf.Abs(headAngle) + 3f
+                && tailAngle * turnRight.Angle(7) < 0,
+                "Left and right turns did not lead with the head and follow with the tail");
+            Vector2 leftPivot = Pivot(leftFlank), rightPivot = Pivot(rightFlank);
+            float restingSpread = Vector2.Distance(leftPivot, rightPivot);
+            foreach (StrokePose turningPose in new[] { turnLeft, turnRight })
+                Require(Vector2.Distance(turningPose.TransformStroke(leftFlank, leftPivot), turningPose.TransformStroke(rightFlank, rightPivot)) > restingSpread * 1.15f,
+                    "The Wolf flank strokes did not spread apart during a sharp turn");
+            CheckTurnCompression(turnLeft, leftFlank, rightFlank);
+            CheckTurnCompression(turnRight, rightFlank, leftFlank);
+            Require(shallowCompression < -.001f && shallowCompression > turnLeft.Stretch(leftFlank),
+                "A shallow turn should shorten its inside flank less than a sharp turn");
+            report.measurements.Add($"Wolf flank compression: shallow left={-shallowCompression:P2}, "
+                + $"sharp left={-turnLeft.Stretch(leftFlank):P2}, sharp right={-turnRight.Stretch(rightFlank):P2}");
+            for (int flips = 0; flips < 4; flips++)
+            {
+                body.flipX = (flips & 1) != 0;
+                body.flipY = (flips & 2) != 0;
+                f.Tick(0);
+                var pose = new StrokePose(body);
+                bool mirrored = body.flipX ^ body.flipY;
+                CheckTurnCompression(pose, mirrored ? leftFlank : rightFlank, mirrored ? rightFlank : leftFlank);
+                CheckStrokeBounds(body, pose);
+            }
+            body.flipX = body.flipY = false;
+            f.Tick(0);
+            Pixels turn = Capture(f.Scene, f.Visual, framing);
+            RectInt visible = VisibleBounds(turn);
+            float radius = visible.height * .3f;
+            PlayerUiOrganicVisibility.SetClip(visible.center, radius, 3f);
+            try
+            {
+                Pixels clipped = Capture(f.Scene, f.Visual, framing);
+                long alpha = TotalAlpha(clipped);
+                Require(alpha > 0 && alpha < TotalAlpha(turn) * .9f, "The Wolf did not fade at the player vision circle");
+                for (int y = 0; y < clipped.Height; y++)
+                for (int x = 0; x < clipped.Width; x++)
+                    if (Vector2.Distance(new Vector2(x + .5f, y + .5f), visible.center) > radius + 5)
+                        Require(clipped.Colors[y * clipped.Width + x].a <= 1, "A Wolf brushstroke leaked outside the player vision circle");
+                WritePng(clipped, "wolf-stroke-ui-clip.png", report);
+            }
+            finally { PlayerUiOrganicVisibility.DisableClip(); }
+
+            // After the motor settles into the new heading, the tail is still
+            // catching up to the body, then all parts settle at the same heading.
+            for (int i = 0; i < 15; i++) f.Tick(step);
+            double bodyHeading = Field<double>(f.Turn, "followingHeading");
+            double tailHeading = Field<double>(f.Turn, "wolfTailHeading");
+            Require(tailHeading - bodyHeading > 4.0, "The Wolf tail caught up to the turn before the body finished");
+            for (int i = 0; i < 105; i++) f.Tick(step);
+            Require(new StrokePose(body).DistanceFromRest() < .001f, "The Wolf head-to-tail turn did not settle");
+
+            var health = new AnimalHealth(agent.Config);
+            Set(agent, "<Health>k__BackingField", health);
+            health.Damage(float.MaxValue);
+            f.Tick(step);
+            var restored = new MaterialPropertyBlock();
+            body.GetPropertyBlock(restored);
+            Require(body.sprite == f.Sources[0].Sprite && body.sharedMaterial == f.Sources[0].Material
+                && restored.GetFloat(StrokeEnabled) == 0f, "Death did not restore the static Wolf body");
+            f.Sources[0].CheckSourceUnmodified();
+        }
+
+        private static void CheckTurnCompression(StrokePose pose, int insideFlank, int outsideFlank)
+        {
+            float inside = pose.Stretch(insideFlank), outside = pose.Stretch(outsideFlank);
+            Require(inside <= -.10f && inside >= -.14f && outside >= .02f && outside <= .04f,
+                $"A sharp turn should shorten the inside flank and elongate the outside: {inside:P2}/{outside:P2}");
+        }
+
+        private sealed class StrokePose
+        {
+            private readonly Vector4[] rowsX;
+            private readonly Vector4[] rowsY;
+            public readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
+
+            public StrokePose(SpriteRenderer renderer)
+            {
+                renderer.GetPropertyBlock(Block);
+                Require(Block.GetFloat(StrokeEnabled) > .5f, "Stroke deformation is inactive on the configured Wolf body");
+                rowsX = Block.GetVectorArray(StrokeRowsX);
+                rowsY = Block.GetVectorArray(StrokeRowsY);
+                Require(rowsX?.Length == InfluenceCount && rowsY?.Length == InfluenceCount,
+                    "The Wolf did not upload all eight affine influences");
+            }
+
+            public float Stretch(int index) => rowsX[index].x * rowsY[index].y - rowsX[index].y * rowsY[index].x - 1f;
+            public float Angle(int index) => Mathf.Atan2(rowsY[index].x, rowsX[index].x) * Mathf.Rad2Deg;
+
+            public Vector2 TransformStroke(int index, Vector2 vertex)
+            {
+                var point = new Vector4(vertex.x, vertex.y, 1f, 0f);
+                return new Vector2(Vector4.Dot(rowsX[index], point), Vector4.Dot(rowsY[index], point));
+            }
+
+            public float DistanceFromRest()
+            {
+                float largest = 0f;
+                for (int i = 0; i < InfluenceCount; i++)
+                    largest = Mathf.Max(largest, Vector4.Distance(rowsX[i], new Vector4(1, 0, 0, 0)),
+                        Vector4.Distance(rowsY[i], new Vector4(0, 1, 0, 0)));
+                return largest;
+            }
+
+            public float Difference(StrokePose other)
+            {
+                float largest = 0f;
+                for (int i = 0; i < InfluenceCount; i++)
+                    largest = Mathf.Max(largest, Vector4.Distance(rowsX[i], other.rowsX[i]), Vector4.Distance(rowsY[i], other.rowsY[i]));
+                return largest;
+            }
+
+            public Vector2 Transform(Vector2 vertex, Color32 low, Color32 high)
+            {
+                Vector2 result = Vector2.zero;
+                float sum = 0f;
+                var point = new Vector4(vertex.x, vertex.y, 1, 0);
+                for (int bone = 0; bone < InfluenceCount; bone++)
+                {
+                    float weight = Component(bone < 4 ? low : high, bone % 4);
+                    result.x += weight * Vector4.Dot(rowsX[bone], point);
+                    result.y += weight * Vector4.Dot(rowsY[bone], point);
+                    sum += weight;
+                }
+                return sum > 0f ? result / sum : vertex;
+            }
+
+            private static byte Component(Color32 color, int channel)
+                => channel == 0 ? color.r : channel == 1 ? color.g : channel == 2 ? color.b : color.a;
+        }
+
+        private static void CheckStrokeBounds(SpriteRenderer renderer, StrokePose pose, bool requireUnfolded = false)
+        {
+            var low = pose.Block.GetTexture(StrokeWeights0) as Texture2D;
+            var high = pose.Block.GetTexture(StrokeWeights1) as Texture2D;
+            const int width = StrokeColumns + 1, height = StrokeRows + 1;
+            Require(low != null && high != null && low.width == width && high.width == width && low.height == height && high.height == height,
+                "Missing baked Wolf weights matching the stroke grid");
+            Color32[] weights0 = low.GetPixels32(), weights1 = high.GetPixels32();
+            Vector4 rect = pose.Block.GetVector(StrokeRect);
+            Bounds local = renderer.localBounds, world = renderer.bounds;
+            local.Expand(.001f);
+            world.Expand(.001f);
+            Vector2[] vertices = renderer.sprite.vertices;
+            Vector2[] deformedMesh = requireUnfolded ? new Vector2[vertices.Length] : null;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector2 vertex = vertices[i];
+                int column = Mathf.RoundToInt(Mathf.Clamp01(vertex.x * rect.x + rect.z) * StrokeColumns);
+                int row = Mathf.RoundToInt(Mathf.Clamp01(vertex.y * rect.y + rect.w) * StrokeRows);
+                int index = row * width + column;
+                Vector3 deformed = pose.Transform(vertex, weights0[index], weights1[index]);
+                if (renderer.flipX) deformed.x = -deformed.x;
+                if (renderer.flipY) deformed.y = -deformed.y;
+                Require(local.Contains(deformed) && world.Contains(renderer.transform.TransformPoint(deformed)),
+                    "A weighted stroke vertex lies outside the rendering and photo bounds");
+                if (deformedMesh != null) deformedMesh[i] = deformed;
+            }
+
+            if (deformedMesh == null) return;
+            ushort[] triangles = renderer.sprite.triangles;
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                int a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                float sourceArea = Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+                float deformedArea = Cross(deformedMesh[b] - deformedMesh[a], deformedMesh[c] - deformedMesh[a]);
+                Require(sourceArea * deformedArea > 0f,
+                    "A Wolf stroke triangle folded or collapsed during a fast turn and stride");
+            }
+        }
+
         private static void ExportAnimals(Report report)
         {
             RequireGraphics();
@@ -717,7 +1139,7 @@ namespace AnimalGame.EditorTools
                     Require(VisiblePixels(pixels) > 30, "Animal was invisible in GPU sample: " + file);
                     Require(!TouchesEdge(pixels), "Animal was clipped at the camera edge: " + file);
                     if (direction == 0) straight = pixels;
-                    else Require(PixelDifference(straight, pixels) > .002f, "Turn did not change rendered body pixels: " + file);
+                    else Require(PixelDifference(straight, pixels) > (path == WolfPath ? .0008f : .002f), "Turn did not change rendered body pixels: " + file);
                     WritePng(pixels, file, report);
                 }
             }
@@ -842,10 +1264,13 @@ namespace AnimalGame.EditorTools
 
         private static void ValidateShader()
         {
-            Shader shader = Shader.Find(ShaderName);
-            Require(shader != null && shader.isSupported, "Turn shader is missing or unsupported");
-            foreach (var message in ShaderUtil.GetShaderMessages(shader))
-                Require(message.severity.ToString() != "Error", message.message);
+            foreach (string name in new[] { ShaderName, StrokeShaderName })
+            {
+                Shader shader = Shader.Find(name);
+                Require(shader != null && shader.isSupported, "Animal shader is missing or unsupported: " + name);
+                foreach (var message in ShaderUtil.GetShaderMessages(shader))
+                    Require(message.severity.ToString() != "Error", message.message);
+            }
         }
 
         private static void ValidateExistingAnimalRegressions()

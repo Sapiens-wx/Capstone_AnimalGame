@@ -112,12 +112,28 @@ namespace AnimalGame.MainUI.Inventory
         private float stickRepeatAt;
         private bool CanInteractInventory => host.IsInventoryOpen && host.InventoryProgress >= .98f;
 
-        public void InitializeInventoryData(IReadOnlyList<InventoryItem> defaultItems)
+        public void InitializeInventoryData(IReadOnlyList<InventoryItem> defaultItems, InventoryStore savedCargo = null)
         {
             if (inventoryDataBound) return;
             inventoryDataBound = true;
+            if (savedCargo != null)
+            {
+                inventoryStore.ReplaceFromSave(savedCargo);
+                return;
+            }
             for (int i = 0; defaultItems != null && i < Mathf.Min(SlotCount, defaultItems.Count); i++)
                 inventoryStore.Set(i, defaultItems[i]);
+        }
+
+        internal void RestoreInventoryData(IReadOnlyList<InventoryItem> defaultItems, InventoryStore savedCargo)
+        {
+            if (savedCargo == null)
+            {
+                savedCargo = new InventoryStore(SlotCount);
+                for (int i = 0; defaultItems != null && i < Mathf.Min(SlotCount, defaultItems.Count); i++)
+                    savedCargo.Set(i, defaultItems[i]);
+            }
+            inventoryStore.ReplaceFromSave(savedCargo);
         }
 
         public InventoryStore.AddResult AddItem(InventoryItem item, int quantity = 1)

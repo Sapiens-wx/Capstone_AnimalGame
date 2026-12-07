@@ -453,7 +453,7 @@ namespace AnimalGame.World
                 interaction.RequiresQueryScope = true;
         }
 
-        private void ResetTower()
+        internal void ResetTower()
         {
             CancelPlugInteraction();
             if (player != null) player.ClearTowerSupport(this);
