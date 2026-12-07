@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using AnimalGame.MapTest;
 using FMOD;
-using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
 
@@ -19,7 +18,6 @@ namespace Capstone.Audio
         // Let the preceding contacts ring out across a change of material.
         private readonly Channel[] channels = new Channel[3];
         private int nextChannel;
-        private Bus masterBus;
 
         internal static SpiderFootfallSurface SurfaceFor(TerrainKind terrain)
         {
@@ -40,10 +38,9 @@ namespace Capstone.Audio
 
         internal void Preload()
         {
-            if (masterBus.hasHandle()) return;
+            if (samples[0].hasHandle()) return;
             try
             {
-                masterBus = RuntimeManager.GetBus("bus:/");
                 string folder = Path.Combine(Application.streamingAssetsPath, "SpiderLegFoley");
                 var core = RuntimeManager.CoreSystem;
                 for (int i = 0; i < samples.Length; i++)
@@ -63,26 +60,15 @@ namespace Capstone.Audio
 
         internal void Play(SpiderFootfallSurface surface, float strength)
         {
-            if (!masterBus.hasHandle()) return;
+            if (!samples[0].hasHandle()) return;
             int group = (int)surface;
             int previous = lastVariant[group];
             int variant = previous < 0 ? random.Next(Variants) : (previous + 1 + random.Next(Variants - 1)) % Variants;
-            bool lockedHere = false;
             try
             {
-                // The active ambience normally keeps this Studio group instantiated.
-                // On a silent map, request it only while connecting the Core channel.
-                if (masterBus.getChannelGroup(out ChannelGroup route) != RESULT.OK)
-                {
-                    var result = masterBus.lockChannelGroup();
-                    if (result != RESULT.ERR_ALREADY_LOCKED) Check(result);
-                    lockedHere = result == RESULT.OK;
-                    Check(RuntimeManager.StudioSystem.flushCommands());
-                    Check(masterBus.getChannelGroup(out route));
-                }
                 ref Channel channel = ref channels[nextChannel];
                 if (channel.hasHandle()) channel.stop();
-                Check(RuntimeManager.CoreSystem.playSound(samples[group * Variants + variant], route, true, out channel));
+                Check(RuntimeManager.CoreSystem.playSound(samples[group * Variants + variant], GameplayPauseMix.GameGroup, true, out channel));
                 Check(channel.setVolume(strength));
                 Check(channel.setPaused(false));
                 lastVariant[group] = variant;
@@ -92,10 +78,6 @@ namespace Capstone.Audio
             {
                 Stop();
                 UnityEngine.Debug.LogWarning($"[Spider Footfalls] {error.Message}");
-            }
-            finally
-            {
-                if (lockedHere) masterBus.unlockChannelGroup();
             }
         }
 
@@ -117,7 +99,6 @@ namespace Capstone.Audio
                 if (samples[i].hasHandle() && RuntimeManager.IsInitialized) samples[i].release();
                 samples[i].clearHandle();
             }
-            masterBus.clearHandle();
         }
 
         private static void Check(RESULT result)

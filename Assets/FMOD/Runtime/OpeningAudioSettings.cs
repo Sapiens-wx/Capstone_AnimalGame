@@ -116,11 +116,9 @@ namespace Capstone.Audio
         private readonly int[] logTakes = { 0, 1, 2, 3, 4, 5 };
         private int takesRemaining, previousTake = -1;
         private bool sensorLogComplete;
-        private Bus recordingBus;
         private Sound woodpeckerRecording;
         private Channel woodpeckerChannel;
         private SoundHandle woodpeckerSound;
-        private bool recordingBusLocked;
         private double woodpeckerRecordingStopAt = double.PositiveInfinity;
         private enum GoalStage { Inactive, WaitingForConfirm, Opening, Fault, Closing }
         private GoalStage goalStage;
@@ -153,22 +151,13 @@ namespace Capstone.Audio
             string path = Path.Combine(Application.streamingAssetsPath, "Opening", "Woodpecker", file);
             try
             {
-                // Route raw recordings through the existing FMOD mixer and its mute controls.
-                recordingBus = RuntimeManager.GetBus("bus:/");
-                RESULT lockResult = recordingBus.lockChannelGroup();
-                // The nature ambience can already own this shared lock.
-                if (lockResult != RESULT.ERR_ALREADY_LOCKED) Check(lockResult);
-                recordingBusLocked = lockResult == RESULT.OK;
-                Check(RuntimeManager.StudioSystem.flushCommands());
-                Check(recordingBus.getChannelGroup(out ChannelGroup group));
-
                 var core = RuntimeManager.CoreSystem;
                 Check(core.createSound(path, MODE._2D | MODE.LOOP_OFF, out woodpeckerRecording));
-                Check(core.playSound(woodpeckerRecording, group, true, out woodpeckerChannel));
+                Check(core.playSound(woodpeckerRecording, GameplayPauseMix.GameGroup, true, out woodpeckerChannel));
                 Check(woodpeckerChannel.setVolume(Mathf.Pow(10f, gainDb / 20f)));
                 if (startMs != 0) Check(woodpeckerChannel.setPosition(startMs, TIMEUNIT.MS));
                 Check(woodpeckerChannel.setPaused(false));
-                if (maximumDuration > 0f) woodpeckerRecordingStopAt = Time.unscaledTimeAsDouble + maximumDuration;
+                if (maximumDuration > 0f) woodpeckerRecordingStopAt = GameplayPauseMix.PlaybackTime + maximumDuration;
                 woodpeckerSound = SoundUIPlayback.BeginSound(strength);
             }
             catch (Exception exception)
@@ -186,12 +175,10 @@ namespace Capstone.Audio
             {
                 if (woodpeckerChannel.hasHandle()) woodpeckerChannel.stop();
                 if (woodpeckerRecording.hasHandle()) woodpeckerRecording.release();
-                if (recordingBusLocked && recordingBus.isValid()) recordingBus.unlockChannelGroup();
             }
             woodpeckerChannel.clearHandle();
             woodpeckerRecording.clearHandle();
             woodpeckerRecordingStopAt = double.PositiveInfinity;
-            recordingBusLocked = false;
         }
 
         private void EmitWoodpeckerWave(Vector3 position, float bodyRadius, AnimalSoundWaveSettings wave)
@@ -274,7 +261,7 @@ namespace Capstone.Audio
                 if (beginsText) Check(voice.Instance.setParameterByName("LogEntryVariant", NextLogTake()));
                 if (pitch != 1f) Check(voice.Instance.setPitch(pitch));
                 Check(voice.Instance.start());
-                if (maximumDuration > 0f) voice.StopAt = Time.unscaledTimeAsDouble + maximumDuration;
+                if (maximumDuration > 0f) voice.StopAt = GameplayPauseMix.PlaybackTime + maximumDuration;
                 if (binding.ReadBySoundUI)
                     voice.Sound = SoundUIPlayback.BeginSound(binding.SoundUIStrength);
                 voices[index] = voice;
@@ -290,7 +277,7 @@ namespace Capstone.Audio
         internal void Tick()
         {
             TickGoalModule();
-            double now = Time.unscaledTimeAsDouble;
+            double now = GameplayPauseMix.PlaybackTime;
             if (woodpeckerChannel.hasHandle() && (now >= woodpeckerRecordingStopAt
                 || woodpeckerChannel.isPlaying(out bool playing) != RESULT.OK || !playing))
                 StopWoodpeckerRecording();

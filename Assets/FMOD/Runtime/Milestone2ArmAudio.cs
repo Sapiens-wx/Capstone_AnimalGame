@@ -12,7 +12,7 @@ namespace Capstone.Audio
         private const int MechanismLoopStartMilliseconds = 350;
         private const int MechanismReleaseMilliseconds = 800;
         private const int ServoLoopStartMilliseconds = 50;
-        private const float StationArmGain = .65f;
+        private const float PlugArmGain = .65f;
         private const float JointBindingRetrySeconds = 0.25f;
         private readonly Milestone2ActionSettings settings;
         private readonly Milestone2ActionVoices voices;
@@ -37,7 +37,7 @@ namespace Capstone.Audio
         private JointAngles previousJointAngles;
         private float previousDeployment;
         private float previousPlugSpan;
-        private bool previousStationPlug;
+        private bool previousPlugActive;
         private float blockedCooldownRemaining;
         private float jointBindingRetryRemaining;
         private float handBindingRetryRemaining;
@@ -97,7 +97,8 @@ namespace Capstone.Audio
             float deploymentDelta = deployment - previousDeployment;
             bool canObserveMotion = elapsed > DeploymentEpsilon;
             float jointSpeed = ObserveJointSpeed(elapsed);
-            bool stationPlug = source.StationPlugActive;
+            bool notebookPlug = source.GoalReprogrammingPlugActive;
+            bool plugActive = source.StationPlugActive || notebookPlug;
 
             bool deploying = canObserveMotion && deploymentDelta > DeploymentEpsilon
                 && (source.State == RobotArmState.Extending
@@ -120,16 +121,16 @@ namespace Capstone.Audio
             if (retracting || finishingRetraction)
                 CancelMechanism(Milestone2ActionCue.ArmDeploy, ref deploymentSession);
             bool plugTelescoping = false;
-            if (stationPlug || previousStationPlug)
+            if (plugActive || previousPlugActive)
             {
                 // Plug poses leave VisibleDeployment01 at its original endpoint. The
                 // displayed links extend from stow, while a deployed claw keeps its length.
-                float span = stationPlug ? StationLinkSpan() : 0f;
-                float growth = stationPlug && deployment <= DeploymentEpsilon && canObserveMotion
+                float span = plugActive ? PlugLinkSpan(notebookPlug) : 0f;
+                float growth = plugActive && deployment <= DeploymentEpsilon && canObserveMotion
                     ? span - previousPlugSpan : 0f;
                 plugTelescoping = Mathf.Abs(growth) > DeploymentEpsilon;
-                voices.SetLoopFrom(Milestone2ActionCue.ArmDeploy, growth > DeploymentEpsilon, 0, gain: StationArmGain);
-                voices.SetLoopFrom(Milestone2ActionCue.ArmRetract, growth < -DeploymentEpsilon, 0, gain: StationArmGain);
+                voices.SetLoopFrom(Milestone2ActionCue.ArmDeploy, growth > DeploymentEpsilon, 0, gain: PlugArmGain);
+                voices.SetLoopFrom(Milestone2ActionCue.ArmRetract, growth < -DeploymentEpsilon, 0, gain: PlugArmGain);
                 previousPlugSpan = span;
                 deploymentSession = retractionSession = false;
             }
@@ -147,7 +148,7 @@ namespace Capstone.Audio
             // voice; the M3 intake source contains only hatch/suction details.
             bool servoArmState = source.State == RobotArmState.OuterOperating
                 || source.State == RobotArmState.Docking || source.State == RobotArmState.Recycling;
-            bool servoContext = stationPlug ? !source.StationPlugSeated && !plugTelescoping
+            bool servoContext = plugActive ? !source.StationPlugSeated && !source.GoalReprogrammingPlugSeated && !plugTelescoping
                 : source.IsArmModeActive && servoArmState && deployment >= 1f - DeploymentEpsilon;
             bool servoMoving = canObserveMotion && servoContext
                 && (mover == null || !mover.IsPhotoModeInputLocked)
@@ -176,7 +177,7 @@ namespace Capstone.Audio
                 voices.SetPitch(Milestone2ActionCue.ArmServo, servoPitch);
             }
             voices.SetLoopFrom(Milestone2ActionCue.ArmServo, servoMoving, ServoLoopStartMilliseconds,
-                gain: servoGain * (stationPlug ? StationArmGain : 1f));
+                gain: servoGain * (plugActive ? PlugArmGain : 1f));
             ObserveEmptyHandGrip(heldObject, deployment,
                 deploying || retracting || finishingDeployment || finishingRetraction,
                 canObserveMotion, elapsed);
@@ -226,7 +227,7 @@ namespace Capstone.Audio
             // Empty-hand open/close share HandClose; owned grabs use only their
             // material cue. Drop confirms a real release without predicting input.
             previousDeployment = deployment;
-            previousStationPlug = stationPlug;
+            previousPlugActive = plugActive;
             previousBlocked = blocked;
         }
 
@@ -306,8 +307,8 @@ namespace Capstone.Audio
             ResetJointBinding();
             ObserveJointSpeed(0f);
             previousDeployment = source.VisibleDeployment01;
-            previousStationPlug = source.StationPlugActive;
-            previousPlugSpan = previousStationPlug ? StationLinkSpan() : 0f;
+            previousPlugActive = source.StationPlugActive || source.GoalReprogrammingPlugActive;
+            previousPlugSpan = previousPlugActive ? PlugLinkSpan(source.GoalReprogrammingPlugActive) : 0f;
             CacheHeldObject(source.HeldObject);
             previousBlocked = source.IsBlocked;
             ResetHandBinding();
@@ -318,9 +319,14 @@ namespace Capstone.Audio
         private Transform ResolveVisualFrame() => marker != null && marker.MarkerVisualRoot != null
             ? marker.MarkerVisualRoot : source.transform;
 
-        private float StationLinkSpan() =>
-            (leftLower != null && leftLower.gameObject.activeInHierarchy ? Mathf.Abs(leftLower.localScale.y) : 0f)
-            + (rightLower != null && rightLower.gameObject.activeInHierarchy ? Mathf.Abs(rightLower.localScale.y) : 0f);
+        private float PlugLinkSpan(bool notebook)
+        {
+            // The Notebook extends both segments of the right arm in sequence.
+            // An external socket can use either arm, depending on approach direction.
+            Transform otherLink = notebook ? rightUpper : leftLower;
+            return (otherLink != null && otherLink.gameObject.activeInHierarchy ? Mathf.Abs(otherLink.localScale.y) : 0f)
+                + (rightLower != null && rightLower.gameObject.activeInHierarchy ? Mathf.Abs(rightLower.localScale.y) : 0f);
+        }
 
         private void CacheHeldObject(WorldInteraction heldObject)
         {
@@ -429,7 +435,7 @@ namespace Capstone.Audio
 
             Sprite leftSprite = leftHandRenderer.sprite;
             Sprite rightSprite = rightHandRenderer.sprite;
-            bool contextReady = !source.StationPlugActive && source.IsArmModeActive
+            bool contextReady = !source.StationPlugActive && !source.GoalReprogrammingPlugActive && source.IsArmModeActive
                 && (source.State == RobotArmState.OuterOperating || source.State == RobotArmState.Docking)
                 && deployment >= 1f - DeploymentEpsilon
                 && (mover == null || (mover.MovementMode == RobotMovementMode.Driven && !mover.IsPhotoModeInputLocked))

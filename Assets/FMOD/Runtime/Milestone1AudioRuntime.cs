@@ -95,7 +95,7 @@ namespace Capstone.Audio
 
         private void Update()
         {
-            if (!initialized || shuttingDown)
+            if (!initialized || shuttingDown || PauseMenuAudio.MenuActive)
                 return;
             if (!IsUsable(scanAudio.Source) || !IsUsable(cameraAudio.Source))
             {
@@ -106,7 +106,7 @@ namespace Capstone.Audio
 
         private void LateUpdate()
         {
-            if (!initialized || shuttingDown)
+            if (!initialized || shuttingDown || PauseMenuAudio.MenuActive)
                 return;
             float deltaTime = Mathf.Max(0f, Time.unscaledDeltaTime);
             scanAudio.Tick(deltaTime);

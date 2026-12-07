@@ -74,3 +74,33 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 0
     soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: -449193211, Data2: 1266653725, Data3: -1722777933, Data4: 524692352}
+      Path: event:/Robot/Pause/Confirm
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: 205359484, Data2: 1100145384, Data3: -1968705627, Data4: -1987526044}
+      Path: event:/Robot/Notebook/Write
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: 1783540399, Data2: 1104171357, Data3: -991943805, Data4: -1943129892}
+      Path: event:/Robot/Notebook/Robot
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: -842717660, Data2: 1196126798, Data3: -1436609895, Data4: 559701667}
+      Path: event:/Robot/Console/Navigate
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: -1886689857, Data2: 1215019482, Data3: -1741216116, Data4: 771540700}
+      Path: event:/Robot/Console/Confirm
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0

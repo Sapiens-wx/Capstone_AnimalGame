@@ -3,7 +3,6 @@ using System.IO;
 using AnimalGame.Animals;
 using AnimalGame.MainUI;
 using FMOD;
-using FMOD.Studio;
 using FMODUnity;
 using UnityEngine;
 
@@ -23,9 +22,7 @@ namespace Capstone.Audio
 
         private Sound sample;
         private Channel channel;
-        private Bus masterBus;
         private SoundHandle hudSound;
-        private bool busLocked;
 
         internal void Preload()
         {
@@ -48,16 +45,8 @@ namespace Capstone.Audio
             StopCall();
             try
             {
-                masterBus = RuntimeManager.GetBus("bus:/");
-                RESULT lockResult = masterBus.lockChannelGroup();
-                // Nature ambience may already have the master group locked.
-                if (lockResult != RESULT.ERR_ALREADY_LOCKED) Check(lockResult);
-                busLocked = lockResult == RESULT.OK;
-                Check(RuntimeManager.StudioSystem.flushCommands());
-                Check(masterBus.getChannelGroup(out ChannelGroup group));
-
                 var core = RuntimeManager.CoreSystem;
-                Check(core.playSound(sample, group, true, out channel));
+                Check(core.playSound(sample, GameplayPauseMix.GameGroup, true, out channel));
                 uint startMs = secondCall ? SecondCallStartMs : FirstCallStartMs;
                 uint durationMs = secondCall ? SecondCallDurationMs : FirstCallDurationMs;
                 Check(channel.setPosition(startMs, TIMEUNIT.MS));
@@ -108,11 +97,8 @@ namespace Capstone.Audio
             if (RuntimeManager.IsInitialized)
             {
                 if (channel.hasHandle()) channel.stop();
-                if (busLocked && masterBus.isValid()) masterBus.unlockChannelGroup();
             }
             channel.clearHandle();
-            masterBus.clearHandle();
-            busLocked = false;
         }
 
         public void Dispose()

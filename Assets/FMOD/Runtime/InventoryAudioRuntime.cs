@@ -11,9 +11,20 @@ namespace Capstone.Audio
         private static InventoryAudioRuntime instance;
         private InventoryAudioVoices voices;
         private InventoryAudioObserver observer;
+        private SharedPanelAudio sharedPanels;
+        private FieldConsoleAudio fieldConsole;
         private GoalNotebookAudio notebook;
+        private NotebookWriteAudio notebookWrite;
+        private PauseMenuAudio pauseMenu;
         private InventoryUI source;
         private bool initialized, applicationPaused, shuttingDown;
+
+        internal static void PlayConsoleNavigate()
+        {
+            if (instance != null && instance.initialized && instance.isActiveAndEnabled
+                && !instance.shuttingDown && !instance.applicationPaused)
+                instance.voices.Play(InventoryCue.ConsoleNavigate);
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() { instance = null; }
@@ -43,7 +54,11 @@ namespace Capstone.Audio
             if (config == null || !config.Enabled || !config.HasAssignedEvents) { enabled = false; return; }
             voices = new InventoryAudioVoices(config);
             observer = new InventoryAudioObserver(voices);
+            sharedPanels = new SharedPanelAudio(voices);
+            fieldConsole = new FieldConsoleAudio(voices);
             notebook = new GoalNotebookAudio(voices, Resources.Load<OpeningAudioSettings>(OpeningAudioSettings.ResourceName));
+            notebookWrite = config.HasAny(InventoryCue.NotebookWrite, InventoryCue.NotebookRobot) ? new NotebookWriteAudio(voices) : null;
+            pauseMenu = config.HasAny(InventoryCue.PauseConfirm, InventoryCue.PauseConfirm) ? new PauseMenuAudio(voices) : null;
             initialized = true;
             enabled = true;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
@@ -56,15 +71,33 @@ namespace Capstone.Audio
             InventoryUI next = InventoryUI.Active;
             if (next != null && (!next.isActiveAndEnabled || !next.gameObject.scene.IsValid()
                 || !next.gameObject.scene.isLoaded)) next = null;
-            if (!ReferenceEquals(next, source)) { source = next; observer.Bind(source); notebook.Reset(); }
-            observer.Tick();
-            notebook.Tick(source);
+            if (!ReferenceEquals(next, source))
+            {
+                source = next;
+                observer.Bind(source);
+                notebook.Reset();
+                notebookWrite?.Bind(source);
+                pauseMenu?.Bind(source);
+            }
+            pauseMenu?.Tick();
+            if (!PauseMenuAudio.MenuActive)
+            {
+                observer.Tick();
+                sharedPanels.Tick();
+                fieldConsole.Tick(source);
+                notebook.Tick(source);
+                notebookWrite?.Tick(source);
+            }
             voices.Tick(Time.unscaledTime);
         }
         private void ReleaseBindings()
         {
             observer?.Bind(null);
+            sharedPanels?.Reset();
+            fieldConsole?.Reset();
             notebook?.Reset();
+            notebookWrite?.Bind(null);
+            pauseMenu?.Bind(null);
             voices?.StopAll();
             source = null;
         }

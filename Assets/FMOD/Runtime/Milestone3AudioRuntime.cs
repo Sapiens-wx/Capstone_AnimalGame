@@ -103,7 +103,7 @@ namespace Capstone.Audio
         }
         private void Update()
         {
-            if (!initialized || shuttingDown || applicationPaused) return;
+            if (!initialized || shuttingDown || applicationPaused || PauseMenuAudio.MenuActive) return;
             bool nowPaused = Time.timeScale <= 0f;
             if (nowPaused != timePaused)
             {
@@ -125,7 +125,7 @@ namespace Capstone.Audio
         }
         private void LateUpdate()
         {
-            if (!initialized || shuttingDown || applicationPaused) return;
+            if (!initialized || shuttingDown || applicationPaused || PauseMenuAudio.MenuActive) return;
             station?.ObservePlug();
             if (timePaused || Time.timeScale <= 0f)
             {
@@ -146,6 +146,14 @@ namespace Capstone.Audio
             terrainCollision?.Tick(Time.deltaTime);
             scan?.Tick(Time.deltaTime);
             voices.Tick(Time.unscaledDeltaTime);
+        }
+
+        // Map terminals with an instantaneous open have no transition frame to observe.
+        internal static void PlayConsolePopup()
+        {
+            if (instance != null && instance.initialized && instance.isActiveAndEnabled
+                && !instance.shuttingDown && !instance.applicationPaused)
+                instance.voices.Play(Milestone3Cue.StationPopupStart);
         }
 
         private void ObserveRepairHold()

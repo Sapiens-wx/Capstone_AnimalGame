@@ -137,6 +137,9 @@
     masterBanks[0].name = "Master";
     // AG-134: twice the previous linear master gain (-7 dB + 6.0206 dB).
     workspace.mixer.masterBus.volume = -0.979400086720376;
+    var gameplayBus = studio.project.create("MixerGroup");
+    gameplayBus.name = "Gameplay";
+    gameplayBus.output = workspace.mixer.masterBus;
 
     var robotFolder = folder("Robot", workspace.masterEventFolder);
     var scanFolder = folder("Scan", robotFolder);
@@ -152,6 +155,7 @@
 
         var name = item.path.substring(item.path.lastIndexOf("/") + 1);
         var newEvent = workspace.addEvent(name, false);
+        newEvent.mixerInput.output = gameplayBus;
         newEvent.folder = item.path.indexOf("/Scan/") !== -1 ? scanFolder : cameraFolder;
         newEvent.relationships.banks.add(toolsBank);
         var track = newEvent.addGroupTrack("Audio");

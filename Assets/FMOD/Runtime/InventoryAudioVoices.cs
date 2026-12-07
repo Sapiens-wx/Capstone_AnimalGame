@@ -17,16 +17,26 @@ namespace Capstone.Audio
 
         internal bool Play(InventoryCue cue) => Play(cue, settings.GetCue(cue));
 
-        internal bool Play(InventoryCue cue, AudioCueSettings config)
+        internal bool PlayNotebookWrite(int take) =>
+            Play(InventoryCue.NotebookWrite, settings.GetCue(InventoryCue.NotebookWrite), take);
+
+        internal void SetNotebookWriteGain(float gain)
+        {
+            var voice = instances[(int)InventoryCue.NotebookWrite];
+            if (voice.isValid()) voice.setVolume(settings.GetCue(InventoryCue.NotebookWrite).LinearGain * gain);
+        }
+
+        internal bool Play(InventoryCue cue, AudioCueSettings config, int notebookTake = -1)
         {
             int index = (int)cue;
-            if (failed[index] || !InventoryAudioCatalog.HasObservableTrigger(index) || config.EventReference.Guid.IsNull)
+            if (failed[index] || !InventoryAudioCatalog.HasObservableTrigger(index) || config == null || config.EventReference.Guid.IsNull)
                 return false;
             Stop(cue);
             EventInstance instance = default;
             try
             {
                 instance = RuntimeManager.CreateInstance(config.EventReference);
+                if (notebookTake >= 0) Check(instance.setParameterByName("NotebookWriteTake", notebookTake, true));
                 Check(instance.setVolume(config.LinearGain));
                 Check(instance.start());
                 instances[index] = instance;

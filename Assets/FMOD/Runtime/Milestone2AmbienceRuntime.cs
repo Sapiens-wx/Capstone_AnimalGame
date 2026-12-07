@@ -5,6 +5,7 @@ using AnimalGame.MapTest;
 using AnimalGame.World;
 using FMODUnity;
 using UnityEngine;
+using Hud = AnimalGame.MainUI.MainUI;
 
 namespace Capstone.Audio
 {
@@ -15,6 +16,8 @@ namespace Capstone.Audio
         public const string StreamingRelativePath = "Milestone2/NatureAmbience";
         public const string TowerSourceRelativePath = "FMOD/SourceAudio/Milestone3/Ambience/Tower_Ambience.wav";
         public const string TowerStreamingFile = "Interior/Tower_Ambience.wav";
+        public const string PauseSourceRelativePath = "FMOD/SourceAudio/Milestone3/UI/Pause/Pause_Ambience.wav";
+        public const string PauseStreamingFile = "Pause/Pause_Ambience.wav";
         private const float CrossfadeSeconds = .46f;
         // Calibrated to 5% above the equally weighted outdoor tracks in integrated level.
         private const float TowerGain = 1.04735f;
@@ -23,12 +26,12 @@ namespace Capstone.Audio
         [SerializeField, Range(0f, 1f)] private float volume = 1f;
 
         private static Milestone2AmbienceRuntime instance;
-        private StreamVoice outdoor, indoor;
-        private string outdoorFile, towerFile;
+        private StreamVoice outdoor, indoor, pause;
+        private string outdoorFile, towerFile, pauseFile;
         private Transform observedFloor;
         private WeatherTower tower;
-        private float interiorMix;
-        private bool targetInside;
+        private float interiorMix, pauseMix, previousHudOpacity;
+        private bool targetInside, targetPaused;
         private FMOD.Studio.Bus masterBus;
         private FMOD.ChannelGroup group;
         private bool busLocked;
@@ -103,9 +106,11 @@ namespace Capstone.Audio
             string project = Path.Combine(Application.dataPath, "..");
             string directory = Path.GetFullPath(Path.Combine(project, SourceRelativePath));
             towerFile = Path.GetFullPath(Path.Combine(project, TowerSourceRelativePath));
+            pauseFile = Path.GetFullPath(Path.Combine(project, PauseSourceRelativePath));
 #else
             string directory = Path.Combine(Application.streamingAssetsPath, StreamingRelativePath);
             towerFile = Path.Combine(directory, TowerStreamingFile);
+            pauseFile = Path.Combine(directory, PauseStreamingFile);
 #endif
 
             string[] files;
@@ -114,7 +119,7 @@ namespace Capstone.Audio
                 files = Directory.Exists(directory)
                     ? Directory.GetFiles(directory).Where(IsAudioFile).OrderBy(path => path, StringComparer.Ordinal).ToArray()
                     : Array.Empty<string>();
-                if (files.Length == 0 && !File.Exists(towerFile)) return;
+                if (files.Length == 0 && !File.Exists(towerFile) && !File.Exists(pauseFile)) return;
                 masterBus = RuntimeManager.GetBus("bus:/");
                 Check(masterBus.lockChannelGroup(), "Lock master bus");
                 busLocked = true;
@@ -135,7 +140,7 @@ namespace Capstone.Audio
             for (int offset = 0; offset < files.Length; ++offset)
             {
                 string file = files[(first + offset) % files.Length];
-                if (!outdoor.TryOpen(file, group, volume)) continue;
+                if (!outdoor.TryOpen(file, GameplayPauseMix.GameGroup, volume)) continue;
                 outdoorFile = file;
                 SelectedFile = Path.GetFileName(file);
                 return;
@@ -159,28 +164,48 @@ namespace Capstone.Audio
             bool inside = floor != null && tower != null && (tower.Phase == WeatherTowerPhase.Ground ||
                 ((tower.Phase == WeatherTowerPhase.Ascending || tower.Phase == WeatherTowerPhase.Descending)
                  && Shader.GetGlobalFloat(EnclosedRoomFade) >= .5f));
+            var hud = Hud.Active;
+            float hudOpacity = hud != null && hud.IsPauseMenuActive ? hud.PauseHudOpacity : 1f;
+            // The normal HUD fades back in on the first closing frame. Other modal UIs also
+            // stop the game clock, so timeScale alone cannot identify the pause menu.
+            bool paused = hud != null && hud.IsPauseMenuActive &&
+                (hudOpacity < previousHudOpacity || (targetPaused && hudOpacity == previousHudOpacity));
+            previousHudOpacity = hudOpacity;
+            bool selectionChanged = inside != targetInside || paused != targetPaused;
             if (inside != targetInside)
             {
                 targetInside = inside;
-                if (inside && !indoor.IsOpen) indoor.TryOpen(towerFile, group, 0f);
-                if (!inside && !outdoor.IsOpen && outdoorFile != null) outdoor.TryOpen(outdoorFile, group, 0f);
-                SelectedFile = inside && indoor.IsOpen ? Path.GetFileName(towerFile)
-                    : outdoor.IsOpen ? Path.GetFileName(outdoorFile) : null;
+                if (inside && !indoor.IsOpen) indoor.TryOpen(towerFile, GameplayPauseMix.GameGroup, 0f);
+                if (!inside && !outdoor.IsOpen && outdoorFile != null) outdoor.TryOpen(outdoorFile, GameplayPauseMix.GameGroup, 0f);
             }
-            float target = targetInside && indoor.IsOpen ? 1f : 0f;
-            if (interiorMix != target)
+            if (paused != targetPaused)
             {
-                interiorMix = Mathf.MoveTowards(interiorMix, target, Time.unscaledDeltaTime / CrossfadeSeconds);
+                targetPaused = paused;
+                if (paused && !pause.IsOpen) pause.TryOpen(pauseFile, group, 0f);
+            }
+            if (selectionChanged)
+                SelectedFile = paused && pause.IsOpen ? Path.GetFileName(pauseFile)
+                    : inside && indoor.IsOpen ? Path.GetFileName(towerFile)
+                    : outdoor.IsOpen ? Path.GetFileName(outdoorFile) : null;
+            float roomTarget = targetInside && indoor.IsOpen ? 1f : 0f;
+            float nextPauseMix = GameplayPauseMix.Tick(paused, Time.unscaledDeltaTime);
+            bool moveRoomMix = !PauseMenuAudio.MenuActive && interiorMix != roomTarget;
+            if (moveRoomMix || pauseMix != nextPauseMix)
+            {
+                if (moveRoomMix) interiorMix = Mathf.MoveTowards(interiorMix, roomTarget, Time.unscaledDeltaTime / CrossfadeSeconds);
+                pauseMix = nextPauseMix;
                 ApplyMix();
             }
             if (interiorMix == 1f && outdoor.IsOpen) outdoor.Close();
             if (interiorMix == 0f && !targetInside && indoor.IsOpen) indoor.Close();
+            if (pauseMix == 0f && !targetPaused && pause.IsOpen) pause.Close();
         }
 
         private void ApplyMix()
         {
             outdoor.SetVolume(volume * (1f - interiorMix));
             indoor.SetVolume(volume * interiorMix * TowerGain);
+            pause.SetVolume(volume * pauseMix);
         }
 
         private struct StreamVoice
@@ -241,15 +266,18 @@ namespace Capstone.Audio
             // FMOD may already have been destroyed when Unity shuts down.
             outdoor.Close();
             indoor.Close();
-            outdoor = indoor = default;
+            pause.Close();
+            outdoor = indoor = pause = default;
+            if (instance == this && busLocked) GameplayPauseMix.Reset();
             if (RuntimeManager.IsInitialized && busLocked && masterBus.isValid()) masterBus.unlockChannelGroup();
             group.clearHandle();
             masterBus.clearHandle();
             busLocked = false;
             observedFloor = null;
             tower = null;
-            targetInside = false;
-            interiorMix = 0f;
+            targetInside = targetPaused = false;
+            interiorMix = pauseMix = 0f;
+            previousHudOpacity = 1f;
             outdoorFile = null;
             SelectedFile = null;
         }

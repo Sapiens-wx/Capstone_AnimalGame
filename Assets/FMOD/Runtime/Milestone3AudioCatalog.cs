@@ -96,7 +96,7 @@ namespace Capstone.Audio
             "World/Lift_Run.wav", "World/Lift_Run.wav", "World/Lift_Run.wav",
             "World/Lift_Door_Open.wav", "World/Lift_Door_Close.wav",
             "World/Damage_Drive.wav", "Arm/Station_Plug_Set.wav",
-            "World/Scrap_repair_120pct.wav", "Arm/Start_Up_Layer.wav"
+            "World/Scrap_repair_120pct.wav", null
         };
 
         private static readonly string[,] ParameterNames = CreateParameterNames();
@@ -132,6 +132,8 @@ namespace Capstone.Audio
                     return Milestone2ActionCatalog.SourceFolder + "/Arm/A01_Arm_Deploy_Loop.wav";
                 case Milestone3Cue.FragmentScatter:
                     return Milestone2ActionCatalog.SourceFolder + "/Arm/A09_Drop_01.wav";
+                case Milestone3Cue.StationPopupStart:
+                    return "FMOD/SourceAudio/Milestone3/UI/Console/Console_PopUp.wav";
                 case Milestone3Cue.RightingLand:
                 case Milestone3Cue.ClimbableLand:
                     return Milestone2ActionCatalog.SourceFolder + "/Movement/M08_Land_Impact.wav";

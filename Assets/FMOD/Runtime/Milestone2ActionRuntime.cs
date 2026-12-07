@@ -69,7 +69,7 @@ namespace Capstone.Audio
 
         private void Update()
         {
-            if (!initialized || shuttingDown || paused) return;
+            if (!initialized || shuttingDown || paused || PauseMenuAudio.MenuActive) return;
             if (Time.unscaledTime >= nextDiscoveryTime
                 && (!IsUsable(movement.Source) || !IsUsable(arm.Source)
                     || !IsUsable(movement.HeightSource) || !IsUsable(movement.TumbleSource))) DiscoverSources();
@@ -77,7 +77,7 @@ namespace Capstone.Audio
 
         private void LateUpdate()
         {
-            if (!initialized || shuttingDown || paused) return;
+            if (!initialized || shuttingDown || paused || PauseMenuAudio.MenuActive) return;
             if (Time.timeScale <= 0f)
             {
                 movement.StopAllImmediately();

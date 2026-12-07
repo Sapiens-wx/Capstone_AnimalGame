@@ -36,7 +36,7 @@ namespace Capstone.Audio.Editor
             string source = Path.GetFullPath(Path.Combine(projectRoot,
                 Milestone2AmbienceRuntime.SourceRelativePath));
             string towerSource = Path.Combine(projectRoot, Milestone2AmbienceRuntime.TowerSourceRelativePath);
-            bool hasTower = File.Exists(towerSource);
+            string pauseSource = Path.Combine(projectRoot, Milestone2AmbienceRuntime.PauseSourceRelativePath);
             string destination = Path.GetFullPath(Path.Combine(Application.streamingAssetsPath,
                 Milestone2AmbienceRuntime.StreamingRelativePath));
             string expectedDestination = Path.GetFullPath(Path.Combine(projectRoot,
@@ -56,7 +56,7 @@ namespace Capstone.Audio.Editor
                     if (Milestone2AmbienceRuntime.IsAudioFile(file))
                         files.Add(file);
 
-            if ((files.Count > 0 || hasTower) && !IsDesktop(target))
+            if ((files.Count > 0 || File.Exists(towerSource) || File.Exists(pauseSource)) && !IsDesktop(target))
                 throw new BuildFailedException("[Milestone 2 Ambience] Raw ambience audio currently supports "
                     + "Desktop builds only. Unsupported build target: " + target + ".");
 
@@ -87,21 +87,26 @@ namespace Capstone.Audio.Editor
                         DeleteGeneratedFile(file);
                 }
             }
-            string towerFile = Path.Combine(destination, Milestone2AmbienceRuntime.TowerStreamingFile);
-            string towerDirectory = Path.GetDirectoryName(towerFile);
-            VerifyDirectory(towerDirectory, projectRoot, comparison);
-            if (hasTower)
+            StageLoop(towerSource, Path.Combine(destination, Milestone2AmbienceRuntime.TowerStreamingFile), projectRoot, comparison);
+            StageLoop(pauseSource, Path.Combine(destination, Milestone2AmbienceRuntime.PauseStreamingFile), projectRoot, comparison);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static void StageLoop(string source, string destination, string projectRoot, StringComparison comparison)
+        {
+            string directory = Path.GetDirectoryName(destination);
+            VerifyDirectory(directory, projectRoot, comparison);
+            if (File.Exists(source))
             {
-                Directory.CreateDirectory(towerDirectory);
-                VerifyFile(towerFile);
-                File.Copy(towerSource, towerFile, true);
+                Directory.CreateDirectory(directory);
+                VerifyFile(destination);
+                File.Copy(source, destination, true);
             }
             else
             {
-                DeleteGeneratedFile(towerFile);
-                DeleteGeneratedFile(towerFile + ".meta");
+                DeleteGeneratedFile(destination);
+                DeleteGeneratedFile(destination + ".meta");
             }
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
         private static bool IsDesktop(BuildTarget target)

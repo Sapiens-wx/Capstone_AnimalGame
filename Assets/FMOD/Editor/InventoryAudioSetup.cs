@@ -22,7 +22,7 @@ namespace Capstone.Audio.Editor
                 if (!InventoryAudioCatalog.HasObservableTrigger(i)) continue;
                 events[i] = EventManager.EventFromPath(InventoryAudioCatalog.EventPath(i));
                 if (events[i] == null) continue;
-                if (events[i].Is3D) throw new InvalidOperationException("Inventory UI must be 2D: " + events[i].Path);
+                if (events[i].Is3D) throw new InvalidOperationException("Expected a player-local 2D cue: " + events[i].Path);
                 bound++;
             }
             if (bound == 0) { Debug.Log("[Inventory Audio] No delivered inventory events. Configuration unchanged."); return; }
@@ -65,7 +65,7 @@ namespace Capstone.Audio.Editor
                 EditorUtility.SetDirty(Settings.Instance);
                 AssetDatabase.SaveAssetIfDirty(Settings.Instance);
             }
-            Debug.Log("[Inventory Audio] Bound " + bound + "/6 observable cues. C06 follows actual inventory item quantity loss.");
+            Debug.Log("[Inventory Audio] Bound " + bound + "/" + events.Length + " UI and notebook cues.");
         }
     }
 }

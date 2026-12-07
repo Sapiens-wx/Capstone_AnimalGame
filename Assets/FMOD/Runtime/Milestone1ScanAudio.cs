@@ -73,6 +73,8 @@ namespace Capstone.Audio
 
         private void OnChargeCancelled()
         {
+            // The input gate cancels held scan input as the pause menu opens.
+            if (PauseMenuAudio.MenuActive) return;
             if (source == null || !source.isActiveAndEnabled)
                 StopAllImmediately();
             else

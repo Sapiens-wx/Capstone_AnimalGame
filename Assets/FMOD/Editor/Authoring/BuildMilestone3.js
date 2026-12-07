@@ -18,6 +18,8 @@
     var sourceRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/PlayerActions/";
     var reusedSourceRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone2/PlayerActions/";
     var inventorySourceRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Inventory/";
+    var consoleSourceRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Console/";
+    var pauseSourceRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Pause/";
     var mapSourceRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Map/";
     var bankName = "RobotFoley";
     var parameterKinds = ["Speed", "Progress", "Effort", "Impact"];
@@ -54,27 +56,32 @@
         // One recording, kept at its original pitch. The floor change starts braking;
         // the first docking transient (peaking near 5.8 s) waits for the actual arrival.
         { path: "event:/Robot/Station/LiftStart", file: "World/Lift_Run.wav", trimEnd: 3.4, stream: false,
-            loop: true, loopStart: 1.65, loopEnd: 3.32, crossfade: 0.05 },
+            fadeIn: 1.10, loop: true, loopStart: 1.65, loopEnd: 3.32, crossfade: 0.05 },
         { path: "event:/Robot/Station/LiftRun", file: "World/Lift_Run.wav", trimStart: 3.4, trimEnd: 5.58, stream: false,
             fadeIn: 0.16, loop: true, loopStart: 0.50, loopEnd: 2.11, crossfade: 0.05 },
         { path: "event:/Robot/Station/LiftArrive", file: "World/Lift_Run.wav", trimStart: 5.58, trimEnd: 8.0, stream: false,
             fadeIn: 0.10 },
         { path: "event:/Robot/Station/LiftDoorOpen", file: "World/Lift_Door_Open.wav", reserved: true },
         { path: "event:/Robot/Station/LiftDoorClose", file: "World/Lift_Door_Close.wav", reserved: true },
-        // The old impact retains its full ring. Only the damaged-drive texture is sliced.
+        // The blocked servo supplies the mechanical catch under the shorter electronic fault.
         { path: "event:/Robot/Move/DamagedDriveImpact", layers: [
             { track: "Drive fault", file: "World/Damage_Drive.wav", trimEnd: 0.240,
-                randomSlice: true, stream: false, fadeIn: 0.006, fadeOut: 0.012, volumeDb: 3.25 },
-            { track: "Metal impact", file: "Terrain/T06_Ruin_Metal_Impact.wav", trimEnd: 1.600, volumeDb: -4.0 }
+                randomSlice: true, stream: false, fadeIn: 0.006, fadeOut: 0.012, volumeDb: -5.248775 },
+            { track: "Metal impact", file: "Terrain/T06_Ruin_Metal_Impact.wav", trimEnd: 1.600, volumeDb: -4.0 },
+            { track: "Servo catch", file: "Arm/A03_Arm_Blocked_01.wav", sourceRoot: reusedSourceRoot,
+                trimEnd: 0.32, fadeOut: 0.030, volumeDb: 4.0 }
         ] },
         // Begin just before the contact transient; the earlier approach is voiced by the arm movement.
         { path: "event:/Robot/Arm/StationPlugSeat", file: "Arm/Station_Plug_Set.wav",
             trimStart: 0.430, trimEnd: 0.900, fadeIn: 0.003, stream: false },
-        // This pitch-preserving 1.2x render avoids a live time-stretch DSP on each repair.
-        { path: "event:/Robot/Station/ScrapRepair", file: "World/Scrap_repair_120pct.wav",
-            fadeOut: 0.10, stream: false },
-        { path: "event:/Robot/Station/PopupStart", file: "Arm/Start_Up_Layer.wav",
-            trimEnd: 1.947, fadeOut: 0.015, stream: false },
+        // Overlap the quiet assembly sounds so the locking impact lands 0.10 s after the 1 s repair.
+        { path: "event:/Robot/Station/ScrapRepair", layers: [
+            { track: "Assembly", file: "World/Scrap_repair_120pct.wav", trimEnd: 1.25, fadeOut: 0.015, stream: false },
+            { track: "Lock", file: "World/Scrap_repair_120pct.wav", trimStart: 1.25, timelineStart: 0.535,
+                fadeIn: 0.015, fadeOut: 0.10, stream: false }
+        ] },
+        { path: "event:/Robot/Station/PopupStart", file: "Console_PopUp.wav", sourceRoot: consoleSourceRoot,
+            trimEnd: 0.768, fadeIn: 1 / 44100, fadeOut: 0.001, stream: false },
         // Both original recordings share the six-second loop. The wet recording ends at 6.0982 s.
         { path: "event:/Robot/Terrain/GrassRoll", loop: true, loopStart: 0, loopEnd: 6.0, crossfade: 0.095,
             limiterCeilingDb: -12, outputGainDb: -2.4, layers: [
@@ -117,6 +124,23 @@
             fadeOut: 0.005 },
         { path: "event:/Robot/Inventory/MoveConfirm", file: "C05_Inventory_Move_Confirm.wav", sourceRoot: inventorySourceRoot },
         { path: "event:/Robot/Inventory/Discard", file: "C06_Inventory_Discard.wav", sourceRoot: inventorySourceRoot },
+        { path: "event:/Robot/Console/Navigate", file: "Console_navigate.wav", sourceRoot: consoleSourceRoot,
+            trimEnd: 0.362, stream: false, parameterStem: "ConsoleNavigate" },
+        { path: "event:/Robot/Console/Confirm", file: "Console_confirm.wav", sourceRoot: consoleSourceRoot,
+            trimEnd: 0.451, stream: false, parameterStem: "ConsoleConfirm" },
+        { path: "event:/Robot/Pause/Confirm", file: "Pause_Confirm.wav", sourceRoot: pauseSourceRoot,
+            trimEnd: 0.475, stream: false, parameterStem: "PauseConfirm" },
+        { path: "event:/Robot/Notebook/Write", parameterStem: "NotebookWrite", variantParameter: "NotebookWriteTake",
+            sourceRoot: "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Notebook/",
+            layers: [[0.100, 1.000], [1.645, 3.440], [4.200, 5.750], [6.710, 8.180]].map(function (window, index) {
+                return { track: "Take " + (index + 1), file: "Notebook_Write_UI.wav",
+                    trimStart: window[0], trimEnd: window[1], stream: false, fadeIn: 0.30, fadeOut: 0.30 };
+            }) },
+        { path: "event:/Robot/Notebook/Robot", parameterStem: "NotebookRobot", layers: [
+            { track: "Plug seat", file: "Arm/Station_Plug_Set.wav", trimStart: 0.430, trimEnd: 0.900, fadeIn: 0.003, stream: false },
+            { track: "Chassis impact", file: "Notebook_Impact.wav", trimEnd: 0.410, fadeOut: 0.008, stream: false,
+                sourceRoot: "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Notebook/" }
+        ] },
         // B01 reuses the existing M2 Slide event with a runtime pitch adjustment.
         // No separate B01 source is required; any older TumbleStart event survives.
         { path: "event:/Robot/Balance/TumbleMove", file: "Balance/B02_Tumble_Move_Loop.wav", loop: true,
@@ -229,12 +253,12 @@
                     trimStart: start, trimEnd: start + 0.490, stream: false };
             }) };
     }
-    function configureOpeningTakes(event, definition, authored) {
+    function configureVariantTakes(event, definition, authored) {
         var name = definition.variantParameter;
         var matches = event.getParameterPresets().map(normalizeParameter).filter(function (p) {
             return p.presetOwner && p.presetOwner.name === name;
         });
-        requireCondition(matches.length <= 1, "Duplicate opening take selector");
+        requireCondition(matches.length <= 1, "Duplicate take selector in " + definition.path);
         var parameter = matches.length ? matches[0] : normalizeParameter(event.addGameParameter({
             name: name, type: studio.project.parameterType.UserDiscrete, min: 0, max: authored.length - 1
         }));
@@ -242,10 +266,10 @@
         parameter.initialValue = 0;
         authored.forEach(function (layer, index) {
             var conditions = layer.sound.triggerConditions;
-            requireCondition(conditions.length <= 1, "Unexpected conditions on opening take " + index);
+            requireCondition(conditions.length <= 1, "Unexpected conditions on take " + index);
             var condition = conditions.length ? conditions[0] : layer.sound.addParameterCondition(parameter, index, index);
             requireCondition(exactType(condition, "ParameterCondition") && condition.parameter.id === parameter.id,
-                "Unexpected parameter on opening take " + index);
+                "Unexpected parameter on take " + index);
             condition.minimum = index;
             condition.maximum = index;
         });
@@ -567,6 +591,8 @@
         var event = studio.project.lookup(definition.path);
         var previousId = event ? event.id : null;
         if (!event) event = workspace.addEvent(leafName(definition.path), !!definition.spatialRange);
+        event.mixerInput.output = definition.path === "event:/Robot/Pause/Confirm"
+            ? workspace.mixer.masterBus : studio.project.lookup("bus:/Gameplay");
         requireCondition(event && event.isValid, "Invalid event " + definition.path);
         if (definition.spatialRange) {
             event.automatableProperties.minimumDistance = definition.spatialRange[0];
@@ -671,7 +697,7 @@
             var trim = trims.length ? trims[0] : chain.addEffect("GainEffect");
             trim.gain = definition.outputGainDb;
         }
-        if (definition.variantParameter) configureOpeningTakes(event, definition, authored);
+        if (definition.variantParameter) configureVariantTakes(event, definition, authored);
         var parameters = configureParameters(event, definition);
         if (definition.path === "event:/Robot/Terrain/GrassRoll") configureGrassIntro(event, definition);
         requireCondition(sound.isValid && event.is3D() === !!definition.spatialRange,

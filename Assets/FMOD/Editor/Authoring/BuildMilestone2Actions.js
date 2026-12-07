@@ -278,6 +278,7 @@
         var event = studio.project.lookup(definition.path);
         var previousId = event ? event.id : null;
         if (!event) event = workspace.addEvent(definition.path.substring(definition.path.lastIndexOf("/") + 1), false);
+        event.mixerInput.output = studio.project.lookup("bus:/Gameplay");
         requireCondition(event && event.isValid, "Invalid event " + definition.path);
         event.folder = definition.path.indexOf("/Arm/") !== -1 ? armFolder : moveFolder;
         requireCondition(event.banks.length === 0 || (event.banks.length === 1 && event.banks[0].id === bank.id),

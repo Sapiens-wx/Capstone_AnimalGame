@@ -2,6 +2,7 @@ using AnimalGame.Save;
 using AnimalGame.World;
 using AnimalGame.World.Map;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Capstone.Audio
 {
@@ -24,7 +25,7 @@ namespace Capstone.Audio
         private float lastZoom, movementIdle, playbackRate;
         private int lastShape;
         private bool moving, recentering;
-        private bool closing;
+        private bool closing, consoleSurvey;
 
         internal WorldMapUI Source { get; private set; }
 
@@ -76,6 +77,8 @@ namespace Capstone.Audio
                     && StationLogUI.BlocksGameplay && terminalSave.syncedStationIds.Count > syncedStationCount;
                 Reset();
                 Source = map;
+                consoleSurvey = StationLogUI.BlocksGameplay && map.GetComponent<UIDocument>()
+                    .rootVisualElement.Q("map-data-notice").ClassListContains("survey-notice");
                 // Binding or resuming halfway through a close should not replay its sound.
                 closing = !opened && map.IsClosing;
                 if (opened) PlayMapCue(Milestone1Cue.MapOpen);
@@ -113,7 +116,11 @@ namespace Capstone.Audio
 
                 if (placed) PlayMapCue(Milestone1Cue.MapPinPlace);
                 if (removed) PlayMapCue(Milestone1Cue.MapPinRemove);
-                if (shapeChanged || (centerMoved && !recentering)) PlayMapCue(Milestone1Cue.MapSelect);
+                if (shapeChanged || (centerMoved && !recentering))
+                {
+                    if (consoleSurvey) InventoryAudioRuntime.PlayConsoleNavigate();
+                    else PlayMapCue(Milestone1Cue.MapSelect);
+                }
                 recentering = centerMoved || (shapeChanged && view.HasPinShape(view.SelectedPinShape));
 
                 bool cursorMoved = !centerMoved && !resized && !placed && !removed
@@ -201,6 +208,7 @@ namespace Capstone.Audio
             Source = null;
             closedMap = null;
             closing = false;
+            consoleSurvey = false;
             terminalSave = null;
             movement = null;
             moving = recentering = false;
