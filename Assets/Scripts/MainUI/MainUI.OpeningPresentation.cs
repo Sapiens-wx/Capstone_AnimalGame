@@ -51,10 +51,10 @@ namespace AnimalGame.MainUI
         private CheckpointRefitTerminal openingRepairStation;
         private VisualElement openingRepairHint;
         private float openingRepairHintOpacity;
-        private VisualElement openingSignalPrompt;
-        private Label openingSignalMapKey;
-        private WorldMapUI openingSignalMap;
-        private float openingSignalPromptOpacity;
+        private VisualElement stationSignalPrompt;
+        private Label stationSignalMapKey;
+        private WorldMapUI stationSignalMap;
+        private float stationSignalPromptOpacity;
         private VisualElement openingCargoHint;
         private float openingCargoSlide = 1f;
         private float openingCargoHintOpacity;
@@ -337,31 +337,31 @@ namespace AnimalGame.MainUI
             openingCargoHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
         }
 
-        internal void ShowOpeningSignalPrompt(WorldMapUI worldMap)
+        internal void ShowStationSignalPrompt(WorldMapUI worldMap)
         {
-            openingSignalMap = worldMap;
-            openingSignalPromptOpacity = 0f;
+            stationSignalMap = worldMap;
+            stationSignalPromptOpacity = 0f;
         }
 
-        private void AdvanceOpeningSignalPrompt(float deltaTime)
+        private void AdvanceStationSignalPrompt(float deltaTime)
         {
-            if (openingSignalMap == null) return;
-            if (openingSignalMap.IsOpen)
+            if (stationSignalMap == null) return;
+            if (stationSignalMap.IsOpen)
             {
-                openingSignalMap = null;
-                openingSignalPrompt.style.display = DisplayStyle.None;
+                stationSignalMap = null;
+                stationSignalPrompt.style.display = DisplayStyle.None;
                 return;
             }
 
             bool visible = !BlocksGameplay;
-            openingSignalPrompt.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            stationSignalPrompt.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
-            openingSignalPromptOpacity = Mathf.MoveTowards(openingSignalPromptOpacity, 1f, deltaTime / .24f);
-            openingSignalPrompt.style.opacity = openingSignalPromptOpacity;
-            openingSignalPrompt.style.marginLeft = 270f * fit;
-            openingSignalPrompt.style.marginTop = -60f * fit;
-            openingSignalPrompt.style.scale = new Scale(new Vector3(fit, fit, 1f));
-            openingSignalMapKey.text = WorldMapUI.OpenControlLabel;
+            stationSignalPromptOpacity = Mathf.MoveTowards(stationSignalPromptOpacity, 1f, deltaTime / .24f);
+            stationSignalPrompt.style.opacity = stationSignalPromptOpacity;
+            stationSignalPrompt.style.marginLeft = 270f * fit;
+            stationSignalPrompt.style.marginTop = -60f * fit;
+            stationSignalPrompt.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            stationSignalMapKey.text = WorldMapUI.OpenControlLabel;
         }
 
         public void UpdateOpeningPresentation(float elapsed, float testPromptTime) =>

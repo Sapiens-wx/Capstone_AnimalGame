@@ -35,9 +35,8 @@ namespace AnimalGame.World
         private WeatherTowerSiteLines doorLines;
         private WeatherTowerSiteLines deckLines;
         private Vector3 mainPromptHome, exitPromptHome;
-        private StationLogConsole logConsole;
         private CheckpointRefitTerminal repairTerminal;
-        private CommunicationsStation communicationsConsole;
+        private CommunicationsStation upperTerminal;
         private bool HasOpenGround => siteLineMaterial != null;
 
         private sealed class LiftParking
@@ -69,9 +68,8 @@ namespace AnimalGame.World
             }
             doorLines = new WeatherTowerSiteLines(transform, siteLineMaterial, "Animated entrances", -16);
             deckLines = new WeatherTowerSiteLines(transform, siteLineMaterial, "Overhead deck outline", -18);
-            logConsole = groundView.GetComponentInChildren<StationLogConsole>(true);
             repairTerminal = groundView.GetComponentInChildren<CheckpointRefitTerminal>(true);
-            communicationsConsole = GetComponentInChildren<CommunicationsStation>(true);
+            upperTerminal = roofView.GetComponentInChildren<CommunicationsStation>(true);
             AddDoorBarrier(Landing.MainLower, groundView.transform);
             AddDoorBarrier(Landing.MainUpper, roofView.transform);
             AddDoorBarrier(Landing.EastUpper, roofView.transform);
@@ -317,14 +315,11 @@ namespace AnimalGame.World
         {
             if (Phase == WeatherTowerPhase.Ground)
             {
-                if (logConsole != null && logConsole.isActiveAndEnabled && logConsole.HasPendingInteraction)
-                    DrawEquipmentReminder(WeatherTowerSocket.Log, 0f);
                 if (repairTerminal != null && repairTerminal.isActiveAndEnabled && repairTerminal.HasPendingInteraction)
                     DrawEquipmentReminder(WeatherTowerSocket.Refit, .33f);
             }
-            else if (Phase == WeatherTowerPhase.Outdoor && communicationsConsole != null
-                && communicationsConsole.isActiveAndEnabled && communicationsConsole.HasPendingInteraction)
-                DrawEquipmentReminder(WeatherTowerSocket.Communications, 0f);
+            else if (Phase == WeatherTowerPhase.Outdoor && upperTerminal.isActiveAndEnabled && upperTerminal.HasPendingInteraction)
+                DrawEquipmentReminder(WeatherTowerSocket.Log, 0f);
         }
 
         private void DrawEquipmentReminder(WeatherTowerSocket socket, float offset)

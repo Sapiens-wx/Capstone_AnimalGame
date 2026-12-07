@@ -16,7 +16,7 @@ namespace AnimalGame.World
     {
         [SerializeField] private GameObject interactionPrompt;
         [SerializeField] private bool useTutorialInteractionHint;
-        [Tooltip("Station ID when the tower has no log console providing one.")]
+        [Tooltip("Station ID for a standalone communications terminal without a local archive.")]
         [SerializeField] private string stationId;
 
         [Header("Signal Broadcast")]
@@ -45,10 +45,11 @@ namespace AnimalGame.World
         internal float SignalDuration => signalDuration;
         internal float SignalRadius => signalRadius;
         internal float SignalOpacity => signalOpacity;
-        private string StationId => stationLog != null ? stationLog.StationId : stationId;
+        internal string StationId => stationLog != null ? stationLog.StationId : stationId;
         internal bool HasViewedCommunications => !string.IsNullOrWhiteSpace(StationId)
             && SaveSystem.HasViewedStationCommunications(StationId);
-        internal bool HasPendingInteraction => earthline != null && !HasViewedCommunications && earthline.HasPendingIncomingMessages;
+        internal bool HasPendingInteraction => stationLog != null ? stationLog.HasPendingInteraction
+            : earthline != null && !HasViewedCommunications && earthline.HasPendingIncomingMessages;
 
         internal void ReportSignalReceived(RobotMover receiver) => SignalReceived?.Invoke(this, receiver);
 
@@ -87,7 +88,7 @@ namespace AnimalGame.World
         }
 
         public bool CanInteract => IsNearby
-            && earthline != null && earthline.isActiveAndEnabled
+            && (stationLog != null ? stationLog.isActiveAndEnabled : earthline != null && earthline.isActiveAndEnabled)
             && WorldStationInteraction.CanUseControls(player, tower != null && tower.UsesStationPlugs);
 
         private void Awake()
@@ -101,7 +102,7 @@ namespace AnimalGame.World
         {
             if (signal != null) return signal;
             tower = owner;
-            if (tower != null) stationLog = tower.GetComponentInChildren<StationLogConsole>(true);
+            stationLog = GetComponent<StationLogConsole>();
             return signal = new CommunicationsSignalWave(this);
         }
 
@@ -121,7 +122,7 @@ namespace AnimalGame.World
                 enabled = false;
                 return;
             }
-            Bind(bootstrap.robot, bootstrap.GetComponentInChildren<EarthlineUI>());
+            Bind(bootstrap.robot, stationLog == null ? bootstrap.GetComponentInChildren<EarthlineUI>() : null);
         }
 
         public void Bind(RobotMover target, EarthlineUI view)
@@ -137,19 +138,24 @@ namespace AnimalGame.World
             bool pressed = held && !interactWasHeld;
             interactWasHeld = held;
             bool usesPlug = tower != null && tower.UsesStationPlugs;
-            bool available = CanInteract && (!usesPlug || tower.CanPlug(WeatherTowerSocket.Communications, player));
+            bool available = CanInteract && (!usesPlug || tower.CanPlug(WeatherTowerSocket.Log, player));
             if (available && pressed)
                 available = !(usesPlug
-                    ? tower.TryPlug(WeatherTowerSocket.Communications, player, this, TryOpen, () => earthline != null && earthline.IsOpen)
+                    ? tower.TryPlug(WeatherTowerSocket.Log, player, this, TryOpen, IsPanelOpen)
                     : TryOpen());
             SetPrompt(available);
         }
 
         public bool TryOpen() => TryOpen(null);
 
+        private bool IsPanelOpen() => stationLog != null ? StationLogUI.IsOpenFor(stationLog) : earthline.IsOpen;
+
         private bool TryOpen(Vector3? socketWorld)
         {
-            if (!CanInteract || !earthline.OpenFromStation(this, socketWorld)) return false;
+            if (!CanInteract) return false;
+            bool opened = stationLog != null ? StationLogUI.Open(stationLog, socketWorld)
+                : earthline.OpenFromStation(this, socketWorld);
+            if (!opened) return false;
             SetPrompt(false);
             return true;
         }

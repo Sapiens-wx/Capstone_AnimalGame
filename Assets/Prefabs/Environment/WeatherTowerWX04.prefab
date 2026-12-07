@@ -71,10 +71,9 @@ MonoBehaviour:
   exitLiftPrompt: {fileID: 1000521}
   groundRoofArt: {fileID: 1000007}
   siteLineMaterial: {fileID: 2100000, guid: 77c3501791a241c785d03029ca4f318b, type: 2}
-  logContact: {x: -4.38, y: 1.68}
-  cargoContact: {x: -6.46, y: -3.40}
+  logContact: {x: 8.1, y: -0.67}
+  cargoContact: {x: -6.26, y: 0.84}
   refitContact: {x: -12.64, y: -3.95}
-  communicationContact: {x: 7.90, y: -1.42}
   upperOutline:
   - {x: 0.42, y: 1.42}
   - {x: 13.8, y: 6.02}
@@ -100,6 +99,10 @@ MonoBehaviour:
   - {x: 2.28, y: -1.5}
   - {x: 12.82, y: -1.5}
   - {x: 14.82, y: -1.5}
+  equipmentInsertionAxes:
+  - {x: 0, y: 1}
+  - {x: -1, y: 0}
+  - {x: 0, y: 1}
 --- !u!114 &1000597
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1413,13 +1416,14 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1000094}
-  - {fileID: 1000150}
   - {fileID: 1000179}
   - {fileID: 1000202}
   - {fileID: 1000252}
   - {fileID: 1000278}
   - {fileID: 1000567}
   - {fileID: 1000572}
+  - {fileID: 1000460}
+  - {fileID: 1000486}
   m_Father: {fileID: 1000086}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1000093
@@ -1789,8 +1793,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   kind: 1
   sightBlockingMode: 0
   box: {fileID: 0}
@@ -2447,108 +2451,18 @@ MonoBehaviour:
   pushSpeedMultiplier: 0.6
   grabResistance: 0
   motionRoot: {fileID: 0}
---- !u!1 &1000149
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000150}
-  - component: {fileID: 1000592}
-  - component: {fileID: 1000593}
-  m_Layer: 0
-  m_Name: Log console
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000150
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000149}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1000152}
-  - {fileID: 1000155}
-  - {fileID: 1000158}
-  - {fileID: 1000161}
-  - {fileID: 1000164}
-  - {fileID: 1000167}
-  - {fileID: 1000170}
-  - {fileID: 1000173}
-  - {fileID: 1000176}
-  - {fileID: 1000595}
-  m_Father: {fileID: 1000092}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &1000592
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000149}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: -4.38, y: 0.52}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 2.4, y: 1.7}
-  m_EdgeRadius: 0
 --- !u!114 &1000593
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000149}
+  m_GameObject: {fileID: 1300001}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b220d359e73d41bcaad23ba68250ce11, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  interactionPrompt: {fileID: 1000594}
   stationId: WX-04
   stationName: Weather Tower
   logMaintainer: XXX
@@ -2569,680 +2483,6 @@ MonoBehaviour:
     title: "Shift Handover"
     timestamp: "Day 10 · 20:10"
     body: "I moved the spare parts out of the doorway and put the unopened crates in the cargo hold. The open one by the repair station is waiting for inventory.\n\nI finished the walkthrough by the west entrance and left the main lift parked at ground level. The next shift can pick up the tool count from the sheet on the wall table."
---- !u!1 &1000594
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000595}
-  - component: {fileID: 1000596}
-  m_Layer: 0
-  m_Name: Interaction Prompt
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &1000595
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000594}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.38, y: 1.68, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000596
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000594}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 184004a2063b41a9a2e376ff1fc76250, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
---- !u!1 &1000151
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000152}
-  - component: {fileID: 1000153}
-  m_Layer: 0
-  m_Name: Segment 1
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000152
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000151}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.23, y: 3.7, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000153
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000151}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 8.18, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000154
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000155}
-  - component: {fileID: 1000156}
-  m_Layer: 0
-  m_Name: Segment 2
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000155
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000154}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.707106781, w: 0.707106781}
-  m_LocalPosition: {x: -2.16, y: 3.23, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000156
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000154}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 0.98, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000157
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000158}
-  - component: {fileID: 1000159}
-  m_Layer: 0
-  m_Name: Segment 3
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000158
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000157}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.923879533, w: 0.382683432}
-  m_LocalPosition: {x: -2.79, y: 2.13, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000157}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 1.82190909, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000160
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000161}
-  - component: {fileID: 1000162}
-  m_Layer: 0
-  m_Name: Segment 4
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000161
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000160}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 1, w: 6.123234e-17}
-  m_LocalPosition: {x: -4.4, y: 1.5, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000160}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 2, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000163
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000164}
-  - component: {fileID: 1000165}
-  m_Layer: 0
-  m_Name: Segment 5
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000164
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000163}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.923879533, w: 0.382683432}
-  m_LocalPosition: {x: -5.55, y: 1.67, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000165
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000163}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 0.520832611, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000166
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000167}
-  - component: {fileID: 1000168}
-  m_Layer: 0
-  m_Name: Segment 6
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000167
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000166}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 1, w: 6.123234e-17}
-  m_LocalPosition: {x: -8.17, y: 1.84, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000168
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000166}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 4.94, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000169
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000170}
-  - component: {fileID: 1000171}
-  m_Layer: 0
-  m_Name: Segment 7
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000170
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000169}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.923879533, w: 0.382683432}
-  m_LocalPosition: {x: -10.82, y: 2.04, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000171
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000169}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 0.605685425, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000172
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000173}
-  - component: {fileID: 1000174}
-  m_Layer: 0
-  m_Name: Segment 8
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000173
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000172}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.707106781, w: 0.707106781}
-  m_LocalPosition: {x: -11.02, y: 2.61, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000174
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000172}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 0.78, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
---- !u!1 &1000175
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1000176}
-  - component: {fileID: 1000177}
-  m_Layer: 0
-  m_Name: Segment 9
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1000176
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000175}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.382683432, w: 0.923879533}
-  m_LocalPosition: {x: -10.66, y: 3.34, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1000150}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1000177
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000175}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 295e520c95e7ba24382f447af748bb78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  kind: 1
-  sightBlockingMode: 0
-  box: {fileID: 0}
-  sprite: {fileID: 0}
-  colliderType: 2
-  colliderShape: 0
-  colliderCenter: {x: 0, y: 0}
-  colliderRadius: 0.5
-  colliderLength: 2
-  localSize: {x: 1.05823376, y: 0.13}
-  climbableRadius: 1
-  slopeStrength01: 0.5
-  topRadiusRatio01: 0.5
-  climbableEntrySpeedMultiplier: 1
-  climbableAffectsWholeArea: 0
-  climbableUseBodyOverlap: 0
-  climbableEntryBlendDuration: 0.08
-  climbableCameraMultiplier: 1
-  climbableRumbleMultiplier: 1
-  climbableLandingDurationMultiplier: 1
-  requiredHands: 1
-  recyclable: 1
-  size: 0
-  pushSpeedMultiplier: 0.6
-  grabResistance: 0
-  motionRoot: {fileID: 0}
 --- !u!1 &1000178
 GameObject:
   m_ObjectHideFlags: 0
@@ -3270,7 +2510,7 @@ Transform:
   m_GameObject: {fileID: 1000178}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.18, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3318,7 +2558,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -11.64, y: -2.16}
+  m_Offset: {x: -6.26, y: -0.01}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -3369,7 +2609,7 @@ Transform:
   m_GameObject: {fileID: 1000702}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.64, y: -3.16, z: 0}
+  m_LocalPosition: {x: -6.26, y: 0.84, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3414,13 +2654,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000180}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.1, y: -3.2, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
+  m_LocalPosition: {x: -5.8, y: 0.64, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1000179}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
 --- !u!114 &1000182
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3484,13 +2724,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000183}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.17944119, w: 0.983768702}
-  m_LocalPosition: {x: -9.23, y: -3.4, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0.983768702, w: 0.17944119}
+  m_LocalPosition: {x: -8.67, y: 0.84, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1000179}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 159.325575}
 --- !u!114 &1000185
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3554,13 +2794,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000186}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.382683432, w: 0.923879533}
-  m_LocalPosition: {x: -8.14, y: -4.16, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0.923879533, w: 0.382683432}
+  m_LocalPosition: {x: -9.76, y: 1.6, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1000179}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 135}
 --- !u!114 &1000188
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3624,13 +2864,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000189}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.707106781, w: 0.707106781}
-  m_LocalPosition: {x: -7.58, y: -5.1, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0.707106781, w: 0.707106781}
+  m_LocalPosition: {x: -10.32, y: 2.54, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1000179}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
 --- !u!114 &1000191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3694,13 +2934,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000192}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.923879533, w: 0.382683432}
-  m_LocalPosition: {x: -7.89, y: -5.79, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0.382683432, w: 0.923879533}
+  m_LocalPosition: {x: -10.01, y: 3.23, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1000179}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 45}
 --- !u!114 &1000194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3764,8 +3004,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000195}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 1, w: 6.123234e-17}
-  m_LocalPosition: {x: -11.32, y: -6.1, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6.58, y: 3.54, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3834,13 +3074,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000198}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.707106781, w: 0.707106781}
-  m_LocalPosition: {x: -14.44, y: -4.65, z: 0}
+  m_LocalRotation: {x: 0, y: 0, z: -0.707106781, w: 0.707106781}
+  m_LocalPosition: {x: -3.46, y: 2.09, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1000179}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
 --- !u!114 &1000200
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6372,7 +5612,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 32, y: 15}
+  m_Size: {x: 32, y: 16.92}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -6412,8 +5652,6 @@ Transform:
   - {fileID: 1000373}
   - {fileID: 1000381}
   - {fileID: 1000422}
-  - {fileID: 1000460}
-  - {fileID: 1000486}
   - {fileID: 1000577}
   - {fileID: 1000582}
   m_Father: {fileID: 1000304}
@@ -8012,7 +7250,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1000381}
   m_Layer: 0
-  m_Name: Communications station
+  m_Name: Log terminal housing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8027,7 +7265,7 @@ Transform:
   m_GameObject: {fileID: 1000380}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.2, y: 0.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -9864,7 +9102,7 @@ Transform:
   m_GameObject: {fileID: 1000459}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -15.7, y: -0.86, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -9876,7 +9114,7 @@ Transform:
   - {fileID: 1000477}
   - {fileID: 1000480}
   - {fileID: 1000483}
-  m_Father: {fileID: 1000310}
+  m_Father: {fileID: 1000092}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1000461
 GameObject:
@@ -10463,7 +9701,7 @@ Transform:
   m_GameObject: {fileID: 1000485}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -15.12, y: -1.76, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -10475,7 +9713,7 @@ Transform:
   - {fileID: 1000503}
   - {fileID: 1000506}
   - {fileID: 1000509}
-  m_Father: {fileID: 1000310}
+  m_Father: {fileID: 1000092}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1000487
 GameObject:
@@ -11408,11 +10646,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3668162836303515466, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.9
+      value: 8.1
       objectReference: {fileID: 0}
     - target: {fileID: 3668162836303515466, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.22
+      value: -1.5
       objectReference: {fileID: 0}
     - target: {fileID: 3668162836303515466, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: m_LocalPosition.z
@@ -11444,7 +10682,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4171968425469023459, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.68
+      value: 0.83
       objectReference: {fileID: 0}
     - target: {fileID: 4827998460363501563, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: m_LocalPosition.x
@@ -11452,16 +10690,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4827998460363501563, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8.78
+      value: 8.81
       objectReference: {fileID: 0}
     - target: {fileID: 4461120967397482058, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
       propertyPath: useTutorialInteractionHint
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8796376725252779423, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
+      propertyPath: m_Name
+      value: Station Log Terminal
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8796376725252779423, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1000593}
   m_SourcePrefab: {fileID: 100100000, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
 --- !u!4 &1000528 stripped
 Transform:
@@ -12766,3 +12011,8 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &1300001 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8796376725252779423, guid: c3df5af1fdfaeaa4fbf2b03401609dcc, type: 3}
+  m_PrefabInstance: {fileID: 1000529}
+  m_PrefabAsset: {fileID: 0}

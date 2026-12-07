@@ -74,12 +74,12 @@
                 <ui:Label text="REVERSE" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="OpeningSignalPrompt" picking-mode="Ignore" class="opening-signal-prompt">
+        <ui:VisualElement name="StationSignalPrompt" picking-mode="Ignore" class="opening-signal-prompt">
             <ui:VisualElement class="driving-control">
-                <ui:Label text="UNKNOWN SIGNAL DETECTED" class="driving-control-action opening-signal-title" />
+                <ui:Label text="UNKNOWN SIGNAL RECEIVED" class="driving-control-action opening-signal-title" />
             </ui:VisualElement>
             <ui:VisualElement class="driving-control">
-                <ui:Label name="OpeningSignalMapKey" class="driving-control-key driving-control-key-wide" />
+                <ui:Label name="StationSignalMapKey" class="driving-control-key driving-control-key-wide" />
                 <ui:Label text="OPEN MAP" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>

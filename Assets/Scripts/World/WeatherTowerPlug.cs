@@ -5,7 +5,7 @@ using GameHud = AnimalGame.MainUI.MainUI;
 
 namespace AnimalGame.World
 {
-    public enum WeatherTowerSocket { Log, Cargo, Refit, Communications, MainNorth, MainSouth, EastNorth, EastSouth }
+    public enum WeatherTowerSocket { Cargo, Refit, Log, MainNorth, MainSouth, EastNorth, EastSouth }
 
     public sealed partial class WeatherTower
     {
@@ -13,9 +13,8 @@ namespace AnimalGame.World
         [SerializeField] private Vector2 logContact;
         [SerializeField] private Vector2 cargoContact;
         [SerializeField] private Vector2 refitContact;
-        [SerializeField] private Vector2 communicationContact;
-        [Tooltip("Unit vectors pointing into the log, cargo, refit and communications contacts, in station-local space.")]
-        [SerializeField] private Vector2[] equipmentInsertionAxes = { Vector2.up, Vector2.down, Vector2.left, Vector2.up };
+        [Tooltip("Unit vectors pointing into the cargo, refit and upper log contacts, in station-local space.")]
+        [SerializeField] private Vector2[] equipmentInsertionAxes = { Vector2.up, Vector2.left, Vector2.up };
 
         private enum PlugPhase { Idle, Approaching, Seated, Withdrawing }
         private PlugPhase plugPhase;
@@ -35,7 +34,6 @@ namespace AnimalGame.World
             WeatherTowerSocket.Log => logContact,
             WeatherTowerSocket.Cargo => cargoContact,
             WeatherTowerSocket.Refit => refitContact,
-            WeatherTowerSocket.Communications => communicationContact,
             _ => LiftSocketPosition(socket)
         };
 
@@ -201,7 +199,7 @@ namespace AnimalGame.World
         private void SetSocketLight(bool on)
         {
             if (plugSocket >= WeatherTowerSocket.MainNorth) return;
-            SpriteRenderer art = plugSocket == WeatherTowerSocket.Communications ? roofArt : groundArt;
+            SpriteRenderer art = plugSocket == WeatherTowerSocket.Log ? roofArt : groundArt;
             Sprite sprite = art.sprite;
             Vector2 local = art.transform.InverseTransformPoint(transform.TransformPoint(SocketPosition(plugSocket)));
             Vector2 pixel = sprite.rect.position + sprite.pivot + local * sprite.pixelsPerUnit;

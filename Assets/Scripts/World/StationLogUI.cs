@@ -399,6 +399,7 @@ namespace AnimalGame.World
         internal void FinishClose()
         {
             CloseImmediately();
+            station.GetComponent<CommunicationsStation>().ReportInteractionCompleted();
             Closed?.Invoke(station);
         }
 

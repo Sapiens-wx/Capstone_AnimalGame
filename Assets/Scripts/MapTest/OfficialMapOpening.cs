@@ -5,7 +5,6 @@ using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
 using AnimalGame.World;
-using AnimalGame.World.Map;
 using Capstone.Audio;
 using UnityEngine;
 using GameHud = AnimalGame.MainUI.MainUI;
@@ -391,7 +390,6 @@ namespace AnimalGame.MapTest
         private void EnableGameplay(WeatherTower firstTower, Rect? goalLessonArea)
         {
             hud.EnableRobotGoalModule(goalLessonArea);
-            CommunicationsStation.SignalReceived += OnCommunicationsSignalReceived;
             gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
                 firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
                 firstTower.GetComponentInChildren<StationLogConsole>(true), robot, arms, hud, cameraShake);
@@ -407,19 +405,6 @@ namespace AnimalGame.MapTest
             skipHoldTime = skipHoldTime < 0f ? 0f : skipHoldTime + deltaTime;
             return skipHoldTime >= SkipHoldDuration;
         }
-
-        private void OnCommunicationsSignalReceived(CommunicationsStation station, RobotMover player)
-        {
-            if (player != robot || !station.transform.IsChildOf(signalTower)) return;
-            CommunicationsStation.SignalReceived -= OnCommunicationsSignalReceived;
-            WorldMapUI worldMap = WorldMapUI.Instance;
-            string stationId = signalTower.GetComponentInChildren<StationLogConsole>(true).StationId;
-            if (worldMap.RevealUnknownSignal(stationId, station.SignalOrigin.position)
-                && !SaveSystem.Current.completedOfficialMapTutorial)
-                hud.ShowOpeningSignalPrompt(worldMap);
-        }
-
-        private void OnDestroy() => CommunicationsStation.SignalReceived -= OnCommunicationsSignalReceived;
 
         private void OnApplicationFocus(bool hasFocus)
         {

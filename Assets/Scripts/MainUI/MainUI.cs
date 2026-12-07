@@ -211,8 +211,8 @@ namespace AnimalGame.MainUI
             levelIndicator = root.Q<LevelIndicatorElement>("LevelIndicator");
             compassHost = root.Q("CompassHost");
             openingDrivingHint = root.Q("OpeningDrivingHint");
-            openingSignalPrompt = root.Q("OpeningSignalPrompt");
-            openingSignalMapKey = root.Q<Label>("OpeningSignalMapKey");
+            stationSignalPrompt = root.Q("StationSignalPrompt");
+            stationSignalMapKey = root.Q<Label>("StationSignalMapKey");
             openingTraversalHint = root.Q("OpeningTraversalHint");
             openingInterestScanHint = root.Q("OpeningInterestScanHint");
             openingArmHint = root.Q("OpeningArmHint");
@@ -412,7 +412,7 @@ namespace AnimalGame.MainUI
             RefreshLatePresentation();
             AdvanceNavigationTelemetryReveal(Time.unscaledDeltaTime);
             AdvanceOpeningDrivingHint(Time.unscaledDeltaTime);
-            AdvanceOpeningSignalPrompt(Time.unscaledDeltaTime);
+            AdvanceStationSignalPrompt(Time.unscaledDeltaTime);
             AdvanceOpeningTraversalHint(Time.unscaledDeltaTime);
             AdvanceOpeningInterestScanHint(Time.unscaledDeltaTime);
             AdvanceOpeningHeavyGarbageHint(Time.unscaledDeltaTime);

@@ -28,20 +28,14 @@ namespace AnimalGame.World
         public string DamagedRangeLabel => $"{startDate} – {endDate}";
     }
 
-    [DefaultExecutionOrder(115)]
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(BoxCollider2D))]
+    [RequireComponent(typeof(CommunicationsStation))]
     public sealed class StationLogConsole : MonoBehaviour
     {
-        [SerializeField] private GameObject interactionPrompt;
         [SerializeField] private string stationId;
         [SerializeField] private string stationName;
         [SerializeField] private string logMaintainer;
         [SerializeField] private StationLogEntry[] entries;
-
-        private BoxCollider2D interactionTrigger;
-        private WeatherTower tower;
-        private bool interactWasHeld;
 
         public string StationId => stationId;
         public string StationName => stationName;
@@ -49,48 +43,7 @@ namespace AnimalGame.World
         public IReadOnlyList<StationLogEntry> Entries => entries;
         internal bool HasPendingInteraction => !SaveSystem.IsStationSynced(stationId);
 
-        public bool CanInteract => isActiveAndEnabled && WorldStationInteraction.CanUseGroundConsole(tower, interactionTrigger);
-
-        private void Awake()
-        {
-            tower = GetComponentInParent<WeatherTower>();
-            interactionTrigger = GetComponent<BoxCollider2D>();
-        }
-
-        private void OnEnable() => interactWasHeld = WorldStationInteraction.IsInteractHeld();
-
-        private void Update()
-        {
-            bool held = WorldStationInteraction.IsInteractHeld();
-            bool pressed = held && !interactWasHeld;
-            interactWasHeld = held;
-            bool available = CanInteract && (!tower.UsesStationPlugs || tower.CanPlug(WeatherTowerSocket.Log, tower.Player));
-            if (available && pressed)
-                available = !(tower.UsesStationPlugs
-                    ? tower.TryPlug(WeatherTowerSocket.Log, tower.Player, this, Open, () => StationLogUI.IsOpenFor(this))
-                    : TryOpen());
-            SetPrompt(available);
-        }
-
-        public bool TryOpen() => Open(null);
-
-        private bool Open(Vector3? socketWorld)
-        {
-            if (!CanInteract || !StationLogUI.Open(this, socketWorld)) return false;
-            SetPrompt(false);
-            return true;
-        }
-
-        private void OnDisable()
-        {
-            SetPrompt(false);
-            StationLogUI.CloseFor(this);
-        }
-
-        private void SetPrompt(bool visible)
-        {
-            if (interactionPrompt.activeSelf != visible) interactionPrompt.SetActive(visible);
-        }
+        private void OnDisable() => StationLogUI.CloseFor(this);
     }
 
     internal static class WorldStationInteraction

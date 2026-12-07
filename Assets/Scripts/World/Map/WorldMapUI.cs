@@ -134,6 +134,7 @@ namespace AnimalGame.World.Map
         private void OnEnable()
         {
             Instance = this;
+            CommunicationsStation.SignalReceived += OnStationSignalReceived;
             panel = GetComponent<UIDocument>().rootVisualElement.Q("world-map");
             mapViewArea = panel.Q("map-view-area");
             frameLayer = panel.Q("map-shared-frame-layer");
@@ -716,9 +717,21 @@ namespace AnimalGame.World.Map
             nextPinKey.text = gamepad ? "RB" : "E";
         }
 
+        private void OnStationSignalReceived(CommunicationsStation source, RobotMover receiver)
+        {
+            if (receiver.gameObject.scene != gameObject.scene || string.IsNullOrEmpty(source.StationId)) return;
+
+            RevealUnknownSignal(source.StationId, source.SignalOrigin.position);
+            var hud = GameplayHud.Active;
+            if (hud != null && hud.gameObject.scene == gameObject.scene)
+                hud.ShowStationSignalPrompt(this);
+        }
+
         internal bool RevealUnknownSignal(string stationId, Vector2 worldPosition)
         {
             if (SaveSystem.IsStationSynced(stationId)) return false;
+            // Keep the current discovery framed until its survey is synced.
+            if (unknownSignalWorldPosition.HasValue && !SaveSystem.IsStationSynced(unknownSignalStationId)) return false;
             unknownSignalStationId = stationId;
             unknownSignalWorldPosition = worldPosition;
             frameUnknownSignalOnOpen = true;
@@ -1280,6 +1293,7 @@ namespace AnimalGame.World.Map
 
         private void OnDisable()
         {
+            CommunicationsStation.SignalReceived -= OnStationSignalReceived;
             FinishClose(notifyStationClosed: false);
             if (cursor != null) cursor.generateVisualContent -= DrawMapCursor;
             if (northIndicator != null) northIndicator.generateVisualContent -= DrawNorthIndicator;
