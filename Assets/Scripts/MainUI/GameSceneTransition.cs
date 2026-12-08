@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace AnimalGame.MainUI
@@ -16,16 +17,13 @@ namespace AnimalGame.MainUI
 #endif
         }
 
-        internal static void Load(string path)
+        internal static AsyncOperation Load(string path)
         {
             int buildIndex = SceneUtility.GetBuildIndexByScenePath(path);
             if (buildIndex >= 0)
-            {
-                SceneManager.LoadSceneAsync(buildIndex);
-                return;
-            }
+                return SceneManager.LoadSceneAsync(buildIndex);
 #if UNITY_EDITOR
-            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+            return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
                 path, new LoadSceneParameters(LoadSceneMode.Single));
 #else
             throw new InvalidOperationException($"Scene is excluded from the build: {path}");

@@ -911,6 +911,11 @@ namespace AnimalGame.RobotMap
 
         private bool TryCommitTranslation(ref Vector2 displacement, Transform heldRoot, bool drivenMotion = true)
         {
+            if (!CanEnterLoadedTerrain((Vector2)transform.position + displacement))
+            {
+                if (drivenMotion) HardStop(SlopeTraversalResult.BlockedBoundary);
+                return false;
+            }
             PrepareMovementPlan(displacement, heldRoot);
             if (!(movementPlan.Evaluate() || (drivenMotion && TryPlanTowerWallSlide(ref displacement, heldRoot)))
                 || !movementPlan.Commit())
@@ -941,7 +946,8 @@ namespace AnimalGame.RobotMap
                 // The tower's wall segments have their long edge along local X.
                 Vector2 tangent = wall.transform.right;
                 Vector2 slide = Vector2.Dot(displacement, tangent) * tangent;
-                if (slide.sqrMagnitude < .00000001f || (!HasTowerSupport && IsHardTerrainStop(slide, out _)))
+                if (slide.sqrMagnitude < .00000001f || !CanEnterLoadedTerrain(start + slide)
+                    || (!HasTowerSupport && IsHardTerrainStop(slide, out _)))
                     continue;
 
                 // Recheck the whole sweep, including the neighboring wall and any carried object.
@@ -975,13 +981,13 @@ namespace AnimalGame.RobotMap
         {
             if (HasTowerSupport || IsSpiderAnchored) return false;
             if (IgnoreCollisionAndTerrain) return TryMoveSafely(displacement, null);
-            PrepareMovementPlan(displacement, armController != null && armController.HeldObject != null ? armController.HeldObject.transform : null);
-            if (!movementPlan.Evaluate() || !movementPlan.Commit()) return false;
-            transform.position += (Vector3)displacement;
-            WorldInteraction.MarkHierarchySpatialDirty(transform);
-            armController?.ConfirmBodyMotion();
-            return true;
+            return TryCommitTranslation(ref displacement,
+                armController != null && armController.HeldObject != null ? armController.HeldObject.transform : null,
+                drivenMotion: false);
         }
+
+        internal bool CanEnterLoadedTerrain(Vector2 worldPosition) =>
+            traversalEvaluator?.Map?.IsHeightTileUnloadedAtWorldPosition(worldPosition) != true;
 
         private void RotateSafely(float angle)
         {
@@ -1019,6 +1025,7 @@ namespace AnimalGame.RobotMap
             {
                 float t = i / (float)steps;
                 Vector3 position = Vector3.Lerp(start, end, t);
+                if (!position.Equals(transform.position) && !CanEnterLoadedTerrain(position)) break;
                 Quaternion heading = Quaternion.Slerp(rotation, endRotation, t);
                 movementPlan.Begin(map, gameObject.scene, transform, null, TowerCollisionRoot);
                 AppendBodyShape(movementPlan, transform.position, position, heading, map);

@@ -121,6 +121,7 @@ namespace AnimalGame.Editor
                 tiled.Configure(Vector2.one * 10, Vector2.one * 0.25f, entries[0].level, entries);
                 Require(tiled.Validate(out _), "2 x 3 layout was rejected.");
                 Require(tiled.MapSizeMeters == new Vector2(20, 30), "Rectangular map size.");
+                CheckHeightNeighborhood(entries[0].level);
                 using (var runtime = new TiledMapRuntime(tiled, false))
                 {
                     foreach (Vector2 point in new[] { Vector2.zero, new Vector2(20, 30), new Vector2(10, 10),
@@ -150,18 +151,28 @@ namespace AnimalGame.Editor
                     // Exercise cached and uncached tiles in the same resident map.
                     var source = runtime.Tiles.First();
                     var data = ScriptableObject.CreateInstance<HeightMapPrebakedData>(); owned.Add(data);
-                    var raw = new TextAsset(source.Field.CreateRawDetailHeightData()); owned.Add(raw);
-                    var surfaceData = new TextAsset(source.Field.CreateSurfaceHeightData()); owned.Add(surfaceData);
-                    var surface = source.Field.CreateSurfaceTextureCopy(); owned.Add(surface);
-                    data.SetBakedData(source.Level, source.Field.SourceMinimum, source.Field.SourceMaximum, raw, raw, surfaceData, surface);
-                    source.Level.SetPrebakedHeightField(data);
-                    using (var cached = new TiledMapRuntime(tiled, true))
+                    string fixture = AssetDatabase.GenerateUniqueAssetPath("Assets/__TiledHeightChecks");
+                    AssetDatabase.CreateFolder("Assets", System.IO.Path.GetFileName(fixture));
+                    try
                     {
-                        Require(cached.Tiles.Count(t => t.UsesPrebake) == 1, "Mixed cache/fallback loading.");
-                        cached.TrySample(new Vector2(14, 26), out float h);
-                        Near(h, Height(14, 26), 0.001f, "Cached/fallback result.");
+                        string rawGuid = HeightMapPrebakeEditor.SaveHeightData(source.Field.CreateRawDetailHeightData(), fixture + "/Raw.bytes");
+                        string surfaceGuid = HeightMapPrebakeEditor.SaveHeightData(source.Field.CreateSurfaceHeightData(), fixture + "/Surface.bytes");
+                        var surface = source.Field.CreateSurfaceTextureCopy(); owned.Add(surface);
+                        data.SetBakedData(source.Level, source.Field.SourceMinimum, source.Field.SourceMaximum, rawGuid, rawGuid, surfaceGuid, surface);
+                        source.Level.SetPrebakedHeightField(data);
+                        using (var cached = new TiledMapRuntime(tiled, true))
+                        {
+                            Require(cached.Tiles.Count(t => t.UsesPrebake) == 1, "Mixed cache/fallback loading.");
+                            cached.TrySample(new Vector2(14, 26), out float h);
+                            Near(h, Height(14, 26), 0.001f, "Cached/fallback result.");
+                        }
+                        Require(surface != null, "Disposal destroyed borrowed cache texture.");
                     }
-                    Require(surface != null, "Disposal destroyed borrowed cache texture.");
+                    finally
+                    {
+                        source.Level.SetPrebakedHeightField(null);
+                        AssetDatabase.DeleteAsset(fixture);
+                    }
                 }
                 root = new GameObject("Tiled Regression Map"); root.SetActive(false);
                 root.transform.position = new Vector3(8, -3, 0);
@@ -294,6 +305,44 @@ namespace AnimalGame.Editor
                 foreach (var asset in owned) if (asset != null) Object.DestroyImmediate(asset);
             }
         }
+        private static void CheckHeightNeighborhood(HeightMapLevelAsset template)
+        {
+            var definition = ScriptableObject.CreateInstance<TiledLevelAsset>();
+            try
+            {
+                var entries = new List<TiledLevelAsset.Tile>();
+                for (int x = 0; x < 5; x++)
+                for (int y = 0; y < 3; y++)
+                    entries.Add(new TiledLevelAsset.Tile(new Vector2Int(x, y), template));
+                definition.Configure(Vector2.one * 10, Vector2.one, template, entries);
+                Vector2 spawn = new Vector2(15, 15);
+                Vector2 neighbor = new Vector2(25, 15);
+                Vector2 nextColumn = new Vector2(35, 15);
+                using var runtime = new TiledMapRuntime(definition, true, spawnPosition: spawn);
+                Require(runtime.TrySample(spawn, out _) && !runtime.TrySample(neighbor, out _),
+                    "The spawn should be usable before its neighbors are ready.");
+                Require(runtime.HasPendingLoads && CompleteTileLoads(runtime) == 8,
+                    "Initial streaming should queue exactly the eight neighbors.");
+                Require(runtime.TrySample(neighbor, out _) && !runtime.TrySample(nextColumn, out _),
+                    "A tile should become passable only after its height field loads.");
+                runtime.RequestNeighborhood(neighbor);
+                runtime.RequestNeighborhood(neighbor);
+                Require(CompleteTileLoads(runtime) == 3 && runtime.TrySample(nextColumn, out _),
+                    "Entering a neighbor should queue only the three missing tiles in that direction.");
+                runtime.RequestNeighborhood(spawn);
+                Require(!runtime.HasPendingLoads && !runtime.TrySample(new Vector2(45, 15), out _),
+                    "Revisiting a loaded tile should keep existing heights without loading distant tiles.");
+            }
+            finally { Object.DestroyImmediate(definition); }
+        }
+
+        private static int CompleteTileLoads(TiledMapRuntime runtime)
+        {
+            int count = 0;
+            while (runtime.TryCompleteNextLoad(out _)) count++;
+            return count;
+        }
+
         private static float Height(float x, float y) => 10 + x * 0.02f + y * 0.01f;
         private static void Near(float actual, float expected, float tolerance, string message)
             => Require(Mathf.Abs(actual - expected) <= tolerance, message + $" Expected {expected}, got {actual}.");

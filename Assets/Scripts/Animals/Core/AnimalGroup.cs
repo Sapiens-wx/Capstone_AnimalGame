@@ -31,8 +31,10 @@ namespace AnimalGame.Animals
             members.Remove(animal);
             reactionVersions.Remove(animal);
             if (animal.Runtime != null && animal.Runtime.Group == this) animal.Runtime.Group = null;
-            if (Leader == animal) Leader = members.Count == 0 ? null : members[Random.Range(0, members.Count)];
+            if (Leader == animal) ChooseRandomLeader();
         }
+        internal void ChooseRandomLeader() =>
+            Leader = members.Count == 0 ? null : members[Random.Range(0, members.Count)];
         public void Alert(AnimalAgent source, Transform threat)
         {
             foreach (AnimalAgent member in members)

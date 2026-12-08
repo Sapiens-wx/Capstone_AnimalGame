@@ -10,6 +10,7 @@ namespace AnimalGame.Animals
     public sealed class AnimalMotor : MonoBehaviour
     {
         private const float MaxGroundTurnSpeedLoss = .8f;
+        private const float EscapeClearanceSeconds = .15f;
 
         private static readonly float[] avoidanceAngles =
         {
@@ -60,6 +61,10 @@ namespace AnimalGame.Animals
         private float blockedTime;
         private bool wasDisplaced;
         private bool facingLocked;
+        private bool isEscapeTarget;
+        private Vector2 escapeAvoidanceDirection;
+        private int escapeAvoidanceSide;
+        private float escapeClearanceTime;
         // Optional constraints apply to the actual avoidance step as well as planned segments.
         public System.Func<Vector2, Vector2, bool> SegmentFilter { get; set; }
         public bool IsFacingLocked => facingLocked;
@@ -99,6 +104,9 @@ namespace AnimalGame.Animals
                 speedMetersPerSecond,
                 false);
         }
+
+        internal bool SetEscapeTarget(Vector2 mapPositionMeters, float speedMetersPerSecond) =>
+            SetTargetInternal(mapPositionMeters, speedMetersPerSecond, false, escapeTarget: true);
 
         /// <summary>
         /// Starts an unobstructed straight-line flight to a playable map
@@ -159,7 +167,8 @@ namespace AnimalGame.Animals
         private bool SetTargetInternal(
             Vector2 mapPositionMeters,
             float speedMetersPerSecond,
-            bool aerialMovement)
+            bool aerialMovement,
+            bool escapeTarget = false)
         {
             if (map == null || !map.TrySampleMapPosition(mapPositionMeters, out _))
                 return false;
@@ -168,6 +177,8 @@ namespace AnimalGame.Animals
             aerialPath = null;
             targetSpeedMetersPerSecond = Mathf.Max(0f, speedMetersPerSecond);
             IsAerialMovement = aerialMovement;
+            if (isEscapeTarget && !escapeTarget) ResetEscapeAvoidance();
+            isEscapeTarget = escapeTarget;
             if (!HasTarget || HasArrived) { Result = AnimalMovementResult.Moving; blockedTime = 0f; }
             HasTarget = true;
             HasArrived = false;
@@ -181,6 +192,8 @@ namespace AnimalGame.Animals
             HasArrived = false;
             CurrentSpeedMetersPerSecond = 0f;
             IsAerialMovement = false;
+            isEscapeTarget = false;
+            ResetEscapeAvoidance();
             Result = AnimalMovementResult.Stopped;
             blockedTime = 0f;
         }
@@ -222,6 +235,7 @@ namespace AnimalGame.Animals
                     HasArrived = true;
                     CurrentSpeedMetersPerSecond = 0f;
                     IsAerialMovement = false;
+                    ResetEscapeAvoidance();
                     Result = AnimalMovementResult.Reached;
                 }
                 else
@@ -233,6 +247,7 @@ namespace AnimalGame.Animals
                             toTarget / distance,
                             distance,
                             travelBudget,
+                            deltaTime,
                             out Vector2 movementDirection,
                             out float step))
                     {
@@ -271,6 +286,8 @@ namespace AnimalGame.Animals
             HasArrived = true;
             CurrentSpeedMetersPerSecond = 0f;
             IsAerialMovement = false;
+            isEscapeTarget = false;
+            ResetEscapeAvoidance();
             GetComponent<AnimalTurnDeformation>()?.ResetDeformation();
             return true;
         }
@@ -295,6 +312,7 @@ namespace AnimalGame.Animals
             Vector2 directDirection,
             float distance,
             float travelBudget,
+            float deltaTime,
             out Vector2 movementDirection,
             out float step)
         {
@@ -305,22 +323,30 @@ namespace AnimalGame.Animals
                 return CanFlySegment(currentMapPosition, currentMapPosition + movementDirection * step);
             }
 
-            Vector2 forward = transform.up;
-            // An animal can retreat backwards while it keeps facing the threat.
-            float lockedSpeedScale = facingLocked
-                ? GroundTurnSpeedScale(forward, map.MapDirectionToWorldDirection(desiredFacingMapDirection))
-                : 1f;
-            foreach (float avoidanceAngle in avoidanceAngles)
+            if (isEscapeTarget)
+                return TryChooseEscapeStep(currentMapPosition, directDirection, distance, travelBudget, deltaTime,
+                    out movementDirection, out step);
+            return TryChooseGroundStep(currentMapPosition, directDirection, distance, travelBudget,
+                out movementDirection, out step);
+        }
+
+        private bool TryChooseGroundStep(
+            Vector2 currentMapPosition,
+            Vector2 directDirection,
+            float distance,
+            float travelBudget,
+            out Vector2 movementDirection,
+            out float step,
+            int side = 0)
+        {
+            foreach (float angle in avoidanceAngles)
             {
-                Vector2 candidateDirection = Rotate(directDirection, avoidanceAngle);
-                float speedScale = facingLocked ? lockedSpeedScale
-                    : GroundTurnSpeedScale(forward, map.MapDirectionToWorldDirection(candidateDirection));
-                float candidateStep = Mathf.Min(distance, travelBudget * speedScale);
-                Vector2 candidatePosition = currentMapPosition + candidateDirection * candidateStep;
-                if (!CanTraverseSegment(currentMapPosition, candidatePosition)) continue;
+                if (side != 0 && angle * side <= 0f) continue;
+                Vector2 candidateDirection = Rotate(directDirection, angle);
+                if (!TryGroundStep(currentMapPosition, candidateDirection, distance, travelBudget, out step))
+                    continue;
 
                 movementDirection = candidateDirection;
-                step = candidateStep;
                 return true;
             }
 
@@ -329,10 +355,60 @@ namespace AnimalGame.Animals
             return false;
         }
 
-        private static float GroundTurnSpeedScale(Vector2 forward, Vector2 targetFacing)
+        private bool TryGroundStep(Vector2 position, Vector2 direction, float distance, float travelBudget, out float step)
         {
-            float turn = Mathf.Clamp01(.5f * (1f - Vector2.Dot(forward, targetFacing)));
-            return 1f - MaxGroundTurnSpeedLoss * turn;
+            // An animal can retreat backwards while it keeps facing the threat.
+            Vector2 facing = facingLocked ? desiredFacingMapDirection : direction;
+            Vector2 targetFacing = map.MapDirectionToWorldDirection(facing);
+            float turn = Mathf.Clamp01(.5f * (1f - Vector2.Dot(transform.up, targetFacing)));
+            step = Mathf.Min(distance, travelBudget * (1f - MaxGroundTurnSpeedLoss * turn));
+            return CanTraverseSegment(position, position + direction * step);
+        }
+
+        private void ResetEscapeAvoidance()
+        {
+            escapeAvoidanceDirection = Vector2.zero;
+            escapeAvoidanceSide = 0;
+            escapeClearanceTime = 0f;
+        }
+
+        private bool TryChooseEscapeStep(Vector2 position, Vector2 direct, float distance, float travelBudget,
+            float deltaTime, out Vector2 movementDirection, out float step)
+        {
+            if (escapeAvoidanceSide == 0)
+            {
+                if (!TryChooseGroundStep(position, direct, distance, travelBudget, out movementDirection, out step))
+                    return false;
+                if (movementDirection == direct) return true;
+            }
+            else
+            {
+                float probeDistance = config.BodyRadiusMeters * 2f;
+                bool clear = CanTraverseSegment(position, position + direct * probeDistance);
+                escapeClearanceTime = clear ? escapeClearanceTime + deltaTime : 0f;
+                if (escapeClearanceTime >= EscapeClearanceSeconds
+                    && TryGroundStep(position, direct, distance, travelBudget, out step))
+                {
+                    ResetEscapeAvoidance();
+                    movementDirection = direct;
+                    return true;
+                }
+
+                // Keep the same heading while it is inside the existing 120-degree steering range.
+                if (Vector2.Dot(direct, escapeAvoidanceDirection) >= -.5f
+                    && TryGroundStep(position, escapeAvoidanceDirection, distance, travelBudget, out step))
+                {
+                    movementDirection = escapeAvoidanceDirection;
+                    return true;
+                }
+                if (!TryChooseGroundStep(position, direct, distance, travelBudget, out movementDirection, out step, escapeAvoidanceSide)
+                    && !TryChooseGroundStep(position, direct, distance, travelBudget, out movementDirection, out step, -escapeAvoidanceSide))
+                    return false;
+            }
+
+            escapeAvoidanceDirection = movementDirection;
+            escapeAvoidanceSide = Vector2.SignedAngle(direct, movementDirection) > 0f ? 1 : -1;
+            return true;
         }
 
         private void TickAerialPath(float dt)
@@ -445,6 +521,7 @@ namespace AnimalGame.Animals
                 && AnimalTerrainQuery.TrySample(map, position, out var ground)
                 && ground.SlopeDegrees > config.SlideSlopeDegrees + .001f;
             if (!steep && !wasDisplaced && impactVelocity.sqrMagnitude <= .001f) return false;
+            ResetEscapeAvoidance();
             wasDisplaced = true;
             // Passive movement uses solid sweeps, but may enter dangerous slopes/water.
             if (!IsAerialMovement && !IsPerchedMovement && AnimalTerrainQuery.TrySample(map, position, out var sampledGround))

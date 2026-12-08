@@ -2,6 +2,8 @@
 
 # 动物 AI 实现约定
 
+- 通用 `RunAwayAction` 会保持已选的绕行方向，前方连续 0.15 秒具备一个碰撞体直径的通行距离后恢复直行。当前绕行方向受阻时先试同侧偏转，再试另一侧。
+
 - 以下脚本路径均相对于 `Scripts/Animals/`。
 - `Behaviours/Species/`：物种专属的 `XxxBehaviour`，只实现该物种的差异逻辑。
 - `Behaviours/Common/`：通用 Behaviour、可复用 Action 和 `XxxActionDefinition`；鸟类通用逻辑也放在这里。
@@ -82,3 +84,5 @@
 - `AnimalSpawnInfo.AllowedTerrains` 使用地表 Palette 的 `TerrainKind`，`IsAquatic` 标记水生。Animal Spawn Regions 使用当前 Tiled Level 的 TerrainRegions 裁剪多边形并保留内洞。水生只与从 Water Mask 烘焙的 Water 区域求交。
 
 - `AnimalSpawner` starts a natural spawn check every 9 gameplay seconds after the initial check. It skips distant polygons, spreads species checks and spawn attempts across frames, and triangulates land regions only after a successful spawn roll. It samples within 2R–5R using the initial view radius R in meters and rechecks the current player distance before spawning. Vegetation binding and altitude bounds come from `AnimalSpawnInfo`. The global active-agent registry supplies the spawn limit, and initialized animals beyond 5R despawn in every state.
+- `AnimalSpawnInfo.IsSocial` makes a species' first successful roll per check attempt three nearby animals, with later successes adding one. The first batch may cross the global cap. Successful members share an `AnimalGroup` ticked by `AnimalSimulation`, with a random leader selected at the end of the check.
+- Animals initialize and spawn on ready terrain tiles while neighboring height data loads.

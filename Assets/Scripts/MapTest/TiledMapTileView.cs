@@ -105,11 +105,6 @@ namespace AnimalGame.MapTest
             Renderer.SetPropertyBlock(properties);
         }
 
-        public void RefreshNewlyLoaded(MaterialPropertyBlock properties)
-        {
-            if (!Renderer.enabled && tile.Field != null) RefreshProperties(properties);
-        }
-
         internal static void ConfigureWater(MaterialPropertyBlock properties, TiledMapRuntime.Tile tile)
         {
             var level = tile.Level;

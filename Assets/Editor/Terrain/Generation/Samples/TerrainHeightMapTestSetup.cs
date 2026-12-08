@@ -153,7 +153,9 @@ namespace AnimalGame.Editor
 
         private static void ValidateRuntime(MapTestSceneController map, HeightMapLevelAsset level, StringBuilder report)
         {
-            Require(map.RuntimeMap.Tiles.First().Field.SurfaceTexture == level.PrebakedHeightField.SurfaceTexture, "Runtime is not using the test prebake.");
+            var tile = map.RuntimeMap.Tiles.First();
+            Require(tile.UsesPrebake && tile.Level == level && tile.Field.SurfaceTexture != null,
+                "Runtime is not using the test prebake.");
             var robots = Object.FindObjectsByType<RobotMover>(FindObjectsSortMode.None);
             var evaluators = Object.FindObjectsByType<HeightMapTraversalEvaluator>(FindObjectsSortMode.None);
             Require(robots.Length == 1 && evaluators.Length == 1 && evaluators[0].IsInitialized, "Player or traversal initialization failed.");

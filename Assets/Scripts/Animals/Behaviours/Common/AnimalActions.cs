@@ -74,7 +74,7 @@ namespace AnimalGame.Animals
             Vector2 direction = context.Agent.Perception.EscapeDirection();
             Vector2 current = context.Motor.CurrentMapPosition;
             Vector2 next = current + direction * Mathf.Max(.2f, context.Config.FleeSpeedMetersPerSecond * dt * 2f);
-            if (!context.Motor.SetTarget(next, context.Config.FleeSpeedMetersPerSecond)) context.Motor.Stop();
+            if (!context.Motor.SetEscapeTarget(next, context.Config.FleeSpeedMetersPerSecond)) context.Motor.Stop();
             return AnimalActionStatus.Running;
         }
     }

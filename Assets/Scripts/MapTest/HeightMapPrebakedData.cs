@@ -1,4 +1,8 @@
 using UnityEngine;
+#if UNITY_EDITOR
+using System.IO;
+using UnityEditor;
+#endif
 
 namespace AnimalGame.MapTest
 {
@@ -17,11 +21,11 @@ namespace AnimalGame.MapTest
         [SerializeField] private float surfaceSmoothingSigmaMeters;
         [SerializeField] private float detailSmoothingSigmaMeters;
         [SerializeField] private int heightDataVersion;
-        [Tooltip("Row-major little-endian Float32 heights in meters; no header or normalization.")]
-        [SerializeField] private TextAsset rawDetailHeightData;
-        [Tooltip("Detail heights in meters. References the raw binary when both channels are identical.")]
-        [SerializeField] private TextAsset detailHeightData;
-        [SerializeField] private TextAsset surfaceHeightData;
+#if UNITY_EDITOR
+        [SerializeField] private string rawDetailHeightGuid;
+        [SerializeField] private string detailHeightGuid;
+        [SerializeField] private string surfaceHeightGuid;
+#endif
         [SerializeField] private Texture2D surfaceTexture;
 #if UNITY_EDITOR
         // Retained only for the explicit editor migration of existing texture caches.
@@ -37,19 +41,32 @@ namespace AnimalGame.MapTest
         public float MaximumHeightMeters => maximumHeightMeters;
         public float SourceMinimum => sourceMinimum;
         public float SourceMaximum => sourceMaximum;
-        public TextAsset RawDetailHeightData => rawDetailHeightData;
-        public TextAsset DetailHeightData => detailHeightData;
-        public TextAsset SurfaceHeightData => surfaceHeightData;
         public Texture2D SurfaceTexture => surfaceTexture;
+#if UNITY_EDITOR
+        public string RawDetailHeightGuid => rawDetailHeightGuid;
+        public string DetailHeightGuid => detailHeightGuid;
+        public string SurfaceHeightGuid => surfaceHeightGuid;
 
         public bool HasHeightData => heightDataVersion == CurrentHeightDataVersion
             && System.BitConverter.IsLittleEndian && resolution > 0 && resolution <= 4096
-            && HasSampleCount(rawDetailHeightData) && HasSampleCount(DetailHeightData)
-            && HasSampleCount(surfaceHeightData) && surfaceTexture != null
+            && HasSampleCount(rawDetailHeightGuid) && HasSampleCount(detailHeightGuid)
+            && HasSampleCount(surfaceHeightGuid) && surfaceTexture != null
             && surfaceTexture.width == resolution && surfaceTexture.height == resolution;
 
-        private bool HasSampleCount(TextAsset data) => data != null
-            && data.dataSize == (long)resolution * resolution * sizeof(float);
+        private bool HasSampleCount(string guid)
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            return File.Exists(path) && new FileInfo(path).Length == (long)resolution * resolution * sizeof(float);
+        }
+
+        public (float[] Raw, float[] Detail, float[] Surface) ReadHeightSamples()
+        {
+            int count = resolution * resolution;
+            float[] raw = HeightFileLoader.ReadFloats(AssetDatabase.GUIDToAssetPath(rawDetailHeightGuid), count);
+            float[] detail = detailHeightGuid == rawDetailHeightGuid
+                ? raw : HeightFileLoader.ReadFloats(AssetDatabase.GUIDToAssetPath(detailHeightGuid), count);
+            return (raw, detail, HeightFileLoader.ReadFloats(AssetDatabase.GUIDToAssetPath(surfaceHeightGuid), count));
+        }
 
         public bool Matches(HeightMapLevelAsset level)
         {
@@ -70,8 +87,8 @@ namespace AnimalGame.MapTest
 
         public void SetBakedData(
             HeightMapLevelAsset level, float bakedSourceMinimum,
-            float bakedSourceMaximum, TextAsset rawData,
-            TextAsset detailData, TextAsset surfaceData, Texture2D bakedSurfaceTexture)
+            float bakedSourceMaximum, string rawGuid,
+            string detailGuid, string surfaceGuid, Texture2D bakedSurfaceTexture)
         {
             sourceHeightMap = level.HeightMap;
             resolution = level.BakedHeightResolution;
@@ -84,14 +101,13 @@ namespace AnimalGame.MapTest
             surfaceSmoothingSigmaMeters = level.SurfaceSmoothingSigmaMeters;
             detailSmoothingSigmaMeters = level.DetailSmoothingSigmaMeters;
             heightDataVersion = CurrentHeightDataVersion;
-            rawDetailHeightData = rawData;
-            detailHeightData = detailData;
-            surfaceHeightData = surfaceData;
+            rawDetailHeightGuid = rawGuid;
+            detailHeightGuid = detailGuid;
+            surfaceHeightGuid = surfaceGuid;
             surfaceTexture = bakedSurfaceTexture;
-#if UNITY_EDITOR
             rawDetailTexture = null;
             detailTexture = null;
-#endif
         }
+#endif
     }
 }

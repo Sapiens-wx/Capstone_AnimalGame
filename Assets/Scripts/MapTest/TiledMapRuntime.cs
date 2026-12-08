@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace AnimalGame.MapTest
@@ -7,6 +8,18 @@ namespace AnimalGame.MapTest
     /// <summary>Tile registry, height loading and coordinate queries.</summary>
     public sealed class TiledMapRuntime : IDisposable, IMapHeightSource
     {
+        private static readonly ProfilerMarker QueueFilesMarker = new("TerrainTile.HeightFiles.Queue");
+        private static readonly ProfilerMarker IntegrateFilesMarker = new("TerrainTile.HeightFiles.Integrate");
+        private readonly HeightFileLoader fileLoader;
+
+        private struct PendingLoad
+        {
+#if UNITY_EDITOR
+            internal ResourceRequest Resource;
+#endif
+            internal HeightFileLoader.Request Files;
+        }
+
         public sealed class Tile
         {
             public readonly Vector2Int Coordinate;
@@ -20,18 +33,19 @@ namespace AnimalGame.MapTest
             { Field = field; UsesPrebake = cached; }
         }
         private readonly Dictionary<Vector2Int, Tile> resident = new Dictionary<Vector2Int, Tile>();
-        private readonly List<(Tile Tile, ResourceRequest Request)> pending = new List<(Tile, ResourceRequest)>();
+        private readonly Dictionary<Tile, PendingLoad> pending = new();
         private readonly Vector2 mapSize, tileSize;
         private readonly Vector2Int gridSize;
         private readonly int resolutionLimit;
         private readonly bool usePrebakes;
+        private Vector2Int? requestedNeighborhood;
         public IEnumerable<Tile> Tiles => resident.Values;
         public Vector2 MapSizeMeters => mapSize;
         public int TileCount => resident.Count;
         public bool HasPendingLoads => pending.Count > 0;
         public TiledLevelAsset Definition { get; }
         public TiledMapRuntime(TiledLevelAsset definition, bool usePrebakes, int resolutionLimit = int.MaxValue,
-            Vector2? spawnPosition = null)
+            Vector2? spawnPosition = null, bool useEditorHeightFiles = false)
         {
             if (definition == null) throw new ArgumentNullException(nameof(definition));
             if (!definition.Validate(out string error)) throw new ArgumentException(error);
@@ -41,56 +55,164 @@ namespace AnimalGame.MapTest
             gridSize = definition.GridSize;
             this.resolutionLimit = resolutionLimit;
             this.usePrebakes = usePrebakes;
+#if UNITY_EDITOR
+            if (usePrebakes && useEditorHeightFiles) fileLoader = new HeightFileLoader();
+#else
+            if (usePrebakes) fileLoader = new HeightFileLoader(Application.streamingAssetsPath);
+#endif
             try
             {
                 foreach (var entry in definition.Tiles)
                     resident.Add(entry.coordinate, new Tile(entry.coordinate, entry.level));
 
-                Tile spawnTile = null;
                 if (usePrebakes && spawnPosition.HasValue)
                 {
                     Vector2 spawn = Vector2.Min(Vector2.Max(spawnPosition.Value, Vector2.zero), mapSize);
-                    if (!TryLocate(spawn, out spawnTile, out _))
+                    if (!TryLocate(spawn, out Tile spawnTile, out _))
                         spawnTile = resident[definition.Tiles[0].coordinate];
-                    BuildField(spawnTile, spawnTile.Level.LoadPrebakedHeightField());
+                    LoadFieldImmediately(spawnTile);
+                    RequestNeighborhood(spawnTile.Coordinate);
+                    return;
                 }
 
                 foreach (var tile in resident.Values)
-                {
-                    if (tile == spawnTile) continue;
-                    var request = spawnTile != null ? tile.Level.RequestPrebakedHeightField() : null;
-                    if (request != null) pending.Add((tile, request));
-                    else BuildField(tile, usePrebakes ? tile.Level.LoadPrebakedHeightField() : null);
-                }
+                    LoadFieldImmediately(tile);
             }
             catch { Dispose(); throw; }
         }
 
-        public bool CompletePendingLoads()
+        public void RequestNeighborhood(Vector2 position)
         {
-            bool changed = false;
-            for (int index = pending.Count - 1; index >= 0; index--)
+            if (TryLocate(position, out Tile tile, out _)) RequestNeighborhood(tile.Coordinate);
+        }
+
+        private void RequestNeighborhood(Vector2Int center)
+        {
+            if (requestedNeighborhood == center) return;
+            requestedNeighborhood = center;
+            for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
             {
-                var (tile, request) = pending[index];
-                if (!request.isDone) continue;
-                var cache = request.asset as HeightMapPrebakedData;
+                if (!resident.TryGetValue(center + new Vector2Int(x, y), out Tile tile)
+                    || tile.Field != null || pending.ContainsKey(tile)) continue;
+
+                if (UsesHeightFiles(tile))
+                {
+                    using (QueueFilesMarker.Auto())
+                        pending.Add(tile, new PendingLoad { Files = fileLoader.Enqueue(tile.Level) });
+                    Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Queued height file load: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+                    continue;
+                }
+
+#if UNITY_EDITOR
+                ResourceRequest request = tile.Level.RequestPrebakedHeightField();
+                pending.Add(tile, new PendingLoad { Resource = request });
+                if (request != null)
+                    Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Loading height tile asynchronously: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+#else
+                pending.Add(tile, default);
+#endif
+            }
+        }
+
+        public bool TryCompleteNextLoad(out Tile loaded)
+        {
+            foreach (var (tile, load) in pending)
+            {
+                if (load.Files != null)
+                {
+                    if (!load.Files.IsDone) continue;
+                    pending.Remove(tile);
+                    try
+                    {
+                        CompleteFileLoad(tile, load.Files);
+                    }
+                    catch (Exception error)
+                    {
+                        Debug.LogException(error);
+                        loaded = null;
+                        return false;
+                    }
+                    loaded = tile;
+                    return true;
+                }
+#if UNITY_EDITOR
+                if (load.Resource != null && !load.Resource.isDone) continue;
+                var cache = load.Resource?.asset as HeightMapPrebakedData;
                 BuildField(tile, cache);
                 tile.Level.AssignLoadedPrebake(tile.UsesPrebake ? cache : null);
-                pending.RemoveAt(index);
-                changed = true;
+#else
+                BuildField(tile, null);
+#endif
+                FinishPendingLoad(tile);
+                loaded = tile;
+                return true;
             }
-            return changed;
+            loaded = null;
+            return false;
+        }
+
+        internal Tile LoadDestinationTile(Vector2 position)
+        {
+            if (!TryLocate(position, out Tile tile, out _) || tile.Field != null) return null;
+            if (pending.TryGetValue(tile, out var load) && load.Files?.IsDone == true)
+            {
+                pending.Remove(tile);
+                CompleteFileLoad(tile, load.Files);
+                return tile;
+            }
+            LoadFieldImmediately(tile);
+            FinishPendingLoad(tile);
+            return tile;
+        }
+
+        private static void CompleteFileLoad(Tile tile, HeightFileLoader.Request request)
+        {
+            using (IntegrateFilesMarker.Auto())
+                tile.SetHeightField(request.CreateField(), true);
+            Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile from files: ({tile.Coordinate.x}, {tile.Coordinate.y}), worker {request.ReadMilliseconds:F1} ms");
+        }
+
+        private void FinishPendingLoad(Tile tile)
+        {
+#if UNITY_EDITOR
+            if (pending.Remove(tile, out var load) && load.Resource != null)
+                Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+#else
+            pending.Remove(tile);
+#endif
+        }
+
+        private bool UsesHeightFiles(Tile tile) => fileLoader != null && !string.IsNullOrEmpty(tile.Level.PrebakedHeightPath);
+
+        private void LoadFieldImmediately(Tile tile)
+        {
+            if (UsesHeightFiles(tile))
+            {
+                tile.SetHeightField(fileLoader.ReadImmediately(tile.Level), true);
+                return;
+            }
+#if UNITY_EDITOR
+            BuildField(tile, usePrebakes ? tile.Level.LoadPrebakedHeightField() : null);
+#else
+            BuildField(tile, null);
+#endif
         }
 
         private void BuildField(Tile tile, HeightMapPrebakedData cache)
         {
             var level = tile.Level;
-            var field = cache != null && cache.Matches(level) ? BakedHeightField.FromPrebakedData(cache) : null;
-            bool cached = field != null;
-            field ??= BakedHeightField.Bake(level.HeightMap, Mathf.Min(level.BakedHeightResolution, resolutionLimit),
+#if UNITY_EDITOR
+            if (cache != null && cache.Matches(level))
+            {
+                tile.SetHeightField(BakedHeightField.FromPrebakedData(cache), true);
+                return;
+            }
+#endif
+            var field = BakedHeightField.Bake(level.HeightMap, Mathf.Min(level.BakedHeightResolution, resolutionLimit),
                 level.MapSizeMeters, level.MinimumHeightMeters, level.MaximumHeightMeters,
                 level.NormalizeSourceRange, level.SurfaceSmoothingSigmaMeters, level.DetailSmoothingSigmaMeters);
-            tile.SetHeightField(field, cached);
+            tile.SetHeightField(field, false);
         }
         public bool TryLocate(Vector2 position, out Tile tile, out Vector2 local)
         {
@@ -134,15 +256,18 @@ namespace AnimalGame.MapTest
         }
         public Vector2 SampleSpacing(Vector2 position)
         {
-            return TryLocate(position, out var tile, out _) && tile.Field != null ? new Vector2(tile.Field.TexelSizeXMeters,
-                tile.Field.TexelSizeYMeters) : Vector2.zero;
+            if (!TryLocate(position, out var tile, out _) || tile.Field == null) return Vector2.zero;
+            return new Vector2(tile.Field.TexelSizeXMeters, tile.Field.TexelSizeYMeters);
         }
         public void Dispose()
         {
+            fileLoader?.Dispose();
             foreach (var tile in resident.Values)
             {
                 tile.Field?.Dispose();
+#if UNITY_EDITOR
                 if (usePrebakes) tile.Level.AssignLoadedPrebake(null);
+#endif
             }
             pending.Clear();
             resident.Clear();

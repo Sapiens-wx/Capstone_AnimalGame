@@ -45,14 +45,15 @@ namespace AnimalGame.Editor
         {
             var tiled = GetSelectedTiledLevel();
             string directory = GetPrebakeDirectory(tiled);
-            if (!Directory.Exists(directory))
+            string binaryDirectory = HeightMapAssetPaths.StreamingPrebakeDirectory(directory);
+            if (!Directory.Exists(directory) && !Directory.Exists(binaryDirectory))
             {
                 Debug.Log("No prebake directory to clean: " + directory, tiled);
                 return;
             }
 
             if (EditorUtility.DisplayDialog("Clean Prebake",
-                $"Delete all contents of {directory}?", "Clean", "Cancel"))
+                $"Delete prebaked files from {directory} and {binaryDirectory}?", "Clean", "Cancel"))
                 Clean(tiled);
         }
 
@@ -95,11 +96,11 @@ namespace AnimalGame.Editor
         internal static void Clean(TiledLevelAsset tiled)
         {
             string directory = GetPrebakeDirectory(tiled);
-            string fullDirectory = Path.GetFullPath(directory);
+            string binaryDirectory = HeightMapAssetPaths.StreamingPrebakeDirectory(directory);
+            if (!Directory.Exists(directory) && !Directory.Exists(binaryDirectory)) return;
             string assetsRoot = Path.GetFullPath(Application.dataPath) + Path.DirectorySeparatorChar;
-            if (!fullDirectory.StartsWith(assetsRoot, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Cannot clean a directory outside Assets: " + fullDirectory);
-            if (!Directory.Exists(fullDirectory)) return;
+            string fullDirectory = ResolveCleanDirectory(directory, assetsRoot);
+            string fullBinaryDirectory = ResolveCleanDirectory(binaryDirectory, assetsRoot);
 
             var referencedCaches = new Dictionary<HeightMapLevelAsset, string>();
             foreach (var tile in tiled.Tiles)
@@ -113,9 +114,8 @@ namespace AnimalGame.Editor
 
             try
             {
-                foreach (string entry in Directory.GetFileSystemEntries(fullDirectory))
-                    if (!FileUtil.DeleteFileOrDirectory(entry))
-                        throw new IOException("Could not delete prebake data: " + entry);
+                CleanDirectory(fullDirectory);
+                CleanDirectory(fullBinaryDirectory);
             }
             finally
             {
@@ -129,6 +129,22 @@ namespace AnimalGame.Editor
                 }
             }
             Debug.Log("Cleaned prebake data: " + directory, tiled);
+        }
+
+        private static string ResolveCleanDirectory(string directory, string assetsRoot)
+        {
+            string path = Path.GetFullPath(directory);
+            if (!path.StartsWith(assetsRoot, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Cannot clean a directory outside Assets: " + path);
+            return path;
+        }
+
+        private static void CleanDirectory(string path)
+        {
+            if (!Directory.Exists(path)) return;
+            foreach (string entry in Directory.GetFileSystemEntries(path))
+                if (!FileUtil.DeleteFileOrDirectory(entry))
+                    throw new IOException("Could not delete prebake data: " + entry);
         }
 
         internal static void Bake(HeightMapLevelAsset level, string outputDirectory = null)
@@ -179,11 +195,8 @@ namespace AnimalGame.Editor
 
                 string texturePathPrefix = Path.GetDirectoryName(outputPath).Replace('\\', '/')
                     + "/" + Path.GetFileNameWithoutExtension(levelPath);
-                TextAsset raw = SaveHeightData(field.CreateRawDetailHeightData(), texturePathPrefix + "_RawDetail.bytes");
-                byte[] detailBytes = field.CreateDetailHeightData();
-                TextAsset detail = detailBytes != null
-                    ? SaveHeightData(detailBytes, texturePathPrefix + "_Detail.bytes") : raw;
-                TextAsset surfaceData = SaveHeightData(field.CreateSurfaceHeightData(), texturePathPrefix + "_Surface.bytes");
+                var (raw, detail, surfaceData) = SaveHeightBinaries(outputPath, field.CreateRawDetailHeightData(),
+                    field.CreateDetailHeightData(), field.CreateSurfaceHeightData());
                 Texture2D surface = SaveHeightTexture(
                     field.CreateSurfaceTextureCopy(), texturePathPrefix + "_Surface.asset");
                 data.SetBakedData(
@@ -209,17 +222,35 @@ namespace AnimalGame.Editor
             }
         }
 
-        /// <summary>Headerless little-endian IEEE754 Float32 meters, indexed by y * resolution + x.</summary>
-        internal static TextAsset SaveHeightData(byte[] bytes, string path)
+        private static (string Raw, string Detail, string Surface) SaveHeightBinaries(
+            string cachePath, byte[] raw, byte[] detail, byte[] surface)
         {
-            if (File.Exists(path) && !(AssetDatabase.LoadMainAssetAtPath(path) is TextAsset))
-                throw new System.InvalidOperationException("Refusing to overwrite an unrelated asset at " + path);
+            string prefix = HeightMapAssetPaths.HeightBinaryPrefix(HeightMapAssetPaths.StreamingAssetsDirectory,
+                HeightMapAssetPaths.ResourcePath(cachePath)).Replace('\\', '/');
+            string directory = Path.GetDirectoryName(prefix);
+            if (!Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+                AssetDatabase.Refresh();
+            }
+
+            string detailPath = prefix + HeightMapAssetPaths.DetailHeightSuffix;
+            if (detail == null && File.Exists(detailPath) && !AssetDatabase.DeleteAsset(detailPath))
+                throw new IOException("Could not remove obsolete height detail binary: " + detailPath);
+            string rawData = SaveHeightData(raw, prefix + HeightMapAssetPaths.RawHeightSuffix);
+            string detailData = detail == null ? rawData : SaveHeightData(detail, detailPath);
+            return (rawData, detailData, SaveHeightData(surface, prefix + HeightMapAssetPaths.SurfaceHeightSuffix));
+        }
+
+        /// <summary>Headerless little-endian IEEE754 Float32 meters, indexed by y * resolution + x.</summary>
+        internal static string SaveHeightData(byte[] bytes, string path)
+        {
             File.WriteAllBytes(path, bytes);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
-            var data = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
-            if (data == null || data.dataSize != bytes.Length)
-                throw new System.InvalidOperationException("Could not import height binary: " + path);
-            return data;
+            string guid = AssetDatabase.AssetPathToGUID(path);
+            if (string.IsNullOrEmpty(guid))
+                throw new IOException("Could not assign a GUID to height binary: " + path);
+            return guid;
         }
 
         [MenuItem("Animal Game/Migrate Height Caches To Meter Binaries")]
@@ -244,13 +275,23 @@ namespace AnimalGame.Editor
                 if (detail != null && System.Linq.Enumerable.SequenceEqual(raw, detail)) detail = null;
                 byte[] surface = ReadLegacyMeters(surfaceTexture, data);
                 string cachePath = AssetDatabase.GetAssetPath(data);
-                string prefix = Path.GetDirectoryName(cachePath).Replace('\\', '/') + "/"
-                    + Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(level));
-                TextAsset rawData = SaveHeightData(raw, prefix + "_RawDetail.bytes");
+                if (!cachePath.StartsWith(HeightMapAssetPaths.ResourcesDirectory, StringComparison.Ordinal))
+                {
+                    var owner = FindTiledLevel(level);
+                    string levelPath = AssetDatabase.GetAssetPath(level);
+                    string directory = owner != null ? GetPrebakeDirectory(owner) : HeightMapAssetPaths.PrebakeDirectory(levelPath);
+                    string destination = HeightMapAssetPaths.PrebakePath(levelPath, directory);
+                    Directory.CreateDirectory(directory);
+                    AssetDatabase.Refresh();
+                    string moveError = AssetDatabase.MoveAsset(cachePath, destination);
+                    if (!string.IsNullOrEmpty(moveError)) throw new IOException(moveError);
+                    cachePath = destination;
+                }
+                var (rawData, detailData, surfaceData) = SaveHeightBinaries(cachePath, raw, detail, surface);
                 data.SetBakedData(level, data.SourceMinimum, data.SourceMaximum,
-                    rawData,
-                    detail != null ? SaveHeightData(detail, prefix + "_Detail.bytes") : rawData,
-                    SaveHeightData(surface, prefix + "_Surface.bytes"), surfaceTexture);
+                    rawData, detailData, surfaceData, surfaceTexture);
+                level.SetPrebakedHeightPath(HeightMapAssetPaths.ResourcePath(cachePath));
+                EditorUtility.SetDirty(level);
                 // CPU now reads the binary; keep only the GPU copy of the normalized surface texture.
                 surfaceTexture.Apply(false, true);
                 EditorUtility.SetDirty(surfaceTexture);
