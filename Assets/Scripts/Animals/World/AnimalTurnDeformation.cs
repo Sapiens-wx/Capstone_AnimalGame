@@ -70,7 +70,7 @@ namespace AnimalGame.Animals
         private struct HeadingState
         {
             public float Wrapped, Bend, GaitPhase, GallopPhase, GaitAmount, GaitRun, RetreatBlend, RetreatShiverPhase;
-            public float WolfTurnSweep;
+            public float WolfTurnSweep, WolfTurnTimingScale;
             public double Continuous, Following, WolfTailHeading, WolfTurnStartHeading, WolfMotionTime, WolfSwishPhase;
             public bool Initialized;
         }
@@ -130,6 +130,7 @@ namespace AnimalGame.Animals
                 wolfTailHeading = frameStartHeading.WolfTailHeading;
                 wolfTurnStartHeading = frameStartHeading.WolfTurnStartHeading;
                 wolfTurnSweep = frameStartHeading.WolfTurnSweep;
+                wolfTurnTimingScale = frameStartHeading.WolfTurnTimingScale;
                 wolfMotionTime = frameStartHeading.WolfMotionTime;
                 wolfSwishPhase = frameStartHeading.WolfSwishPhase;
                 bendDegrees = frameStartHeading.Bend;
@@ -151,6 +152,7 @@ namespace AnimalGame.Animals
                     WolfTailHeading = wolfTailHeading,
                     WolfTurnStartHeading = wolfTurnStartHeading,
                     WolfTurnSweep = wolfTurnSweep,
+                    WolfTurnTimingScale = wolfTurnTimingScale,
                     WolfMotionTime = wolfMotionTime,
                     WolfSwishPhase = wolfSwishPhase,
                     Bend = bendDegrees,
@@ -182,6 +184,7 @@ namespace AnimalGame.Animals
             wolfTailHeading = continuousHeading;
             wolfTurnStartHeading = continuousHeading;
             wolfTurnSweep = 0f;
+            wolfTurnTimingScale = 1f;
             headingInitialized = true;
             bendDegrees = 0f;
             gaitPhase = gallopPhase = gaitAmount = gaitRun = 0f;
@@ -228,8 +231,8 @@ namespace AnimalGame.Animals
                     -maximumBendDegrees, maximumBendDegrees);
                 if (strokeRig != null)
                 {
-                    AdvanceWolfTail(previousFollowing, deltaTime);
                     AdvanceWolfTurnSweep(step, deltaTime);
+                    AdvanceWolfTail(previousFollowing, deltaTime);
                     float previousRate = WolfSwishRate;
                     AdvanceWolfGait(deltaTime);
                     wolfMotionTime += deltaTime;

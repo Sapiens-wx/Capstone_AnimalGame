@@ -30,6 +30,7 @@ namespace AnimalGame.MapTest
         internal Request Enqueue(HeightMapLevelAsset level)
         {
             var request = CreateRequest(level);
+            if (request == null) return null;
             lock (queue)
             {
                 queue.Enqueue(request);
@@ -41,6 +42,7 @@ namespace AnimalGame.MapTest
         internal BakedHeightField ReadImmediately(HeightMapLevelAsset level)
         {
             var request = CreateRequest(level);
+            if (request == null) return null;
             request.Read();
             return request.CreateField();
         }
@@ -48,10 +50,16 @@ namespace AnimalGame.MapTest
         private Request CreateRequest(HeightMapLevelAsset level)
         {
 #if UNITY_EDITOR
-            if (streamingAssetsPath == null) return new Request(level);
+            if (streamingAssetsPath == null)
+            {
+                try { return new Request(level); }
+                catch (Exception exception) when (IsMissingFile(exception)) { return null; }
+            }
 #endif
             return new Request(level, streamingAssetsPath);
         }
+
+        private static bool IsMissingFile(Exception exception) => exception is FileNotFoundException or DirectoryNotFoundException;
 
         private void ReadQueuedFiles()
         {
@@ -170,6 +178,7 @@ namespace AnimalGame.MapTest
 
             internal BakedHeightField CreateField()
             {
+                if (IsMissingFile(error)) return null;
                 if (error != null) throw new IOException($"Failed to read height files for {assetPath}", error);
                 return BakedHeightField.FromHeightFiles(resolution, mapSize, minimum, maximum, sourceMinimum, sourceMaximum,
                     raw, detail, surface, pixels);
@@ -206,7 +215,7 @@ namespace AnimalGame.MapTest
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 if (string.IsNullOrEmpty(path))
-                    throw new InvalidDataException($"Could not resolve GUID {guid} in {assetPath}.");
+                    throw new FileNotFoundException($"Could not resolve GUID {guid} in {assetPath}.");
                 return Path.GetFullPath(Path.Combine(projectRoot, path));
             }
 #endif

@@ -98,9 +98,13 @@ namespace AnimalGame.MapTest
 
                 if (UsesHeightFiles(tile))
                 {
+                    HeightFileLoader.Request files;
                     using (QueueFilesMarker.Auto())
-                        pending.Add(tile, new PendingLoad { Files = fileLoader.Enqueue(tile.Level) });
-                    Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Queued height file load: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+                        files = fileLoader.Enqueue(tile.Level);
+                    // A cache path can remain serialized even when the local prebake is missing.
+                    pending.Add(tile, new PendingLoad { Files = files });
+                    if (files != null)
+                        Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Queued height file load: ({tile.Coordinate.x}, {tile.Coordinate.y})");
                     continue;
                 }
 
@@ -166,10 +170,17 @@ namespace AnimalGame.MapTest
             return tile;
         }
 
-        private static void CompleteFileLoad(Tile tile, HeightFileLoader.Request request)
+        private void CompleteFileLoad(Tile tile, HeightFileLoader.Request request)
         {
+            BakedHeightField field;
             using (IntegrateFilesMarker.Auto())
-                tile.SetHeightField(request.CreateField(), true);
+                field = request.CreateField();
+            if (field == null)
+            {
+                BuildField(tile, null);
+                return;
+            }
+            tile.SetHeightField(field, true);
             Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile from files: ({tile.Coordinate.x}, {tile.Coordinate.y}), worker {request.ReadMilliseconds:F1} ms");
         }
 
@@ -189,8 +200,12 @@ namespace AnimalGame.MapTest
         {
             if (UsesHeightFiles(tile))
             {
-                tile.SetHeightField(fileLoader.ReadImmediately(tile.Level), true);
-                return;
+                BakedHeightField field = fileLoader.ReadImmediately(tile.Level);
+                if (field != null)
+                {
+                    tile.SetHeightField(field, true);
+                    return;
+                }
             }
 #if UNITY_EDITOR
             BuildField(tile, usePrebakes ? tile.Level.LoadPrebakedHeightField() : null);

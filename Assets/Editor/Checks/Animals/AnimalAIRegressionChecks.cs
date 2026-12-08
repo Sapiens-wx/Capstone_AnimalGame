@@ -286,6 +286,7 @@ namespace AnimalGame.Editor
             animal.Perception.Remember(threat);
             var action = new RunAwayAction();
             const float dt = .04f;
+            FieldInfo desiredFacing = typeof(AnimalMotor).GetField("desiredFacingMapDirection", Flags);
             Func<float, float, bool> allow = (_, angle) => angle > 10f;
             animal.Motor.SegmentFilter = (start, end) =>
             {
@@ -306,12 +307,10 @@ namespace AnimalGame.Editor
                 threat.position = f.Map.MapPositionToWorld(start - Vector2.right);
                 if (flee) action.Tick(animal.Context, dt);
                 else animal.Motor.SetTarget(start + Vector2.right, 1f);
-                float expectedTravel = ExpectedTravel(expectedAngle);
                 animal.Motor.Tick(dt);
-                Vector2 travel = animal.Motor.CurrentMapPosition - start;
-                Near(travel.magnitude, expectedTravel, "Escape steering did not use the turn-adjusted step");
-                Require(Mathf.Abs(Vector2.SignedAngle(Vector2.right, travel) - expectedAngle) < .25f,
-                    "Escape steering chose the wrong heading, expected " + expectedAngle);
+                // The avoidance decision remains separate from the arc the motor can travel this frame.
+                Vector2 heading = (Vector2)desiredFacing.GetValue(animal.Motor);
+                Near(Vector2.SignedAngle(Vector2.right, heading), expectedAngle, "Escape steering chose the wrong heading");
             }
 
             Step(30f);
@@ -379,33 +378,92 @@ namespace AnimalGame.Editor
                 Near(Vector2.Distance(origin, motor.CurrentMapPosition), expectedSpeed * stepTime, "Turn speed did not change distance traveled");
             }
 
+            void CheckTravelTangent(Vector2 start, Vector2 before)
+            {
+                Vector2 travel = motor.CurrentMapPosition - start;
+                Vector2 after = motor.FacingMapDirection;
+                Require(travel.sqrMagnitude > .000001f, "The animal stopped on a clear turn");
+                Near(Vector2.Dot(travel.normalized, (before + after).normalized), 1f,
+                    "Displacement did not follow the arc between the old and new headings");
+            }
+
+            void CheckFacingTurn(float targetAngle, float degreesPerSecond)
+            {
+                motor.FaceMapDirection(Quaternion.Euler(0f, 0f, targetAngle) * Vector2.up);
+                float before = wolf.transform.eulerAngles.z;
+                int steps = Mathf.CeilToInt(Mathf.Abs(Mathf.DeltaAngle(before, targetAngle)) / (degreesPerSecond * stepTime));
+                for (int i = 0; i < steps; i++)
+                {
+                    float expected = Mathf.MoveTowardsAngle(before, targetAngle, degreesPerSecond * stepTime);
+                    motor.Tick(stepTime);
+                    before = wolf.transform.eulerAngles.z;
+                    Near(Mathf.DeltaAngle(before, expected), 0f, "Facing turn used the wrong angular speed");
+                }
+                Near(Mathf.DeltaAngle(before, targetAngle), 0f, "Facing turn fell short of the target");
+            }
+
+            ResetFacing();
+            CheckFacingTurn(45f, 210f);
+            var wolfConfig = AssetDatabase.LoadAssetAtPath<AnimalSpeciesConfig>("Assets/Data/Animals/Behaviour/WolfConfig.asset");
+            Require(wolfConfig != null && Mathf.Approximately(wolfConfig.ShallowTurnSpeedMultiplier, .5f),
+                "The Wolf must use half speed for shallow turns");
+            Set(wolf.Config, "shallowTurnSpeedMultiplier", wolfConfig.ShallowTurnSpeedMultiplier);
+            foreach (int direction in new[] { -1, 1 })
+            {
+                ResetFacing();
+                CheckFacingTurn(45f * direction, 105f);
+                ResetFacing();
+                CheckFacingTurn(90f * direction, 210f);
+                CheckFacingTurn(120f * direction, 105f);
+            }
+
             ResetFacing();
             StepTowards(Vector2.up, speed);
             ResetFacing();
             StepTowards(Vector2.right, speed * .6f);
+            CheckTravelTangent(origin, Vector2.up);
+            Require(motor.CurrentMapPosition.y > origin.y, "A right turn jumped directly sideways");
             ResetFacing();
             StepTowards(Vector2.down, speed * .2f);
+            CheckTravelTangent(origin, Vector2.up);
+            Require(motor.CurrentMapPosition.y > origin.y, "A U-turn immediately moved backwards");
             for (int i = 0; i < 20; i++)
             {
                 float previous = motor.CurrentSpeedMetersPerSecond;
+                Vector2 start = motor.CurrentMapPosition;
+                Vector2 before = motor.FacingMapDirection;
                 motor.Tick(stepTime);
                 Require(motor.CurrentSpeedMetersPerSecond >= previous - .001f, "Speed dropped while the wolf straightened out");
+                CheckTravelTangent(start, before);
             }
             Near(motor.CurrentSpeedMetersPerSecond, speed, "Ground turn did not restore full speed");
 
             ResetFacing();
+            Vector2 nearby = origin + Vector2.right * .35f;
+            Require(motor.SetTarget(nearby, 16f), "Could not set a nearby high-speed turn target");
+            for (int i = 0; i < 100 && !motor.HasArrived; i++) motor.Tick(stepTime);
+            Require(motor.HasArrived && Vector2.Distance(motor.CurrentMapPosition, nearby) <= wolf.Config.ArrivalDistanceMeters,
+                "The wolf circled a target inside its normal turning radius");
+
+            ResetFacing();
             motor.LockFacing(Vector2.up);
             StepTowards(Vector2.down, speed);
+            Near(Vector2.Dot(motor.FacingMapDirection, Vector2.up), 1f, "Retreat changed the locked facing");
 
             ResetFacing();
             motor.SegmentFilter = (start, end) => Mathf.Abs(end.x - start.x) > .8f * Mathf.Abs(end.y - start.y);
-            StepTowards(Vector2.up, speed * .8f);
-            Near(Vector2.Angle(Vector2.up, motor.CurrentMapPosition - origin), 60f, "Avoidance did not select the expected route");
+            Require(motor.SetTarget(origin + Vector2.up * 12f, speed), "Could not set the avoidance target");
+            motor.Tick(stepTime);
+            Near(Vector2.Distance(origin, motor.CurrentMapPosition), 0f, "The turn crossed a blocked section of its arc");
+            Near(Vector2.Angle(Vector2.up, motor.FacingMapDirection), 210f * stepTime, "The animal did not steer around the blocked section");
+            for (int i = 0; i < 8 && motor.CurrentSpeedMetersPerSecond == 0f; i++) motor.Tick(stepTime);
+            Require(motor.CurrentSpeedMetersPerSecond > 0f, "The animal did not resume movement on a clear tangent");
 
             ResetFacing();
             Require(motor.SetAerialTarget(origin + Vector2.down * 12f, speed), "Could not set the flight target");
             motor.Tick(stepTime);
             Near(motor.CurrentSpeedMetersPerSecond, speed, "Ground turn slowdown also affected flying");
+            CheckTravelTangent(origin, Vector2.up);
         }
 
         private static void CheckAerialAndPlayerExclusion()

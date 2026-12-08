@@ -103,6 +103,8 @@ namespace AnimalGame.Animals
         [SerializeField, Min(0f)] private float dailyMoveSpeedMetersPerSecond = 1.15f;
         [SerializeField, Min(0f)] private float fleeSpeedMetersPerSecond = 2.8f;
         [SerializeField, Min(0f)] private float turnSpeedDegreesPerSecond = 420f;
+        [Tooltip("Facing speed multiplier for small turns of up to 45 degrees.")]
+        [SerializeField, Range(.01f, 1f)] private float shallowTurnSpeedMultiplier = 1f;
         [SerializeField, Min(0.01f)] private float arrivalDistanceMeters = 0.18f;
         [SerializeField, Min(0f)] private float bodyRadiusMeters = 0.16f;
         [SerializeField, Min(0.1f)] private float maximumTravelTimeSeconds = 18f;
@@ -193,6 +195,7 @@ namespace AnimalGame.Animals
         public float DailyMoveSpeedMetersPerSecond => dailyMoveSpeedMetersPerSecond;
         public float FleeSpeedMetersPerSecond => fleeSpeedMetersPerSecond;
         public float TurnSpeedDegreesPerSecond => turnSpeedDegreesPerSecond;
+        public float ShallowTurnSpeedMultiplier => shallowTurnSpeedMultiplier;
         public float ArrivalDistanceMeters => arrivalDistanceMeters;
         public float BodyRadiusMeters => bodyRadiusMeters;
         public float MaximumTravelTimeSeconds => maximumTravelTimeSeconds;

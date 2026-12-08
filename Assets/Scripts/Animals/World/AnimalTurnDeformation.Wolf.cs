@@ -31,6 +31,7 @@ namespace AnimalGame.Animals
         private double wolfTailHeading;
         private double wolfTurnStartHeading;
         private float wolfTurnSweep;
+        private float wolfTurnTimingScale = 1f;
         private Vector4[] strokeRowsX;
         private Vector4[] strokeRowsY;
         private Matrix4x4[] wolfTurnMap;
@@ -38,11 +39,13 @@ namespace AnimalGame.Animals
         private float WolfWalkMix => Mathf.SmoothStep(0f, 1f, gaitAmount);
         private float WolfRunMix => WolfWalkMix * Mathf.SmoothStep(0f, 1f, gaitRun);
         private float WolfSwishRate => .53f + .13f * WolfWalkMix + .39f * WolfRunMix;
+        private float WolfTurnTravelTime => WolfTurnTravelSeconds * wolfTurnTimingScale;
 
         private void AdvanceWolfTail(double previousFollowing, float deltaTime)
         {
-            double decay = Math.Exp(-deltaTime / WolfTailFollowTimeSeconds);
-            double rampLag = (followingHeading - previousFollowing) * WolfTailFollowTimeSeconds / deltaTime;
+            double followTime = WolfTailFollowTimeSeconds * wolfTurnTimingScale;
+            double decay = Math.Exp(-deltaTime / followTime);
+            double rampLag = (followingHeading - previousFollowing) * followTime / deltaTime;
             wolfTailHeading = followingHeading - rampLag + (wolfTailHeading - previousFollowing + rampLag) * decay;
         }
 
@@ -51,14 +54,24 @@ namespace AnimalGame.Animals
             bool turning = Math.Abs(headingStep) > .001 || Mathf.Abs(bendDegrees) > .01f
                 || Math.Abs(wolfTailHeading - followingHeading) > .01;
             if (turning && wolfTurnSweep == 0f)
+            {
                 wolfTurnStartHeading = continuousHeading - headingStep;
+                // Choose the timing from the intended turn before the head moves
+                // far enough to tell a small correction from a sharp turn.
+                wolfTurnTimingScale = 1f;
+                if (agent?.Motor != null && agent.Motor.TryGetDesiredFacingAngle(out float targetAngle))
+                {
+                    float extent = Mathf.Abs(Mathf.DeltaAngle((float)wolfTurnStartHeading, targetAngle));
+                    wolfTurnTimingScale = Mathf.SmoothStep(.22f, 1f, Mathf.InverseLerp(AnimalMotor.ShallowTurnDegrees, 70f, extent));
+                }
+            }
             wolfTurnSweep = turning
-                ? Mathf.Min(wolfTurnSweep + deltaTime, WolfTurnTravelSeconds + WolfTurnBlendSeconds)
+                ? Mathf.Min(wolfTurnSweep + deltaTime, (WolfTurnTravelSeconds + WolfTurnBlendSeconds) * wolfTurnTimingScale)
                 : 0f;
         }
 
         private float WolfTurnReveal(float depth)
-            => Mathf.SmoothStep(0f, 1f, (wolfTurnSweep - depth * WolfTurnTravelSeconds) / WolfTurnBlendSeconds);
+            => Mathf.SmoothStep(0f, 1f, (wolfTurnSweep - depth * WolfTurnTravelTime) / (WolfTurnBlendSeconds * wolfTurnTimingScale));
 
         private void AdvanceWolfGait(float deltaTime)
         {

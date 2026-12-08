@@ -122,6 +122,7 @@ namespace AnimalGame.Editor
                 Require(tiled.Validate(out _), "2 x 3 layout was rejected.");
                 Require(tiled.MapSizeMeters == new Vector2(20, 30), "Rectangular map size.");
                 CheckHeightNeighborhood(entries[0].level);
+                CheckHeightNeighborhood(entries[0].level, missingFileCache: true);
                 using (var runtime = new TiledMapRuntime(tiled, false))
                 {
                     foreach (Vector2 point in new[] { Vector2.zero, new Vector2(20, 30), new Vector2(10, 10),
@@ -305,11 +306,14 @@ namespace AnimalGame.Editor
                 foreach (var asset in owned) if (asset != null) Object.DestroyImmediate(asset);
             }
         }
-        private static void CheckHeightNeighborhood(HeightMapLevelAsset template)
+        private static void CheckHeightNeighborhood(HeightMapLevelAsset template, bool missingFileCache = false)
         {
             var definition = ScriptableObject.CreateInstance<TiledLevelAsset>();
+            string originalCachePath = template.PrebakedHeightPath;
             try
             {
+                if (missingFileCache)
+                    template.SetPrebakedHeightPath("prebake_data/TiledRegression_" + Guid.NewGuid().ToString("N") + "_HeightPrebake");
                 var entries = new List<TiledLevelAsset.Tile>();
                 for (int x = 0; x < 5; x++)
                 for (int y = 0; y < 3; y++)
@@ -318,7 +322,7 @@ namespace AnimalGame.Editor
                 Vector2 spawn = new Vector2(15, 15);
                 Vector2 neighbor = new Vector2(25, 15);
                 Vector2 nextColumn = new Vector2(35, 15);
-                using var runtime = new TiledMapRuntime(definition, true, spawnPosition: spawn);
+                using var runtime = new TiledMapRuntime(definition, true, spawnPosition: spawn, useEditorHeightFiles: missingFileCache);
                 Require(runtime.TrySample(spawn, out _) && !runtime.TrySample(neighbor, out _),
                     "The spawn should be usable before its neighbors are ready.");
                 Require(runtime.HasPendingLoads && CompleteTileLoads(runtime) == 8,
@@ -332,8 +336,15 @@ namespace AnimalGame.Editor
                 runtime.RequestNeighborhood(spawn);
                 Require(!runtime.HasPendingLoads && !runtime.TrySample(new Vector2(45, 15), out _),
                     "Revisiting a loaded tile should keep existing heights without loading distant tiles.");
+                if (missingFileCache)
+                    Require(runtime.Tiles.Where(t => t.Field != null).All(t => !t.UsesPrebake),
+                        "A missing height cache should use the source height textures.");
             }
-            finally { Object.DestroyImmediate(definition); }
+            finally
+            {
+                template.SetPrebakedHeightPath(originalCachePath);
+                Object.DestroyImmediate(definition);
+            }
         }
 
         private static int CompleteTileLoads(TiledMapRuntime runtime)

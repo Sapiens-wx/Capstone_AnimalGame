@@ -255,7 +255,7 @@ namespace AnimalGame.Animals
             if (turnStrength < .001f) return;
 
             // Bring the hinge from the neck down to the hips as the turn arrives.
-            float arrival = Mathf.SmoothStep(0f, 1f, wolfTurnSweep / WolfTurnTravelSeconds);
+            float arrival = Mathf.SmoothStep(0f, 1f, wolfTurnSweep / WolfTurnTravelTime);
             Vector2 hingeArt = new Vector2(43f, Mathf.Lerp(54f, 177f, arrival));
             Matrix4x4 removeRetreat = retreatBlend > 0f ? retreatMap.inverse : Matrix4x4.identity;
             Vector2 hinge = removeRetreat.MultiplyPoint3x4(SampleInk(pounceRows, 0, hingeArt));
@@ -273,7 +273,9 @@ namespace AnimalGame.Animals
             // A quick look to the side can generate as much heading lag as a
             // long turn. Reserve the full curl for a larger heading change.
             float turnExtent = Mathf.Abs((float)(continuousHeading - wolfTurnStartHeading));
-            float curlScale = Mathf.SmoothStep(.78f, 1f, Mathf.InverseLerp(45f, 70f, turnExtent));
+            float largeTurn = Mathf.InverseLerp(45f, 70f, turnExtent);
+            float curlScale = Mathf.SmoothStep(.78f, 1f, largeTurn);
+            float headCurlScale = Mathf.SmoothStep(.6f, 1f, largeTurn);
             // Keep the inside of the arc beyond every visible ribbon, even when
             // the forelegs are splayed at the peak of a running stride.
             float curvature = Mathf.Min(curlLimit * turnStrength / arcLength, .72f / Mathf.Max(.001f, halfWidth * pose.Aspect)) * curlScale;
@@ -282,26 +284,44 @@ namespace AnimalGame.Animals
             for (int row = 0; row < pounceRows.Length; row++)
             {
                 Vector4 pair = pounceRows[row];
-                Vector2 left = CurlWolfPoint(removeRetreat.MultiplyPoint3x4(Left(pair)), hinge, pose.Aspect, arcLength, curvature);
-                Vector2 right = CurlWolfPoint(removeRetreat.MultiplyPoint3x4(Right(pair)), hinge, pose.Aspect, arcLength, curvature);
+                Vector2 left = CurlWolfPoint(removeRetreat.MultiplyPoint3x4(Left(pair)), hinge, pose.Aspect,
+                    arcLength, curvature, headCurlScale);
+                Vector2 right = CurlWolfPoint(removeRetreat.MultiplyPoint3x4(Right(pair)), hinge, pose.Aspect,
+                    arcLength, curvature, headCurlScale);
                 pounceRows[row] = Pair(retreatMap.MultiplyPoint3x4(left), retreatMap.MultiplyPoint3x4(right));
             }
         }
 
-        private static Vector2 CurlWolfPoint(Vector2 point, Vector2 hinge, float aspect, float arcLength, float curvature)
+        private static Vector2 CurlWolfPoint(Vector2 point, Vector2 hinge, float aspect, float arcLength,
+            float curvature, float headCurlScale)
         {
             float depth = point.y - hinge.y;
             if (depth <= 0f) return point;
 
             float arcDepth = Mathf.Min(depth, arcLength);
-            float angle = curvature * arcDepth;
+            float bodyDepth = headCurlScale < 1f ? Mathf.Min(arcDepth, .6f * arcLength) : arcDepth;
+            float angle = curvature * bodyDepth;
+            Vector2 center = CurlArcCenter(angle, curvature);
+            if (bodyDepth < arcDepth)
+            {
+                // Begin the gentler head arc along the neck's existing tangent.
+                float headCurvature = curvature * headCurlScale;
+                float headAngle = headCurvature * (arcDepth - bodyDepth);
+                center += RotateStroke(CurlArcCenter(headAngle, headCurvature), angle);
+                angle += headAngle;
+            }
             float sine = Mathf.Sin(angle), cosine = Mathf.Cos(angle);
             float lateral = (point.x - hinge.x) * aspect;
             float beyondArc = depth - arcDepth;
-            float halfSine = Mathf.Sin(.5f * angle);
-            float x = -2f * halfSine * halfSine / curvature + cosine * lateral - sine * beyondArc;
-            float y = sine / curvature + sine * lateral + cosine * beyondArc;
+            float x = center.x + cosine * lateral - sine * beyondArc;
+            float y = center.y + sine * lateral + cosine * beyondArc;
             return hinge + new Vector2(x / aspect, y);
+        }
+
+        private static Vector2 CurlArcCenter(float angle, float curvature)
+        {
+            float halfSine = Mathf.Sin(.5f * angle);
+            return new Vector2(-2f * halfSine * halfSine / curvature, Mathf.Sin(angle) / curvature);
         }
 
         private void ApplyPounce(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip, float amount,

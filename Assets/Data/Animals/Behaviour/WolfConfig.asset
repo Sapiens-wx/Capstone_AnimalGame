@@ -43,6 +43,7 @@ MonoBehaviour:
   dailyMoveSpeedMetersPerSecond: 2.2
   fleeSpeedMetersPerSecond: 16
   turnSpeedDegreesPerSecond: 210
+  shallowTurnSpeedMultiplier: 0.5
   arrivalDistanceMeters: 0.18
   bodyRadiusMeters: 0.25
   maximumTravelTimeSeconds: 18

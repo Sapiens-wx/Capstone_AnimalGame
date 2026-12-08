@@ -9,8 +9,10 @@ namespace AnimalGame.Animals
     [AddComponentMenu("Animal Game/Animals/Animal Motor")]
     public sealed class AnimalMotor : MonoBehaviour
     {
+        internal const float ShallowTurnDegrees = 45f;
         private const float MaxGroundTurnSpeedLoss = .8f;
         private const float EscapeClearanceSeconds = .15f;
+        private const float MaxTurnSweepDegrees = 15f;
 
         private static readonly float[] avoidanceAngles =
         {
@@ -57,6 +59,7 @@ namespace AnimalGame.Animals
         private AnimalSpeciesConfig config;
         private float targetSpeedMetersPerSecond;
         private Vector2 desiredFacingMapDirection = Vector2.up;
+        private int sharpFacingTurnDirection;
         private Vector2 impactVelocity;
         private float blockedTime;
         private bool wasDisplaced;
@@ -92,6 +95,7 @@ namespace AnimalGame.Animals
             if (FacingMapDirection.sqrMagnitude < 0.000001f)
                 FacingMapDirection = Vector2.up;
             desiredFacingMapDirection = FacingMapDirection;
+            sharpFacingTurnDirection = 0;
             Stop();
         }
 
@@ -109,7 +113,7 @@ namespace AnimalGame.Animals
             SetTargetInternal(mapPositionMeters, speedMetersPerSecond, false, escapeTarget: true);
 
         /// <summary>
-        /// Starts an unobstructed straight-line flight to a playable map
+        /// Starts a free flight to a playable map
         /// position. Unlike normal ground movement, this does not steer around
         /// or collide with placed-object footprints. Map bounds are still
         /// sampled on every step.
@@ -251,20 +255,22 @@ namespace AnimalGame.Animals
                             out Vector2 movementDirection,
                             out float step))
                     {
-                        if (!facingLocked) desiredFacingMapDirection = movementDirection;
-                        Vector2 nextMapPosition = currentMapPosition
-                                                  + movementDirection * step;
-                        ApplyMapPosition(nextMapPosition);
-                        CurrentSpeedMetersPerSecond = step / deltaTime;
-                        blockedTime = 0f;
-                        Result = AnimalMovementResult.Moving;
+                        if (facingLocked)
+                        {
+                            ApplyMapPosition(currentMapPosition + movementDirection * step);
+                            RotateTowardsDesiredFacing(deltaTime);
+                        }
+                        else
+                        {
+                            desiredFacingMapDirection = movementDirection;
+                            step = AdvanceAlongFacing(currentMapPosition, movementDirection, distance, step, deltaTime);
+                        }
+
+                        RecordMovement(step, deltaTime);
+                        return;
                     }
-                    else
-                    {
-                        CurrentSpeedMetersPerSecond = 0f;
-                        blockedTime += deltaTime;
-                        Result = blockedTime > 2f ? AnimalMovementResult.NoProgress : AnimalMovementResult.Blocked;
-                    }
+
+                    RecordMovement(0f, deltaTime);
                 }
             }
             else
@@ -281,6 +287,7 @@ namespace AnimalGame.Animals
                 return false;
 
             ApplyMapPosition(mapPositionMeters);
+            sharpFacingTurnDirection = 0;
             aerialPath = null;
             HasTarget = false;
             HasArrived = true;
@@ -485,6 +492,72 @@ namespace AnimalGame.Animals
             return true;
         }
 
+        private void RecordMovement(float distance, float deltaTime)
+        {
+            CurrentSpeedMetersPerSecond = distance / deltaTime;
+            blockedTime = distance > 0f ? 0f : blockedTime + deltaTime;
+            Result = distance > 0f ? AnimalMovementResult.Moving
+                : blockedTime > 2f ? AnimalMovementResult.NoProgress : AnimalMovementResult.Blocked;
+        }
+
+        private float AdvanceAlongFacing(Vector2 start, Vector2 direction, float distanceToTarget,
+            float distanceBudget, float deltaTime)
+        {
+            Vector2 targetFacing = map.MapDirectionToWorldDirection(direction);
+            float remainingTurn = Vector2.SignedAngle(transform.up, targetFacing);
+            float turnBudget = GetFacingTurnSpeed(remainingTurn, deltaTime) * deltaTime;
+            float startAngle = transform.eulerAngles.z;
+            float turn = Mathf.Clamp(remainingTurn, -turnBudget, turnBudget);
+            ApplyFacingAngle(startAngle + turn);
+
+            if (Mathf.Abs(remainingTurn) <= .001f)
+            {
+                ApplyMapPosition(start + direction * distanceBudget);
+                return distanceBudget;
+            }
+            if (turnBudget <= 0f) return 0f;
+
+            // Tighten the turn near a fixed destination so the animal can reach
+            // it. Escape steering refreshes its short target as the animal moves.
+            float turnFraction = Mathf.Abs(turn) / turnBudget;
+            if (!isEscapeTarget)
+                distanceBudget = Mathf.Min(distanceBudget, .5f * distanceToTarget * turnBudget * Mathf.Deg2Rad);
+            int sweeps = Mathf.Max(1, Mathf.CeilToInt(Mathf.Abs(turn) / MaxTurnSweepDegrees));
+            float arcStep = distanceBudget * turnFraction / sweeps;
+            Vector2 position = start;
+            Vector2 startTangent = map.WorldDirectionToMapDirection(Rotate(Vector2.up, startAngle));
+            float traveled = 0f;
+            int sweep;
+            for (sweep = 1; sweep <= sweeps; sweep++)
+            {
+                Vector2 endTangent = map.WorldDirectionToMapDirection(Rotate(Vector2.up, startAngle + turn * sweep / sweeps));
+                float halfAngle = .5f * Vector2.Angle(startTangent, endTangent) * Mathf.Deg2Rad;
+                float chordScale = halfAngle > .001f ? Mathf.Sin(halfAngle) / halfAngle : 1f;
+                Vector2 next = position + (startTangent + endTangent).normalized * (arcStep * chordScale);
+                if (!CanMoveSegment(position, next)) break;
+                position = next;
+                traveled += arcStep;
+                startTangent = endTangent;
+            }
+
+            if (sweep > sweeps && turnFraction < 1f)
+            {
+                float straightStep = distanceBudget * (1f - turnFraction);
+                Vector2 next = position + direction * straightStep;
+                if (CanMoveSegment(position, next))
+                {
+                    position = next;
+                    traveled += straightStep;
+                }
+            }
+
+            if (traveled > 0f) ApplyMapPosition(position);
+            return traveled;
+        }
+
+        private bool CanMoveSegment(Vector2 start, Vector2 end)
+            => IsAerialMovement ? CanFlySegment(start, end) : CanTraverseSegment(start, end);
+
         private void ApplyMapPosition(Vector2 mapPositionMeters)
         {
             Vector3 worldPosition = map.MapPositionToWorld(mapPositionMeters);
@@ -493,23 +566,47 @@ namespace AnimalGame.Animals
             WorldInteraction.MarkHierarchySpatialDirty(transform);
         }
 
+        internal bool TryGetDesiredFacingAngle(out float targetAngle)
+        {
+            Vector2 worldDirection = map != null ? map.MapDirectionToWorldDirection(desiredFacingMapDirection) : Vector2.zero;
+            targetAngle = Vector2.SignedAngle(Vector2.up, worldDirection);
+            return worldDirection.sqrMagnitude > 0.000001f;
+        }
+
         private void RotateTowardsDesiredFacing(float deltaTime)
         {
-            if (desiredFacingMapDirection.sqrMagnitude <= 0.000001f)
-                return;
-
-            Vector2 worldDirection = map.MapDirectionToWorldDirection(
-                desiredFacingMapDirection);
-            if (worldDirection.sqrMagnitude <= 0.000001f)
-                return;
-
-            float targetAngle = Vector2.SignedAngle(Vector2.up, worldDirection);
+            if (!TryGetDesiredFacingAngle(out float targetAngle)) return;
             float currentAngle = transform.eulerAngles.z;
-            float nextAngle = Mathf.MoveTowardsAngle(
-                currentAngle,
-                targetAngle,
-                Mathf.Max(0f, FacingTurnSpeedDegreesPerSecond ?? config.TurnSpeedDegreesPerSecond) * deltaTime);
-            transform.rotation = Quaternion.Euler(0f, 0f, nextAngle);
+            float remainingTurn = Mathf.DeltaAngle(currentAngle, targetAngle);
+            float turnBudget = GetFacingTurnSpeed(remainingTurn, deltaTime) * deltaTime;
+            ApplyFacingAngle(Mathf.MoveTowardsAngle(currentAngle, targetAngle, turnBudget));
+        }
+
+        private float GetFacingTurnSpeed(float remainingTurn, float deltaTime)
+        {
+            float turnSpeed = Mathf.Max(0f, FacingTurnSpeedDegreesPerSecond ?? config.TurnSpeedDegreesPerSecond);
+            if (config.ShallowTurnSpeedMultiplier < 1f)
+            {
+                int direction = remainingTurn < 0f ? -1 : 1;
+                // Carry a sharp turn through to its target at full speed.
+                if (Mathf.Abs(remainingTurn) > ShallowTurnDegrees + .001f)
+                    sharpFacingTurnDirection = direction;
+                else if (sharpFacingTurnDirection != direction)
+                {
+                    sharpFacingTurnDirection = 0;
+                    turnSpeed *= config.ShallowTurnSpeedMultiplier;
+                }
+
+                if (Mathf.Abs(remainingTurn) <= turnSpeed * deltaTime)
+                    sharpFacingTurnDirection = 0;
+            }
+
+            return turnSpeed;
+        }
+
+        private void ApplyFacingAngle(float angle)
+        {
+            transform.rotation = Quaternion.Euler(0f, 0f, angle);
             WorldInteraction.MarkHierarchySpatialDirty(transform);
             FacingMapDirection = map.WorldDirectionToMapDirection(transform.up);
         }
