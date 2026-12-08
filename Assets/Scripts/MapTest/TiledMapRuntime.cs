@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-#if UNITY_EDITOR
 using Unity.Profiling;
-#endif
 using UnityEngine;
 
 namespace AnimalGame.MapTest
@@ -10,18 +8,16 @@ namespace AnimalGame.MapTest
     /// <summary>Tile registry, height loading and coordinate queries.</summary>
     public sealed class TiledMapRuntime : IDisposable, IMapHeightSource
     {
-#if UNITY_EDITOR
-        private static readonly ProfilerMarker QueueFilesMarker = new("TerrainTile.EditorFiles.Queue");
-        private static readonly ProfilerMarker IntegrateFilesMarker = new("TerrainTile.EditorFiles.Integrate");
-        private readonly EditorHeightFileLoader editorFileLoader;
-#endif
+        private static readonly ProfilerMarker QueueFilesMarker = new("TerrainTile.HeightFiles.Queue");
+        private static readonly ProfilerMarker IntegrateFilesMarker = new("TerrainTile.HeightFiles.Integrate");
+        private readonly HeightFileLoader fileLoader;
 
         private struct PendingLoad
         {
-            internal ResourceRequest Resource;
 #if UNITY_EDITOR
-            internal EditorHeightFileLoader.Request Files;
+            internal ResourceRequest Resource;
 #endif
+            internal HeightFileLoader.Request Files;
         }
 
         public sealed class Tile
@@ -60,7 +56,9 @@ namespace AnimalGame.MapTest
             this.resolutionLimit = resolutionLimit;
             this.usePrebakes = usePrebakes;
 #if UNITY_EDITOR
-            if (useEditorHeightFiles) editorFileLoader = new EditorHeightFileLoader();
+            if (usePrebakes && useEditorHeightFiles) fileLoader = new HeightFileLoader();
+#else
+            if (usePrebakes) fileLoader = new HeightFileLoader(Application.streamingAssetsPath);
 #endif
             try
             {
@@ -98,20 +96,22 @@ namespace AnimalGame.MapTest
                 if (!resident.TryGetValue(center + new Vector2Int(x, y), out Tile tile)
                     || tile.Field != null || pending.ContainsKey(tile)) continue;
 
-#if UNITY_EDITOR
-                if (editorFileLoader != null)
+                if (UsesHeightFiles(tile))
                 {
                     using (QueueFilesMarker.Auto())
-                        pending.Add(tile, new PendingLoad { Files = editorFileLoader.Enqueue(tile.Level) });
+                        pending.Add(tile, new PendingLoad { Files = fileLoader.Enqueue(tile.Level) });
                     Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Queued height file load: ({tile.Coordinate.x}, {tile.Coordinate.y})");
                     continue;
                 }
-#endif
 
+#if UNITY_EDITOR
                 ResourceRequest request = tile.Level.RequestPrebakedHeightField();
                 pending.Add(tile, new PendingLoad { Resource = request });
                 if (request != null)
                     Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Loading height tile asynchronously: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+#else
+                pending.Add(tile, default);
+#endif
             }
         }
 
@@ -119,14 +119,13 @@ namespace AnimalGame.MapTest
         {
             foreach (var (tile, load) in pending)
             {
-#if UNITY_EDITOR
                 if (load.Files != null)
                 {
                     if (!load.Files.IsDone) continue;
                     pending.Remove(tile);
                     try
                     {
-                        CompleteEditorFileLoad(tile, load.Files);
+                        CompleteFileLoad(tile, load.Files);
                     }
                     catch (Exception error)
                     {
@@ -137,11 +136,14 @@ namespace AnimalGame.MapTest
                     loaded = tile;
                     return true;
                 }
-#endif
+#if UNITY_EDITOR
                 if (load.Resource != null && !load.Resource.isDone) continue;
                 var cache = load.Resource?.asset as HeightMapPrebakedData;
                 BuildField(tile, cache);
                 tile.Level.AssignLoadedPrebake(tile.UsesPrebake ? cache : null);
+#else
+                BuildField(tile, null);
+#endif
                 FinishPendingLoad(tile);
                 loaded = tile;
                 return true;
@@ -153,55 +155,64 @@ namespace AnimalGame.MapTest
         internal Tile LoadDestinationTile(Vector2 position)
         {
             if (!TryLocate(position, out Tile tile, out _) || tile.Field != null) return null;
-#if UNITY_EDITOR
             if (pending.TryGetValue(tile, out var load) && load.Files?.IsDone == true)
             {
                 pending.Remove(tile);
-                CompleteEditorFileLoad(tile, load.Files);
+                CompleteFileLoad(tile, load.Files);
                 return tile;
             }
-#endif
             LoadFieldImmediately(tile);
             FinishPendingLoad(tile);
             return tile;
         }
 
-#if UNITY_EDITOR
-        private static void CompleteEditorFileLoad(Tile tile, EditorHeightFileLoader.Request request)
+        private static void CompleteFileLoad(Tile tile, HeightFileLoader.Request request)
         {
             using (IntegrateFilesMarker.Auto())
                 tile.SetHeightField(request.CreateField(), true);
             Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile from files: ({tile.Coordinate.x}, {tile.Coordinate.y}), worker {request.ReadMilliseconds:F1} ms");
         }
-#endif
 
         private void FinishPendingLoad(Tile tile)
         {
+#if UNITY_EDITOR
             if (pending.Remove(tile, out var load) && load.Resource != null)
                 Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+#else
+            pending.Remove(tile);
+#endif
         }
+
+        private bool UsesHeightFiles(Tile tile) => fileLoader != null && !string.IsNullOrEmpty(tile.Level.PrebakedHeightPath);
 
         private void LoadFieldImmediately(Tile tile)
         {
-#if UNITY_EDITOR
-            if (editorFileLoader != null)
+            if (UsesHeightFiles(tile))
             {
-                tile.SetHeightField(EditorHeightFileLoader.ReadImmediately(tile.Level), true);
+                tile.SetHeightField(fileLoader.ReadImmediately(tile.Level), true);
                 return;
             }
-#endif
+#if UNITY_EDITOR
             BuildField(tile, usePrebakes ? tile.Level.LoadPrebakedHeightField() : null);
+#else
+            BuildField(tile, null);
+#endif
         }
 
         private void BuildField(Tile tile, HeightMapPrebakedData cache)
         {
             var level = tile.Level;
-            var field = cache != null && cache.Matches(level) ? BakedHeightField.FromPrebakedData(cache) : null;
-            bool cached = field != null;
-            field ??= BakedHeightField.Bake(level.HeightMap, Mathf.Min(level.BakedHeightResolution, resolutionLimit),
+#if UNITY_EDITOR
+            if (cache != null && cache.Matches(level))
+            {
+                tile.SetHeightField(BakedHeightField.FromPrebakedData(cache), true);
+                return;
+            }
+#endif
+            var field = BakedHeightField.Bake(level.HeightMap, Mathf.Min(level.BakedHeightResolution, resolutionLimit),
                 level.MapSizeMeters, level.MinimumHeightMeters, level.MaximumHeightMeters,
                 level.NormalizeSourceRange, level.SurfaceSmoothingSigmaMeters, level.DetailSmoothingSigmaMeters);
-            tile.SetHeightField(field, cached);
+            tile.SetHeightField(field, false);
         }
         public bool TryLocate(Vector2 position, out Tile tile, out Vector2 local)
         {
@@ -250,13 +261,13 @@ namespace AnimalGame.MapTest
         }
         public void Dispose()
         {
-#if UNITY_EDITOR
-            editorFileLoader?.Dispose();
-#endif
+            fileLoader?.Dispose();
             foreach (var tile in resident.Values)
             {
                 tile.Field?.Dispose();
+#if UNITY_EDITOR
                 if (usePrebakes) tile.Level.AssignLoadedPrebake(null);
+#endif
             }
             pending.Clear();
             resident.Clear();

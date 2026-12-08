@@ -1,30 +1,35 @@
-#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+#if UNITY_EDITOR
 using System.Globalization;
+#endif
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace AnimalGame.MapTest
 {
-    internal sealed class EditorHeightFileLoader : IDisposable
+    internal sealed class HeightFileLoader : IDisposable
     {
         private readonly Queue<Request> queue = new();
+        private readonly string streamingAssetsPath;
         private bool stopped;
 
-        internal EditorHeightFileLoader()
+        internal HeightFileLoader(string streamingAssetsPath = null)
         {
+            this.streamingAssetsPath = streamingAssetsPath;
             var thread = new Thread(ReadQueuedFiles) { IsBackground = true, Name = "Terrain height files" };
             thread.Start();
         }
 
         internal Request Enqueue(HeightMapLevelAsset level)
         {
-            var request = new Request(level);
+            var request = CreateRequest(level);
             lock (queue)
             {
                 queue.Enqueue(request);
@@ -33,11 +38,19 @@ namespace AnimalGame.MapTest
             return request;
         }
 
-        internal static BakedHeightField ReadImmediately(HeightMapLevelAsset level)
+        internal BakedHeightField ReadImmediately(HeightMapLevelAsset level)
         {
-            var request = new Request(level);
+            var request = CreateRequest(level);
             request.Read();
             return request.CreateField();
+        }
+
+        private Request CreateRequest(HeightMapLevelAsset level)
+        {
+#if UNITY_EDITOR
+            if (streamingAssetsPath == null) return new Request(level);
+#endif
+            return new Request(level, streamingAssetsPath);
         }
 
         private void ReadQueuedFiles()
@@ -72,12 +85,29 @@ namespace AnimalGame.MapTest
             private readonly int resolution;
             private readonly Vector2 mapSize;
             private readonly float minimum, maximum, sourceMinimum, sourceMaximum;
+            private readonly bool optionalDetailFile;
             private float[] raw, detail, surface, pixels;
             private Exception error;
             private volatile bool done;
             internal bool IsDone => done;
             internal double ReadMilliseconds { get; private set; }
 
+            internal Request(HeightMapLevelAsset level, string streamingAssetsPath)
+            {
+                assetPath = HeightMapAssetPaths.HeightBinaryPrefix(streamingAssetsPath, level.PrebakedHeightPath);
+                resolution = level.BakedHeightResolution;
+                mapSize = level.MapSizeMeters;
+                minimum = level.MinimumHeightMeters;
+                maximum = level.MaximumHeightMeters;
+                sourceMinimum = 0f;
+                sourceMaximum = 1f;
+                rawPath = assetPath + HeightMapAssetPaths.RawHeightSuffix;
+                detailPath = assetPath + HeightMapAssetPaths.DetailHeightSuffix;
+                surfacePath = assetPath + HeightMapAssetPaths.SurfaceHeightSuffix;
+                optionalDetailFile = true;
+            }
+
+#if UNITY_EDITOR
             internal Request(HeightMapLevelAsset level)
             {
                 string projectRoot = Path.GetDirectoryName(Application.dataPath);
@@ -105,19 +135,23 @@ namespace AnimalGame.MapTest
                     || !Mathf.Approximately(ParseFloat(fields, "detailSmoothingSigmaMeters"), level.DetailSmoothingSigmaMeters))
                     throw new InvalidDataException($"Height prebake does not match the terrain settings: {assetPath}");
 
-                rawPath = ResolvePath(fields, "rawDetailHeightData", projectRoot, assetPath);
-                detailPath = ResolvePath(fields, "detailHeightData", projectRoot, assetPath);
-                surfacePath = ResolvePath(fields, "surfaceHeightData", projectRoot, assetPath);
+                rawPath = ResolveGuid(fields["rawDetailHeightGuid"], projectRoot, assetPath);
+                detailPath = ResolveGuid(fields["detailHeightGuid"], projectRoot, assetPath);
+                surfacePath = ResolveGuid(fields["surfaceHeightGuid"], projectRoot, assetPath);
             }
+#endif
 
             internal void Read()
             {
                 var timer = Stopwatch.StartNew();
                 try
                 {
+                    if (!BitConverter.IsLittleEndian || resolution <= 0 || resolution > 4096)
+                        throw new InvalidDataException("Invalid height data format: " + assetPath);
                     int count = resolution * resolution;
                     raw = ReadFloats(rawPath, count);
-                    detail = detailPath == rawPath ? raw : ReadFloats(detailPath, count);
+                    detail = detailPath == rawPath || (optionalDetailFile && !File.Exists(detailPath))
+                        ? raw : ReadFloats(detailPath, count);
                     surface = ReadFloats(surfacePath, count);
                     pixels = new float[count];
                     if (minimum != maximum)
@@ -141,6 +175,7 @@ namespace AnimalGame.MapTest
                     raw, detail, surface, pixels);
             }
 
+#if UNITY_EDITOR
             private static Dictionary<string, string> ReadFields(string path)
             {
                 var fields = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -162,29 +197,36 @@ namespace AnimalGame.MapTest
                 int guidIndex = reference.IndexOf("guid: ", StringComparison.Ordinal) + 6;
                 if (guidIndex >= 6 && reference.Length >= guidIndex + 32)
                 {
-                    string path = AssetDatabase.GUIDToAssetPath(reference.Substring(guidIndex, 32));
-                    if (!string.IsNullOrEmpty(path)) return Path.GetFullPath(Path.Combine(projectRoot, path));
+                    return ResolveGuid(reference.Substring(guidIndex, 32), projectRoot, assetPath);
                 }
                 throw new InvalidDataException($"Could not resolve {name} in {assetPath}.");
             }
 
-            private static float[] ReadFloats(string path, int count)
+            private static string ResolveGuid(string guid, string projectRoot, string assetPath)
             {
-                using var stream = File.OpenRead(path);
-                if (stream.Length != (long)count * sizeof(float))
-                    throw new InvalidDataException($"Unexpected height file size: {path}");
-
-                var values = new float[count];
-                Span<byte> remaining = MemoryMarshal.AsBytes(values.AsSpan());
-                while (!remaining.IsEmpty)
-                {
-                    int read = stream.Read(remaining.Slice(0, Math.Min(remaining.Length, 64 * 1024)));
-                    if (read == 0) throw new EndOfStreamException(path);
-                    remaining = remaining.Slice(read);
-                }
-                return values;
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (string.IsNullOrEmpty(path))
+                    throw new InvalidDataException($"Could not resolve GUID {guid} in {assetPath}.");
+                return Path.GetFullPath(Path.Combine(projectRoot, path));
             }
+#endif
+        }
+
+        internal static float[] ReadFloats(string path, int count)
+        {
+            using var stream = File.OpenRead(path);
+            if (stream.Length != (long)count * sizeof(float))
+                throw new InvalidDataException($"Unexpected height file size: {path}");
+
+            var values = new float[count];
+            Span<byte> remaining = MemoryMarshal.AsBytes(values.AsSpan());
+            while (!remaining.IsEmpty)
+            {
+                int read = stream.Read(remaining.Slice(0, Math.Min(remaining.Length, 64 * 1024)));
+                if (read == 0) throw new EndOfStreamException(path);
+                remaining = remaining.Slice(read);
+            }
+            return values;
         }
     }
 }
-#endif

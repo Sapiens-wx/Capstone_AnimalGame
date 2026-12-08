@@ -1,5 +1,4 @@
 using System;
-using Unity.Collections;
 using UnityEngine;
 
 namespace AnimalGame.MapTest
@@ -16,24 +15,18 @@ namespace AnimalGame.MapTest
         private readonly HeightSamples detailHeightsMeters;
         private readonly HeightSamples surfaceHeightsMeters;
         private readonly bool ownsTextures;
-        // Retain asset owners while borrowing their native buffers; never dispose those views.
-        private readonly HeightMapPrebakedData prebakedData;
-
         private readonly struct HeightSamples
         {
             private readonly float[] managed;
-            private readonly NativeArray<float> borrowed;
-            public int Length => managed != null ? managed.Length : borrowed.Length;
-            public float this[int index] => managed != null ? managed[index] : borrowed[index];
-            private HeightSamples(float[] values) { managed = values; borrowed = default; }
-            private HeightSamples(NativeArray<float> values) { managed = null; borrowed = values; }
+            public int Length => managed.Length;
+            public float this[int index] => managed[index];
+            private HeightSamples(float[] values) { managed = values; }
             public static implicit operator HeightSamples(float[] values) => new HeightSamples(values);
-            public static implicit operator HeightSamples(NativeArray<float> values) => new HeightSamples(values);
 #if UNITY_EDITOR
             public byte[] ToLittleEndianBytes()
             {
                 var bytes = new byte[Length * sizeof(float)];
-                Buffer.BlockCopy(managed ?? borrowed.ToArray(), 0, bytes, 0, bytes.Length);
+                Buffer.BlockCopy(managed, 0, bytes, 0, bytes.Length);
                 if (!BitConverter.IsLittleEndian)
                     for (int i = 0; i < bytes.Length; i += sizeof(float)) Array.Reverse(bytes, i, sizeof(float));
                 return bytes;
@@ -75,8 +68,7 @@ namespace AnimalGame.MapTest
             HeightSamples detailHeights,
             HeightSamples surfaceHeights,
             Texture2D surfaceTexture,
-            bool ownsTextures = true,
-            HeightMapPrebakedData prebakedData = null)
+            bool ownsTextures = true)
         {
             Width = width;
             Height = height;
@@ -90,10 +82,8 @@ namespace AnimalGame.MapTest
             surfaceHeightsMeters = surfaceHeights;
             SurfaceTexture = surfaceTexture;
             this.ownsTextures = ownsTextures;
-            this.prebakedData = prebakedData;
         }
 
-#if UNITY_EDITOR
         internal static BakedHeightField FromHeightFiles(int resolution, Vector2 mapSizeMeters,
             float minimum, float maximum, float sourceMinimum, float sourceMaximum,
             float[] raw, float[] detail, float[] surface, float[] surfacePixels)
@@ -102,7 +92,6 @@ namespace AnimalGame.MapTest
             return new BakedHeightField(resolution, resolution, mapSizeMeters, minimum, maximum, sourceMinimum, sourceMaximum,
                 raw, detail, surface, texture);
         }
-#endif
 
         public static BakedHeightField Bake(
             Texture2D source,
@@ -246,20 +235,19 @@ namespace AnimalGame.MapTest
             return surfaceHeightsMeters[clampedY * Width + clampedX];
         }
 
+#if UNITY_EDITOR
         public static BakedHeightField FromPrebakedData(
             HeightMapPrebakedData data)
         {
             if (data == null || !data.HasHeightData) return null;
-            // Bytes already contain meters. Borrow buffers without conversion or array allocation.
-            var raw = data.RawDetailHeightData.GetData<float>();
-            var detail = data.DetailHeightData.GetData<float>();
-            var surface = data.SurfaceHeightData.GetData<float>();
+            var (raw, detail, surface) = data.ReadHeightSamples();
             return new BakedHeightField(
                 data.Resolution, data.Resolution, data.MapSizeMeters,
                 data.MinimumHeightMeters, data.MaximumHeightMeters,
                 data.SourceMinimum, data.SourceMaximum, raw, detail, surface,
-                data.SurfaceTexture, false, data);
+                data.SurfaceTexture, false);
         }
+#endif
 
         public void Dispose()
         {

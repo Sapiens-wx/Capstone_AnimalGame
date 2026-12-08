@@ -151,18 +151,28 @@ namespace AnimalGame.Editor
                     // Exercise cached and uncached tiles in the same resident map.
                     var source = runtime.Tiles.First();
                     var data = ScriptableObject.CreateInstance<HeightMapPrebakedData>(); owned.Add(data);
-                    var raw = new TextAsset(source.Field.CreateRawDetailHeightData()); owned.Add(raw);
-                    var surfaceData = new TextAsset(source.Field.CreateSurfaceHeightData()); owned.Add(surfaceData);
-                    var surface = source.Field.CreateSurfaceTextureCopy(); owned.Add(surface);
-                    data.SetBakedData(source.Level, source.Field.SourceMinimum, source.Field.SourceMaximum, raw, raw, surfaceData, surface);
-                    source.Level.SetPrebakedHeightField(data);
-                    using (var cached = new TiledMapRuntime(tiled, true))
+                    string fixture = AssetDatabase.GenerateUniqueAssetPath("Assets/__TiledHeightChecks");
+                    AssetDatabase.CreateFolder("Assets", System.IO.Path.GetFileName(fixture));
+                    try
                     {
-                        Require(cached.Tiles.Count(t => t.UsesPrebake) == 1, "Mixed cache/fallback loading.");
-                        cached.TrySample(new Vector2(14, 26), out float h);
-                        Near(h, Height(14, 26), 0.001f, "Cached/fallback result.");
+                        string rawGuid = HeightMapPrebakeEditor.SaveHeightData(source.Field.CreateRawDetailHeightData(), fixture + "/Raw.bytes");
+                        string surfaceGuid = HeightMapPrebakeEditor.SaveHeightData(source.Field.CreateSurfaceHeightData(), fixture + "/Surface.bytes");
+                        var surface = source.Field.CreateSurfaceTextureCopy(); owned.Add(surface);
+                        data.SetBakedData(source.Level, source.Field.SourceMinimum, source.Field.SourceMaximum, rawGuid, rawGuid, surfaceGuid, surface);
+                        source.Level.SetPrebakedHeightField(data);
+                        using (var cached = new TiledMapRuntime(tiled, true))
+                        {
+                            Require(cached.Tiles.Count(t => t.UsesPrebake) == 1, "Mixed cache/fallback loading.");
+                            cached.TrySample(new Vector2(14, 26), out float h);
+                            Near(h, Height(14, 26), 0.001f, "Cached/fallback result.");
+                        }
+                        Require(surface != null, "Disposal destroyed borrowed cache texture.");
                     }
-                    Require(surface != null, "Disposal destroyed borrowed cache texture.");
+                    finally
+                    {
+                        source.Level.SetPrebakedHeightField(null);
+                        AssetDatabase.DeleteAsset(fixture);
+                    }
                 }
                 root = new GameObject("Tiled Regression Map"); root.SetActive(false);
                 root.transform.position = new Vector3(8, -3, 0);

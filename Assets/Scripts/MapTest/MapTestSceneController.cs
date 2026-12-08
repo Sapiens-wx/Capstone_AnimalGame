@@ -419,13 +419,9 @@ namespace AnimalGame.MapTest
                 ApplyFixedLevelAsset();
                 if (!Application.isPlaying || !generatedForPlayMode)
                     IsDirectGameplayStart = Application.isPlaying && !SaveSystem.GameplaySaveInitialized;
-                bool useEditorHeightFiles = false;
-#if UNITY_EDITOR
-                useEditorHeightFiles = Application.isPlaying && gameObject.scene.path == "Assets/Scenes/GameMaps/Official_Map_Test_22.unity";
-#endif
                 runtimeMap = new TiledMapRuntime(levelAsset, Application.isPlaying,
                     Application.isPlaying ? int.MaxValue : editorHeightResolution,
-                    Application.isPlaying ? FindPlayerSpawn() : null, useEditorHeightFiles);
+                    Application.isPlaying ? FindPlayerSpawn() : null, useEditorHeightFiles: Application.isPlaying);
                 CreateDynamicContourMaterial();
                 foreach (var tile in runtimeMap.Tiles)
                     if (tile.Field != null) CreateTileView(tile);

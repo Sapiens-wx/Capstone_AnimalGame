@@ -168,7 +168,9 @@ namespace AnimalGame.MapTest
         [Header("Pre-Baked Height Field")]
         [Tooltip("Generated with Animal Game/Prebake/Prebake Height Map after changing physical height settings.")]
         [SerializeField] private string prebakedHeightPath;
+#if UNITY_EDITOR
         private HeightMapPrebakedData prebakedHeightField;
+#endif
 
         [Header("Map Presentation")]
         [SerializeField, Min(1f)] private float contourIntervalMeters = 8f;
@@ -472,6 +474,7 @@ namespace AnimalGame.MapTest
             mapParams != null ? mapParams.LargeStepConfirmationDistanceMeters : largeStepConfirmationDistanceMeters;
         public string PrebakedHeightPath => prebakedHeightPath;
 
+#if UNITY_EDITOR
         internal HeightMapPrebakedData LoadPrebakedHeightField()
         {
             if (prebakedHeightField == null && !string.IsNullOrEmpty(prebakedHeightPath))
@@ -484,7 +487,6 @@ namespace AnimalGame.MapTest
 
         internal void AssignLoadedPrebake(HeightMapPrebakedData data) => prebakedHeightField = data;
 
-#if UNITY_EDITOR
         public HeightMapPrebakedData PrebakedHeightField => prebakedHeightField
             ?? UnityEditor.AssetDatabase.LoadAssetAtPath<HeightMapPrebakedData>(
                 string.IsNullOrEmpty(prebakedHeightPath) ? LocalPrebakeCachePath
@@ -762,6 +764,7 @@ namespace AnimalGame.MapTest
             return copy;
         }
 
+#if UNITY_EDITOR
         public void SetPrebakedHeightField(HeightMapPrebakedData data)
         {
             prebakedHeightField = data;
@@ -772,6 +775,7 @@ namespace AnimalGame.MapTest
             prebakedHeightPath = path;
             prebakedHeightField = null;
         }
+#endif
 
         public IReadOnlyList<TerrainSurfaceDefinition> SurfacePalette =>
             mapParams != null ? mapParams.SurfacePalette : surfacePalette;
