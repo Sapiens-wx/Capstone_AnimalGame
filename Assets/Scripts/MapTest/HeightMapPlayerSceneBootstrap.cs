@@ -124,9 +124,10 @@ namespace AnimalGame.MapTest
         protected override void Awake()
         {
             base.Awake();
-            bool useSceneStartingLegs = startDirectPlayOnTracks && !SaveSystem.GameplaySaveInitialized;
-            SaveSystem.InitializeForGameplay();
             map = FindObjectOfType<MapTestSceneController>();
+            bool useSceneStartingLegs = startDirectPlayOnTracks
+                && (!SaveSystem.GameplaySaveInitialized || (map != null && map.IsDirectGameplayStart));
+            SaveSystem.InitializeForGameplay();
             mapObject = map != null
                 ? map.gameObject
                 : InstantiateResource(MapResourcePath, "Map Test Controller");
@@ -216,6 +217,7 @@ namespace AnimalGame.MapTest
             robot.transform.SetPositionAndRotation(
                 spawnPosition,
                 Quaternion.Euler(0f, 0f, playerSpawnRotationDegrees));
+            map.TrackStreamingPlayer(robot.transform);
             WorldInteraction.MarkHierarchySpatialDirty(robot.transform);
             map.UseCamera(mapCamera);
             map.UseSurfaceRevealUi(scanChargeUi);
@@ -277,6 +279,7 @@ namespace AnimalGame.MapTest
             var location = save.playerLocations.TryGetValue(scene.name, out var savedLocation)
                 ? savedLocation : new PlayerSaveLocation(map.MapPositionToWorld(playerSpawnMapPositionMeters));
             WeatherTower tower = location.Floor == SavedPlayerFloor.Exterior ? null : FindSavedTower(location);
+            map.PrepareSavedLocation(location.Position);
             armController.CancelArmControl();
             ApplyGarbage(save.sceneGarbage.TryGetValue(scene.name, out var garbage) ? garbage : initialGarbage);
             SaveSystem.UseLoadedGame(save);

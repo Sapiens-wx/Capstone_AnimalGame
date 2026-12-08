@@ -126,6 +126,7 @@ namespace AnimalGame.World.Map
         private float surveyStartedAt;
         private float mapOpenedAt;
         private int lastFogRevision = -1;
+        private int lastRenderedTileCount = -1;
         private bool MissingMapData => checkpointManager != null && !checkpointManager.HasSurveyData;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -774,6 +775,7 @@ namespace AnimalGame.World.Map
             checkpointManager = CheckpointManager.inst;
             if (checkpointManager != null && checkpointManager.gameObject.scene != gameObject.scene) checkpointManager = null;
             lastFogRevision = -1;
+            lastRenderedTileCount = -1;
             Camera camera = bootstrap.mapCamera;
             // Measure the camera footprint on the map plane without inflating it for camera roll.
             Plane plane = new Plane(Vector3.forward, map.transform.position);
@@ -1081,8 +1083,9 @@ namespace AnimalGame.World.Map
             Vector2 focus = Vector2.Lerp(openingPlayerMapPosition, View.Center, turn);
             View.AnchorProjection(focus, (screenAnchor - viewport.center) / screenSize);
             Vector2 projectedCenter = View.ProjectedCenter;
+            int loadedTileCount = map != null ? map.LoadedTileCount : 0;
             if (dirty || projectedCenter != lastRenderedCenter || projectedSize != lastRenderedSize
-                || View.Bearing != lastRenderedBearing || lastFogRevision != fogRevision)
+                || View.Bearing != lastRenderedBearing || lastFogRevision != fogRevision || lastRenderedTileCount != loadedTileCount)
             {
                 mapRenderer.Render(map, View, (int)screenSize.x, (int)screenSize.y, fog);
                 lastRenderedCenter = projectedCenter;
@@ -1090,6 +1093,7 @@ namespace AnimalGame.World.Map
                 lastRenderedBearing = View.Bearing;
                 dirty = false;
                 lastFogRevision = fogRevision;
+                lastRenderedTileCount = loadedTileCount;
             }
             else mapRenderer.RenderWaterFrame(map);
             RefreshMapDataPresentation();

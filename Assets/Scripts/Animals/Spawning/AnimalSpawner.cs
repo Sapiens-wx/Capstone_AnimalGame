@@ -35,7 +35,7 @@ namespace AnimalGame.Animals
                 double nextCheckAt = Time.timeAsDouble + SpawnCheckInterval;
                 var level = HeightMapPlayerSceneBootstrap.inst;
                 if (level != null && level.robot != null && level.map != null && level.InitialViewRadiusMeters > 0f && level.map.HasGeneratedMap
-                    && !level.map.HasPendingHeightLoads && level.map.LevelAsset.AnimalSpawnRegions != null)
+                    && level.map.LevelAsset.AnimalSpawnRegions != null)
                     yield return Check(level);
                 yield return new WaitForSeconds(Mathf.Max(0f, (float)(nextCheckAt - Time.timeAsDouble)));
             }
@@ -141,7 +141,7 @@ namespace AnimalGame.Animals
 
         private bool CanContinueCheck(HeightMapPlayerSceneBootstrap level, MapTestSceneController map) =>
             level != null && level.robot != null && map != null && level.map == map
-            && map.HasGeneratedMap && !map.HasPendingHeightLoads
+            && map.HasGeneratedMap
             && AnimalAgent.ActiveAgentCount < maximumAnimals;
 
         private static Vector2 ObservationPosition(HeightMapPlayerSceneBootstrap level) =>
@@ -258,9 +258,9 @@ namespace AnimalGame.Animals
             if ((c.Info.IsSocial || vegetation != null) && !Contains(c.Region, point)) return;
             float distanceSquared = (point - center).sqrMagnitude;
             if (distanceSquared < inner * inner || distanceSquared > outer * outer) return;
+            if (!map.TrySampleMapPosition(point, out float altitude)) return;
             if ((c.Info.MinimumAltitude > 0 || c.Info.MaximumAltitude < int.MaxValue)
-                && (!map.TrySampleMapPosition(point, out float altitude)
-                    || altitude < c.Info.MinimumAltitude || altitude > c.Info.MaximumAltitude))
+                && (altitude < c.Info.MinimumAltitude || altitude > c.Info.MaximumAltitude))
                 return;
 
             var animal = Instantiate(c.Info.Prefab, map.MapPositionToWorld(point), c.Info.Prefab.transform.rotation, map.transform);

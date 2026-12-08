@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using AnimalGame.World;
 using AnimalGame.World.Map;
 using UnityEngine;
@@ -98,6 +99,7 @@ namespace AnimalGame.MapTest
         private int editorConfigurationHash = int.MinValue;
         private bool rebuildingMap;
         private bool generatedForPlayMode;
+        private Transform streamingPlayer;
 
         public float VisibleMinimumContourHeight { get; private set; }
         public float VisibleMaximumContourHeight { get; private set; }
@@ -110,8 +112,10 @@ namespace AnimalGame.MapTest
         public float ContourIntervalMeters => contourIntervalMeters;
         internal bool DashSubmergedContours => dashSubmergedContours;
         public Color BackgroundColor => backgroundColor;
-        public bool HasGeneratedMap => runtimeMap != null && tileViews.Count == runtimeMap.TileCount && tileViews.Count > 0;
+        public bool HasGeneratedMap => runtimeMap != null && tileViews.Count > 0;
         public bool HasPendingHeightLoads => runtimeMap != null && runtimeMap.HasPendingLoads;
+        internal int LoadedTileCount => tileViews.Count;
+        internal bool IsDirectGameplayStart { get; private set; }
 #if UNITY_EDITOR
         public IReadOnlyList<SpriteRenderer> EditorTileRenderers => tileRenderers;
         public static event System.Action EditorTilesChanged;
@@ -132,15 +136,13 @@ namespace AnimalGame.MapTest
                 : DefaultSurfaceRevealRadiusPixels;
         }
 
-        public Bounds WorldBounds
+        public Bounds WorldBounds => HasGeneratedMap ? ConfiguredWorldBounds() : new Bounds(transform.position, Vector3.zero);
+
+        private Bounds ConfiguredWorldBounds()
         {
-            get
-            {
-                if (!HasGeneratedMap) return new Bounds(transform.position, Vector3.zero);
-                Vector2 size = Vector2.Scale(MapSizeMeters, levelAsset.WorldUnitsPerMeter);
-                Vector3 scale = transform.lossyScale;
-                return new Bounds(transform.position, new Vector3(size.x * scale.x, size.y * scale.y, 0));
-            }
+            Vector2 size = Vector2.Scale(MapSizeMeters, levelAsset.WorldUnitsPerMeter);
+            Vector3 scale = transform.lossyScale;
+            return new Bounds(transform.position, new Vector3(size.x * scale.x, size.y * scale.y, 0));
         }
 
         private void Awake()
@@ -181,10 +183,12 @@ namespace AnimalGame.MapTest
             if (Application.isPlaying)
             {
                 AdvanceOverlaySurfaceFade(Time.unscaledDeltaTime);
-                if (runtimeMap != null && runtimeMap.CompletePendingLoads())
+                if (runtimeMap == null) return;
+                if (streamingPlayer != null)
+                    runtimeMap.RequestNeighborhood(WorldToMapPosition(streamingPlayer.position, WorldBounds));
+                if (runtimeMap.TryCompleteNextLoad(out var tile))
                 {
-                    var properties = new MaterialPropertyBlock();
-                    foreach (var view in tileViews) view.RefreshNewlyLoaded(properties);
+                    CreateTileView(tile).RefreshProperties(new MaterialPropertyBlock());
                     nextVisibleRangeSampleTime = 0;
                 }
                 return;
@@ -210,8 +214,7 @@ namespace AnimalGame.MapTest
         {
             Vector2 position = Vector2.Scale(uv, MapSizeMeters);
             if (TrySample(position, out float height, channel)) return height;
-            if (HasPendingHeightLoads && runtimeMap.TryLocate(position, out var tile, out _) && tile.Field == null)
-                return 0f;
+            if (IsHeightTileUnloaded(position)) return 0f;
             return minimumHeightMeters;
         }
         public bool TrySampleWorldPosition(Vector2 worldPosition, out Vector2 mapPositionMeters, out float heightMeters)
@@ -222,9 +225,29 @@ namespace AnimalGame.MapTest
             Bounds bounds = WorldBounds;
             if (worldPosition.x < bounds.min.x || worldPosition.y < bounds.min.y
                 || worldPosition.x > bounds.max.x || worldPosition.y > bounds.max.y) return false;
-            mapPositionMeters = new Vector2((worldPosition.x - bounds.min.x) / bounds.size.x * mapWidthMeters,
-                (worldPosition.y - bounds.min.y) / bounds.size.y * mapHeightMeters);
+            mapPositionMeters = WorldToMapPosition(worldPosition, bounds);
             return TrySampleMapPosition(mapPositionMeters, out heightMeters);
+        }
+
+        private Vector2 WorldToMapPosition(Vector2 position, Bounds bounds) => new Vector2(
+            (position.x - bounds.min.x) / bounds.size.x * mapWidthMeters,
+            (position.y - bounds.min.y) / bounds.size.y * mapHeightMeters);
+
+        internal bool IsHeightTileUnloaded(Vector2 position) =>
+            runtimeMap != null && runtimeMap.TryLocate(position, out var tile, out _) && tile.Field == null;
+
+        internal bool IsHeightTileUnloadedAtWorldPosition(Vector2 position) =>
+            HasGeneratedMap && IsHeightTileUnloaded(WorldToMapPosition(position, WorldBounds));
+
+        internal void TrackStreamingPlayer(Transform player) => streamingPlayer = player;
+
+        internal void PrepareSavedLocation(Vector2 position)
+        {
+            Vector2 destination = WorldToMapPosition(position, WorldBounds);
+            var tile = runtimeMap.LoadDestinationTile(destination);
+            if (tile != null) CreateTileView(tile).RefreshProperties(new MaterialPropertyBlock());
+            runtimeMap.RequestNeighborhood(destination);
+            nextVisibleRangeSampleTime = 0;
         }
         /// <summary>Samples geographic coordinates and ground elevation at a world XY position.</summary>
         public bool TrySampleGeographicWorldPosition(Vector2 worldPosition,
@@ -394,17 +417,14 @@ namespace AnimalGame.MapTest
                     || transform.lossyScale.x <= 0 || transform.lossyScale.y <= 0)
                     throw new System.InvalidOperationException("Tiled maps require positive scale and zero rotation.");
                 ApplyFixedLevelAsset();
+                if (!Application.isPlaying || !generatedForPlayMode)
+                    IsDirectGameplayStart = Application.isPlaying && !SaveSystem.GameplaySaveInitialized;
                 runtimeMap = new TiledMapRuntime(levelAsset, Application.isPlaying,
                     Application.isPlaying ? int.MaxValue : editorHeightResolution,
                     Application.isPlaying ? FindPlayerSpawn() : null);
                 CreateDynamicContourMaterial();
                 foreach (var tile in runtimeMap.Tiles)
-                {
-                    var view = new TiledMapTileView(tile);
-                    view.Build(transform, levelAsset, contourMaterial);
-                    tileViews.Add(view);
-                    tileRenderers.Add(view.Renderer);
-                }
+                    if (tile.Field != null) CreateTileView(tile);
                 if (Application.isPlaying)
                 {
                     UpdateVisibleContourRange(mapCamera);
@@ -431,14 +451,27 @@ namespace AnimalGame.MapTest
             }
         }
 
-        private Vector2 FindPlayerSpawn()
+        private Vector2? FindPlayerSpawn()
         {
             foreach (var root in gameObject.scene.GetRootGameObjects())
             {
                 var bootstrap = root.GetComponentInChildren<HeightMapPlayerSceneBootstrap>();
-                if (bootstrap != null) return bootstrap.PlayerSpawnMapPositionMeters;
+                if (bootstrap == null) continue;
+                SaveSystem.InitializeForGameplay();
+                return SaveSystem.Current.playerLocations.TryGetValue(gameObject.scene.name, out var location)
+                    ? WorldToMapPosition(location.Position, ConfiguredWorldBounds())
+                    : bootstrap.PlayerSpawnMapPositionMeters;
             }
-            return Vector2.Scale(levelAsset.Tiles[0].coordinate, levelAsset.TileSizeMeters);
+            return null;
+        }
+
+        private TiledMapTileView CreateTileView(TiledMapRuntime.Tile tile)
+        {
+            var view = new TiledMapTileView(tile);
+            view.Build(transform, levelAsset, contourMaterial);
+            tileViews.Add(view);
+            tileRenderers.Add(view.Renderer);
+            return view;
         }
 
         private void ApplyFixedLevelAsset()

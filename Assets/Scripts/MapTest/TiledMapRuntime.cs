@@ -20,11 +20,12 @@ namespace AnimalGame.MapTest
             { Field = field; UsesPrebake = cached; }
         }
         private readonly Dictionary<Vector2Int, Tile> resident = new Dictionary<Vector2Int, Tile>();
-        private readonly List<(Tile Tile, ResourceRequest Request)> pending = new List<(Tile, ResourceRequest)>();
+        private readonly Dictionary<Tile, ResourceRequest> pending = new();
         private readonly Vector2 mapSize, tileSize;
         private readonly Vector2Int gridSize;
         private readonly int resolutionLimit;
         private readonly bool usePrebakes;
+        private Vector2Int? requestedNeighborhood;
         public IEnumerable<Tile> Tiles => resident.Values;
         public Vector2 MapSizeMeters => mapSize;
         public int TileCount => resident.Count;
@@ -46,40 +47,72 @@ namespace AnimalGame.MapTest
                 foreach (var entry in definition.Tiles)
                     resident.Add(entry.coordinate, new Tile(entry.coordinate, entry.level));
 
-                Tile spawnTile = null;
                 if (usePrebakes && spawnPosition.HasValue)
                 {
                     Vector2 spawn = Vector2.Min(Vector2.Max(spawnPosition.Value, Vector2.zero), mapSize);
-                    if (!TryLocate(spawn, out spawnTile, out _))
+                    if (!TryLocate(spawn, out Tile spawnTile, out _))
                         spawnTile = resident[definition.Tiles[0].coordinate];
                     BuildField(spawnTile, spawnTile.Level.LoadPrebakedHeightField());
+                    RequestNeighborhood(spawnTile.Coordinate);
+                    return;
                 }
 
                 foreach (var tile in resident.Values)
-                {
-                    if (tile == spawnTile) continue;
-                    var request = spawnTile != null ? tile.Level.RequestPrebakedHeightField() : null;
-                    if (request != null) pending.Add((tile, request));
-                    else BuildField(tile, usePrebakes ? tile.Level.LoadPrebakedHeightField() : null);
-                }
+                    BuildField(tile, usePrebakes ? tile.Level.LoadPrebakedHeightField() : null);
             }
             catch { Dispose(); throw; }
         }
 
-        public bool CompletePendingLoads()
+        public void RequestNeighborhood(Vector2 position)
         {
-            bool changed = false;
-            for (int index = pending.Count - 1; index >= 0; index--)
+            if (TryLocate(position, out Tile tile, out _)) RequestNeighborhood(tile.Coordinate);
+        }
+
+        private void RequestNeighborhood(Vector2Int center)
+        {
+            if (requestedNeighborhood == center) return;
+            requestedNeighborhood = center;
+            for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
             {
-                var (tile, request) = pending[index];
-                if (!request.isDone) continue;
-                var cache = request.asset as HeightMapPrebakedData;
+                if (!resident.TryGetValue(center + new Vector2Int(x, y), out Tile tile)
+                    || tile.Field != null || pending.ContainsKey(tile)) continue;
+
+                ResourceRequest request = tile.Level.RequestPrebakedHeightField();
+                pending.Add(tile, request);
+                if (request != null)
+                    Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Loading height tile asynchronously: ({tile.Coordinate.x}, {tile.Coordinate.y})");
+            }
+        }
+
+        public bool TryCompleteNextLoad(out Tile loaded)
+        {
+            foreach (var (tile, request) in pending)
+            {
+                if (request != null && !request.isDone) continue;
+                var cache = request?.asset as HeightMapPrebakedData;
                 BuildField(tile, cache);
                 tile.Level.AssignLoadedPrebake(tile.UsesPrebake ? cache : null);
-                pending.RemoveAt(index);
-                changed = true;
+                FinishPendingLoad(tile);
+                loaded = tile;
+                return true;
             }
-            return changed;
+            loaded = null;
+            return false;
+        }
+
+        internal Tile LoadDestinationTile(Vector2 position)
+        {
+            if (!TryLocate(position, out Tile tile, out _) || tile.Field != null) return null;
+            BuildField(tile, tile.Level.LoadPrebakedHeightField());
+            FinishPendingLoad(tile);
+            return tile;
+        }
+
+        private void FinishPendingLoad(Tile tile)
+        {
+            if (pending.Remove(tile, out ResourceRequest request) && request != null)
+                Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile: ({tile.Coordinate.x}, {tile.Coordinate.y})");
         }
 
         private void BuildField(Tile tile, HeightMapPrebakedData cache)

@@ -82,3 +82,4 @@
 
 - `AnimalSpawner` starts a natural spawn check every 9 gameplay seconds after the initial check. It skips distant polygons, spreads species checks and spawn attempts across frames, and triangulates land regions only after a successful spawn roll. It samples within 2R–5R using the initial view radius R in meters and rechecks the current player distance before spawning. Vegetation binding and altitude bounds come from `AnimalSpawnInfo`. The global active-agent registry supplies the spawn limit, and initialized animals beyond 5R despawn in every state.
 - `AnimalSpawnInfo.IsSocial` makes a species' first successful roll per check attempt three nearby animals, with later successes adding one. The first batch may cross the global cap. Successful members share an `AnimalGroup` ticked by `AnimalSimulation`, with a random leader selected at the end of the check.
+- Animals initialize and spawn on ready terrain tiles while neighboring height data loads.

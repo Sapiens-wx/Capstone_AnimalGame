@@ -701,7 +701,8 @@ namespace AnimalGame.RobotArm
                     position = Vector3.Lerp(start, end, t); heading = Quaternion.Slerp(rotation, endRotation, t);
                     BuildBodyPlan(position, heading); legal = contactPlan.Evaluate();
                 }
-                if (!legal || multiplier <= 0f || !contactPlan.Commit()) { IsBlocked = true; break; }
+                if (!legal || multiplier <= 0f || (!position.Equals(transform.position) && !mover.CanEnterLoadedTerrain(position))
+                    || !contactPlan.Commit()) { IsBlocked = true; break; }
                 transform.SetPositionAndRotation(position, heading);
                 FollowHeldObject(); accepted = t;
             }
