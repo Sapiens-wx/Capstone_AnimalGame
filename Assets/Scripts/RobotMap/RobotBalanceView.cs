@@ -14,7 +14,8 @@ namespace AnimalGame.RobotMap
     {
         public const string BalanceCanvasName = "Robot Balance UI";
         public bool IsBalanceDisplayVisible => showBalanceDisplay;
-        public float ControlRingRadiusPixels => controlRingDiameterPixels * 0.5f;
+        public float ControlRingRadiusPixels =>
+            controlRingDiameterPixels * 0.5f * (balance != null ? balance.CameraZoomScale : 1f);
         private const float SpiderCenteredRingAlpha = 0.08f;
         private static readonly Color SpiderAnchorColor = new Color(212f / 255f, 184f / 255f, 84f / 255f);
 
@@ -36,8 +37,8 @@ namespace AnimalGame.RobotMap
         [Tooltip("Ring and direction-line alpha when the centre of mass reaches the outer control ring.")]
         [SerializeField, Range(0f, 1f)] private float edgeGuideAlpha = 0.35f;
 
-        [Header("Screen-space Ranges")]
-        [Tooltip("Diameter of the visible balance-control ring in screen pixels. This changes only the UI ring, not the physical balance simulation.")]
+        [Header("Screen-space Ranges at Default Zoom")]
+        [Tooltip("Diameter of the visible balance-control ring at the default camera zoom. This sets the guide's visual size.")]
         [SerializeField, Min(16f)] private float controlRingDiameterPixels = 150f;
 
         [Tooltip("Maximum screen-space distance from the robot centre to the centre-of-mass point when balance magnitude is 100%. Set this equal to half the ring diameter for the point to reach the ring at 100%.")]
@@ -52,7 +53,7 @@ namespace AnimalGame.RobotMap
         [Tooltip("Maximum displayed point/line distance as a multiple of Point Travel Range. Values above one allow the point to visibly leave the ring.")]
         [SerializeField, Range(1f, 2f)] private float displayedOverflowLimit = 1.9f;
 
-        [Header("Screen-space Thickness and Size")]
+        [Header("Screen-space Thickness and Size at Default Zoom")]
         [Tooltip("Thickness of the balance range ring in screen pixels.")]
         [SerializeField, Min(0.25f)] private float ringThicknessPixels = 1f;
 
@@ -181,7 +182,10 @@ namespace AnimalGame.RobotMap
             if (!canvasObject.activeSelf)
                 canvasObject.SetActive(true);
 
-            if (mapCamera == null || !mapCamera.isActiveAndEnabled)
+            Camera projectionCamera = balance.ProjectionCamera;
+            if (projectionCamera != null)
+                mapCamera = projectionCamera;
+            else if (mapCamera == null || !mapCamera.isActiveAndEnabled)
                 mapCamera = Camera.main;
             if (mapCamera == null)
             {
@@ -203,6 +207,8 @@ namespace AnimalGame.RobotMap
                 selfRighting = GetComponent<RobotSelfRightingController>();
             RectTransform graphicRect = graphic.rectTransform;
             graphicRect.anchoredPosition = new Vector2(originScreen.x, originScreen.y);
+            float zoomScale = balance.CameraZoomScale;
+            graphicRect.localScale = new Vector3(zoomScale, zoomScale, 1f);
 
             bool recovering = selfRighting != null && selfRighting.HasBalancePresentation;
             bool tumbling = tumble != null && tumble.HasTumbleBalanceState;
@@ -223,13 +229,13 @@ namespace AnimalGame.RobotMap
 
             Vector2 displayOffset = screenDirection * state.Magnitude;
             float supportScale = recovering || tumbling ? 1f : balance.GroundSupportScale;
-            float ringRadius = ControlRingRadiusPixels * supportScale;
+            float ringRadius = controlRingDiameterPixels * 0.5f * supportScale;
             bool showSpiderSupport = supportScale < 1f;
             bool anchored = !recovering && !tumbling && balance.IsSpiderAnchored;
             float pointRange = showSpiderSupport ? ringRadius : pointTravelRangePixels;
             Vector2 pointOffset = Vector2.ClampMagnitude(displayOffset, displayedOverflowLimit) * pointRange;
             displayedBodyScreen = originScreen;
-            displayedPointScreen = displayedBodyScreen + pointOffset;
+            displayedPointScreen = displayedBodyScreen + pointOffset * zoomScale;
             hasDisplayedScreenPositions = true;
             float tumbleOpacityMultiplier = tumble != null
                                              && tumble.HasTumbleBalanceState
@@ -274,7 +280,7 @@ namespace AnimalGame.RobotMap
                 pointOffset,
                 state.Magnitude,
                 ringRadius,
-                pointTravelRangePixels,
+                pointRange,
                 lineStartInsetPixels,
                 lineEndInsetPixels,
                 ringThicknessPixels,
@@ -296,8 +302,8 @@ namespace AnimalGame.RobotMap
                 displayedPointColor);
             UpdateFallenPointCross(
                 showFallenPointCross,
-                new Vector2(originScreen.x, originScreen.y),
-                displayOffset,
+                displayedPointScreen,
+                zoomScale,
                 displayedPointColor);
         }
 
@@ -466,8 +472,8 @@ namespace AnimalGame.RobotMap
 
         private void UpdateFallenPointCross(
             bool visible,
-            Vector2 originScreen,
-            Vector2 displayOffset,
+            Vector2 pointScreen,
+            float zoomScale,
             Color displayedColor)
         {
             if (fallenPointCrossImage == null)
@@ -479,11 +485,9 @@ namespace AnimalGame.RobotMap
             if (!canDisplay)
                 return;
 
-            Vector2 clampedOffset = Vector2.ClampMagnitude(
-                displayOffset,
-                displayedOverflowLimit);
-            fallenPointCrossImage.rectTransform.anchoredPosition =
-                originScreen + clampedOffset * pointTravelRangePixels;
+            RectTransform crossRect = fallenPointCrossImage.rectTransform;
+            crossRect.anchoredPosition = pointScreen;
+            crossRect.localScale = new Vector3(zoomScale, zoomScale, 1f);
             fallenPointCrossImage.color = displayedColor;
             if (fallenPointCrossOutline != null)
                 fallenPointCrossOutline.effectColor = displayedColor;

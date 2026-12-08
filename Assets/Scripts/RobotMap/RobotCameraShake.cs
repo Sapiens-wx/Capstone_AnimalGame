@@ -470,6 +470,10 @@ namespace AnimalGame.RobotMap
         public float CurrentZoomOffsetFraction { get; private set; }
         public float BaseOrthographicSize => Mathf.Max(0.01f, baseOrthographicSize);
         public float ElevationAdjustedOrthographicSize => BaseOrthographicSize * elevationZoomMultiplier;
+        internal Camera ProjectionCamera => attachedCamera != null && attachedCamera.isActiveAndEnabled
+            ? attachedCamera : null;
+        internal float ScreenZoomScale => ProjectionCamera != null && attachedCamera.orthographic
+            ? BaseOrthographicSize / Mathf.Max(0.01f, attachedCamera.orthographicSize) : 1f;
         internal RobotDroneController DronePresentation { private get; set; }
 
         private Camera attachedCamera;
@@ -1102,6 +1106,7 @@ namespace AnimalGame.RobotMap
             playerCombat = mover != null ? mover.GetComponent<PlayerCombatReceiver>() : null;
             if (isActiveAndEnabled && playerCombat != null) playerCombat.Impacted += HandleAnimalImpact;
             balance = balanceController;
+            balance?.BindCamera(this);
             tumble = mover != null
                 ? mover.GetComponent<RobotTumbleController>()
                 : null;

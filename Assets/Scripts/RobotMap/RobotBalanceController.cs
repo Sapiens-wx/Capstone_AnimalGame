@@ -93,7 +93,7 @@ namespace AnimalGame.RobotMap
         [SerializeField, Min(0.1f)] private float maximumMeasuredAcceleration = 30f;
 
         [Header("Player Counterbalance")]
-        [Tooltip("Maximum normalized centre-of-mass correction produced by fully holding the right stick or an arrow key.")]
+        [Tooltip("Maximum normalized centre-of-mass correction at full right-stick or arrow-key input.")]
         [SerializeField, Range(0f, 1f)] private float maximumCounterbalance = 0.6f;
 
         [Tooltip("Dead zone applied to the right stick used for balance control.")]
@@ -142,6 +142,8 @@ namespace AnimalGame.RobotMap
         [SerializeField, Min(0f)] private float cameraFollowOffsetAtRing = 1.25f;
 
         public RobotBalanceState CurrentState { get; private set; }
+        internal Camera ProjectionCamera => balanceCamera != null ? balanceCamera.ProjectionCamera : null;
+        internal float CameraZoomScale => balanceCamera != null ? balanceCamera.ScreenZoomScale : 1f;
         internal bool IsSpiderAnchored => mover.IsSpiderAnchored;
         internal float GroundSupportScale =>
             mover.HasSpiderLegs && (IsSpiderAnchored
@@ -185,6 +187,7 @@ namespace AnimalGame.RobotMap
                 : 1f;
 
         private RobotMover mover;
+        private RobotCameraShake balanceCamera;
         private PhotoModeController photoMode;
         private HeightMapTraversalEvaluator traversalEvaluator;
         private Transform cameraFollowTarget;
@@ -215,6 +218,8 @@ namespace AnimalGame.RobotMap
         {
             traversalEvaluator = evaluator;
         }
+
+        internal void BindCamera(RobotCameraShake cameraShake) => balanceCamera = cameraShake;
 
         private void LateUpdate()
         {
@@ -568,9 +573,10 @@ namespace AnimalGame.RobotMap
             Vector2 input = keyboard.sqrMagnitude >= gamepad.sqrMagnitude
                 ? Vector2.ClampMagnitude(keyboard, 1f)
                 : gamepad;
-            Vector2 target = input * maximumCounterbalance;
+            float zoomScale = CameraZoomScale;
+            Vector2 target = GetCounterbalanceTarget(input, zoomScale);
             float smoothingTime = input.sqrMagnitude > 0.0001f
-                ? counterbalanceResponseTime
+                ? counterbalanceResponseTime / zoomScale
                 : counterbalanceReturnTime;
             currentCounterbalanceLocal = Vector2.SmoothDamp(
                 currentCounterbalanceLocal,
@@ -579,6 +585,13 @@ namespace AnimalGame.RobotMap
                 Mathf.Max(0.01f, smoothingTime),
                 Mathf.Infinity,
                 deltaTime);
+        }
+
+        private Vector2 GetCounterbalanceTarget(Vector2 input, float zoomScale)
+        {
+            // Match the camera scale near neutral and keep full-stick correction available.
+            float gain = zoomScale / Mathf.Lerp(1f, zoomScale, input.magnitude);
+            return input * (maximumCounterbalance * gain);
         }
 
         private void IntegrateBalanceSpring(Vector2 target, float deltaTime)

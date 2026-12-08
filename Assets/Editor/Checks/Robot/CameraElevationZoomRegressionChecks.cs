@@ -35,6 +35,7 @@ namespace AnimalGame.Editor
                 Check("Height composes with scan, photo and impact and cleans up independently", CheckCompositionAndDisable);
                 Check("Paused composition applies pending height changes and disable cleanup", CheckPausedComposition);
                 Check("Fixed interior size follows a changing environmental base", CheckInteriorComposition);
+                Check("Balance display and counterweight follow the composed zoom", CheckBalanceZoom);
                 Debug.Log("Camera elevation zoom checks PASS: " + passedChecks
                     + " groups; lowland area, relative elevation, distance, viewport geometry, invalid samples,"
                     + " real camera projection, feedback, frame-rate smoothing, pause, composition, disable and interior zoom.");
@@ -287,6 +288,54 @@ namespace AnimalGame.Editor
                 }
             }
             finally { Time.timeScale = originalTimeScale; }
+        }
+
+        private static void CheckBalanceZoom()
+        {
+            using var f = new CameraFixture();
+            var balance = f.Player.gameObject.AddComponent<RobotBalanceController>();
+            Call(balance, "Awake");
+            f.Shake.Initialize(null, balance, null);
+            var view = f.Player.gameObject.AddComponent<RobotBalanceView>();
+            Call(view, "Awake");
+            var canvas = (GameObject)typeof(RobotBalanceView)
+                .GetField("canvasObject", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
+            try
+            {
+                var graphic = canvas.GetComponentInChildren<RobotBalanceGraphic>();
+                Set(balance, "currentBalanceLocal", Vector2.right);
+                Call(balance, "PublishState");
+                Vector2 stick = Vector2.right * .5f;
+                float baseBodyPixels = 0f;
+                foreach (float size in new[] { 11f, 16.5f, 8.8f, 11f })
+                {
+                    f.Camera.orthographicSize = size;
+                    Call(view, "LateUpdate");
+                    float scale = 11f / size;
+                    Require(view.TryGetDisplayedBalanceScreenPositions(out Vector2 center, out Vector2 point),
+                        "The balance guide did not display on its bound camera.");
+                    float bodyPixels = Vector2.Distance(f.Camera.WorldToScreenPoint(f.Player.position),
+                        f.Camera.WorldToScreenPoint(f.Player.position + Vector3.right));
+                    if (baseBodyPixels == 0f) baseBodyPixels = bodyPixels;
+                    Require(Near(bodyPixels / baseBodyPixels, scale)
+                        && Near(view.ControlRingRadiusPixels, 75f * scale)
+                        && Near(Vector2.Distance(center, point), view.ControlRingRadiusPixels)
+                        && Near(graphic.rectTransform.localScale.x, scale),
+                        "The ring and point did not keep the same proportions to the robot projection.");
+                    float zoomScale = (float)typeof(RobotBalanceController)
+                        .GetProperty("CameraZoomScale", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(balance);
+                    Vector2 correction = (Vector2)Call(balance, "GetCounterbalanceTarget", stick, zoomScale);
+                    Vector2 fullCorrection = (Vector2)Call(balance, "GetCounterbalanceTarget", Vector2.right, zoomScale);
+                    Require(Near(zoomScale, scale) && Near(correction.x, .6f * scale / (1f + scale))
+                        && Near(fullCorrection.x, .6f),
+                        "The zoom did not adjust light input or preserve full-stick correction.");
+                }
+            }
+            finally
+            {
+                Set(view, "canvasObject", null);
+                Object.DestroyImmediate(canvas);
+            }
         }
 
         private static void Check(string name, Action action)
