@@ -93,6 +93,17 @@ namespace AnimalGame.MapTest
             this.prebakedData = prebakedData;
         }
 
+#if UNITY_EDITOR
+        internal static BakedHeightField FromHeightFiles(int resolution, Vector2 mapSizeMeters,
+            float minimum, float maximum, float sourceMinimum, float sourceMaximum,
+            float[] raw, float[] detail, float[] surface, float[] surfacePixels)
+        {
+            Texture2D texture = CreateHeightTexture(surfacePixels, resolution, resolution, "Baked Physical Height Field", true);
+            return new BakedHeightField(resolution, resolution, mapSizeMeters, minimum, maximum, sourceMinimum, sourceMaximum,
+                raw, detail, surface, texture);
+        }
+#endif
+
         public static BakedHeightField Bake(
             Texture2D source,
             int requestedResolution,
@@ -483,6 +494,21 @@ namespace AnimalGame.MapTest
             string textureName,
             bool makeNoLongerReadable = true)
         {
+            float[] normalizedHeights = new float[heightsMeters.Length];
+            for (int index = 0; index < heightsMeters.Length; index++)
+            {
+                normalizedHeights[index] = Mathf.InverseLerp(
+                    minimumHeightMeters,
+                    maximumHeightMeters,
+                    heightsMeters[index]);
+            }
+
+            return CreateHeightTexture(normalizedHeights, width, height, textureName, makeNoLongerReadable);
+        }
+
+        private static Texture2D CreateHeightTexture(float[] normalizedHeights, int width, int height,
+            string textureName, bool makeNoLongerReadable)
+        {
             var texture = new Texture2D(
                 width,
                 height,
@@ -495,15 +521,6 @@ namespace AnimalGame.MapTest
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.DontSave
             };
-
-            float[] normalizedHeights = new float[heightsMeters.Length];
-            for (int index = 0; index < heightsMeters.Length; index++)
-            {
-                normalizedHeights[index] = Mathf.InverseLerp(
-                    minimumHeightMeters,
-                    maximumHeightMeters,
-                    heightsMeters[index]);
-            }
 
             texture.SetPixelData(normalizedHeights, 0);
             texture.Apply(false, makeNoLongerReadable);
