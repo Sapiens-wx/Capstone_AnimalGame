@@ -17,7 +17,7 @@ namespace AnimalGame.Animals
         [Tooltip("Body sprite to deform. Exclude the undiscovered field.")]
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Material turnMaterial;
-        [Tooltip("Wolf-only rig used by the Wolf Stroke Animation material.")]
+        [Tooltip("Per-sprite stroke weights used by the Wolf Stroke Animation material.")]
         [SerializeField] private WolfStrokeRig strokeRig;
         [SerializeField, Min(0.001f)] private float followTimeSeconds = 0.12f;
         [SerializeField, Range(0f, 45f)] private float maximumBendDegrees = 22f;

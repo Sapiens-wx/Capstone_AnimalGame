@@ -17,6 +17,8 @@ namespace AnimalGame.Animals
         private static readonly int StrokeWeights0Id = Shader.PropertyToID("_StrokeWeights0");
         private static readonly int StrokeWeights1Id = Shader.PropertyToID("_StrokeWeights1");
         private static readonly int StrokeRectId = Shader.PropertyToID("_StrokeRect");
+        private static readonly int StrokeInkRectId = Shader.PropertyToID("_StrokeInkRect");
+        private static readonly int StrokeInkSpreadId = Shader.PropertyToID("_StrokeInkSpread");
         private static readonly int StrokeFlipId = Shader.PropertyToID("_StrokeFlip");
         private static readonly int StrokeGridId = Shader.PropertyToID("_StrokeGrid");
         private static readonly int StrokeRowsXId = Shader.PropertyToID("_StrokeRowsX");
@@ -144,6 +146,9 @@ namespace AnimalGame.Animals
             binding.Properties.SetTexture(StrokeWeights0Id, rig.Weights0);
             binding.Properties.SetTexture(StrokeWeights1Id, rig.Weights1);
             binding.Properties.SetVector(StrokeRectId, StrokeCoordinates(mesh.Source));
+            binding.Properties.SetVector(StrokeInkRectId, rig.PounceLayers == null
+                ? GetInkTextureRect(mesh.Source) : Vector4.zero);
+            binding.Properties.SetFloat(StrokeInkSpreadId, rig.InkSpreadMultiplier);
             binding.Properties.SetVector(StrokeGridId, new Vector4(columns, rows, 1f / (columns + 1), 1f / (rows + 1)));
             binding.Properties.SetVectorArray(StrokeRowsXId, strokeRowsX);
             binding.Properties.SetVectorArray(StrokeRowsYId, strokeRowsY);
@@ -316,6 +321,14 @@ namespace AnimalGame.Animals
             Rect rect = sprite.rect;
             return new Vector4(sprite.pixelsPerUnit / rect.width, sprite.pixelsPerUnit / rect.height,
                 sprite.pivot.x / rect.width, sprite.pivot.y / rect.height);
+        }
+
+        private static Vector4 GetInkTextureRect(Sprite sprite)
+        {
+            Rect rect = sprite.rect;
+            Vector2 texel = sprite.texture.texelSize;
+            return new Vector4((rect.xMin + .5f) * texel.x, (rect.yMin + .5f) * texel.y,
+                (rect.xMax - .5f) * texel.x, (rect.yMax - .5f) * texel.y);
         }
 
         private static float[] ReadStrokeWeights(SpriteMesh mesh)

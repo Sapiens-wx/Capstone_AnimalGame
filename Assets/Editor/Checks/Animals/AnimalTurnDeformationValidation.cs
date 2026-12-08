@@ -23,6 +23,7 @@ namespace AnimalGame.EditorTools
         private const string SessionPrefix = "AnimalTurnDeformationValidation.";
         private const string MaterialPath = "Assets/Materials/Animals/AnimalTurnDeformation.mat";
         private const string ShaderName = "AnimalGame/Animal Turn Deformation";
+        private const string StrokeMaterialPath = "Assets/Materials/Animals/WolfStrokeAnimation.mat";
         private const string StrokeShaderName = "AnimalGame/Wolf Stroke Animation";
         private const string WolfPath = "Assets/Prefabs/Animals/Wolf/Wolf_Placeholder.prefab";
         private const int StrokeColumns = 24;
@@ -40,6 +41,13 @@ namespace AnimalGame.EditorTools
             "Assets/Prefabs/Animals/PileatedWoodpecker/PileatedWoodpecker_Placeholder.prefab",
             "Assets/Prefabs/Animals/MountainGoat/MountainGoat_Placeholder.prefab",
             "Assets/Prefabs/Animals/MountainGoat/MountainGoat_Juvenile_Placeholder.prefab",
+            "Assets/Prefabs/Animals/AmericanBison/AmericanBison_Placeholder.prefab",
+            "Assets/Prefabs/Animals/AmericanBison/AmericanBison_Juvenile_Placeholder.prefab",
+            "Assets/Prefabs/Animals/AmericanMarmot/AmericanMarmot_Placeholder.prefab",
+            "Assets/Prefabs/Animals/NorthAmericanPorcupine/NorthAmericanPorcupine_Placeholder.prefab",
+            "Assets/Prefabs/Animals/PrairieGrouse/PrairieGrouse_Placeholder.prefab",
+            "Assets/Prefabs/Animals/Pronghorn/Pronghorn_Placeholder.prefab",
+            "Assets/Prefabs/Animals/Pronghorn/Pronghorn_Juvenile_Placeholder.prefab",
             WolfPath
         };
         private static readonly int RendererToVisual = Shader.PropertyToID("_TurnRendererToVisual");
@@ -153,7 +161,7 @@ namespace AnimalGame.EditorTools
             public readonly SpriteRenderer[] Bodies;
             public readonly SpriteSnapshot[] Sources;
 
-            public Fixture(string path)
+            public Fixture(string path, bool legacyBody = false)
             {
                 GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 Require(source != null, "Missing animal prefab: " + path);
@@ -174,6 +182,11 @@ namespace AnimalGame.EditorTools
                     if (Root.transform.parent == null) SceneManager.MoveGameObjectToScene(Root, Scene);
                     Turn = Root.GetComponent<AnimalTurnDeformation>();
                     Require(Turn != null, path + " has no AnimalTurnDeformation");
+                    if (legacyBody)
+                    {
+                        Set(Turn, "strokeRig", null);
+                        Set(Turn, "turnMaterial", AssetDatabase.LoadAssetAtPath<Material>(MaterialPath));
+                    }
                     Visual = Field<Transform>(Turn, "visualRoot");
                     Bodies = new[] { Field<SpriteRenderer>(Turn, "bodyRenderer") };
                     Require(Visual != null && Bodies[0] != null, "Expected a Visual Root and one body renderer: " + path);
@@ -426,11 +439,12 @@ namespace AnimalGame.EditorTools
                 Directory.CreateDirectory(OutputDirectory);
                 Require(Application.isPlaying, "Run mutable geometry checks inside the player loop");
                 PlayerUiOrganicVisibility.DisableClip();
-                Check(report, "Five authored prefabs, body-only renderer selection and shader compatibility", () => ValidateConfiguration(report));
+                Check(report, "All authored animals use their artwork rig and the Wolf stroke shader", () => ValidateConfiguration(report));
                 Check(report, "Continuous heading, wraparound, reversal, pause, settling and frame rates", () => ValidateTiming(report));
                 Check(report, "Subdivision, UV fidelity, shared cache, independent property blocks and cleanup", ValidateCacheAndLifecycle);
                 Check(report, "Visual-space mapping, mirrored vertices and renderer bounds", ValidateBounds);
                 Check(report, "Sprite replacement, juvenile scaling, visual offset and death", ValidateReplacementAndDeath);
+                Check(report, "Imported animal brush strokes deform during travel and turns without Wolf-specific layers", ValidateWeightedStrokes);
                 Check(report, "Wolf stroke gait, turn, pause, photo bounds, clipping, and corpse restoration", () => ValidateStrokeAnimation(report));
                 Check(report, "Real animal straight / left / right GPU samples", () => ExportAnimals(report));
                 Check(report, "GPU deformation agrees with CPU mesh, transparency and player UI clip", () => ValidateGpuReference(report));
@@ -471,6 +485,9 @@ namespace AnimalGame.EditorTools
             Material expected = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             Require(expected != null && expected.shader != null && expected.shader.name == ShaderName,
                 "Missing shared animal deformation material");
+            Material strokeMaterial = AssetDatabase.LoadAssetAtPath<Material>(StrokeMaterialPath);
+            Require(strokeMaterial != null && strokeMaterial.shader != null && strokeMaterial.shader.name == StrokeShaderName,
+                "Missing shared Wolf stroke material");
             string materialTag = expected.GetTag("DisableBatching", false, "<missing>");
             string shaderTag = expected.shader.FindSubshaderTagValue(0, new ShaderTagId("DisableBatching")).name;
             var passProbe = new Material(expected) { hideFlags = HideFlags.HideAndDontSave };
@@ -487,6 +504,7 @@ namespace AnimalGame.EditorTools
                     "', activated material tag='" + activatedTag + "', declared shader tag='" + shaderTag + "'");
             }
             finally { Object.DestroyImmediate(passProbe); }
+            var importedRigs = new Dictionary<Sprite, WolfStrokeRig>();
             foreach (string path in Prefabs)
             {
                 using var f = new Fixture(path);
@@ -495,12 +513,23 @@ namespace AnimalGame.EditorTools
                 Require(f.Visual.name == "Visual Root" && Vector2.Distance(f.Turn.HeadAnchor, f.Turn.TailAnchor) > .001f,
                     "Missing shared coordinate space or degenerate head / tail anchors: " + path);
                 Material assigned = Field<Material>(f.Turn, "turnMaterial");
-                ScriptableObject rig = Field<ScriptableObject>(f.Turn, "strokeRig");
+                WolfStrokeRig rig = Field<WolfStrokeRig>(f.Turn, "strokeRig");
+                Sprite source = f.Sources[0].Sprite;
+                Require(assigned == strokeMaterial && rig != null && rig.Source == source
+                    && IsStrokeWeightMap(rig.Weights0) && IsStrokeWeightMap(rig.Weights1),
+                    "The authored body must use the Wolf shader and weights baked for its own Sprite: " + path);
                 if (path == WolfPath)
-                    Require(rig != null && assigned != null && assigned.shader.name == StrokeShaderName,
-                        "The Wolf must use the stroke rig and its dedicated material");
+                    Require(rig.PounceLayers != null, "The Wolf lost its dedicated pounce artwork");
                 else
-                    Require(rig == null && assigned == expected, "A legacy animal must keep the shared turn material: " + path);
+                {
+                    Require(AssetDatabase.GetAssetPath(source).EndsWith("_Icon.png", StringComparison.OrdinalIgnoreCase)
+                        && rig.Strokes.Count > 0 && rig.Strokes.Count < InfluenceCount && rig.PounceLayers == null,
+                        "Imported animals must use a non-pounce rig on their new icon: " + path);
+                    if (importedRigs.TryGetValue(source, out WolfStrokeRig existing))
+                        Require(existing == rig, "The juvenile does not share the rig baked for its source artwork: " + path);
+                    else
+                        importedRigs.Add(source, rig);
+                }
                 var selected = new HashSet<SpriteRenderer>(f.Bodies);
                 Require(selected.Count == 1, "Body renderer is listed twice: " + path);
                 foreach (SpriteRenderer body in f.Bodies)
@@ -510,6 +539,11 @@ namespace AnimalGame.EditorTools
                 foreach (SpriteRenderer renderer in f.Root.GetComponentsInChildren<SpriteRenderer>(true))
                     if (renderer.name.Contains("Direction") || renderer.name.Contains("Unknown"))
                         Require(!selected.Contains(renderer), "Direction / unknown visual was selected for bending: " + path);
+                SpriteRenderer[] known = Field<SpriteRenderer[]>(f.Root.GetComponent<AnimalDiscoveryVisual>(), "knownRenderers");
+                var photo = f.Root.GetComponent<AnimalPhotoSubject>();
+                Require(known.Length == 1 && known[0] == f.Bodies[0] && photo != null
+                    && photo.BodyRenderers.Count == 1 && photo.BodyRenderers[0] == f.Bodies[0],
+                    "Discovery and photos must use only the combined body Sprite: " + path);
                 f.Tick(1f / 60f);
                 PlayerUiOrganicVisibility.RegisterRenderers(f.Bodies);
                 try
@@ -519,7 +553,12 @@ namespace AnimalGame.EditorTools
                 }
                 finally { PlayerUiOrganicVisibility.UnregisterRenderers(f.Bodies); }
             }
+            Require(importedRigs.Count == 8 && new HashSet<WolfStrokeRig>(importedRigs.Values).Count == 8,
+                "Expected eight different source images and eight independently baked rigs");
         }
+
+        private static bool IsStrokeWeightMap(Texture2D texture) => texture != null && texture.isReadable
+            && texture.width == StrokeColumns + 1 && texture.height == StrokeRows + 1;
 
         private static void ValidateTiming(Report report)
         {
@@ -601,7 +640,7 @@ namespace AnimalGame.EditorTools
                     generated = new[] { first.Bodies[0].sprite };
                     for (int i = 0; i < first.Bodies.Length; i++)
                     {
-                        first.Sources[i].CheckRuntime(generated[i]);
+                        first.Sources[i].CheckRuntime(generated[i], StrokeColumns, StrokeRows);
                         Require(second.Bodies[i].sprite == generated[i], "Identical source Sprite was not cached across animals: " + path);
                         var block = new MaterialPropertyBlock();
                         first.Bodies[i].GetPropertyBlock(block);
@@ -609,12 +648,16 @@ namespace AnimalGame.EditorTools
                         first.Bodies[i].SetPropertyBlock(block);
                     }
                     first.Reset(); first.Rotate(45);
-                    var originalFirst = new MaterialPropertyBlock(); first.Bodies[0].GetPropertyBlock(originalFirst);
-                    float firstBend = originalFirst.GetFloat(Bend);
+                    // Wait for the turn to reach at least one authored stroke.
+                    for (int step = 0; step < 4; step++) first.Tick(1f / 60f);
+                    var firstPose = new StrokePose(first.Bodies[0]);
                     second.Reset(); second.Rotate(-45);
-                    var other = new MaterialPropertyBlock(); second.Bodies[0].GetPropertyBlock(other);
+                    for (int step = 0; step < 4; step++) second.Tick(1f / 60f);
+                    var secondPose = new StrokePose(second.Bodies[0]);
                     var after = new MaterialPropertyBlock(); first.Bodies[0].GetPropertyBlock(after);
-                    Require(firstBend < 0 && other.GetFloat(Bend) > 0 && Mathf.Abs(after.GetFloat(Bend) - firstBend) < .000001f,
+                    Require(first.Turn.CurrentBendDegrees < 0 && second.Turn.CurrentBendDegrees > 0
+                        && firstPose.Difference(secondPose) > .0001f
+                        && firstPose.Difference(new StrokePose(first.Bodies[0])) < .000001f,
                         "Shared material leaked turn parameters between animals");
                     for (int i = 0; i < first.Bodies.Length; i++)
                     {
@@ -649,7 +692,7 @@ namespace AnimalGame.EditorTools
             foreach (string path in Prefabs)
             {
                 if (path == WolfPath) continue;
-                using var f = new Fixture(path);
+                using var f = new Fixture(path, legacyBody: true);
                 foreach (int direction in new[] { -1, 1 })
                 foreach (int flips in new[] { 0, 1, 2, 3 })
                 {
@@ -687,7 +730,7 @@ namespace AnimalGame.EditorTools
 
         private static void ValidateReplacementAndDeath()
         {
-            using var f = new Fixture(Prefabs[3]);
+            using var f = new Fixture(Prefabs[3], legacyBody: true);
             var texture = new Texture2D(24, 40, TextureFormat.RGBA32, false);
             Sprite replacement = Sprite.Create(texture, new Rect(2, 3, 18, 31), new Vector2(.3f, .6f), 100);
             replacement.name = "Validation replacement body";
@@ -717,6 +760,60 @@ namespace AnimalGame.EditorTools
                 Require(f.Bodies[0].sprite == f.Sources[0].Sprite, "Dead tick overwrote the corpse Sprite swap");
             }
             finally { Object.DestroyImmediate(replacement); Object.DestroyImmediate(texture); }
+        }
+
+        private static void ValidateWeightedStrokes()
+        {
+            const float step = 1f / 60f;
+            foreach (string path in Prefabs)
+            {
+                if (path == WolfPath) continue;
+                using var f = new Fixture(path);
+                var agent = f.Root.GetComponent<AnimalAgent>();
+                var motor = f.Root.GetComponent<AnimalMotor>();
+                Require(agent != null && agent.Config != null && motor != null, "Missing stroke motion inputs: " + path);
+                Set(agent, "<Motor>k__BackingField", motor);
+                var body = f.Bodies[0];
+                Sprite original = f.Sources[0].Sprite;
+                f.Reset();
+                var rest = new StrokePose(body);
+                Require(rest.Block.GetFloat(StrokeEnabled) == 1f && rest.Pounce == null
+                    && rest.DistanceFromRest() < .0001f,
+                    "The new animal must use the weighted stroke shader and retain its rest silhouette: " + path);
+                f.Sources[0].CheckRuntime(body.sprite, StrokeColumns, StrokeRows);
+                foreach (float speed in new[] { agent.Config.DailyMoveSpeedMetersPerSecond, agent.Config.FleeSpeedMetersPerSecond })
+                {
+                    Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", speed);
+                    for (int frame = 0; frame < 18; frame++) f.Tick(step);
+                    var stride = new StrokePose(body);
+                    Require(stride.Block.GetFloat(StrokeEnabled) == 1f && stride.Pounce == null
+                        && stride.Difference(rest) > .0001f, "Travel did not animate the imported stroke weights: " + path);
+                    CheckStrokeBounds(body, stride);
+                    f.Tick(0f);
+                    Require(stride.Difference(new StrokePose(body)) < .00001f, "A paused weighted pose changed: " + path);
+                }
+
+                Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", 0f);
+                foreach (int direction in new[] { -1, 1 })
+                {
+                    f.Reset();
+                    for (int frame = 1; frame <= 10; frame++) f.Rotate(direction * frame * 3.5f, step);
+                    var turn = new StrokePose(body);
+                    Require(turn.Difference(rest) > .0001f, "Turning did not deform the imported strokes: " + path);
+                    CheckStrokeBounds(body, turn);
+                }
+
+                f.Turn.ResetDeformation();
+                Require(new StrokePose(body).Difference(rest) < .0001f, "Reset retained a weighted pose: " + path);
+                var health = new AnimalHealth(agent.Config);
+                Set(agent, "<Health>k__BackingField", health);
+                health.Damage(float.MaxValue);
+                f.Tick(step);
+                var dead = new MaterialPropertyBlock();
+                body.GetPropertyBlock(dead);
+                Require(body.sprite == original && dead.GetFloat(StrokeEnabled) == 0f,
+                    "Death did not restore the original imported sprite: " + path);
+            }
         }
 
         private static void ValidateStrokeAnimation(Report report)
@@ -1316,7 +1413,13 @@ namespace AnimalGame.EditorTools
                 Pixels straight = null;
                 foreach (int direction in new[] { 0, 1, -1 })
                 {
-                    f.Reset(); if (direction != 0) f.Rotate(direction * 90);
+                    f.Reset();
+                    if (direction != 0)
+                    {
+                        if (path == WolfPath) f.Rotate(direction * 90);
+                        else
+                            for (int step = 1; step <= 6; step++) f.Rotate(direction * 15f * step);
+                    }
                     string label = direction == 0 ? "straight" : direction > 0 ? "left" : "right";
                     string file = Path.GetFileNameWithoutExtension(path) + "-" + label + ".png";
                     Pixels pixels = Capture(f.Scene, f.Visual, framing);
@@ -1332,7 +1435,7 @@ namespace AnimalGame.EditorTools
         private static void ValidateGpuReference(Report report)
         {
             RequireGraphics();
-            using var f = new Fixture(Prefabs[0]);
+            using var f = new Fixture(Prefabs[0], legacyBody: true);
             ShowOnlyBodies(f);
             SpriteRenderer body = f.Bodies[0];
             Texture2D texture = MakeGrid();

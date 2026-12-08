@@ -14,6 +14,8 @@ Shader "AnimalGame/Wolf Stroke Animation"
         [PerRendererData] [HideInInspector] _StrokeWeights0 ("Weights 0–3", 2D) = "black" {}
         [PerRendererData] [HideInInspector] _StrokeWeights1 ("Weights 4–7", 2D) = "black" {}
         [PerRendererData] [HideInInspector] _StrokeRect ("Local to normalized sprite", Vector) = (1, 1, 0.5, 0.5)
+        [PerRendererData] [HideInInspector] _StrokeInkRect ("Ink growth UV bounds", Vector) = (0, 0, 0, 0)
+        [PerRendererData] [HideInInspector] _StrokeInkSpread ("Ink spread multiplier", Float) = 1
         [PerRendererData] [HideInInspector] _StrokeGrid ("Grid cells and inverse texture size", Vector) = (24, 64, 0.04, 0.015384615)
     }
 
@@ -59,6 +61,8 @@ Shader "AnimalGame/Wolf Stroke Animation"
             sampler2D _StrokeWeights0;
             sampler2D _StrokeWeights1;
             float4 _StrokeRect;
+            float4 _StrokeInkRect;
+            float _StrokeInkSpread;
             float4 _StrokeGrid;
             float4 _StrokeFlip;
             float4 _StrokeRowsX[8];
@@ -135,9 +139,59 @@ Shader "AnimalGame/Wolf Stroke Animation"
                 return output;
             }
 
+            float SampleInk(float2 uv)
+            {
+                fixed4 sampleColor = SampleSpriteTexture(clamp(uv, _StrokeInkRect.xy, _StrokeInkRect.zw));
+                return min(min(sampleColor.r, sampleColor.g), sampleColor.b) * sampleColor.a;
+            }
+
+            float SampleInkPair(float2 uv, float2 offset)
+            {
+                return max(SampleInk(uv - offset), SampleInk(uv + offset));
+            }
+
+            float SpreadInk(float2 uv, float2 uvDx, float2 uvDy)
+            {
+                float2 span = _StrokeInkRect.zw - _StrokeInkRect.xy;
+                float2 uvPerPixel = sqrt(uvDx * uvDx + uvDy * uvDy);
+                float inverseShortSide = max(uvPerPixel.x / span.x, uvPerPixel.y / span.y);
+                float smallSprite = smoothstep(1.0 / 42.0, 1.0 / 12.0, inverseShortSide);
+                // Work in screen pixels so pulled-back views keep readable ink.
+                float reach = lerp(0.20, 0.74, smallSprite) * _StrokeInkSpread;
+                float2 x = uvDx * reach;
+                float2 y = uvDy * reach;
+                float2 diagonalA = (x + y) * 0.70710678;
+                float2 diagonalB = (x - y) * 0.70710678;
+                float outerInk = max(max(SampleInkPair(uv, x), SampleInkPair(uv, y)),
+                    max(SampleInkPair(uv, diagonalA), SampleInkPair(uv, diagonalB)));
+                float innerStrength = smoothstep(0.35, 0.75, smallSprite);
+                if (innerStrength > 0.0)
+                {
+                    // Fill the gaps between outer taps where the ink is subpixel.
+                    float2 innerX = x * 0.49;
+                    float2 innerY = y * 0.20;
+                    float innerA = max(SampleInkPair(uv, innerX + innerY), SampleInkPair(uv, innerX - innerY));
+                    innerX = x * 0.20;
+                    innerY = y * 0.49;
+                    float innerB = max(SampleInkPair(uv, innerX + innerY), SampleInkPair(uv, innerX - innerY));
+                    outerInk = max(outerInk, max(innerA, innerB) * innerStrength);
+                }
+                return outerInk * 0.86;
+            }
+
             fixed4 Frag(Varyings input) : SV_Target
             {
-                fixed4 color = SampleSpriteTexture(input.texcoord) * input.color;
+                float2 uvDx = ddx(input.texcoord);
+                float2 uvDy = ddy(input.texcoord);
+                fixed4 sampleColor = SampleSpriteTexture(input.texcoord);
+                if (_StrokeEnabled > 0.5 && _StrokeEnabled < 1.5
+                    && _StrokeInkRect.z > _StrokeInkRect.x && _StrokeInkSpread > 0.0)
+                {
+                    // Brighten the ink within the existing silhouette; retain the source alpha.
+                    float spread = SpreadInk(input.texcoord, uvDx, uvDy);
+                    sampleColor.rgb = max(sampleColor.rgb, spread.xxx);
+                }
+                fixed4 color = sampleColor * input.color;
                 float2 screenUv = input.screenPosition.xy / max(0.0001, input.screenPosition.w);
                 float2 screenPixels = screenUv * _ScreenParams.xy;
                 float radius = max(0.0, _PlayerUiClipRadiusPixels);

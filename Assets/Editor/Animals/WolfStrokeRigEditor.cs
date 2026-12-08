@@ -27,6 +27,8 @@ namespace AnimalGame.EditorTools
         {
             if (rig.Strokes.Count == 0 || rig.Strokes.Count >= WolfStrokeRig.InfluenceCount)
                 throw new InvalidOperationException("A stroke rig requires one to seven stroke entries.");
+            if (rig.BakeWolfPounce && rig.Strokes.Count != WolfStrokeRig.InfluenceCount - 1)
+                throw new InvalidOperationException("The wolf's layered stride requires its original seven strokes.");
             if (rig.NeutralEndPixels <= rig.NeutralStartPixels)
                 throw new InvalidOperationException("The end of the neutral fade must exceed its start.");
             if (rig.Source == null || !AssetDatabase.Contains(rig))
@@ -39,9 +41,13 @@ namespace AnimalGame.EditorTools
             var data = new SerializedObject(rig);
             data.FindProperty("weights0").objectReferenceValue = WriteTexture(rig, rig.Weights0, "Weights 0–3", first);
             data.FindProperty("weights1").objectReferenceValue = WriteTexture(rig, rig.Weights1, "Weights 4–7", second);
-            data.FindProperty("pounceLayers").objectReferenceValue = components.Length == WolfStrokeRig.InfluenceCount - 1
+            data.FindProperty("pounceLayers").objectReferenceValue = rig.BakeWolfPounce
                 ? BakePounceLayers(rig.Source, components, dark, width, height) : null;
-            BakeRibbonMass(data.FindProperty("ribbonMass"), components, height);
+            SerializedProperty ribbonMass = data.FindProperty("ribbonMass");
+            if (rig.BakeWolfPounce)
+                BakeRibbonMass(ribbonMass, components, height);
+            else
+                ribbonMass.ClearArray();
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(rig);
             AssetDatabase.SaveAssetIfDirty(rig);

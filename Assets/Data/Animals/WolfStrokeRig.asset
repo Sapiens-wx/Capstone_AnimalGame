@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: WolfStrokeRig
   m_EditorClassIdentifier: 
   source: {fileID: 5623977421368565123, guid: 7c17623a1934e804993f84354dd6d000, type: 3}
+  bakeWolfPounce: 1
   pounceLayers: {fileID: 2800000, guid: a288dbe251714340a14796e022892db5, type: 3}
   ribbonMass:
   - {x: -4.4231993e-19, y: 0.00679634404, z: 0.88322884}

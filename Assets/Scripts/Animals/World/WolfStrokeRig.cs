@@ -53,6 +53,10 @@ namespace AnimalGame.Animals
         }
 
         [SerializeField] private Sprite source;
+        [Tooltip("Screen-space spread of the white ink on sprites that use the weighted stroke pose.")]
+        [SerializeField, Range(0f, 1.5f)] private float inkSpreadMultiplier = 1f;
+        [Tooltip("Bake the layered stride atlas using the original wolf artwork's stroke layout.")]
+        [SerializeField] private bool bakeWolfPounce;
         [Tooltip("Torso and seven isolated ink strokes, baked from the source sprite.")]
         [SerializeField] private Texture2D pounceLayers;
         // Per ribbon row: left/right shares of the visible ink, and its center across that row.
@@ -67,6 +71,8 @@ namespace AnimalGame.Animals
         [SerializeField, HideInInspector] private Texture2D weights1;
 
         public Sprite Source => source;
+        public float InkSpreadMultiplier => inkSpreadMultiplier;
+        public bool BakeWolfPounce => bakeWolfPounce;
         public Texture2D PounceLayers => pounceLayers;
         public float NeutralStartPixels => neutralStartPixels;
         public float NeutralEndPixels => neutralEndPixels;
