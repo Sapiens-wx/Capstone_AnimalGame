@@ -9,6 +9,8 @@ namespace AnimalGame.Animals
     [AddComponentMenu("Animal Game/Animals/Animal Motor")]
     public sealed class AnimalMotor : MonoBehaviour
     {
+        private const float MaxGroundTurnSpeedLoss = .8f;
+
         private static readonly float[] avoidanceAngles =
         {
             0f,
@@ -224,15 +226,15 @@ namespace AnimalGame.Animals
                 }
                 else
                 {
-                    float step = Mathf.Min(
-                        distance,
-                        targetSpeedMetersPerSecond * deltaTime);
-                    if (step > 0f
-                        && TryChooseMovementDirectionForCurrentMode(
+                    float travelBudget = targetSpeedMetersPerSecond * deltaTime;
+                    if (travelBudget > 0f
+                        && TryChooseMovementStep(
                             currentMapPosition,
                             toTarget / distance,
-                            step,
-                            out Vector2 movementDirection))
+                            distance,
+                            travelBudget,
+                            out Vector2 movementDirection,
+                            out float step))
                     {
                         if (!facingLocked) desiredFacingMapDirection = movementDirection;
                         Vector2 nextMapPosition = currentMapPosition
@@ -288,49 +290,49 @@ namespace AnimalGame.Animals
                 map, gameObject.scene, ignore: transform);
         }
 
-        private bool TryChooseMovementDirection(
+        private bool TryChooseMovementStep(
             Vector2 currentMapPosition,
             Vector2 directDirection,
-            float step,
-            out Vector2 movementDirection)
+            float distance,
+            float travelBudget,
+            out Vector2 movementDirection,
+            out float step)
         {
-            for (int index = 0; index < avoidanceAngles.Length; index++)
+            if (IsAerialMovement)
             {
-                Vector2 candidateDirection = Rotate(
-                    directDirection,
-                    avoidanceAngles[index]);
-                Vector2 candidatePosition = currentMapPosition
-                                            + candidateDirection * step;
-                if (!CanTraverseSegment(currentMapPosition, candidatePosition))
-                {
-                    continue;
-                }
+                movementDirection = directDirection;
+                step = Mathf.Min(distance, travelBudget);
+                return CanFlySegment(currentMapPosition, currentMapPosition + movementDirection * step);
+            }
+
+            Vector2 forward = transform.up;
+            // An animal can retreat backwards while it keeps facing the threat.
+            float lockedSpeedScale = facingLocked
+                ? GroundTurnSpeedScale(forward, map.MapDirectionToWorldDirection(desiredFacingMapDirection))
+                : 1f;
+            foreach (float avoidanceAngle in avoidanceAngles)
+            {
+                Vector2 candidateDirection = Rotate(directDirection, avoidanceAngle);
+                float speedScale = facingLocked ? lockedSpeedScale
+                    : GroundTurnSpeedScale(forward, map.MapDirectionToWorldDirection(candidateDirection));
+                float candidateStep = Mathf.Min(distance, travelBudget * speedScale);
+                Vector2 candidatePosition = currentMapPosition + candidateDirection * candidateStep;
+                if (!CanTraverseSegment(currentMapPosition, candidatePosition)) continue;
 
                 movementDirection = candidateDirection;
+                step = candidateStep;
                 return true;
             }
 
             movementDirection = Vector2.zero;
+            step = 0f;
             return false;
         }
 
-        private bool TryChooseMovementDirectionForCurrentMode(
-            Vector2 currentMapPosition,
-            Vector2 directDirection,
-            float step,
-            out Vector2 movementDirection)
+        private static float GroundTurnSpeedScale(Vector2 forward, Vector2 targetFacing)
         {
-            if (!IsAerialMovement)
-            {
-                return TryChooseMovementDirection(
-                    currentMapPosition,
-                    directDirection,
-                    step,
-                    out movementDirection);
-            }
-
-            movementDirection = directDirection;
-            return CanFlySegment(currentMapPosition, currentMapPosition + directDirection * step);
+            float turn = Mathf.Clamp01(.5f * (1f - Vector2.Dot(forward, targetFacing)));
+            return 1f - MaxGroundTurnSpeedLoss * turn;
         }
 
         private void TickAerialPath(float dt)

@@ -11,6 +11,8 @@ namespace AnimalGame.Animals
         private const float RetreatShiverHertz = 11f;
         private const float WolfTurnLagLimit = 22f;
         private const double WolfTailFollowTimeSeconds = .095;
+        private const float WolfTurnTravelSeconds = .105f;
+        private const float WolfTurnBlendSeconds = .055f;
         private static readonly int StrokeEnabledId = Shader.PropertyToID("_StrokeEnabled");
         private static readonly int StrokeWeights0Id = Shader.PropertyToID("_StrokeWeights0");
         private static readonly int StrokeWeights1Id = Shader.PropertyToID("_StrokeWeights1");
@@ -27,6 +29,8 @@ namespace AnimalGame.Animals
         private float retreatBlend;
         private float retreatShiverPhase;
         private double wolfTailHeading;
+        private double wolfTurnStartHeading;
+        private float wolfTurnSweep;
         private Vector4[] strokeRowsX;
         private Vector4[] strokeRowsY;
         private Matrix4x4[] wolfTurnMap;
@@ -41,6 +45,20 @@ namespace AnimalGame.Animals
             double rampLag = (followingHeading - previousFollowing) * WolfTailFollowTimeSeconds / deltaTime;
             wolfTailHeading = followingHeading - rampLag + (wolfTailHeading - previousFollowing + rampLag) * decay;
         }
+
+        private void AdvanceWolfTurnSweep(double headingStep, float deltaTime)
+        {
+            bool turning = Math.Abs(headingStep) > .001 || Mathf.Abs(bendDegrees) > .01f
+                || Math.Abs(wolfTailHeading - followingHeading) > .01;
+            if (turning && wolfTurnSweep == 0f)
+                wolfTurnStartHeading = continuousHeading - headingStep;
+            wolfTurnSweep = turning
+                ? Mathf.Min(wolfTurnSweep + deltaTime, WolfTurnTravelSeconds + WolfTurnBlendSeconds)
+                : 0f;
+        }
+
+        private float WolfTurnReveal(float depth)
+            => Mathf.SmoothStep(0f, 1f, (wolfTurnSweep - depth * WolfTurnTravelSeconds) / WolfTurnBlendSeconds);
 
         private void AdvanceWolfGait(float deltaTime)
         {
@@ -97,8 +115,8 @@ namespace AnimalGame.Animals
             bool layered = rig.PounceLayers != null && (motor == null ||
                 !(motor.IsDisplaced || motor.IsAerialMovement || motor.IsPerchedMovement));
             float pounce = layered ? gaitAmount * gaitRun : 0f;
-            if (posed)
-                BuildWolfStrokePose(renderer, mesh, flip, pounce);
+            Matrix4x4 retreatMap = posed
+                ? BuildWolfStrokePose(renderer, mesh, flip, pounce, revealByStroke: !layered) : Matrix4x4.identity;
             if (layered && mesh.Pounce == null)
                 mesh.Pounce = CreatePounceSprite(rig.PounceLayers);
             Sprite target = layered ? mesh.Pounce : mesh.Runtime;
@@ -131,7 +149,7 @@ namespace AnimalGame.Animals
                     for (int ink = 0; ink < wolfTurnMap.Length; ink++)
                         wolfTurnMap[ink] = RemoveWalkingPose(wolfTurnMap[ink], strokeRowsX[ink], strokeRowsY[ink]);
                 }
-                ApplyPounce(renderer, mesh, flip, pounce, turning ? wolfTurnMap : null);
+                ApplyPounce(renderer, mesh, flip, pounce, turning ? wolfTurnMap : null, retreatMap);
             }
             else if (posed)
                 SetStrokeBounds(renderer, mesh, flip);
@@ -162,7 +180,8 @@ namespace AnimalGame.Animals
             return posed;
         }
 
-        private void BuildWolfStrokePose(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip, float pounce, bool straight = false)
+        private Matrix4x4 BuildWolfStrokePose(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip, float pounce,
+            bool straight = false, bool revealByStroke = false)
         {
             Matrix4x4 mirror = Matrix4x4.Scale(flip);
             Matrix4x4 rendererToVisual = visualRoot.worldToLocalMatrix * renderer.localToWorldMatrix;
@@ -174,6 +193,7 @@ namespace AnimalGame.Animals
             Vector2 tail = visualMirror.MultiplyPoint3x4(tailAnchor);
             Vector2 bodyAxis = (head - tail).normalized;
             float length = Vector2.Distance(head, tail);
+            Matrix4x4 retreatMap = Matrix4x4.identity;
             if (retreatBlend > 0f && !straight)
             {
                 // Apply retreat after the stroke poses so it only changes their
@@ -188,6 +208,7 @@ namespace AnimalGame.Animals
                 retreat.SetRow(0, new Vector4(x.x, y.x, 0f, shift.x));
                 retreat.SetRow(1, new Vector4(x.y, y.y, 0f, shift.y));
                 toRenderer *= retreat;
+                retreatMap = toRenderer * toVisual;
             }
             float turnLag = straight ? 0f : Mathf.Clamp(bendDegrees, -WolfTurnLagLimit, WolfTurnLagLimit);
             float turnRadians = turnLag * Mathf.Deg2Rad;
@@ -205,7 +226,8 @@ namespace AnimalGame.Animals
             Vector2 turnSway = bodySide * (Mathf.Sin(twist) * length * .015f);
 
             float stridePhase = gaitPhase * (2f * Mathf.PI);
-            SetStrokeRows(0, toVisual, toRenderer, head, head, bodyAxis, torsoTurn, 0f);
+            float torsoReveal = revealByStroke ? WolfTurnReveal(.5f) : 1f;
+            SetStrokeRows(0, toVisual, toRenderer, head, head, bodyAxis, torsoTurn * torsoReveal, 0f);
 
             Sprite sprite = mesh.Source;
             float walk = gaitAmount - pounce;
@@ -234,14 +256,17 @@ namespace AnimalGame.Animals
                 float sideOfTurn = Vector2.Dot(pivotFromHead, insideSide) / insideBand;
                 float compression = .13f * Mathf.SmoothStep(0f, 1f, sideOfTurn) * stroke.TurnCompressionWeight;
                 float extension = .03f * Mathf.SmoothStep(0f, 1f, -sideOfTurn) * stroke.TurnStretchWeight;
-                float axialScale = (1f + wave * stretch * motion) * (1f + (extension - compression) * turnAmount);
+                float reveal = revealByStroke ? WolfTurnReveal(1f - stroke.Pivot.y) : 1f;
+                float axialScale = (1f + wave * stretch * motion) * (1f + (extension - compression) * turnAmount * reveal);
                 float side = Mathf.Clamp(Vector2.Dot(pivotFromHead, bodySide) / spreadBand, -1f, 1f);
                 Vector2 spread = bodySide * (side * spreadDistance);
-                Vector2 movedPivot = head + RotateStroke(pivotFromHead, torsoTurn + trailingTurn * .08f)
-                    + turnSway * relativeLag + spread + bodyAxis * (offset * travel * motion);
+                Vector2 turningPivot = head + RotateStroke(pivotFromHead, torsoTurn + trailingTurn * .08f)
+                    + turnSway * relativeLag + spread;
+                Vector2 movedPivot = Vector2.LerpUnclamped(pivot, turningPivot, reveal) + bodyAxis * (offset * travel * motion);
                 SetStrokeRows(i + 1, toVisual, toRenderer, pivot, movedPivot, axis,
-                    localTurn + wave * yaw * motion, axialScale - 1f);
+                    localTurn * reveal + wave * yaw * motion, axialScale - 1f);
             }
+            return retreatMap;
         }
 
         private void SetStrokeRows(int index, Matrix4x4 toVisual, Matrix4x4 toRenderer,

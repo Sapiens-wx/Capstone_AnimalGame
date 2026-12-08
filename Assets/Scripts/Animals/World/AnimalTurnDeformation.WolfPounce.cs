@@ -8,6 +8,7 @@ namespace AnimalGame.Animals
         // normalized gallop phase supplies time, including on acceleration.
         private const float PouncePeriod = .76f;
         private const float ForeTravel = 84f;
+        private const float ForeSideTravelScale = .9f;
         private const float HipStart = .48f;
         private const int PounceSections = WolfStrokeRig.RibbonSections;
         private const int PounceParts = 10; // torso, two shoulder joins, seven ink strokes
@@ -28,7 +29,8 @@ namespace AnimalGame.Animals
                 float height = right ? 82f : 54f;
                 float u = Mathf.Clamp01((p.y - top) / height);
                 float outward = Mathf.Lerp(Out, RootOut, u) + .13f * Out * Mathf.Sin(Mathf.PI * u);
-                return new Vector2(p.x + (right ? outward : -outward), p.y - Forward + (p.y - top) * Extension);
+                return new Vector2(p.x + (right ? outward : -outward) * ForeSideTravelScale,
+                    p.y - Forward + (p.y - top) * Extension);
             }
         }
 
@@ -240,7 +242,70 @@ namespace AnimalGame.Animals
                 + Left(b) * (y - diagonal) + Right(b) * diagonal;
         }
 
-        private void ApplyPounce(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip, float amount, Matrix4x4[] turnMap)
+        private static Vector2 RevealTurn(Vector2 point, Matrix4x4 turned, Matrix4x4 retreat, float reveal)
+        {
+            if (reveal >= 1f) return turned.MultiplyPoint3x4(point);
+            Vector2 resting = retreat.MultiplyPoint3x4(point);
+            return reveal > 0f ? Vector2.LerpUnclamped(resting, turned.MultiplyPoint3x4(point), reveal) : resting;
+        }
+
+        private void CurlWolfTorso(in PouncePose pose, Matrix4x4 retreatMap, Vector3 flip)
+        {
+            float turnStrength = Mathf.SmoothStep(0f, 1f, Mathf.Abs(bendDegrees) / 18f);
+            if (turnStrength < .001f) return;
+
+            // Bring the hinge from the neck down to the hips as the turn arrives.
+            float arrival = Mathf.SmoothStep(0f, 1f, wolfTurnSweep / WolfTurnTravelSeconds);
+            Vector2 hingeArt = new Vector2(43f, Mathf.Lerp(54f, 177f, arrival));
+            Matrix4x4 removeRetreat = retreatBlend > 0f ? retreatMap.inverse : Matrix4x4.identity;
+            Vector2 hinge = removeRetreat.MultiplyPoint3x4(SampleInk(pounceRows, 0, hingeArt));
+            float halfWidth = 0f;
+            foreach (Vector4 row in pounceRows)
+            {
+                Vector2 left = removeRetreat.MultiplyPoint3x4(Left(row));
+                Vector2 right = removeRetreat.MultiplyPoint3x4(Right(row));
+                if (left.y > hinge.y) halfWidth = Mathf.Max(halfWidth, Mathf.Abs(left.x - hinge.x));
+                if (right.y > hinge.y) halfWidth = Mathf.Max(halfWidth, Mathf.Abs(right.x - hinge.x));
+            }
+
+            const float curlLimit = 88f * Mathf.Deg2Rad;
+            float arcLength = 140f * pose.UnitsPerPixel;
+            // A quick look to the side can generate as much heading lag as a
+            // long turn. Reserve the full curl for a larger heading change.
+            float turnExtent = Mathf.Abs((float)(continuousHeading - wolfTurnStartHeading));
+            float curlScale = Mathf.SmoothStep(.78f, 1f, Mathf.InverseLerp(45f, 70f, turnExtent));
+            // Keep the inside of the arc beyond every visible ribbon, even when
+            // the forelegs are splayed at the peak of a running stride.
+            float curvature = Mathf.Min(curlLimit * turnStrength / arcLength, .72f / Mathf.Max(.001f, halfWidth * pose.Aspect)) * curlScale;
+            curvature *= -Mathf.Sign(bendDegrees) * flip.x * flip.y;
+
+            for (int row = 0; row < pounceRows.Length; row++)
+            {
+                Vector4 pair = pounceRows[row];
+                Vector2 left = CurlWolfPoint(removeRetreat.MultiplyPoint3x4(Left(pair)), hinge, pose.Aspect, arcLength, curvature);
+                Vector2 right = CurlWolfPoint(removeRetreat.MultiplyPoint3x4(Right(pair)), hinge, pose.Aspect, arcLength, curvature);
+                pounceRows[row] = Pair(retreatMap.MultiplyPoint3x4(left), retreatMap.MultiplyPoint3x4(right));
+            }
+        }
+
+        private static Vector2 CurlWolfPoint(Vector2 point, Vector2 hinge, float aspect, float arcLength, float curvature)
+        {
+            float depth = point.y - hinge.y;
+            if (depth <= 0f) return point;
+
+            float arcDepth = Mathf.Min(depth, arcLength);
+            float angle = curvature * arcDepth;
+            float sine = Mathf.Sin(angle), cosine = Mathf.Cos(angle);
+            float lateral = (point.x - hinge.x) * aspect;
+            float beyondArc = depth - arcDepth;
+            float halfSine = Mathf.Sin(.5f * angle);
+            float x = -2f * halfSine * halfSine / curvature + cosine * lateral - sine * beyondArc;
+            float y = sine / curvature + sine * lateral + cosine * beyondArc;
+            return hinge + new Vector2(x / aspect, y);
+        }
+
+        private void ApplyPounce(SpriteRenderer renderer, SpriteMesh mesh, Vector3 flip, float amount,
+            Matrix4x4[] turnMap, Matrix4x4 retreatMap)
         {
             pounceRows ??= new Vector4[PounceParts * (PounceSections + 1)];
             Vector3 scale = renderer.transform.localScale;
@@ -261,14 +326,19 @@ namespace AnimalGame.Animals
             ApplyLivingStrokes(mesh, pose.Aspect, pose.UnitsPerPixel);
             if (turnMap != null)
             {
+                // Read the depth from the original art, so running or bending
+                // cannot move a stroke ahead of the head-to-tail reveal.
+                float artHeight = mesh.Source.rect.height;
                 for (int ink = 0; ink < turnMap.Length; ink++)
                 {
+                    RectInt crop = WolfStrokeRig.InkCrop(ink);
                     int start = InkRow(ink);
-                    for (int row = start; row <= start + PounceSections; row++)
+                    for (int row = 0; row <= PounceSections; row++)
                     {
-                        Vector4 pair = pounceRows[row];
-                        pounceRows[row] = Pair(turnMap[ink].MultiplyPoint3x4(Left(pair)),
-                            turnMap[ink].MultiplyPoint3x4(Right(pair)));
+                        float reveal = WolfTurnReveal(Mathf.Lerp(crop.yMin, crop.yMax, row / (float)PounceSections) / artHeight);
+                        Vector4 pair = pounceRows[start + row];
+                        pounceRows[start + row] = Pair(RevealTurn(Left(pair), turnMap[ink], retreatMap, reveal),
+                            RevealTurn(Right(pair), turnMap[ink], retreatMap, reveal));
                     }
                 }
             }
@@ -281,8 +351,9 @@ namespace AnimalGame.Animals
                 Vector2 d = PlaceInk(0, shoulder + Vector2.up * 13f, pose, amount);
                 if (turnMap != null)
                 {
-                    a = turnMap[0].MultiplyPoint3x4(a);
-                    d = turnMap[0].MultiplyPoint3x4(d);
+                    float artHeight = mesh.Source.rect.height;
+                    a = RevealTurn(a, turnMap[0], retreatMap, WolfTurnReveal((shoulder.y - 10f) / artHeight));
+                    d = RevealTurn(d, turnMap[0], retreatMap, WolfTurnReveal((shoulder.y + 13f) / artHeight));
                 }
                 Vector2 b = SampleInk(pounceRows, ink, right ? new Vector2(52, 131.5f) : new Vector2(19, 99.5f));
                 Vector2 c = SampleInk(pounceRows, ink, right ? new Vector2(57, 151.5f) : new Vector2(19, 113.5f));
@@ -295,6 +366,9 @@ namespace AnimalGame.Animals
                         Cubic(d, Vector2.Lerp(d, c, .29f) + bow * 1.35f, Vector2.Lerp(d, c, .77f) + bow * .68f, c, u));
                 }
             }
+
+            if (turnMap != null)
+                CurlWolfTorso(pose, retreatMap, flip);
 
             Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
             Vector2 max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);

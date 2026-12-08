@@ -922,15 +922,58 @@ namespace AnimalGame.EditorTools
             }
             Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", 0f);
 
+            var unturned = new StrokePose[14];
+            f.Reset();
+            for (int frame = 0; frame < unturned.Length; frame++)
+            {
+                f.Tick(step);
+                unturned[frame] = new StrokePose(body);
+            }
+            foreach (int direction in new[] { -1, 1 })
+            {
+                f.Reset();
+                for (int frame = 1; frame <= unturned.Length; frame++)
+                {
+                    f.Rotate(direction * frame * 3.5f, step);
+                    if (frame != 2 && frame != 5 && frame != 10) continue;
+                    var pose = new StrokePose(body);
+                    StrokePose baseline = unturned[frame - 1];
+                    float headDelta = Vector2.Distance(pose.Ink(3, .5f, .5f), baseline.Ink(3, .5f, .5f));
+                    float bodyDelta = Vector2.Distance(pose.Ink(6, .5f, .5f), baseline.Ink(6, .5f, .5f));
+                    float tailDelta = Vector2.Distance(pose.Ink(9, .5f, .5f), baseline.Ink(9, .5f, .5f));
+                    Require(headDelta > .001f && (frame >= 5 ? bodyDelta > .001f : bodyDelta < .0001f)
+                        && (frame >= 10 ? tailDelta > .001f : tailDelta < .0001f),
+                        $"Turn reveal out of order at frame {frame}: head={headDelta:F4}, body={bodyDelta:F4}, tail={tailDelta:F4}");
+                    CheckStrokeBounds(body, pose, requireUnfolded: true);
+                }
+            }
+
             f.Reset();
             f.Rotate(5);
             float shallowCompression = new StrokePose(body).Stretch(leftFlank);
-            f.Reset();
-            f.Rotate(90);
-            var turnLeft = new StrokePose(body);
-            f.Reset();
-            f.Rotate(-90);
-            var turnRight = new StrokePose(body);
+            StrokePose TurnAtSpeed(int direction, int frames)
+            {
+                f.Reset();
+                for (int frame = 1; frame <= frames; frame++) f.Rotate(direction * frame * 3.5f, step);
+                return new StrokePose(body);
+            }
+            StrokePose slightLeft = TurnAtSpeed(1, 12);
+            StrokePose turnLeft = TurnAtSpeed(1, 26), turnRight = TurnAtSpeed(-1, 26);
+            float TorsoBend(StrokePose pose)
+            {
+                Vector2 upper = pose.Ink(0, .5f, .05f) - pose.Ink(0, .5f, .25f);
+                Vector2 lower = pose.Ink(0, .5f, .72f) - pose.Ink(0, .5f, .96f);
+                upper.x *= body.transform.localScale.x / body.transform.localScale.y;
+                lower.x *= body.transform.localScale.x / body.transform.localScale.y;
+                return Vector2.SignedAngle(lower, upper);
+            }
+            float leftCurve = TorsoBend(turnLeft), rightCurve = TorsoBend(turnRight);
+            float slightCurve = TorsoBend(slightLeft);
+            Require(slightCurve > 0f && slightCurve < leftCurve - 5f,
+                $"A 42° turn should bend less sharply than a full turn: {slightCurve:F1}°/{leftCurve:F1}°");
+            Require(leftCurve > 45f && rightCurve < -45f,
+                $"Expected a large bend across the torso in both directions: {leftCurve:F1}°/{rightCurve:F1}°");
+            report.measurements.Add($"Wolf torso curve during sharp turns: {leftCurve:F1}°/{rightCurve:F1}°");
             float headAngle = turnLeft.Angle(1), bodyAngle = turnLeft.Angle(leftFlank), tailAngle = turnLeft.Angle(7);
             Require(Mathf.Abs(tailAngle) > 26f && Mathf.Abs(tailAngle) > Mathf.Abs(bodyAngle) + 4f
                 && Mathf.Abs(bodyAngle) > Mathf.Abs(headAngle) + 3f
@@ -1096,7 +1139,7 @@ namespace AnimalGame.EditorTools
                 float landing = sign * (tip.x - initial.x);
                 float advance = (tip.y - Hip(plant).y) - (initial.y - Hip(start).y);
                 float length = (tip.y - Fore(plant, right, true).y) / (initial.y - Fore(start, right, true).y);
-                Require(Mathf.Abs(arc - (right ? .24f : .22f)) < .004f && Mathf.Abs(landing - .032f) < .004f,
+                Require(Mathf.Abs(arc - (right ? .216f : .198f)) < .004f && Mathf.Abs(landing - .0288f) < .004f,
                     $"Wolf foreleg {side} missed its outward sweep or inward landing: {arc:F3}/{landing:F3}");
                 Require(Mathf.Abs(advance - .672f) < .004f && Mathf.Abs(length - (right ? 1.38f : 1.40f)) < .006f,
                     $"Wolf foreleg {side} missed its planted reach/stretch: {advance:F3}/{length:F3}");
@@ -1107,7 +1150,7 @@ namespace AnimalGame.EditorTools
             Set(f.Turn, "wolfMotionTime", time);
             Set(f.Turn, "wolfSwishPhase", swish);
             Require(At(.76f, .2f).Difference(At(0f, .2f)) < .0001f, "Wolf pose snapped across the stride seam");
-            report.measurements.Add("Full run: 22/24 px outward, 67.2 px reach, 40/38% foreleg stretch, 0.113 s plant and 0.090 s hip catch.");
+            report.measurements.Add("Full run: 19.8/21.6 px outward, 67.2 px reach, 40/38% foreleg stretch, 0.113 s plant and 0.090 s hip catch.");
         }
 
         private sealed class StrokePose

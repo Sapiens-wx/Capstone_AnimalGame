@@ -28,6 +28,7 @@ namespace AnimalGame.Editor
             CheckFeedingAndCapacity();
             CheckEscapeDirection();
             CheckActionsAndPause();
+            CheckGroundTurnSpeed();
             CheckAerialAndPlayerExclusion();
             CheckSpeciesAdapters();
             CheckViewLifecycle();
@@ -227,6 +228,60 @@ namespace AnimalGame.Editor
             try { Require(!ReferenceEquals(configAction.CreateRuntime(), configAction.CreateRuntime()), "Shared action runtime"); }
             finally { Object.DestroyImmediate(configAction); }
         }
+        private static void CheckGroundTurnSpeed()
+        {
+            using var f = new Fixture();
+            var origin = new Vector2(16f, 16f);
+            const float speed = 4f, stepTime = .05f;
+            AnimalAgent wolf = f.Animal("Turn speed wolf", origin, typeof(WolfBehaviour));
+            AnimalMotor motor = wolf.Motor;
+            Set(wolf.Config, "turnSpeedDegreesPerSecond", 210f);
+
+            void ResetFacing()
+            {
+                motor.ClearMovementOverrides();
+                wolf.transform.rotation = Quaternion.identity;
+                motor.Initialize(f.Map, wolf.Config);
+                Require(motor.TeleportToMapPosition(origin), "Could not reset the turn-speed fixture");
+            }
+
+            void StepTowards(Vector2 direction, float expectedSpeed)
+            {
+                Require(motor.SetTarget(origin + direction * 12f, speed), "Could not set the turn-speed target");
+                motor.Tick(stepTime);
+                Near(motor.CurrentSpeedMetersPerSecond, expectedSpeed, "Turn speed did not match the facing change");
+                Near(Vector2.Distance(origin, motor.CurrentMapPosition), expectedSpeed * stepTime, "Turn speed did not change distance traveled");
+            }
+
+            ResetFacing();
+            StepTowards(Vector2.up, speed);
+            ResetFacing();
+            StepTowards(Vector2.right, speed * .6f);
+            ResetFacing();
+            StepTowards(Vector2.down, speed * .2f);
+            for (int i = 0; i < 20; i++)
+            {
+                float previous = motor.CurrentSpeedMetersPerSecond;
+                motor.Tick(stepTime);
+                Require(motor.CurrentSpeedMetersPerSecond >= previous - .001f, "Speed dropped while the wolf straightened out");
+            }
+            Near(motor.CurrentSpeedMetersPerSecond, speed, "Ground turn did not restore full speed");
+
+            ResetFacing();
+            motor.LockFacing(Vector2.up);
+            StepTowards(Vector2.down, speed);
+
+            ResetFacing();
+            motor.SegmentFilter = (start, end) => Mathf.Abs(end.x - start.x) > .8f * Mathf.Abs(end.y - start.y);
+            StepTowards(Vector2.up, speed * .8f);
+            Near(Vector2.Angle(Vector2.up, motor.CurrentMapPosition - origin), 60f, "Avoidance did not select the expected route");
+
+            ResetFacing();
+            Require(motor.SetAerialTarget(origin + Vector2.down * 12f, speed), "Could not set the flight target");
+            motor.Tick(stepTime);
+            Near(motor.CurrentSpeedMetersPerSecond, speed, "Ground turn slowdown also affected flying");
+        }
+
         private static void CheckAerialAndPlayerExclusion()
         {
             using var f = new Fixture();
