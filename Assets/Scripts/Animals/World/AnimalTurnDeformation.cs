@@ -19,6 +19,8 @@ namespace AnimalGame.Animals
         [SerializeField] private Material turnMaterial;
         [Tooltip("Per-sprite stroke weights used by the Wolf Stroke Animation material.")]
         [SerializeField] private WolfStrokeRig strokeRig;
+        [Tooltip("Optional alternate sprite and stroke weights during a tree bird's flight.")]
+        [SerializeField] private WolfStrokeRig flightStrokeRig;
         [SerializeField, Min(0.001f)] private float followTimeSeconds = 0.12f;
         [SerializeField, Range(0f, 45f)] private float maximumBendDegrees = 22f;
         [Tooltip("Head anchor in Visual Root local units, shared by all body layers.")]
@@ -251,18 +253,24 @@ namespace AnimalGame.Animals
                 return;
             }
 
+            WolfStrokeRig rig = flightStrokeRig != null
+                && agent?.Behaviour is TreeBirdBehaviour { IsInFlight: true }
+                ? flightStrokeRig : strokeRig;
             if (binding != null && (binding.Renderer != renderer
-                || (binding.Mesh != null && (binding.Mesh.Rig != strokeRig || !binding.Mesh.Owns(renderer.sprite)))))
+                || (binding.Mesh != null && (binding.Mesh.Rig != rig || !binding.Mesh.Owns(renderer.sprite)))))
                 RestoreBody();
 
-            if (strokeRig != null && binding?.Mesh == null
-                && (renderer.sprite == null || renderer.sprite != strokeRig.Source || !strokeRig.HasBakedWeights))
+            Sprite source = renderer.sprite;
+            if (rig != null && rig == flightStrokeRig && strokeRig != null && source == strokeRig.Source)
+                source = rig.Source;
+            if (rig != null && binding?.Mesh == null
+                && (source == null || source != rig.Source || !rig.HasBakedWeights))
                 return;
 
             binding ??= new BodyBinding { Renderer = renderer, OriginalMaterial = renderer.sharedMaterial };
-            if (binding.Mesh == null && renderer.sprite != null)
+            if (binding.Mesh == null && source != null)
             {
-                binding.Mesh = Acquire(renderer.sprite, strokeRig);
+                binding.Mesh = Acquire(source, rig);
                 renderer.sprite = binding.Mesh.Runtime;
             }
             if (binding.AppliedMaterial != turnMaterial)
@@ -427,7 +435,8 @@ namespace AnimalGame.Animals
             if (renderer != null)
             {
                 if (binding.Mesh != null && binding.Mesh.Owns(renderer.sprite))
-                    renderer.sprite = binding.Mesh.Source;
+                    renderer.sprite = flightStrokeRig != null && binding.Mesh.Rig == flightStrokeRig && strokeRig != null
+                        ? strokeRig.Source : binding.Mesh.Source;
                 if (renderer.sharedMaterial == binding.AppliedMaterial)
                     renderer.sharedMaterial = binding.OriginalMaterial;
                 renderer.GetPropertyBlock(binding.Properties);

@@ -15,4 +15,4 @@ MonoBehaviour:
   action: 0
   durationSeconds: 6
   speedMultiplier: 0.45
-  lookTurnSpeedDegreesPerSecond: 720
+  lookTurnSpeedDegreesPerSecond: 550

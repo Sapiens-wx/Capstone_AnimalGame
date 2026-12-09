@@ -29,7 +29,9 @@ namespace AnimalGame.Editor
             CheckSaveSlots();
             var assets = AnimalArchiveAssets.Active;
             Require(assets.Photos.Count == assets.Info.Count, "Every photo species has an info entry.");
-            Require(assets.SpeciesConfigs.Count == 9, "All current species configurations are indexed.");
+            Require(Enum.GetValues(typeof(AnimalSpecies)).Cast<AnimalSpecies>().All(species =>
+                species == AnimalSpecies.Unknown || assets.SpeciesConfigs.ContainsKey(species)),
+                "All current species configurations are indexed.");
             Require(assets.images.Count > 0, "Source image manifest is populated.");
             foreach (var source in assets.images)
                 Require(ReferenceEquals(assets.Source(assets.SourceId(source.image)), source.image), "Source identity round trip.");

@@ -41,7 +41,7 @@ MonoBehaviour:
   activityRadiusMeters: 20
   dailyMoveSpeedMetersPerSecond: 1.1
   fleeSpeedMetersPerSecond: 6
-  turnSpeedDegreesPerSecond: 420
+  turnSpeedDegreesPerSecond: 320
   arrivalDistanceMeters: 0.18
   bodyRadiusMeters: 0.22
   maximumTravelTimeSeconds: 18

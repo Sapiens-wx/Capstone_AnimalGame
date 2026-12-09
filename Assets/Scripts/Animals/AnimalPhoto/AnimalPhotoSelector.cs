@@ -33,6 +33,8 @@ namespace AnimalGame.Animals
                 Debug.LogError($"Cannot photograph {species}: no photo library is assigned.", library);
                 return false;
             }
+            if (animal.States.Count == 0) return false;
+
             CollectCandidates(true);
             if (images.Count == 0)
             {

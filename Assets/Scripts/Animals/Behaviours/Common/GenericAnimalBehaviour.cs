@@ -13,6 +13,7 @@ namespace AnimalGame.Animals
         [SerializeField, Range(.1f, 1f)] private float juvenileSizeMultiplier = .65f;
         public override bool IsJuvenile => juvenileIndividual;
         public override bool SupportsAggression => !IsJuvenile;
+        protected virtual bool FacesThreatWhileCurious => true;
         public override void Initialize(AnimalAgent agent)
         {
             base.Initialize(agent);
@@ -20,6 +21,12 @@ namespace AnimalGame.Animals
         }
         public override void TickCurious(float dt)
         {
+            if (!FacesThreatWhileCurious)
+            {
+                Motor.FaceMapDirection(Motor.FacingMapDirection);
+                return;
+            }
+
             if (Agent.Perception.PrimaryThreat != null)
                 Motor.FaceMapPosition(AnimalGame.World.InteractionShape.ToQuery(Agent.Perception.PrimaryThreat.position, Agent.Map));
         }

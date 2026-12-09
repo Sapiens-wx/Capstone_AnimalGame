@@ -55,6 +55,12 @@ namespace AnimalGame.Animals
         [SerializeField] private Sprite source;
         [Tooltip("Screen-space spread of the white ink on sprites that use the weighted stroke pose.")]
         [SerializeField, Range(0f, 1.5f)] private float inkSpreadMultiplier = 1f;
+        [Tooltip("Peak length change of the weighted sprite during a full-speed gallop.")]
+        [SerializeField, Range(0f, .25f)] private float gallopBodyStretch;
+        [Tooltip("Peak change in a stroke's sideways distance from the body center during a gallop.")]
+        [SerializeField, Range(0f, .3f)] private float gallopStrokeSpread;
+        [Tooltip("Gallop cycle frequency relative to the underlying gait frequency.")]
+        [SerializeField, Range(.1f, 1f)] private float gallopFrequencyScale = .6f;
         [Tooltip("Bake the layered stride atlas using the original wolf artwork's stroke layout.")]
         [SerializeField] private bool bakeWolfPounce;
         [Tooltip("Torso and seven isolated ink strokes, baked from the source sprite.")]
@@ -72,6 +78,9 @@ namespace AnimalGame.Animals
 
         public Sprite Source => source;
         public float InkSpreadMultiplier => inkSpreadMultiplier;
+        public float GallopBodyStretch => gallopBodyStretch;
+        public float GallopStrokeSpread => gallopStrokeSpread;
+        public float GallopFrequencyScale => gallopFrequencyScale;
         public bool BakeWolfPounce => bakeWolfPounce;
         public Texture2D PounceLayers => pounceLayers;
         public float NeutralStartPixels => neutralStartPixels;
