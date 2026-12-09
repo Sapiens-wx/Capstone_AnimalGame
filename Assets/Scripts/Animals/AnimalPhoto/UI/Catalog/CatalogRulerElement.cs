@@ -73,6 +73,7 @@ namespace AnimalGame.Animals.UI
             illustration.style.scale = new Scale(new Vector3(scale, scale, 1f));
             illustration.style.rotate = new Rotate(info.CatalogImageRotation);
             illustration.style.translate = new Translate(info.CatalogImageOffsetX, info.CatalogImageOffsetY);
+            heightCaption.style.display = string.IsNullOrWhiteSpace(info.Height) ? DisplayStyle.None : DisplayStyle.Flex;
             heightCaption.text = $"Height: {info.Height}";
             length.text = $"Total Length: {info.TotalLength}";
             mass.text = $"Body Mass: {info.BodyMass}";

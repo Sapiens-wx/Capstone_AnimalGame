@@ -11,6 +11,7 @@ namespace AnimalGame.Animals
         Pronghorn = 6,
         GreaterPrairieChicken = 7,
         Groundhog = 8,
-        NorthAmericanPorcupine = 9
+        NorthAmericanPorcupine = 9,
+        BlackFootedFerret = 10
     }
 }
