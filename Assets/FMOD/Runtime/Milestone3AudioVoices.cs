@@ -12,6 +12,8 @@ namespace Capstone.Audio
     internal sealed class Milestone3AudioVoices
     {
         private enum WaterPhase { Accelerating, Sustaining, Decelerating }
+        // Animal contacts use their own bounded spatial one-shot pool.
+        private const int FoleySlotCount = (int)Milestone3Cue.HoofDirt;
 
         // Source positions in the WaterMove event authored by BuildMilestone3.js.
         private const int WaterAttackEndMs = 2100;
@@ -76,11 +78,11 @@ namespace Capstone.Audio
         {
             this.settings = settings;
             int extraScanVoices = settings.HasDirectCue(Milestone3Cue.ScanHit) ? ScanHitVoiceCount - 1 : 0;
-            repairTailStart = Milestone3AudioCatalog.CueCount + extraScanVoices;
+            repairTailStart = FoleySlotCount + extraScanVoices;
             int extraRepairVoices = settings.HasDirectCue(Milestone3Cue.ScrapRepair) ? RepairVoiceCount - 1 : 0;
             slots = new Slot[repairTailStart + extraRepairVoices];
-            for (int i = 0; i < Milestone3AudioCatalog.CueCount; i++) slots[i] = new Slot { Cue = (Milestone3Cue)i };
-            for (int i = Milestone3AudioCatalog.CueCount; i < repairTailStart; i++) slots[i] = new Slot { Cue = Milestone3Cue.ScanHit };
+            for (int i = 0; i < FoleySlotCount; i++) slots[i] = new Slot { Cue = (Milestone3Cue)i };
+            for (int i = FoleySlotCount; i < repairTailStart; i++) slots[i] = new Slot { Cue = Milestone3Cue.ScanHit };
             for (int i = repairTailStart; i < slots.Length; i++) slots[i] = new Slot { Cue = Milestone3Cue.ScrapRepair };
             if (settings.HasDirectCue(Milestone3Cue.WaterMove))
                 waterSecond = new Slot { Cue = Milestone3Cue.WaterMove };
@@ -93,7 +95,7 @@ namespace Capstone.Audio
             pitch = Mathf.Clamp(pitch, 0.01f, 100f);
             Slot first = slots[(int)Milestone3Cue.ScanHit];
             if (!first.Active) return Start(first, 1f, pitch: pitch);
-            for (int i = Milestone3AudioCatalog.CueCount; i < repairTailStart; i++)
+            for (int i = FoleySlotCount; i < repairTailStart; i++)
                 if (!slots[i].Active) return Start(slots[i], 1f, pitch: pitch);
             return false;
         }
@@ -499,7 +501,7 @@ namespace Capstone.Audio
                 return;
             }
             if (cue == Milestone3Cue.ScanHit)
-                for (int i = Milestone3AudioCatalog.CueCount; i < repairTailStart; i++) StopSlot(slots[i], immediate);
+                for (int i = FoleySlotCount; i < repairTailStart; i++) StopSlot(slots[i], immediate);
             if (cue == Milestone3Cue.TumbleImpact)
             {
                 StopSlot(slots[(int)Milestone3Cue.TumbleImpact02], immediate);

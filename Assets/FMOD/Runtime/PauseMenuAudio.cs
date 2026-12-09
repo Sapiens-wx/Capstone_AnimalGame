@@ -15,7 +15,7 @@ namespace Capstone.Audio
         private Hud hud;
         private List<Label> options, slots;
         private Label status;
-        private int slot, panel;
+        private int option, slot, panel;
         private float hudOpacity;
         private bool closing;
         private static bool ConfirmPressed => !GameMenuNavigation.BackPressed &&
@@ -38,7 +38,8 @@ namespace Capstone.Audio
             var savePane = root.Q("PauseSaveSlots");
             slots = savePane.Query<Label>(className: "save-slot-row").ToList();
             status = savePane.Q<Label>("SaveSlotStatus");
-            slot = Row(options, Selected) < 0 ? Row(slots, Selected) : -1;
+            option = Row(options, Selected);
+            slot = option < 0 ? Row(slots, Selected) : -1;
             panel = Row(options, Confirmed);
             hudOpacity = hud.PauseHudOpacity;
             closing = false;
@@ -74,6 +75,10 @@ namespace Capstone.Audio
                 && string.IsNullOrEmpty(status.text);
             if (confirm && (closing || enteredPanel || saved))
                 voices.Play(InventoryCue.PauseConfirm);
+            else if (!closing && ((option >= 0 && nextOption >= 0 && option != nextOption)
+                || (slot >= 0 && nextSlot >= 0 && slot != nextSlot)))
+                voices.Play(InventoryCue.PauseNavigate);
+            option = nextOption;
             slot = nextSlot;
             panel = nextPanel;
             hudOpacity = opacity;

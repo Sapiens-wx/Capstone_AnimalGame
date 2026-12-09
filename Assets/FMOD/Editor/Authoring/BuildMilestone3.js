@@ -130,6 +130,10 @@
             trimEnd: 0.451, stream: false, parameterStem: "ConsoleConfirm" },
         { path: "event:/Robot/Pause/Confirm", file: "Pause_Confirm.wav", sourceRoot: pauseSourceRoot,
             trimEnd: 0.475, stream: false, parameterStem: "PauseConfirm" },
+        { path: "event:/Robot/Pause/Navigate", file: "Pause_Nav.wav", sourceRoot: pauseSourceRoot,
+            stream: false, parameterStem: "PauseNavigate" },
+        { path: "event:/Robot/Inventory/Switch", file: "Inventory_Switch.wav", sourceRoot: inventorySourceRoot,
+            stream: false, parameterStem: "InventorySwitch" },
         { path: "event:/Robot/Notebook/Write", parameterStem: "NotebookWrite", variantParameter: "NotebookWriteTake",
             sourceRoot: "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/UI/Notebook/",
             layers: [[0.100, 1.000], [1.645, 3.440], [4.200, 5.750], [6.710, 8.180]].map(function (window, index) {
@@ -234,6 +238,27 @@
                 trimStart: 2.100, trimEnd: 2.230, timelineStart: 0.220, fadeIn: 0.020, fadeOut: 0.010 }
         ] }
     ];
+    var animalRoot = "C:/Users/PC/Capstone_AnimalGame/FMOD/SourceAudio/Milestone3/Animals/";
+    // Align the first contact and keep its material tail. Each delivery is one footfall.
+    [
+        { surface: "Dirt",   start: 0.067, end: 0.730, gain: -4.0 },
+        { surface: "Grass",  start: 0.040, end: 0.565, gain: -1.0 },
+        { surface: "Sand",   start: 0.020, end: 0.465, gain: -1.5 },
+        { surface: "Gravel", start: 0.008, end: 0.690, gain: -5.5 },
+        { surface: "Rock",   start: 0.012, end: 0.400, gain: -9.5 },
+        { surface: "Snow",   start: 0.022, end: 0.675, gain: -6.0 }
+    ].forEach(function (contact) {
+        var hoof = "Hoof_" + contact.surface;
+        definitions.push({ path: "event:/Robot/Animals/" + hoof, sourceRoot: animalRoot,
+            file: "Hoof/" + hoof + ".wav", trimStart: contact.start, trimEnd: contact.end,
+            fadeIn: 0.001, fadeOut: 0.020, volumeDb: contact.gain, spatialRange: [1.2, 14], stream: false });
+        var claw = "Claw_" + contact.surface;
+        definitions.push({ path: "event:/Robot/Animals/" + claw, sourceRoot: animalRoot,
+            file: "Claw/" + claw + ".wav", spatialRange: [1.2, 14], stream: false });
+    });
+    definitions.push({ path: "event:/Robot/Animals/Swim_Stroke", sourceRoot: animalRoot,
+        file: "Swim/Swimming.wav", spatialRange: [1.2, 14], loop: true, stream: true,
+        loopStart: 0.020, loopEnd: 30.860, crossfade: 0.120, volumeDb: -3.0 });
     var workspace = studio.project.workspace;
     var preserved = [];
     var imported = {};
@@ -591,7 +616,7 @@
         var event = studio.project.lookup(definition.path);
         var previousId = event ? event.id : null;
         if (!event) event = workspace.addEvent(leafName(definition.path), !!definition.spatialRange);
-        event.mixerInput.output = definition.path === "event:/Robot/Pause/Confirm"
+        event.mixerInput.output = definition.path.indexOf("event:/Robot/Pause/") === 0
             ? workspace.mixer.masterBus : studio.project.lookup("bus:/Gameplay");
         requireCondition(event && event.isValid, "Invalid event " + definition.path);
         if (definition.spatialRange) {
@@ -698,7 +723,7 @@
             trim.gain = definition.outputGainDb;
         }
         if (definition.variantParameter) configureVariantTakes(event, definition, authored);
-        var parameters = configureParameters(event, definition);
+        var parameters = definition.sourceRoot === animalRoot ? [] : configureParameters(event, definition);
         if (definition.path === "event:/Robot/Terrain/GrassRoll") configureGrassIntro(event, definition);
         requireCondition(sound.isValid && event.is3D() === !!definition.spatialRange,
             "Unexpected event spatialization in " + definition.path);

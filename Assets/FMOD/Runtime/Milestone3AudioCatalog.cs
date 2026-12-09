@@ -17,7 +17,10 @@ namespace Capstone.Audio
         WaterMove, BushCrush, DeadTreeImpact, LiveTreeImpact, ReedRustle, RuinImpact,
         BigGarbageImpact, HatchOpen, HatchClose,
         TowerSignalReceive, TowerSignalEmit, LiftStart, LiftRun, LiftArrive, LiftDoorOpen, LiftDoorClose,
-        DamagedDriveImpact, StationPlugSeat, ScrapRepair, StationPopupStart, Count
+        DamagedDriveImpact, StationPlugSeat, ScrapRepair, StationPopupStart,
+        HoofDirt, HoofGrass, HoofSand, HoofGravel, HoofRock, HoofSnow,
+        ClawDirt, ClawGrass, ClawSand, ClawGravel, ClawRock, ClawSnow,
+        SwimStroke, Count
     }
 
     internal enum Milestone3Parameter { Speed, Progress, Effort, Impact, Count }
@@ -99,9 +102,17 @@ namespace Capstone.Audio
             "World/Scrap_repair_120pct.wav", null
         };
 
+        private static readonly string[] AnimalContactNames =
+        {
+            "Hoof_Dirt", "Hoof_Grass", "Hoof_Sand", "Hoof_Gravel", "Hoof_Rock", "Hoof_Snow",
+            "Claw_Dirt", "Claw_Grass", "Claw_Sand", "Claw_Gravel", "Claw_Rock", "Claw_Snow",
+            "Swim_Stroke"
+        };
+        public static bool IsAnimalContact(int index) => index >= (int)Milestone3Cue.HoofDirt && index <= (int)Milestone3Cue.SwimStroke;
         private static readonly string[,] ParameterNames = CreateParameterNames();
 
-        public static string EventPath(int index) => Paths[index];
+        public static string EventPath(int index) => IsAnimalContact(index)
+            ? "event:/Robot/Animals/" + AnimalContactNames[index - (int)Milestone3Cue.HoofDirt] : Paths[index];
         public static float DefaultGainDb(int index)
         {
             switch ((Milestone3Cue)index)
@@ -119,6 +130,13 @@ namespace Capstone.Audio
         // B13 also layers M08_Land_shatter in the Studio authoring definition.
         public static string SourceFile(int index)
         {
+            if (index == (int)Milestone3Cue.SwimStroke)
+                return "FMOD/SourceAudio/Milestone3/Animals/Swim/Swimming.wav";
+            if (IsAnimalContact(index))
+            {
+                string name = AnimalContactNames[index - (int)Milestone3Cue.HoofDirt];
+                return "FMOD/SourceAudio/Milestone3/Animals/" + name.Substring(0, name.IndexOf('_')) + "/" + name + ".wav";
+            }
             switch ((Milestone3Cue)index)
             {
                 case Milestone3Cue.TumbleStart:
@@ -144,7 +162,7 @@ namespace Capstone.Audio
         // Keep the removed corner-impact slot stable for serialized settings.
         public static bool HasSeparateEvent(int index) => index != (int)Milestone3Cue.TumbleStart
             && index != (int)Milestone3Cue.TumbleImpact02 && index != (int)Milestone3Cue.RecycleSmall;
-        public static bool IsSpatial(int index) => index == (int)Milestone3Cue.TowerSignalEmit;
+        public static bool IsSpatial(int index) => index == (int)Milestone3Cue.TowerSignalEmit || IsAnimalContact(index);
         public static bool HasObservableTrigger(int index) => HasSeparateEvent(index) && index != (int)Milestone3Cue.PushStart
             && index != (int)Milestone3Cue.PushLoop && index != (int)Milestone3Cue.RecycleComplete
             // Heavy conversion is observed from the committed source/held-object state.
@@ -162,15 +180,15 @@ namespace Capstone.Audio
             || index == (int)Milestone3Cue.HeavyTearMiddle || index == (int)Milestone3Cue.HeavyTearLate
             || index == (int)Milestone3Cue.WaterMove || index == (int)Milestone3Cue.BushCrush
             || index == (int)Milestone3Cue.ReedRustle || index == (int)Milestone3Cue.LiftStart
-            || index == (int)Milestone3Cue.LiftRun;
+            || index == (int)Milestone3Cue.LiftRun || index == (int)Milestone3Cue.SwimStroke;
 
         internal static string ParameterName(Milestone3Cue cue, Milestone3Parameter parameter) =>
             ParameterNames[(int)cue, (int)parameter];
 
         private static string[,] CreateParameterNames()
         {
-            var names = new string[CueCount, (int)Milestone3Parameter.Count];
-            for (int cue = 0; cue < CueCount; cue++)
+            var names = new string[Paths.Length, (int)Milestone3Parameter.Count];
+            for (int cue = 0; cue < Paths.Length; cue++)
                 for (int parameter = 0; parameter < (int)Milestone3Parameter.Count; parameter++)
                     names[cue, parameter] = "M3_" + Paths[cue].Substring(Paths[cue].LastIndexOf('/') + 1)
                         + "_" + ((Milestone3Parameter)parameter).ToString();

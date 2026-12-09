@@ -55,7 +55,7 @@ namespace Capstone.Audio.Editor
                     addedReference.FindPropertyRelative("Path").stringValue = Milestone3AudioCatalog.EventPath(i);
                     addedReference.FindPropertyRelative("Guid").boxedValue = default(FMOD.GUID);
                     cue.FindPropertyRelative("gainDb").floatValue = Milestone3AudioCatalog.DefaultGainDb(i);
-                    cue.FindPropertyRelative("readBySoundUI").boolValue = true;
+                    cue.FindPropertyRelative("readBySoundUI").boolValue = !Milestone3AudioCatalog.IsAnimalContact(i);
                     cue.FindPropertyRelative("soundUIStrength").floatValue = 0.5f;
                 }
                 if (events[i] == null) continue;

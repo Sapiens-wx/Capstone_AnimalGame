@@ -9,17 +9,18 @@ namespace Capstone.Audio
         [SerializeField] private AudioCueSettings[] cues = CreateCues();
         internal bool Enabled => enableAudio;
         internal AudioCueSettings GetCue(InventoryCue cue) => (int)cue < cues.Length ? cues[(int)cue] : null;
+        internal bool HasCue(InventoryCue cue) => GetCue(cue) is AudioCueSettings setting && !setting.EventReference.Guid.IsNull;
         internal bool HasAny(InventoryCue first, InventoryCue last)
         {
             for (int i = (int)first; i <= (int)last && i < cues.Length; i++)
-                if (!cues[i].EventReference.Guid.IsNull) return true;
+                if (HasCue((InventoryCue)i)) return true;
             return false;
         }
         internal bool HasAssignedEvents
         {
             get
             {
-                return HasAny(InventoryCue.Open, InventoryCue.ConsoleConfirm);
+                return HasAny(InventoryCue.Open, InventoryCue.InventorySwitch);
             }
         }
         private static AudioCueSettings[] CreateCues()
@@ -33,12 +34,13 @@ namespace Capstone.Audio
     internal enum InventoryCue
     {
         Open, Close, Navigate, MoveSelect, MoveConfirm, Discard,
-        PauseConfirm, NotebookWrite, NotebookRobot, ConsoleNavigate, ConsoleConfirm
+        PauseConfirm, NotebookWrite, NotebookRobot, ConsoleNavigate, ConsoleConfirm,
+        PauseNavigate, InventorySwitch
     }
 
     public static class InventoryAudioCatalog
     {
-        public const int CueCount = (int)InventoryCue.ConsoleConfirm + 1;
+        public const int CueCount = (int)InventoryCue.InventorySwitch + 1;
         public const string BankName = "RobotFoley";
         private static readonly (string Path, string File)[] Events = {
             ("Inventory/Open", "UI/Inventory/C01_Inventory_Open.wav"),
@@ -50,7 +52,9 @@ namespace Capstone.Audio
             ("Pause/Confirm", "UI/Pause/Pause_Confirm.wav"), ("Notebook/Write", "UI/Notebook/Notebook_Write_UI.wav"),
             ("Notebook/Robot", "UI/Notebook/Notebook_Impact.wav"),
             ("Console/Navigate", "UI/Console/Console_navigate.wav"),
-            ("Console/Confirm", "UI/Console/Console_confirm.wav")
+            ("Console/Confirm", "UI/Console/Console_confirm.wav"),
+            ("Pause/Navigate", "UI/Pause/Pause_Nav.wav"),
+            ("Inventory/Switch", "UI/Inventory/Inventory_Switch.wav")
         };
         public static string EventPath(int index) => "event:/Robot/" + Events[index].Path;
         internal static string SourceFile(int index) => "FMOD/SourceAudio/Milestone3/" + Events[index].File;
