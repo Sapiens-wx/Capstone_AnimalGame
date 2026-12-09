@@ -17,6 +17,7 @@ Shader "AnimalGame/Wolf Stroke Animation"
         [PerRendererData] [HideInInspector] _StrokeInkRect ("Ink growth UV bounds", Vector) = (0, 0, 0, 0)
         [PerRendererData] [HideInInspector] _StrokeInkSpread ("Ink spread multiplier", Float) = 1
         [PerRendererData] [HideInInspector] _StrokeGrid ("Grid cells and inverse texture size", Vector) = (24, 64, 0.04, 0.015384615)
+        [PerRendererData] [HideInInspector] _StrokeTurnCurve ("Weighted stroke turn curve", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -64,6 +65,7 @@ Shader "AnimalGame/Wolf Stroke Animation"
             float4 _StrokeInkRect;
             float _StrokeInkSpread;
             float4 _StrokeGrid;
+            float4 _StrokeTurnCurve;
             float4 _StrokeFlip;
             float4 _StrokeRowsX[8];
             float4 _StrokeRowsY[8];
@@ -91,9 +93,6 @@ Shader "AnimalGame/Wolf Stroke Animation"
                 float4 upperWeights = tex2Dlod(_StrokeWeights1, float4(weightUv, 0.0, 0.0));
                 float totalWeight = dot(lowerWeights + upperWeights, float4(1.0, 1.0, 1.0, 1.0));
                 float3 homogeneousPoint = float3(localPosition, 1.0);
-                if (totalWeight <= 0.0)
-                    return float2(dot(_StrokeRowsX[0].xyz, homogeneousPoint), dot(_StrokeRowsY[0].xyz, homogeneousPoint));
-
                 float3 rowX = 0.0;
                 float3 rowY = 0.0;
                 [unroll]
@@ -102,7 +101,12 @@ Shader "AnimalGame/Wolf Stroke Animation"
                     rowX += lowerWeights[i] * _StrokeRowsX[i].xyz + upperWeights[i] * _StrokeRowsX[i + 4].xyz;
                     rowY += lowerWeights[i] * _StrokeRowsY[i].xyz + upperWeights[i] * _StrokeRowsY[i + 4].xyz;
                 }
-                return float2(dot(rowX, homogeneousPoint), dot(rowY, homogeneousPoint)) / totalWeight;
+                float2 posedVertex = totalWeight > 0.0
+                    ? float2(dot(rowX, homogeneousPoint), dot(rowY, homogeneousPoint)) / totalWeight
+                    : float2(dot(_StrokeRowsX[0].xyz, homogeneousPoint), dot(_StrokeRowsY[0].xyz, homogeneousPoint));
+                float depth = saturate((_StrokeTurnCurve.x - posedVertex.y) * _StrokeTurnCurve.y);
+                posedVertex.x += depth * depth * lerp(_StrokeTurnCurve.z, _StrokeTurnCurve.w, depth);
+                return posedVertex;
             }
 
             Varyings Vert(appdata_t input)

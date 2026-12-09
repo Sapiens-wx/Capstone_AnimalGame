@@ -23,6 +23,7 @@ namespace AnimalGame.Editor
                 UnityEngine.Random.InitState(281026);
                 CheckAssetsAndDailyCommands();
                 CheckJuvenilesAndSocialCombat();
+                CheckStartledFacing();
                 CheckBurrowSafetyAndIdentity();
                 CheckFlightAndTreeProtection();
                 Debug.Log("Specific animal AI checks PASS: all configured daily commands, prefabs, juvenile rules, harmless sparring, burrow identity/safety, flying prey protection, dead-tree refuge and quill defense.");
@@ -247,6 +248,27 @@ namespace AnimalGame.Editor
             Set(predator.Config, "canClimbTrees", true);
             Require(AnimalHuntTargets.Eligible(predator.Context, porcupine), "Tree-climbing capability is ignored");
         }
+        private static void CheckStartledFacing()
+        {
+            foreach (string species in new[] { "Pronghorn", "PrairieGrouse" })
+            {
+                using var f = new Fixture();
+                var animal = f.Spawn(species, new Vector2(8f, 8f));
+                Vector2 facing = animal.Motor.FacingMapDirection;
+                Vector2 turn = Vector2.Perpendicular(facing);
+                var threat = f.Spawn("AmericanBison", animal.Motor.CurrentMapPosition + 4f * turn);
+                animal.Motor.FaceMapDirection(turn);
+
+                animal.NotifyThreat(threat.transform);
+                f.Tick(.3f);
+
+                Require(animal.CurrentState == AnimalState.Curious && animal.Perception.PrimaryThreat == threat.transform,
+                    species + " did not stay alert to the threat");
+                Require(Vector2.Angle(facing, animal.Motor.FacingMapDirection) < .1f,
+                    species + " turned during the alert");
+            }
+        }
+
         private sealed class Fixture : IDisposable
         {
             public readonly Scene Scene;

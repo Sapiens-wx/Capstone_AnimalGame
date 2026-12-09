@@ -113,6 +113,7 @@ namespace AnimalGame.Tutorial
         {
             private readonly TutorialWoodpeckerActor owner;
             private readonly List<Vector2> path = new();
+            private TreeBirdBehaviour bird;
             private float elapsed, visibleLifetime;
             private bool paused, hasFlightPath;
             private Vector2 direction;
@@ -121,6 +122,7 @@ namespace AnimalGame.Tutorial
             public DepartureAction(TutorialWoodpeckerActor owner) { this.owner = owner; }
             public override void Enter(AnimalContext context)
             {
+                bird = (TreeBirdBehaviour)context.Agent.Behaviour;
                 context.Motor.Stop(); context.Motor.ClearMovementOverrides();
                 Vector2 current = context.Motor.CurrentMapPosition;
                 direction = context.Motor.FacingMapDirection;
@@ -153,6 +155,7 @@ namespace AnimalGame.Tutorial
                         if (!context.Motor.CanFlySegment(start, end)) continue;
                         path.Clear(); path.Add(end);
                         if (!context.Motor.SetAerialPath(path, speed)) continue;
+                        bird.IsInFlight = true;
                         direction = heading; return true;
                     }
                 }
@@ -176,7 +179,10 @@ namespace AnimalGame.Tutorial
             }
 
             public override void Exit(AnimalContext context)
-            { base.Exit(context); context.Motor.ClearMovementOverrides(); }
+            {
+                bird.IsInFlight = false;
+                base.Exit(context); context.Motor.ClearMovementOverrides();
+            }
         }
     }
 }

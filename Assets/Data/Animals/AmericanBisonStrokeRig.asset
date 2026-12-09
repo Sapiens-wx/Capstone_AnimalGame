@@ -59,6 +59,9 @@ MonoBehaviour:
   m_Name: AmericanBisonStrokeRig
   m_EditorClassIdentifier: 
   source: {fileID: 5623977421368565123, guid: 31541c25130946f8838f55f90e8392da, type: 3}
+  gallopBodyStretch: 0.12
+  gallopStrokeSpread: 0.25
+  gallopFrequencyScale: 0.4
   bakeWolfPounce: 0
   pounceLayers: {fileID: 0}
   ribbonMass: []

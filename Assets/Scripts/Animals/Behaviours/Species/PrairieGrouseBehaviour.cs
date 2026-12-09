@@ -6,6 +6,7 @@ namespace AnimalGame.Animals
     public sealed class PrairieGrouseBehaviour : GenericAnimalBehaviour
     {
         public override bool SupportsAggression => false;
+        protected override bool FacesThreatWhileCurious => false;
         public override AnimalAction CreateEscapeAction() => new GroundBirdFlightAction(true);
     }
 }
