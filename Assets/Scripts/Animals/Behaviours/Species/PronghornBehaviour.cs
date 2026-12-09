@@ -6,5 +6,6 @@ namespace AnimalGame.Animals
     public sealed class PronghornBehaviour : GenericAnimalBehaviour
     {
         public override bool SupportsAggression => false;
+        protected override bool FacesThreatWhileCurious => false;
     }
 }

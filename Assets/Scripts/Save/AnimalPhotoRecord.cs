@@ -12,6 +12,8 @@ namespace AnimalGame.Save
     public sealed class AnimalPhotoRecord
     {
         private const string ObservationCameraId = "wildlife-observation-post";
+        private const int RecognitionPerCapture = 5;
+
         public string id, sourceId, displayName, scientificName, regionName;
         public AnimalSpecies species;
         public long capturedTicks;
@@ -45,7 +47,7 @@ namespace AnimalGame.Save
             {
                 id = id, sourceId = sourceId, species = species, capturedTicks = capturedTicks, cameraId = ObservationCameraId,
                 crop = crop, saturation = saturation, sent = sent, hasCoordinates = geographic,
-                recognitionValue = saturation > 0f ? 5 : 1
+                recognitionValue = RecognitionPerCapture
             };
             if (geographic) { record.longitude = location.x; record.latitude = location.y; }
             else record.mapPosition = location;
@@ -67,22 +69,22 @@ namespace AnimalGame.Save
                 hasHeight = result.HasHeight, hasCoordinates = result.HasGeographicCoordinates,
                 cameraId = photo.CaptureSettings.CameraId, cameraName = photo.CaptureSettings.CameraName,
                 crop = photo.Crop, saturation = photo.Saturation,
-                renderSetId = render.SetId, renderVersion = render.Version, seed = render.Seed
+                renderSetId = render.SetId, renderVersion = render.Version, seed = render.Seed,
+                recognitionValue = RecognitionPerCapture
             };
             switch (render)
             {
                 case BasicPhotoRenderSnapshot basic:
                     record.effect = SavedPhotoEffect.Basic; record.basicSaturation = basic.Saturation;
                     record.shaderName = "AnimalGame/Photos/AnimalPhotoProcess";
-                    record.recognitionValue = basic.Saturation * photo.Saturation <= 0 ? 1 : 5;
                     break;
                 case InstantFilmPhotoRenderSnapshot film:
                     record.effect = SavedPhotoEffect.InstantFilm; record.instantFilm = film.Settings;
-                    record.shaderName = "AnimalGame/Photos/InstantFilm"; record.recognitionValue = 5;
+                    record.shaderName = "AnimalGame/Photos/InstantFilm";
                     break;
                 case DamagedPrimePhotoRenderSnapshot damaged:
                     record.effect = SavedPhotoEffect.DamagedPrime; record.damagedPrime = damaged.Settings;
-                    record.shaderName = "AnimalGame/Photos/DamagedPrime"; record.recognitionValue = 1;
+                    record.shaderName = "AnimalGame/Photos/DamagedPrime";
                     break;
                 default: throw new NotSupportedException(render.GetType().FullName);
             }

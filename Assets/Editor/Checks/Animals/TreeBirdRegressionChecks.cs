@@ -143,12 +143,14 @@ namespace AnimalGame.Editor
                 var action = new FlyToTreeAction(f.Bird, other, flightDefinition);
                 Vector2 start = f.Agent.Motor.CurrentMapPosition;
                 f.Start(action);
+                Require(f.Bird.IsInFlight, "A successful takeoff did not enter the flight pose");
                 Require(action.IsCurved == curve, "Flight path selection ignored probability");
                 if (curve) CheckCircularPath(f, start, flightDefinition.ArcOffsetRatio, flightDefinition.MaximumArcOffsetMeters);
                 float min = float.PositiveInfinity, max = 0f;
                 for (int i = 0; i < fps * 8 && f.Bird.CurrentTree != other; i++)
                 {
                     f.Step(1f / fps);
+                    Require(f.Bird.IsInFlight == (f.Bird.CurrentTree != other), "The flight pose changed before landing");
                     float speed = f.Agent.Motor.CurrentSpeedMetersPerSecond;
                     if (f.Agent.Motor.HasTarget) { min = Mathf.Min(min, speed); max = Mathf.Max(max, speed); }
                 }
@@ -234,12 +236,16 @@ namespace AnimalGame.Editor
             Require(f.Agent.CurrentState == AnimalState.Fleeing && !f.Agent.IsHidden, "Bird entered curiosity or hiding");
             Vector2 initial = (f.Agent.Motor.TargetMapPosition - before).normalized;
             Require(Vector2.Angle(initial, Vector2.right) <= 60.01f, "Initial escape is outside the away cone");
+            bool crossedWaypoint = false;
             for (int i = 0; i < 1800; i++)
             {
                 f.Step(.02f);
+                crossedWaypoint |= f.Agent.Motor.HasArrived && !f.Agent.Motor.IsAerialMovement;
+                Require(f.Bird.IsInFlight, "The bird folded its wings between escape targets");
                 Require(f.Map.TrySampleMapPosition(f.Agent.Motor.CurrentMapPosition, out _), "Escape crossed map edge");
                 Require(f.Bird.TargetTree == null && f.Agent.CurrentState == AnimalState.Fleeing, "Escape returned to tree");
             }
+            Require(crossedWaypoint, "The test never reached an escape waypoint");
             Require(Vector2.Distance(before, f.Agent.Motor.CurrentMapPosition) > 10f, "Escape made no progress");
             var world = f.Agent.Simulation.World;
             var player = f.New("Player").AddComponent<AnimalGame.RobotMap.RobotMover>();
@@ -251,6 +257,7 @@ namespace AnimalGame.Editor
             player.transform.position += Vector3.right * f.Map.MapMetersToWorldDistance(Vector2.right, 11f);
             f.Agent.SimulationTick(.02f);
             Require(f.Agent.Runtime.Removed, "Fleeing bird outside five view radii was not reclaimed");
+            Require(!f.Bird.IsInFlight, "Despawning did not end the flight pose");
         }
         private static void CheckRecoveryAndCooldown()
         {

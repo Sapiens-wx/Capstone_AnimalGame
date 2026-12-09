@@ -9,12 +9,48 @@
                 <hud:StartMenuGlobeElement name="StartMenuGlobe" class="start-menu-globe" picking-mode="Ignore" contour-texture="project://database/Assets/Prefabs/StartMenu/StartMenuContours.png?fileID=2800000&amp;guid=6a7fb6b4f9bf4a439213e3408452ff65&amp;type=3#StartMenuContours" />
                 <hud:ViewRingElement name="OuterRing" line-width="5" radius-inset="12" class="outer-ring" style="position: absolute; left: 0; top: 0;" picking-mode="Ignore" />
                 <ui:VisualElement name="StartSaveSlots" class="save-slot-panel" picking-mode="Ignore" />
+                <ui:VisualElement name="StartMenuCredits" class="start-menu-credits" picking-mode="Ignore">
+                    <ui:VisualElement class="credits-team" picking-mode="Ignore">
+                        <ui:Label text="Capstone Team:" class="credits-heading" picking-mode="Ignore" />
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Andson You" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="Game Design, Level Design, Narrative" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Andy Enqi Li" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="Game Design, Art, Project Management" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Anthony He" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="Sound Effect Design" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Rocky Xie" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="Programming" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="credits-help" picking-mode="Ignore">
+                        <ui:Label text="Additional Help:" class="credits-heading" picking-mode="Ignore" />
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Astrid Zheng" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="UI Design" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Morris Chiang" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="Narrative" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="credits-entry" picking-mode="Ignore">
+                            <ui:Label text="Yeung Liu" class="credits-name" picking-mode="Ignore" />
+                            <ui:Label text="Music" class="credits-role" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="StartMenuTitle" text="Traces" class="start-menu-title" picking-mode="Ignore" />
             <ui:VisualElement name="StartMenuOptions" class="pause-menu start-menu-options" picking-mode="Ignore">
                 <ui:Label name="NewGame" text="New Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
                 <ui:Label name="ContinueGame" text="Continue Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
-                <ui:Label name="Credits" text="Credits" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
+                <ui:Label name="Credits" text="Credits" class="pause-menu-item" enable-rich-text="true" picking-mode="Position" />
                 <ui:Label name="QuitGame" text="Quit Game" class="pause-menu-item" enable-rich-text="true" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="StartMenuStatus" class="start-menu-status" picking-mode="Ignore" />

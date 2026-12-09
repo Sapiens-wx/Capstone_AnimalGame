@@ -41,4 +41,5 @@ MonoBehaviour:
   illustrationCropSize: {x: 453.57733, y: 453.57733}
   CatalogImageScale: 1
   CatalogImageRotation: 0
+  CatalogImageOffsetX: 12
   CatalogImageOffsetY: 0

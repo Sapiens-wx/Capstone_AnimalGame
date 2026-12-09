@@ -2079,15 +2079,15 @@ PrefabInstance:
       objectReference: {fileID: 9100000000000000013}
     - target: {fileID: 9010943531982006058, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: mapPositionMeters.x
-      value: 54.25926
+      value: 192.03703
       objectReference: {fileID: 0}
     - target: {fileID: 9010943531982006058, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: mapPositionMeters.y
-      value: 75
+      value: 167.59259
       objectReference: {fileID: 0}
     - target: {fileID: 9010943531982006058, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: sampledSurfaceHeightMeters
-      value: 35.546528
+      value: 14.264712
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4108,15 +4108,15 @@ PrefabInstance:
       objectReference: {fileID: 9100000000000000013}
     - target: {fileID: 2597949877729465580, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: mapPositionMeters.x
-      value: 95.10463
+      value: 36.444447
       objectReference: {fileID: 0}
     - target: {fileID: 2597949877729465580, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: mapPositionMeters.y
-      value: 50.47338
+      value: 104.62963
       objectReference: {fileID: 0}
     - target: {fileID: 2597949877729465580, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: sampledSurfaceHeightMeters
-      value: 29.89862
+      value: 39.65779
       objectReference: {fileID: 0}
     - target: {fileID: 6025079494640055615, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -7915,23 +7915,23 @@ PrefabInstance:
       objectReference: {fileID: 9100000000000000013}
     - target: {fileID: 2597949877729465580, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: mapPositionMeters.x
-      value: 100.52739
+      value: 40.074074
       objectReference: {fileID: 0}
     - target: {fileID: 2597949877729465580, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: mapPositionMeters.y
-      value: 46.05484
+      value: 97.96296
       objectReference: {fileID: 0}
     - target: {fileID: 2597949877729465580, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: sampledSurfaceHeightMeters
-      value: 27.98587
+      value: 39.868065
       objectReference: {fileID: 0}
     - target: {fileID: 6025079494640055615, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -22.93
+      value: 17.73
       objectReference: {fileID: 0}
     - target: {fileID: 6025079494640055615, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -7.3
+      value: 21.5
       objectReference: {fileID: 0}
     - target: {fileID: 6025079494640055615, guid: 849e9eb8108ba6e42b38eeb682e80cd0, type: 3}
       propertyPath: m_LocalPosition.z
@@ -13165,15 +13165,15 @@ PrefabInstance:
       objectReference: {fileID: 9100000000000000013}
     - target: {fileID: 9010943531982006058, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: mapPositionMeters.x
-      value: 44.629627
+      value: 188.48148
       objectReference: {fileID: 0}
     - target: {fileID: 9010943531982006058, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: mapPositionMeters.y
-      value: 75.74074
+      value: 163.88889
       objectReference: {fileID: 0}
     - target: {fileID: 9010943531982006058, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: sampledSurfaceHeightMeters
-      value: 33.85446
+      value: 14.171111
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -77,14 +77,14 @@ namespace AnimalGame.World
             }
         }
 
-        public bool TryCaptureScriptedPhoto()
+        public bool TryCaptureScriptedPhoto(AnimalSpecies species)
         {
             if (scriptedPhoto == null || !TryGetLevel(out var level)) return false;
             BindSave(level.map);
             if (SaveSystem.HasScriptedObservationPostCapture(storageKey)) return true;
 
             var photo = new AnimalPhoto(scriptedPhoto, new Rect(0f, 0f, 1f, 1f), 1f);
-            SaveSystem.BufferObservationPostPhoto(storageKey, CreatePhoto(level.map, photo, AnimalSpecies.Unknown));
+            SaveSystem.BufferObservationPostPhoto(storageKey, CreatePhoto(level.map, photo, species));
             QueueShutter(Time.time);
             return true;
         }

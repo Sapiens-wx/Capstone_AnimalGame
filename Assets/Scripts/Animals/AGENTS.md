@@ -25,6 +25,7 @@
 - 游戏启动时由 List 建立 Dictionary，通过 `AnimalInfoLibrary.Active.BySpecies[species]` 获取条目；新增动物需在此注册完整引用。
 - `AnimalInfoLibrary.TryChoosePhoto()` 委托普通辅助类 `AnimalPhotoSelector` 处理选图、裁剪和近期去重；`AnimalPhotoSubject` 的物种身份仍独立配置。
 - `Animal Game/Animals/Info Photo Editor` 从 `AnimalInfoLibrary.asset` 载入物种，在 `AnimalInfo` 中保存 `Illustration` 的正方形裁剪框。中心以原图左下角为像素坐标原点；未配置时用居中最大正方形。
+- `AnimalInfo.CatalogImageOffsetX/Y` 以界面像素为单位调整图鉴详情页的插图位置。
 
 # AnimalUI 结构（Photos / Catalog）
 
@@ -53,7 +54,7 @@
 - 已保存照片来自 `SaveSystem.Current.photos`；`AnimalPhotoRecord` 保存原图标识、效果与裁剪参数，界面监听 `SaveSystem.Changed` 刷新；`PhotoDeleteHold` 管理长按 X 1.5 秒删除，`ArchiveHoldCircleElement` 显示环形进度，删除通过 `SaveSystem.DeletePhoto` 持久化。
 
 - `SaveSystem` 统一读写 `Application.persistentDataPath/animal-save.bin`，缺失时创建空存档；`GameSave` 是普通数据类，二进制格式包含签名、版本、照片及物种进度，Editor 和独立 Player 使用同一逻辑。
-- `StorePhoto` 拍照保存时立即增加认知度（每张照片 1/5 点）。图鉴圆标仍按 1/30/100% 升级，跨过信息解锁门槛或升档时在结算页 Catalog 后显示黄色星号。星号随文字打印，使用 Cargo 的 Orbitron-Medium 47 号字体，复用 InventoryController 的透明度闪烁（50%–100%，共用 MainUI 的周期配置），不缩放。Y/X/B 按下立即触发独立涟漪和按键快速缩小回弹，0.05 秒后执行对应页面操作，与解锁度无关。涟漪半径上限 108、快速淡出，位于照片上层、文字下层。存档 v3 迁移 v1/v2 时仅补计未上传照片，不重复计分。
+- `StorePhoto` 拍照保存时立即增加认知度（所有镜头每张动物照片统一 5 点）。图鉴圆标仍按 1/30/100% 升级。仅首次拍到一个物种时，结算页 Catalog 后显示黄色星号，成功打开对应 Catalog 后清除。星号随文字打印，使用 Cargo 的 Orbitron-Medium 47 号字体，复用 InventoryController 的透明度闪烁（50%–100%，共用 MainUI 的周期配置），不缩放。Y/X/B 按下立即触发独立涟漪和按键快速缩小回弹，0.05 秒后执行对应页面操作，与解锁度无关。涟漪半径上限 108、快速淡出，位于照片上层、文字下层。存档 v3 迁移 v1/v2 时仅补计未上传照片，不重复计分。
 - 结算快照记录保存前后的认知度，同一快照只保存一次；`PhotoResultRecognition` 按认知度百分比线性填充两条灰线之间的黄色圆弧长度，末端短刻度始终朝圆心。结算完全打开后用非缩放时间播放 1 秒 SmoothStep 增长，Photos/Catalog 覆盖时暂停，关闭时取消。
 
 # Earthline 通信
@@ -76,7 +77,9 @@
 - `AnimalTurnDeformation` ????? `bodyRenderer`????? Renderer ???
 
 - 狼使用 WolfStrokeRig 和 Wolf Stroke Animation，在同一身体渲染器上绘制躯干与七道白色笔触。站立时各笔触错开节奏向外舒展、拉伸和回收，慢走时叠加步态。尾根带动尾尖延迟换向，奔跑时收窄摆幅。满速每秒 2.1 步，前肢向外划弧再内收，最大前伸领先后腰 67.2 个原图像素，落定约 0.113 秒后，后腰用约 0.09 秒追上。源精灵修改后，用配置 Inspector 的 Bake Stroke Weights 刷新权重、分层贴图和笔触重心。拍照与扫描共用当前姿态的边界。
-- 其他八个物种共用 Wolf Stroke Animation，每张贴图使用独立的笔触权重，幼体沿用对应物种权重和原有尺寸。只有狼开启分层步态烘焙。
+- 其他八个物种共用 Wolf Stroke Animation，每张贴图使用独立的笔触权重，幼体沿用对应物种权重和原有尺寸。转向时笔触从头到尾错时移动，整张贴图按躯干和尾巴的延迟朝向连续弯曲。只有狼开启分层步态烘焙。
+- 叉角羚和美洲野牛奔跑时以身体中点为轴纵向伸缩，两侧笔触开合，后方笔触略延迟。每种动物的成年和幼体共用笔触配置。满速时叉角羚每秒循环 2.1 次，美洲野牛每秒 1.4 次。
+- 啄木鸟根据 `TreeBirdBehaviour.IsInFlight` 切换展翅贴图。飞行动作在首条路径成功后展开，航点衔接时保持展开，落地或退出飞行动作时收翅。同树活动沿用收翅贴图。两种形态共用身体渲染器和材质，各自使用烘焙的笔触权重。展翅贴图使用 mipmap 和三线性过滤。
 - 狼急转时，躯干和各笔触共用从颈部推向髋部的弧形变形。转向按原图的头尾顺序展开，曲率根据当前笔触的宽度限制。
 
 - 植物交互统一在根节点的 `Vegetation : WorldInteraction`；动物视线使用 `SightBlocking` 标记的线段四叉树查询，不维护植物遮挡列表。

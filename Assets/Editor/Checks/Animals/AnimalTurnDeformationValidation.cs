@@ -32,6 +32,7 @@ namespace AnimalGame.EditorTools
         private static readonly int StrokeEnabled = Shader.PropertyToID("_StrokeEnabled");
         private static readonly int StrokeRowsX = Shader.PropertyToID("_StrokeRowsX");
         private static readonly int StrokeRowsY = Shader.PropertyToID("_StrokeRowsY");
+        private static readonly int StrokeTurnCurve = Shader.PropertyToID("_StrokeTurnCurve");
         private static readonly int StrokeWeights0 = Shader.PropertyToID("_StrokeWeights0");
         private static readonly int StrokeWeights1 = Shader.PropertyToID("_StrokeWeights1");
         private static readonly int StrokeRect = Shader.PropertyToID("_StrokeRect");
@@ -793,15 +794,14 @@ namespace AnimalGame.EditorTools
                     Require(stride.Difference(new StrokePose(body)) < .00001f, "A paused weighted pose changed: " + path);
                 }
 
+                bool isBison = path.StartsWith("Assets/Prefabs/Animals/AmericanBison/", StringComparison.Ordinal);
+                if (isBison || path.StartsWith("Assets/Prefabs/Animals/Pronghorn/", StringComparison.Ordinal))
+                    CheckWeightedGallop(f, body, motor, agent.Config.DailyMoveSpeedMetersPerSecond,
+                        isBison ? 4 : 3, isBison ? 1.4f : 2.1f);
+
                 Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", 0f);
                 foreach (int direction in new[] { -1, 1 })
-                {
-                    f.Reset();
-                    for (int frame = 1; frame <= 10; frame++) f.Rotate(direction * frame * 3.5f, step);
-                    var turn = new StrokePose(body);
-                    Require(turn.Difference(rest) > .0001f, "Turning did not deform the imported strokes: " + path);
-                    CheckStrokeBounds(body, turn);
-                }
+                    CheckWeightedTurn(f, body, rest, direction);
 
                 f.Turn.ResetDeformation();
                 Require(new StrokePose(body).Difference(rest) < .0001f, "Reset retained a weighted pose: " + path);
@@ -813,6 +813,80 @@ namespace AnimalGame.EditorTools
                 body.GetPropertyBlock(dead);
                 Require(body.sprite == original && dead.GetFloat(StrokeEnabled) == 0f,
                     "Death did not restore the original imported sprite: " + path);
+            }
+        }
+
+        private static void CheckWeightedTurn(Fixture f, SpriteRenderer body, StrokePose rest, int direction)
+        {
+            const float step = 1f / 120f;
+            var rig = Field<WolfStrokeRig>(f.Turn, "strokeRig");
+            Sprite sprite = rig.Source;
+            float height = sprite.rect.height / sprite.pixelsPerUnit;
+            int head = 1, tail = rig.Strokes.Count;
+            Vector2 tailPivot = (Vector2.Scale(rig.Strokes[tail - 1].Pivot, sprite.rect.size)
+                - sprite.pivot) / sprite.pixelsPerUnit;
+            float TailTravel(StrokePose pose) => Vector2.Distance(pose.TransformStroke(tail, tailPivot),
+                rest.TransformStroke(tail, tailPivot));
+
+            f.Reset();
+            StrokePose turn = rest;
+            for (int frame = 1; frame <= 30; frame++)
+            {
+                f.Rotate(direction * frame * 3.5f, step);
+                turn = new StrokePose(body);
+                if (frame == 9)
+                    Require(Mathf.Abs(Mathf.DeltaAngle(rest.Angle(head), turn.Angle(head))) > .25f
+                        && TailTravel(turn) < height * .0001f,
+                        f.Root.name + " should turn the front stroke before the tail");
+                if (frame % 6 == 0) CheckStrokeBounds(body, turn);
+            }
+            Require(TailTravel(turn) > height * .001f,
+                f.Root.name + " should carry the turn through to the tail stroke");
+
+            var torso = new Color32(255, 0, 0, 0);
+            Vector2 Centerline(float position) => turn.Transform(
+                new Vector2(0f, (position * sprite.rect.height - sprite.pivot.y) / sprite.pixelsPerUnit), torso, default);
+
+            Vector2 bottom = Centerline(0f), chord = Centerline(1f) - bottom;
+            float midpointOffset = Mathf.Abs(Cross(chord.normalized, Centerline(.5f) - bottom));
+            Require(turn.Difference(rest) > .0001f && midpointOffset > height * .001f,
+                f.Root.name + " should curve the torso through its depth during a turn");
+        }
+
+        private static void CheckWeightedGallop(Fixture f, SpriteRenderer body, AnimalMotor motor,
+            float walkSpeed, int leftStroke, float cyclesPerSecond)
+        {
+            const float step = 1f / 60f;
+            float previousPhase = Field<float>(f.Turn, "gallopPhase");
+            f.Tick(step);
+            float phaseStep = Mathf.Repeat(Field<float>(f.Turn, "gallopPhase") - previousPhase, 1f);
+            Require(Mathf.Abs(phaseStep - cyclesPerSecond * step) < .0001f,
+                $"{f.Root.name} gallop should cycle at {cyclesPerSecond} Hz at full speed");
+
+            var rig = Field<WolfStrokeRig>(f.Turn, "strokeRig");
+            Sprite sprite = rig.Source;
+            Vector2 Pivot(int stroke) => (Vector2.Scale(rig.Strokes[stroke - 1].Pivot, sprite.rect.size)
+                - sprite.pivot) / sprite.pixelsPerUnit;
+            int rightStroke = leftStroke + 1;
+            Vector2 left = Pivot(leftStroke), right = Pivot(rightStroke);
+            float HorizontalGap(StrokePose pose) => pose.TransformStroke(rightStroke, right).x - pose.TransformStroke(leftStroke, left).x;
+
+            Require(At(0f).Stretch(0) > .1f && At(.5f).Stretch(0) < -.1f,
+                $"{f.Root.name} gallop should stretch and compress the torso");
+            Require(HorizontalGap(At(.25f)) - HorizontalGap(At(.75f)) > (right.x - left.x) * .25f,
+                $"{f.Root.name} shoulder strokes should move apart and back together");
+            for (int i = 0; i < 12; i++)
+                CheckStrokeBounds(body, At(i / 12f), requireUnfolded: true);
+
+            Set(motor, "<CurrentSpeedMetersPerSecond>k__BackingField", walkSpeed);
+            for (int i = 0; i < 18; i++) f.Tick(step);
+            Require(At(0f).Difference(At(.5f)) < .00001f, $"{f.Root.name} gallop should fade out at a walk");
+
+            StrokePose At(float phase)
+            {
+                Set(f.Turn, "gallopPhase", phase);
+                f.Tick(0f);
+                return new StrokePose(body);
             }
         }
 
@@ -1256,6 +1330,7 @@ namespace AnimalGame.EditorTools
             private readonly Vector4[] rowsY;
             public readonly Vector4[] Pounce;
             public readonly MaterialPropertyBlock Block = new MaterialPropertyBlock();
+            public readonly Vector4 Curve;
 
             public StrokePose(SpriteRenderer renderer)
             {
@@ -1263,6 +1338,7 @@ namespace AnimalGame.EditorTools
                 Require(Block.GetFloat(StrokeEnabled) > .5f, "Stroke deformation is inactive on the configured Wolf body");
                 rowsX = Block.GetVectorArray(StrokeRowsX);
                 rowsY = Block.GetVectorArray(StrokeRowsY);
+                Curve = Block.GetVector(StrokeTurnCurve);
                 if (Block.GetFloat(StrokeEnabled) > 1.5f)
                 {
                     Pounce = Block.GetVectorArray("_PounceRows");
@@ -1291,7 +1367,7 @@ namespace AnimalGame.EditorTools
 
             public float DistanceFromRest()
             {
-                float largest = 0f;
+                float largest = Mathf.Max(Mathf.Abs(Curve.z), Mathf.Abs(Curve.w));
                 for (int i = 0; i < InfluenceCount; i++)
                     largest = Mathf.Max(largest, Vector4.Distance(rowsX[i], new Vector4(1, 0, 0, 0)),
                         Vector4.Distance(rowsY[i], new Vector4(0, 1, 0, 0)));
@@ -1301,7 +1377,7 @@ namespace AnimalGame.EditorTools
             public float Difference(StrokePose other)
             {
                 if ((Pounce == null) != (other.Pounce == null)) return float.PositiveInfinity;
-                float largest = 0f;
+                float largest = Mathf.Max(Mathf.Abs(Curve.z - other.Curve.z), Mathf.Abs(Curve.w - other.Curve.w));
                 if (Pounce != null)
                     for (int i = 0; i < Pounce.Length; i++)
                         largest = Mathf.Max(largest, Vector4.Distance(Pounce[i], other.Pounce[i]));
@@ -1322,7 +1398,10 @@ namespace AnimalGame.EditorTools
                     result.y += weight * Vector4.Dot(rowsY[bone], point);
                     sum += weight;
                 }
-                return sum > 0f ? result / sum : vertex;
+                Vector2 deformed = sum > 0f ? result / sum : TransformStroke(0, vertex);
+                float depth = Mathf.Clamp01((Curve.x - deformed.y) * Curve.y);
+                deformed.x += depth * depth * Mathf.LerpUnclamped(Curve.z, Curve.w, depth);
+                return deformed;
             }
 
             private static byte Component(Color32 color, int channel)
@@ -1398,7 +1477,7 @@ namespace AnimalGame.EditorTools
                 float sourceArea = Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
                 float deformedArea = Cross(deformedMesh[b] - deformedMesh[a], deformedMesh[c] - deformedMesh[a]);
                 Require(sourceArea * deformedArea > 0f,
-                    "A Wolf stroke triangle folded or collapsed during a fast turn and stride");
+                    "A weighted stroke triangle folded or collapsed during deformation");
             }
         }
 

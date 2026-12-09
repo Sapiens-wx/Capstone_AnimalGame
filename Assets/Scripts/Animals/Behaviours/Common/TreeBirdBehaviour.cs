@@ -33,6 +33,8 @@ namespace AnimalGame.Animals
         public TreeHabitat BirthTree => birthTree;
         public TreeHabitat CurrentTree { get; internal set; }
         public TreeHabitat TargetTree { get; internal set; }
+        // A flight can outlast a single movement target or pause between routes.
+        public bool IsInFlight { get; internal set; }
         internal FlyToTreeActionDefinition DailyFlightDefinition
         {
             get
@@ -109,6 +111,7 @@ namespace AnimalGame.Animals
                 ? settings.Action.CreateRuntime(settings, Agent.Context) : null;
         internal void ArrivedAt(TreeHabitat tree)
         {
+            IsInFlight = false;
             CurrentTree = tree;
             TargetTree = null;
             nextFlightTime = Agent.Runtime.Time + Mathf.Max(0f, Mathf.Max(MinimumTreeStay, FlightCooldown));
@@ -210,6 +213,7 @@ namespace AnimalGame.Animals
         }
         protected virtual void OnDisable()
         {
+            IsInFlight = false;
             if (disposed || Agent == null) return;
             disposed = true;
             ExitDaily();

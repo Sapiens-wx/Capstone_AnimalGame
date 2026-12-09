@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b5e362c62654fd8a8ec591777dae8d8, type: 3}
+  m_Name: BlackFootedFerretInfo
+  m_EditorClassIdentifier: 
+  Region: Great Plains
+  Height: 
+  TotalLength: "0.48\u20130.61 m"
+  BodyMass: "0.64\u20131.13 kg"
+  Classification: 'Mammalia Class
+
+    Carnivora Order
+
+    Mustelidae Family
+
+    Mustela
+    Genus'
+  Distribution: Great Plains and western basins, with scattered reintroductions
+  Habitat: Prairies with prairie dog colonies
+  ConservationStatus: Endangered
+  Lifespan: Few live past 3 to 4 years in the wild
+  Description: This slender prairie hunter has black feet, a dark eye mask and a
+    black-tipped tail. It hunts prairie dogs underground and uses their burrows for
+    shelter and raising young. Habitat loss and plague brought it close to extinction.
+    Captive breeding helped return it to parts of its former range.
+  ActivityPattern: Nocturnal
+  Diet: Carnivorous
+  SocialBehavior: Mostly solitary
+  Illustration: {fileID: 2800000, guid: 6a27a3fbca78448eb7ac45db764a2723, type: 3}
+  DistributionMap: {fileID: 0}
+  illustrationCropCenter: {x: 1273.7256, y: 611.13727}
+  illustrationCropSize: {x: 424.15686, y: 424.15686}
+  CatalogImageScale: 1
+  CatalogImageRotation: 0
+  CatalogImageOffsetX: 0
+  CatalogImageOffsetY: 0

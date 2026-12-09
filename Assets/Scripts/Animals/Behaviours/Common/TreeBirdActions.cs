@@ -164,6 +164,7 @@ namespace AnimalGame.Animals
                 offset = attempt == 0 ? offset * .5f : 0f;
             }
             if (!valid) return;
+            bird.IsInFlight = true;
             float length = 0f;
             Vector2 previous = start;
             foreach (Vector2 point in path) { length += Vector2.Distance(previous, point); previous = point; }
@@ -230,6 +231,7 @@ namespace AnimalGame.Animals
         }
         public override void Exit(AnimalContext c)
         {
+            bird.IsInFlight = false;
             base.Exit(c); c.Motor.ClearMovementOverrides();
             if (!arrived) bird.FlightFailed();
             else c.Motor.SetPerchedMode(true);
@@ -263,7 +265,7 @@ namespace AnimalGame.Animals
             direction = Rotate(away.normalized, Random.Range(-60f, 60f));
             c.Agent.SoundEmitter?.Emit(AnimalSoundKind.Fleeing);
             c.Agent.SoundEmitter?.BeginMovementSound(AnimalSoundKind.Fleeing);
-            SetNextTarget(c);
+            bird.IsInFlight = SetNextTarget(c);
         }
         private static Vector2 Rotate(Vector2 value, float degrees)
         {
@@ -305,9 +307,16 @@ namespace AnimalGame.Animals
             retryTime -= dt;
             if ((!c.Motor.HasTarget || c.Motor.Result == AnimalMovementResult.Blocked
                 || c.Motor.Result == AnimalMovementResult.NoProgress) && retryTime <= 0f)
-            { SetNextTarget(c); retryTime = .15f; }
+            {
+                if (SetNextTarget(c)) bird.IsInFlight = true;
+                retryTime = .15f;
+            }
             return AnimalActionStatus.Running;
         }
-        public override void Exit(AnimalContext c) { base.Exit(c); c.Motor.ClearMovementOverrides(); }
+        public override void Exit(AnimalContext c)
+        {
+            bird.IsInFlight = false;
+            base.Exit(c); c.Motor.ClearMovementOverrides();
+        }
     }
 }

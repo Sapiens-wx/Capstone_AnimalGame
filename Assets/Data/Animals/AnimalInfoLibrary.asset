@@ -58,3 +58,8 @@ MonoBehaviour:
     behaviour: {fileID: 11400000, guid: 9a781126ce1997540bb1c74ba2351208, type: 2}
     info: {fileID: 11400000, guid: 8394339a2bfc4f82b171db0388f81a9e, type: 2}
     spawnInfo: {fileID: 11400000, guid: 41424a1edd01b678874eee20c2e1356d, type: 2}
+  - Species: 10
+    photo: {fileID: 11400000, guid: 115dfde40c094ae29a2e71854f98a90a, type: 2}
+    behaviour: {fileID: 11400000, guid: 5882238cd71a4be9b7c1d2aa5067bbcc, type: 2}
+    info: {fileID: 11400000, guid: 883a1b23c07647c8aa28f84b8ec6b88d, type: 2}
+    spawnInfo: {fileID: 11400000, guid: 7b2796d9a67e43e18fd92d444fe3468b, type: 2}

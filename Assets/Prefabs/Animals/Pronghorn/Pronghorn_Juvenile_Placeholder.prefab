@@ -147,7 +147,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.155555556, y: 0.122435175, z: 0.12}
+  m_LocalScale: {x: 0.21777778, y: 0.17140925, z: 0.12}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6573296547835449661}
@@ -691,5 +691,5 @@ MonoBehaviour:
   strokeRig: {fileID: 11400000, guid: 6ca3469cc24a45d3b9d8b5719c54b880, type: 2}
   followTimeSeconds: 0.12
   maximumBendDegrees: 22
-  headAnchor: {x: 0, y: 0.543}
-  tailAnchor: {x: 0, y: -0.543}
+  headAnchor: {x: 0, y: 0.7602}
+  tailAnchor: {x: 0, y: -0.7602}

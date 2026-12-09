@@ -105,6 +105,8 @@ MonoBehaviour:
   m_Name: PronghornStrokeRig
   m_EditorClassIdentifier: 
   source: {fileID: 5623977421368565123, guid: bbacbba91ced4adc932743c6bd306b65, type: 3}
+  gallopBodyStretch: 0.12
+  gallopStrokeSpread: 0.25
   bakeWolfPounce: 0
   pounceLayers: {fileID: 0}
   ribbonMass: []

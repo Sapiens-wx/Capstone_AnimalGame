@@ -1,3 +1,4 @@
+using AnimalGame.Animals;
 using AnimalGame.RobotMap;
 using AnimalGame.Tutorial;
 using AnimalGame.World;
@@ -152,7 +153,7 @@ namespace AnimalGame.MapTest
             }
 
             if (!photographed && nextWaypoint > captureWaypoint)
-                photographed = post.TryCaptureScriptedPhoto();
+                photographed = post.TryCaptureScriptedPhoto(AnimalSpecies.BlackFootedFerret);
 
             if (nextWaypoint == route.Length) fadeTime += deltaTime;
             PresentGuide(heading, deltaTime);

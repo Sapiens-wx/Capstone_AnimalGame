@@ -29,7 +29,9 @@ namespace AnimalGame.Editor
             CheckSaveSlots();
             var assets = AnimalArchiveAssets.Active;
             Require(assets.Photos.Count == assets.Info.Count, "Every photo species has an info entry.");
-            Require(assets.SpeciesConfigs.Count == 9, "All current species configurations are indexed.");
+            Require(Enum.GetValues(typeof(AnimalSpecies)).Cast<AnimalSpecies>().All(species =>
+                species == AnimalSpecies.Unknown || assets.SpeciesConfigs.ContainsKey(species)),
+                "All current species configurations are indexed.");
             Require(assets.images.Count > 0, "Source image manifest is populated.");
             foreach (var source in assets.images)
                 Require(ReferenceEquals(assets.Source(assets.SourceId(source.image)), source.image), "Source identity round trip.");
@@ -52,15 +54,17 @@ namespace AnimalGame.Editor
                 var source = assets.Photos[AnimalSpecies.AmericanBison].States[0].Photos[0].Image;
                 var snapshots = new PhotoRenderSnapshot[] {
                     new BasicPhotoRenderSnapshot("basic", 2, 42, .7f),
+                    new BasicPhotoRenderSnapshot("basic-mono", 2, 43, 0f),
                     new InstantFilmPhotoRenderSnapshot("film", 3, 83, InstantFilmSettings.Default),
                     new DamagedPrimePhotoRenderSnapshot("damaged", 4, 123, DamagedPrimeSettings.Default) };
+                var capturedPhotos = new AnimalPhotoRecord[snapshots.Length];
                 for (int i = 0; i < snapshots.Length; i++)
                 {
                     var photo = new AnimalPhoto(source, new Rect(.2f, .1f, .5f, .5f), .8f,
                         new PhotoCaptureSettings("camera", "Test camera", snapshots[i]));
                     var record = AnimalPhotoRecord.Capture(Snapshot(photo, new DateTime(2660, 11, 1, 9, i, 0)));
-                    data.photos.Add(record);
-                    Require(record.recognitionValue == (i == 2 ? 1 : 5), "Camera recognition classification.");
+                    capturedPhotos[i] = record;
+                    Require(record.recognitionValue == 5, "Each render set awards five recognition points.");
                     Require(!record.sent, "Saving alone does not send a photo.");
                 }
                 data.speciesProgress.Add(new SpeciesProgress { species = AnimalSpecies.AmericanBison, sentPhotos = 1, recognition = 30 });
@@ -75,30 +79,27 @@ namespace AnimalGame.Editor
                 data.equippedLegs = RobotLegType.Spider;
                 data.equippedBackModule = RobotBackModule.RecoveryWinch;
                 data.equippedExpansionModule = RobotExpansionModule.None;
-                // Empty log, notebook, location, garbage, signal, map point and observation post counts.
-                const int laterFieldsSize = 7 * sizeof(int) + 6 * sizeof(bool) + 3 * sizeof(byte);
+                // The legacy fixtures share one regular photo before the typed photo format.
+                data.photos.Add(capturedPhotos[0]);
+                const int laterFieldsSize = 7 * sizeof(int) + 7 * sizeof(bool) + 3 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
-                byte[] withoutCommunications = File.ReadAllBytes(path);
-                Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));
+                byte[] legacyBroadcast = ReadLegacyPhotoFixture(path, 10, laterFieldsSize + sizeof(int));
                 data.viewedStationCommunicationsIds.Add("WX-04");
                 SaveSystem.WriteTo(path, data);
-                var legacyReadFlags = File.ReadAllBytes(path);
-                Array.Resize(ref legacyReadFlags, legacyReadFlags.Length - laterFieldsSize);
-                legacyReadFlags[4] = 13;
+                byte[] legacyReadFlags = ReadLegacyPhotoFixture(path, 13, laterFieldsSize);
                 data.readStationLogs.Add(("WX-04", "001"));
                 data.playedOfficialMapOpening = true;
                 data.completedOfficialMapTutorial = true;
                 SaveSystem.WriteTo(path, data);
-                byte[] withoutSignalReception = File.ReadAllBytes(path);
-                Array.Resize(ref withoutSignalReception, withoutSignalReception.Length - 3 * sizeof(int));
-                withoutSignalReception[4] = 26;
+                byte[] withoutSignalReception = ReadLegacyPhotoFixture(path, 26, 3 * sizeof(int) + sizeof(bool));
+                data.photos.AddRange(capturedPhotos.Skip(1));
                 data.receivedStationSignalIds.Add("WX-05");
                 SaveSystem.WriteTo(path, data);
                 var loaded = SaveSystem.ReadSave(path);
                 Require(loaded.equippedLegs == RobotLegType.Spider && loaded.equippedBackModule == RobotBackModule.RecoveryWinch
                     && loaded.equippedExpansionModule == RobotExpansionModule.None,
                     "Disk load preserves spider legs, the recovery winch and an explicitly empty expansion.");
-                Require(loaded.photos.Count == 3 && loaded.Progress(AnimalSpecies.AmericanBison).Tier == 2, "Disk load restores photos and progress.");
+                Require(loaded.photos.Count == snapshots.Length && loaded.Progress(AnimalSpecies.AmericanBison).Tier == 2, "Disk load restores photos and progress.");
                 Require(loaded.gameTime == data.gameTime, "Disk load restores the exact game time.");
                 Require(loaded.syncedStationIds.SequenceEqual(new[] { "WX-04" }), "Disk load restores the synced station ID.");
                 Require(loaded.discoveredRuinIds.SequenceEqual(data.discoveredRuinIds),
@@ -164,8 +165,6 @@ namespace AnimalGame.Editor
                     && calendarUpdate.viewedStationCommunicationsIds.SequenceEqual(data.viewedStationCommunicationsIds)
                     && SaveSystem.ReadSave(path).gameTime == updatedTime,
                     "Version 11 advances the story calendar once while preserving save progress and timestamp precision.");
-                var legacyBroadcast = withoutCommunications;
-                legacyBroadcast[4] = 10;
                 File.WriteAllBytes(path, legacyBroadcast);
                 var beforeCommunications = SaveSystem.ReadSave(path);
                 Require(beforeCommunications.playedFirstTowerRavenFlyover
@@ -290,6 +289,16 @@ namespace AnimalGame.Editor
             }
         }
 
+        private static byte[] ReadLegacyPhotoFixture(string path, byte version, int tailSize)
+        {
+            const int photoTypeOffset = 3 * sizeof(int); // Signature, version and photo count.
+            var bytes = File.ReadAllBytes(path).ToList();
+            bytes.RemoveAt(photoTypeOffset);
+            bytes.RemoveRange(bytes.Count - tailSize, tailSize);
+            bytes[4] = version;
+            return bytes.ToArray();
+        }
+
         // The v18 common payload of an empty game, independent of the current writer.
         private static void WriteLegacySave(string path, int version, DateTime gameTime, Action<BinaryWriter> writeTail = null)
         {
@@ -383,11 +392,12 @@ namespace AnimalGame.Editor
                 Require(mainSave.playerVitals == (.25f, .75f) && mainSave.equippedExpansionModule == RobotExpansionModule.Drone,
                     $"Main v{version} restores vitals and defaults the expansion.");
 
-                // v29 adds the expansion byte and empty signal, map point and observation post counts.
+                // The new tail includes expansion, signal and map IDs, observation posts and a null camera ID.
                 // Version 24 also gains an empty garbage scene count.
                 byte[] original = File.ReadAllBytes(path);
-                original[4] = 29;
-                byte[] expected = original.Concat(new byte[(version == 24 ? 4 : 3) * sizeof(int) + 1]).ToArray();
+                original[4] = 31;
+                int tailSize = (version == 24 ? 4 : 3) * sizeof(int) + sizeof(byte) + sizeof(bool);
+                byte[] expected = original.Concat(new byte[tailSize]).ToArray();
                 mainSave.equippedExpansionModule = RobotExpansionModule.None;
                 SaveSystem.WriteTo(path, mainSave);
                 var upgraded = SaveSystem.ReadSave(path);
@@ -454,13 +464,21 @@ namespace AnimalGame.Editor
                 File.SetLastWriteTime(secondPath, savedAt);
                 byte[] before = File.ReadAllBytes(secondPath);
                 SaveSystem.SyncStation("WX-04");
-                var progress = new SpeciesProgress { species = AnimalSpecies.AmericanBison, recognition = 9 };
-                SaveSystem.Current.speciesProgress.Add(progress);
-                int tierBeforeCapture = progress.Tier;
-                Require(SaveSystem.StorePhoto(new AnimalPhotoRecord
-                    { id = "test-photo", species = AnimalSpecies.AmericanBison, recognitionValue = 1 })
-                    && progress.recognition == 10 && progress.Tier == tierBeforeCapture,
-                    "Crossing a catalog threshold reports an unlock even when the species tier stays the same.");
+                var source = AnimalArchiveAssets.Active.Photos[AnimalSpecies.AmericanBison].States[0].Photos[0].Image;
+                var photo = new AnimalPhoto(source, new Rect(0, 0, 1, 1), 1f,
+                    new PhotoCaptureSettings("camera", "Damaged Prime",
+                        new DamagedPrimePhotoRenderSnapshot("damaged", 4, 123, DamagedPrimeSettings.Default)));
+                var discovery = Snapshot(photo, GameSave.InitialGameTime);
+                PhotoAlbumService.Save(discovery);
+                Require(discovery.ShowCatalogStar && discovery.RecognitionBefore == 0 && discovery.RecognitionAfter == 5,
+                    "The first capture shows the Catalog star and adds five points.");
+                SaveSystem.DeletePhoto(SaveSystem.Current.photos.Single().id);
+                var snapshot = Snapshot(photo, GameSave.InitialGameTime);
+                PhotoAlbumService.Save(snapshot);
+                Require(snapshot.RecognitionBefore == 5 && snapshot.RecognitionAfter == 10
+                    && SaveSystem.Current.Progress(AnimalSpecies.AmericanBison).recognition == 10
+                    && !snapshot.ShowCatalogStar,
+                    "Rephotographing a species advances recognition without a star, even after deleting its first photo.");
                 SaveSystem.SharePhotos(ContactId.Lin, new[] { 0 }, GameSave.InitialGameTime);
                 Require(File.ReadAllBytes(secondPath).SequenceEqual(before) && store.LastSavedAt(1) == savedAt,
                     "Station sync, photo capture and sharing leave the saved snapshot and timestamp unchanged.");

@@ -491,6 +491,7 @@ MonoBehaviour:
   bodyRenderer: {fileID: 8562076238673343995}
   turnMaterial: {fileID: 2100000, guid: c9ea591cce52499aa56763f063540ab8, type: 2}
   strokeRig: {fileID: 11400000, guid: b3e85d8c916e4a8aa5b7b609d210d8d6, type: 2}
+  flightStrokeRig: {fileID: 11400000, guid: e68af2bda0480844f8ae0644b4830ff8, type: 2}
   followTimeSeconds: 0.12
   maximumBendDegrees: 22
   headAnchor: {x: 0, y: 0.1632}
