@@ -708,16 +708,13 @@ namespace AnimalGame.Save
         {
             Initialize();
             if (Current.photos.Exists(p => p.id == photo.id)) return false;
-            var previous = Current.Progress(photo.species);
-            int previousRecognition = previous?.recognition ?? 0;
-            int previousTier = previous?.Tier ?? 0;
+            bool firstSpeciesPhoto = photo.species != AnimalSpecies.Unknown
+                && (Current.Progress(photo.species)?.recognition ?? 0) < (int)CatalogUnlock.Species
+                && !Current.photos.Exists(p => p.species == photo.species);
             Current.photos.Add(photo);
             CreditCapture(Current, photo);
-            var progress = Current.Progress(photo.species);
-            bool advanced = (progress?.Tier ?? 0) > previousTier
-                || SpeciesProgress.UnlockedCatalogInfo(previousRecognition, progress?.recognition ?? 0);
             Changed?.Invoke();
-            return advanced;
+            return firstSpeciesPhoto;
         }
 
         private static void CreditCapture(GameSave save, AnimalPhotoRecord photo)

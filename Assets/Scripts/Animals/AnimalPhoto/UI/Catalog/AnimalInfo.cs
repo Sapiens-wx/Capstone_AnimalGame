@@ -14,6 +14,7 @@ namespace AnimalGame.Animals
         [SerializeField, HideInInspector] private Vector2 illustrationCropCenter, illustrationCropSize;
         public float CatalogImageScale = 1f;
         public float CatalogImageRotation;
+        public float CatalogImageOffsetX;
         public float CatalogImageOffsetY;
 
         public Rect GetIllustrationCrop()

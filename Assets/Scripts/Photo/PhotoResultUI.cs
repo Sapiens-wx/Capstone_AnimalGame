@@ -149,7 +149,11 @@ namespace AnimalGame.RobotMap
                 || AdaptiveLegacyGamepadInput.WasWestFaceButtonPressedThisFrame();
             if (photosPressed || catalogPressed)
                 PlayResultAction(catalogPressed ? "catalog-badge" : "save-badge", () =>
-                    FindFirstObjectByType<AnimalGame.Animals.UI.AnimalArchiveUI>().OpenFromPhotoResult(catalogPressed, displayedResult.Species));
+                {
+                    var archive = FindFirstObjectByType<AnimalGame.Animals.UI.AnimalArchiveUI>();
+                    bool opened = archive != null && archive.OpenFromPhotoResult(catalogPressed, displayedResult.Species);
+                    if (catalogPressed && opened) resultView.DismissCatalogUnlock();
+                });
         }
 
         private void PlayResultAction(string badgeName, Action action)
@@ -670,7 +674,9 @@ namespace AnimalGame.RobotMap
         public float Longitude { get; }
         public float FrameCoverage { get; }
         public DateTime CapturedAt { get; }
-        public bool UnlockAdvanced { get; internal set; }
+        internal bool IsFirstSpeciesPhoto { get; set; }
+        internal bool CatalogUnlockAcknowledged { get; set; }
+        public bool ShowCatalogStar => IsFirstSpeciesPhoto && !CatalogUnlockAcknowledged;
         public int RecognitionBefore { get; internal set; }
         public int RecognitionAfter { get; internal set; }
         internal bool IsSaved { get; set; }
@@ -685,11 +691,10 @@ namespace AnimalGame.RobotMap
             if (snapshot.IsSaved) return;
             AnimalGame.Save.SaveSystem.Initialize();
             int before = AnimalGame.Save.SaveSystem.Current.Progress(snapshot.Species)?.recognition ?? 0;
-            bool advanced = AnimalGame.Save.SaveSystem.StorePhoto(AnimalGame.Save.AnimalPhotoRecord.Capture(snapshot));
+            snapshot.IsFirstSpeciesPhoto = AnimalGame.Save.SaveSystem.StorePhoto(AnimalGame.Save.AnimalPhotoRecord.Capture(snapshot));
             int after = AnimalGame.Save.SaveSystem.Current.Progress(snapshot.Species)?.recognition ?? 0;
             snapshot.RecognitionBefore = Mathf.Clamp(before, 0, 100);
             snapshot.RecognitionAfter = Mathf.Clamp(after, 0, 100);
-            snapshot.UnlockAdvanced = advanced;
             snapshot.IsSaved = true;
         }
     }

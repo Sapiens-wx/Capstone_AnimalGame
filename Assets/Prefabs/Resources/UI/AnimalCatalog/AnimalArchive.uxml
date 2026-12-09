@@ -165,7 +165,7 @@
                                         </ui:VisualElement>
                                         <ui:VisualElement class="catalog-column illustration-column">
                                             <archive:CatalogHeadingElement name="physical-heading" text="Physical Characteristics" both-ends="true" />
-                                            <archive:CatalogRulerElement name="physical-ruler" height-ratio="0.42" />
+                                            <archive:CatalogRulerElement name="physical-ruler" height-ratio="0.46" />
                                         </ui:VisualElement>
                                     </ui:VisualElement>
                                     <ui:VisualElement name="description-section" class="catalog-section">

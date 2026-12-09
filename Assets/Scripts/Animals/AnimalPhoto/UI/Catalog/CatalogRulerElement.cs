@@ -9,10 +9,14 @@ namespace AnimalGame.Animals.UI
         private const int VerticalTicks = 20;
         // Shared frame proportions match the American bison reference (1445 x 965).
         private const float FrameAspectRatio = 1445f / 965f;
+        private const float IllustrationMagnification = 1.07f;
+        private const float LengthCaptionSpace = 44f;
+        private const float RightGutter = 12f;
         private readonly Image illustration;
         private readonly Label heightCaption, length, mass;
         private CatalogHeadingElement heading;
         private VisualElement viewport;
+        private VisualElement detailsArea, descriptionSection;
         private float heightRatio = .38f;
 
         [UxmlAttribute]
@@ -25,8 +29,13 @@ namespace AnimalGame.Animals.UI
         public CatalogRulerElement()
         {
             AddToClassList("catalog-ruler");
-            illustration = new Image { name = "catalog-illustration", scaleMode = ScaleMode.ScaleToFit };
-            illustration.AddToClassList("ruler-illustration"); Add(illustration);
+            var illustrationFrame = new VisualElement { pickingMode = PickingMode.Ignore };
+            illustrationFrame.AddToClassList("ruler-illustration-frame");
+            Add(illustrationFrame);
+            illustration = new Image { name = "catalog-illustration", scaleMode = ScaleMode.ScaleToFit,
+                pickingMode = PickingMode.Ignore };
+            illustration.AddToClassList("ruler-illustration");
+            illustrationFrame.Add(illustration);
             heightCaption = Caption("ruler-height");
             length = Caption("ruler-length");
             mass = Caption("ruler-mass");
@@ -44,16 +53,26 @@ namespace AnimalGame.Animals.UI
             });
         }
 
-        public void Bind(AnimalInfo info, CatalogHeadingElement physicalHeading)
+        public void Bind(AnimalInfo info, CatalogHeadingElement physicalHeading,
+            VisualElement detailViewport, VisualElement description)
         {
             if (heading != physicalHeading)
             {
                 if (heading != null) heading.UnregisterCallback<GeometryChangedEvent>(OnGeometryChanged);
+                detailsArea?.UnregisterCallback<GeometryChangedEvent>(OnGeometryChanged);
+                descriptionSection?.UnregisterCallback<GeometryChangedEvent>(OnGeometryChanged);
                 heading = physicalHeading;
+                detailsArea = detailViewport;
+                descriptionSection = description;
                 heading.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
+                detailsArea.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
+                descriptionSection.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
             }
             illustration.image = info.Illustration;
-            CatalogView.ApplyImageTransform(illustration, info);
+            float scale = info.CatalogImageScale * IllustrationMagnification;
+            illustration.style.scale = new Scale(new Vector3(scale, scale, 1f));
+            illustration.style.rotate = new Rotate(info.CatalogImageRotation);
+            illustration.style.translate = new Translate(info.CatalogImageOffsetX, info.CatalogImageOffsetY);
             heightCaption.text = $"Height: {info.Height}";
             length.text = $"Total Length: {info.TotalLength}";
             mass.text = $"Body Mass: {info.BodyMass}";
@@ -71,11 +90,21 @@ namespace AnimalGame.Animals.UI
         private void Resize()
         {
             if (viewport == null || heading == null) return;
-            float height = viewport.layout.height * heightRatio;
-            if (float.IsNaN(height) || height <= 0) return;
             // Follow the heading layout, excluding its visual-only translation.
             Vector2 anchor = heading.parent.ChangeCoordinatesTo(parent, heading.layout.position +
                 new Vector2(heading.contentRect.xMin - 6f, heading.contentRect.yMax + 3f));
+            float translateX = parent.resolvedStyle.translate.x;
+            float availableWidth = parent.layout.width - anchor.x - translateX - RightGutter;
+            float detailBottom = detailsArea.ChangeCoordinatesTo(parent, new Vector2(0f, detailsArea.layout.height)).y;
+            VisualElement row = parent.parent;
+            VisualElement taxonomy = row.Q(className: "narrow");
+            float taxonomyBottom = taxonomy.ChangeCoordinatesTo(parent, new Vector2(0f, taxonomy.layout.height)).y;
+            // A long taxonomy column already pushes the description down. Use the space alongside it.
+            float rowBottomLimit = Mathf.Max(taxonomyBottom, detailBottom - descriptionSection.layout.height);
+            float availableHeight = rowBottomLimit - anchor.y - LengthCaptionSpace;
+            float height = Mathf.Min(viewport.layout.height * heightRatio,
+                Mathf.Min(availableWidth / FrameAspectRatio, availableHeight));
+            if (float.IsNaN(height) || height <= 0f) return;
             style.left = anchor.x;
             style.top = anchor.y;
             style.height = height;
@@ -84,8 +113,8 @@ namespace AnimalGame.Animals.UI
             // Center the title on the horizontal ruler without moving the illustration or rulers.
             heading.style.translate = new Translate(anchor.x + width * .5f
                 - heading.layout.x - heading.layout.width * .5f, 0);
-            // The description shares the row below the ruler with its length caption.
-            parent.style.height = anchor.y + height + 16f;
+            // The illustration column is absolute, so reserve its space on the row itself.
+            row.style.minHeight = anchor.y + height + LengthCaptionSpace;
             MarkDirtyRepaint();
         }
 

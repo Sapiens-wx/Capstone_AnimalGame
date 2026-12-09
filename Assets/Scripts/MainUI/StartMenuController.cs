@@ -16,6 +16,7 @@ namespace AnimalGame.MainUI
         private const float DesignHeight = 1080f;
         private const float RingCenterX = 640f;
         private const float RingRadius = 468f;
+        private const float CreditsArcInset = 40f;
         private const float SatelliteOrbitSeconds = 9f;
         private const float SatelliteOrbitTilt = 25f * Mathf.Deg2Rad;
         private static readonly Vector2 SatelliteOrbitCenter = new Vector2(-56f, -46f);
@@ -31,50 +32,52 @@ namespace AnimalGame.MainUI
 #endif
         [SerializeField, HideInInspector] private string gameScenePath;
 
-        private enum SlotAction { None, Continue, Replace }
+        private enum LeftPanel { None, Continue, Replace, Credits }
 
-        private VisualElement root, stage, options, globeOutline, satellite;
+        private VisualElement root, stage, options, satellite, credits;
+        private ViewRingElement globeOutline;
         private StartMenuGlobeElement globe;
-        private Label status;
+        private Label status, creditsOption;
         private double globeStartTime;
         private readonly List<(Label Row, string Caption)> rows = new();
         private SaveSlotList slots;
-        private SlotAction action;
+        private LeftPanel panel;
         private GameMenuNavigation navigation;
         private int selection;
         private bool satelliteInFront;
-        private bool slotsFocused, enterGameRequested;
+        private bool enterGameRequested;
         private AsyncOperation gameSceneLoad;
+        private bool SlotsFocused => panel is LeftPanel.Continue or LeftPanel.Replace;
 
         private void OnEnable()
         {
-            action = SlotAction.None;
             navigation = default;
             selection = 0;
-            slotsFocused = false;
             root = GetComponent<UIDocument>().rootVisualElement;
             stage = root.Q("StartMenuStage");
             options = stage.Q("StartMenuOptions");
             globe = stage.Q<StartMenuGlobeElement>("StartMenuGlobe");
-            globeOutline = stage.Q("OuterRing");
+            globeOutline = stage.Q<ViewRingElement>("OuterRing");
             satellite = stage.Q("StartMenuSatellite");
+            credits = stage.Q("StartMenuCredits");
+            creditsOption = options.Q<Label>("Credits");
             satellite.PlaceInFront(globeOutline);
             satelliteInFront = true;
             globeStartTime = Time.unscaledTimeAsDouble;
-            globe.style.opacity = 1f;
             UpdateGlobe(0);
             status = stage.Q<Label>("StartMenuStatus");
             slots = new SaveSlotList(stage.Q("StartSaveSlots"));
-            slots.Show(0f);
             rows.Clear();
             options.Query<Label>(className: "pause-menu-item").ForEach(row =>
             {
                 row.style.fontSize = GameMenuRow.FontSize;
                 rows.Add((row, row.text));
             });
-            RefreshSelection();
+            ShowPanel(LeftPanel.None);
             root.RegisterCallback<GeometryChangedEvent>(FitStage);
             options.RegisterCallback<GeometryChangedEvent>(PositionRows);
+            credits.RegisterCallback<GeometryChangedEvent>(PositionCredits);
+            creditsOption.RegisterCallback<ClickEvent>(OnCreditsClicked);
         }
 
         private IEnumerator Start()
@@ -113,25 +116,28 @@ namespace AnimalGame.MainUI
         {
             root.UnregisterCallback<GeometryChangedEvent>(FitStage);
             options.UnregisterCallback<GeometryChangedEvent>(PositionRows);
+            credits.UnregisterCallback<GeometryChangedEvent>(PositionCredits);
+            creditsOption.UnregisterCallback<ClickEvent>(OnCreditsClicked);
         }
 
         private void Update()
         {
-            UpdateGlobe(Time.unscaledTimeAsDouble - globeStartTime);
+            if (panel != LeftPanel.Credits) UpdateGlobe(Time.unscaledTimeAsDouble - globeStartTime);
             if (enterGameRequested) return;
             bool back = GameMenuNavigation.BackPressed;
             bool confirm = GameMenuNavigation.GamepadConfirmPressed || GameMenuNavigation.KeyboardConfirmPressed;
             try
             {
-                if (slotsFocused)
+                if (panel != LeftPanel.None && back)
                 {
-                    if (back)
-                    {
-                        ShowSlots(SlotAction.None);
-                        return;
-                    }
+                    ShowPanel(LeftPanel.None);
+                    return;
+                }
+                if (panel == LeftPanel.Credits) return;
+                if (SlotsFocused)
+                {
                     slots.Move(ref navigation);
-                    if (confirm) EnterGame(slots.Selection, action == SlotAction.Replace);
+                    if (confirm) EnterGame(slots.Selection, panel == LeftPanel.Replace);
                     return;
                 }
 
@@ -149,16 +155,15 @@ namespace AnimalGame.MainUI
                         int empty = SaveSystem.Slots.FirstEmptySlot();
                         if (empty >= 0)
                         {
-                            ShowSlots(SlotAction.None);
                             EnterGame(empty, true);
                         }
-                        else ShowSlots(SlotAction.Replace);
+                        else ShowPanel(LeftPanel.Replace);
                         break;
                     case "ContinueGame":
-                        ShowSlots(SlotAction.Continue);
+                        ShowPanel(LeftPanel.Continue);
                         break;
                     case "Credits":
-                        ShowSlots(SlotAction.None);
+                        ShowPanel(LeftPanel.Credits);
                         break;
                     case "QuitGame":
 #if !UNITY_EDITOR
@@ -169,7 +174,7 @@ namespace AnimalGame.MainUI
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
             {
-                if (slotsFocused) slots.ShowError("Save data unavailable", error);
+                if (SlotsFocused) slots.ShowError("Save data unavailable", error);
                 else
                 {
                     status.text = "Save data unavailable";
@@ -192,14 +197,23 @@ namespace AnimalGame.MainUI
             if (gameSceneLoad != null) gameSceneLoad.allowSceneActivation = true;
         }
 
-        private void ShowSlots(SlotAction next)
+        private void OnCreditsClicked(ClickEvent evt)
         {
-            if (next != SlotAction.None) slots.Open(yellowWhenSelected: next == SlotAction.Continue);
-            action = next;
-            slotsFocused = action != SlotAction.None;
-            status.text = next == SlotAction.Replace ? "Select a slot to replace" : string.Empty;
-            slots.Show(action == SlotAction.None ? 0f : 1f);
-            globe.style.opacity = action == SlotAction.None ? 1f : .2f;
+            if (evt.button != 0 || enterGameRequested || SlotsFocused) return;
+            selection = rows.FindIndex(entry => entry.Row == creditsOption);
+            ShowPanel(panel == LeftPanel.Credits ? LeftPanel.None : LeftPanel.Credits);
+        }
+
+        private void ShowPanel(LeftPanel next)
+        {
+            panel = next;
+            if (SlotsFocused) slots.Open(yellowWhenSelected: next == LeftPanel.Continue);
+            status.text = next == LeftPanel.Replace ? "Select a slot to replace" : string.Empty;
+            slots.Show(SlotsFocused ? 1f : 0f);
+            bool showingCredits = next == LeftPanel.Credits;
+            credits.style.display = showingCredits ? DisplayStyle.Flex : DisplayStyle.None;
+            satellite.style.visibility = showingCredits ? Visibility.Hidden : Visibility.Visible;
+            globe.style.opacity = showingCredits ? 0f : SlotsFocused ? .2f : 1f;
             RefreshSelection();
         }
 
@@ -209,9 +223,10 @@ namespace AnimalGame.MainUI
             {
                 var (row, caption) = rows[i];
                 int distance = Mathf.Abs(i - selection);
-                bool confirmed = (action == SlotAction.Continue && row.name == "ContinueGame")
-                    || (action == SlotAction.Replace && row.name == "NewGame");
-                GameMenuRow.Apply(row, caption, !slotsFocused && distance == 0, confirmed, slotsFocused ? 0 : distance);
+                bool confirmed = (panel == LeftPanel.Continue && row.name == "ContinueGame")
+                    || (panel == LeftPanel.Replace && row.name == "NewGame")
+                    || (panel == LeftPanel.Credits && row == creditsOption);
+                GameMenuRow.Apply(row, caption, panel == LeftPanel.None && distance == 0, confirmed, SlotsFocused ? 0 : distance);
             }
         }
 
@@ -252,6 +267,29 @@ namespace AnimalGame.MainUI
                 row.style.height = rowHeight;
                 row.style.top = centerY + y - rowHeight * .5f;
                 row.style.translate = new Translate(x + 68f, 0f);
+            }
+        }
+
+        private void PositionCredits(GeometryChangedEvent evt)
+        {
+            if (evt.newRect.width <= 0f) return;
+
+            Vector2 center = globeOutline.ChangeCoordinatesTo(credits, globeOutline.contentRect.center);
+            float radius = globeOutline.Radius - globeOutline.lineWidth * .5f - CreditsArcInset;
+            AlignSection("credits-team", -1f);
+            AlignSection("credits-help", 1f);
+
+            void AlignSection(string className, float side)
+            {
+                credits.Q(className: className).Query<Label>().ForEach(label =>
+                {
+                    Rect bounds = label.layout;
+                    Vector2 line = label.parent.ChangeCoordinatesTo(credits, bounds.center);
+                    float y = line.y - center.y;
+                    float arcX = center.x + side * Mathf.Sqrt(Mathf.Max(0f, radius * radius - y * y));
+                    float edgeX = line.x + side * bounds.width * .5f;
+                    label.style.translate = new Translate(arcX - edgeX, 0f);
+                });
             }
         }
     }

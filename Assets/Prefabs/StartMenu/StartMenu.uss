@@ -49,6 +49,48 @@
     background-color: black;
 }
 
+.start-menu-credits {
+    position: absolute;
+    display: none;
+    left: 20%;
+    right: 20%;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+}
+
+.credits-team Label {
+    -unity-text-align: middle-left;
+}
+
+.credits-help Label {
+    -unity-text-align: middle-right;
+}
+
+.credits-heading {
+    font-size: 36px;
+    color: #D4B854;
+    margin-bottom: 12px;
+}
+
+.credits-help {
+    margin-top: 12px;
+}
+
+.credits-entry {
+    margin-bottom: 12px;
+}
+
+.credits-name {
+    font-size: 28px;
+}
+
+.credits-role {
+    -unity-font-definition: resource('UI/Font/Orbitron-Regular');
+    font-size: 23px;
+    color: rgba(255, 255, 255, 0.76);
+}
+
 .start-menu-options {
     display: flex;
 }

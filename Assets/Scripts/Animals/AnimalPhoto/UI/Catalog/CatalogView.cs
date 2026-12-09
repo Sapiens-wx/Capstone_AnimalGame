@@ -222,7 +222,8 @@ namespace AnimalGame.Animals.UI
             info = assets.Info[species];
             recognitionBar.Value = recognition;
             root.Q<Label>("catalog-region").text = info.Region;
-            root.Q<CatalogRulerElement>("physical-ruler").Bind(info, root.Q<CatalogHeadingElement>("physical-heading"));
+            root.Q<CatalogRulerElement>("physical-ruler").Bind(info, root.Q<CatalogHeadingElement>("physical-heading"),
+                root.Q("catalog-details"), root.Q("description-section"));
             RenderDetails(recognitionBar.Value);
         }
 
@@ -255,13 +256,6 @@ namespace AnimalGame.Animals.UI
                 ? new StyleBackground(info.DistributionMap)
                 : new StyleBackground(StyleKeyword.Null);
             root.Q<Label>("distribution-unidentified").style.display = distributionUnlocked ? DisplayStyle.None : DisplayStyle.Flex;
-        }
-        internal static void ApplyImageTransform(Image image, AnimalInfo info)
-        {
-            float scale = info.CatalogImageScale;
-            image.style.scale = new Scale(new Vector3(scale, scale, 1f));
-            image.style.rotate = new Rotate(info.CatalogImageRotation);
-            image.style.translate = new Translate(0, info.CatalogImageOffsetY);
         }
 
         private void Field(string name, string value, bool unlocked)

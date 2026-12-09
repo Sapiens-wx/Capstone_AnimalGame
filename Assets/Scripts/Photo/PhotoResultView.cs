@@ -344,7 +344,7 @@ namespace AnimalGame.RobotMap
             pendingTextRevealLabels.Clear();
             foreach (string name in labelNames)
             {
-                if (name == "catalog-new-star" && !currentResult.UnlockAdvanced) continue;
+                if (name == "catalog-new-star" && !currentResult.ShowCatalogStar) continue;
                 Label label = root.Q<Label>(name);
                 if (label == null) continue;
                 revealTargets[label] = label.text ?? string.Empty;
@@ -450,8 +450,14 @@ namespace AnimalGame.RobotMap
             root.Q<Label>("scientific-name").text = result.ScientificName;
             UpdateLocation(result);
             UpdateRecognitionText();
-            root.Q("catalog-new-star").style.display = result.UnlockAdvanced ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q("catalog-new-star").style.display = result.ShowCatalogStar ? DisplayStyle.Flex : DisplayStyle.None;
             photosLabel.text = "Photos";
+        }
+
+        internal void DismissCatalogUnlock()
+        {
+            currentResult.CatalogUnlockAcknowledged = true;
+            root.Q("catalog-new-star").style.display = DisplayStyle.None;
         }
 
         private void UpdateRecognitionText()
@@ -606,7 +612,7 @@ namespace AnimalGame.RobotMap
         {
             var star = root.Q("catalog-new-star");
             star.style.scale = new Scale(Vector3.one);
-            star.style.opacity = currentResult.UnlockAdvanced
+            star.style.opacity = currentResult.ShowCatalogStar
                 ? AnimalGame.MainUI.Inventory.InventoryController.EvaluateNewItemStarOpacity(
                     Time.unscaledTime, AnimalGame.MainUI.MainUI.Active.NewItemBlinkPeriod) : 1f;
             if (feedbackBadge == null) return;

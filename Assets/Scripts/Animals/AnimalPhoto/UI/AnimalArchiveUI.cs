@@ -85,18 +85,18 @@ namespace AnimalGame.Animals.UI
 
         public void Open() => Open(Page.Photos, false);
 
-        public void OpenFromPhotoResult(bool catalog, AnimalSpecies photographedSpecies) =>
+        public bool OpenFromPhotoResult(bool catalog, AnimalSpecies photographedSpecies) =>
             Open(catalog ? Page.Species : Page.Photos, true, photographedSpecies);
 
-        private void Open(Page initialPage, bool fromPhotoResult, AnimalSpecies initialSpecies = AnimalSpecies.Unknown)
+        private bool Open(Page initialPage, bool fromPhotoResult, AnimalSpecies initialSpecies = AnimalSpecies.Unknown)
         {
-            if (BlocksGameplay) return;
+            if (BlocksGameplay) return false;
             if (AnimalGame.MainUI.MainUI.BlocksGameplay || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput
-                || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels) return;
+                || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels) return false;
             var bootstrap = HeightMapPlayerSceneBootstrap.inst;
             if (bootstrap == null || (bootstrap.photoMode.IsActive
                     && !(fromPhotoResult && bootstrap.photoResultUi.IsResultVisible))
-                || AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(bootstrap.robotObject)) return;
+                || AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(bootstrap.robotObject)) return false;
             collections.Clear();
             // Refresh preserves the selected collection while rebuilding the sidebar.
             if (fromPhotoResult && initialPage == Page.Photos) collections.Add(initialSpecies);
@@ -116,6 +116,7 @@ namespace AnimalGame.Animals.UI
                 var result = bootstrap.photoResultUi.DisplayedResult;
                 root.Q<CatalogRecognitionElement>("recognition").Animate(result.RecognitionBefore, result.RecognitionAfter);
             }
+            return true;
         }
 
         public void Close()

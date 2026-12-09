@@ -25,6 +25,7 @@
 - 游戏启动时由 List 建立 Dictionary，通过 `AnimalInfoLibrary.Active.BySpecies[species]` 获取条目；新增动物需在此注册完整引用。
 - `AnimalInfoLibrary.TryChoosePhoto()` 委托普通辅助类 `AnimalPhotoSelector` 处理选图、裁剪和近期去重；`AnimalPhotoSubject` 的物种身份仍独立配置。
 - `Animal Game/Animals/Info Photo Editor` 从 `AnimalInfoLibrary.asset` 载入物种，在 `AnimalInfo` 中保存 `Illustration` 的正方形裁剪框。中心以原图左下角为像素坐标原点；未配置时用居中最大正方形。
+- `AnimalInfo.CatalogImageOffsetX/Y` 以界面像素为单位调整图鉴详情页的插图位置。
 
 # AnimalUI 结构（Photos / Catalog）
 
@@ -53,7 +54,7 @@
 - 已保存照片来自 `SaveSystem.Current.photos`；`AnimalPhotoRecord` 保存原图标识、效果与裁剪参数，界面监听 `SaveSystem.Changed` 刷新；`PhotoDeleteHold` 管理长按 X 1.5 秒删除，`ArchiveHoldCircleElement` 显示环形进度，删除通过 `SaveSystem.DeletePhoto` 持久化。
 
 - `SaveSystem` 统一读写 `Application.persistentDataPath/animal-save.bin`，缺失时创建空存档；`GameSave` 是普通数据类，二进制格式包含签名、版本、照片及物种进度，Editor 和独立 Player 使用同一逻辑。
-- `StorePhoto` 拍照保存时立即增加认知度（每张照片 1/5 点）。图鉴圆标仍按 1/30/100% 升级，跨过信息解锁门槛或升档时在结算页 Catalog 后显示黄色星号。星号随文字打印，使用 Cargo 的 Orbitron-Medium 47 号字体，复用 InventoryController 的透明度闪烁（50%–100%，共用 MainUI 的周期配置），不缩放。Y/X/B 按下立即触发独立涟漪和按键快速缩小回弹，0.05 秒后执行对应页面操作，与解锁度无关。涟漪半径上限 108、快速淡出，位于照片上层、文字下层。存档 v3 迁移 v1/v2 时仅补计未上传照片，不重复计分。
+- `StorePhoto` 拍照保存时立即增加认知度（所有镜头每张动物照片统一 5 点）。图鉴圆标仍按 1/30/100% 升级。仅首次拍到一个物种时，结算页 Catalog 后显示黄色星号，成功打开对应 Catalog 后清除。星号随文字打印，使用 Cargo 的 Orbitron-Medium 47 号字体，复用 InventoryController 的透明度闪烁（50%–100%，共用 MainUI 的周期配置），不缩放。Y/X/B 按下立即触发独立涟漪和按键快速缩小回弹，0.05 秒后执行对应页面操作，与解锁度无关。涟漪半径上限 108、快速淡出，位于照片上层、文字下层。存档 v3 迁移 v1/v2 时仅补计未上传照片，不重复计分。
 - 结算快照记录保存前后的认知度，同一快照只保存一次；`PhotoResultRecognition` 按认知度百分比线性填充两条灰线之间的黄色圆弧长度，末端短刻度始终朝圆心。结算完全打开后用非缩放时间播放 1 秒 SmoothStep 增长，Photos/Catalog 覆盖时暂停，关闭时取消。
 
 # Earthline 通信
