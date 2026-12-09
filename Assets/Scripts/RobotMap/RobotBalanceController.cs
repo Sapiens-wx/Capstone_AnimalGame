@@ -282,6 +282,11 @@ namespace AnimalGame.RobotMap
                     + selfRightingInertiaMagnitude;
                 LimitBalanceRadius(safeRadius);
             }
+            else if (mover.IsPhotoModeInputLocked && slopeBalance != Vector2.zero)
+            {
+                // The camera brake supports the chassis while aiming controls own the right stick.
+                LimitBalanceRadius(0.9f);
+            }
             UpdateCameraFollowTarget();
             PublishState();
             TryTipOver();

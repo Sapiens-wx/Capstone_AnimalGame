@@ -251,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerSpawnMapPositionMeters: {x: 200, y: 191}
   playerSpawnRotationDegrees: 180
+  startDirectPlayOnTracks: 0
   showRobotTerrainData: 0
   animalInfoLibrary: {fileID: 11400000, guid: 62482c67885b0b940acca9f5e07160f0, type: 2}
   initialPhotoCamera: {fileID: 11400000, guid: 59638854e8cb4d759d806e6d41931a9c, type: 2}
@@ -3293,6 +3294,79 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6533485218955025695, guid: fe32cb359d975ca4c8263a305b11418c, type: 3}
   m_PrefabInstance: {fileID: 390394153}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &399582705
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 13.99
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 325974563330835428, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 357702691121994026, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: map
+      value: 
+      objectReference: {fileID: 9100000000000000013}
+    - target: {fileID: 357702691121994026, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: mapPositionMeters.x
+      value: 179.0201
+      objectReference: {fileID: 0}
+    - target: {fileID: 357702691121994026, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: mapPositionMeters.y
+      value: 140.71693
+      objectReference: {fileID: 0}
+    - target: {fileID: 357702691121994026, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: sampledSurfaceHeightMeters
+      value: 13.219007
+      objectReference: {fileID: 0}
+    - target: {fileID: 1316065703375316041, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_Name
+      value: WildlifeObservationPost
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
 --- !u!4 &429108222 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6411004824892339983, guid: 1f88457873894e67b7a38918b3098b2b, type: 3}
@@ -13047,11 +13121,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 17.14
+      value: 14.82
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 10.5
+      value: 6.92
       objectReference: {fileID: 0}
     - target: {fileID: 4641402971349804924, guid: acbb91ce39bb430685565951ef2d4983, type: 3}
       propertyPath: m_LocalPosition.z
@@ -16538,3 +16612,4 @@ SceneRoots:
   - {fileID: 1071616787}
   - {fileID: 2011972766}
   - {fileID: 138010997}
+  - {fileID: 399582705}

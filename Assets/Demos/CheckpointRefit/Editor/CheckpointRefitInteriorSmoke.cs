@@ -195,7 +195,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         CheckOpen(); CheckCameraBeforeEquip();
                         if (!equipRequestsSubscribed)
                         {
-                            terminal.View.EquipRequested += OnEquipRequested;
+                            terminal.View.EquipmentChangeRequested += OnEquipRequested;
                             equipRequestsSubscribed = true;
                         }
                         Begin(Phase.OpenHeld); break;
@@ -454,12 +454,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             CheckpointRefitView view = terminal.View;
             view.NavigateSlot(1 - view.SelectedSlotIndex);
             Require(view.GetCameraModule(0) == CameraBeforePass && view.GetCameraModule(1) == CameraAfterPass
-                && view.GetCameraModule(2) == null, "The CAMERA slot must expose the real camera assets and retain its third unavailable bar.");
-            view.NavigateModule(2 - view.SelectedModuleIndex);
-            Require(!view.IsSelectedModuleAvailable, "The third camera bar must remain undiscovered.");
-            view.RequestEquipSelected();
-            Require(photoController.CurrentCamera == CameraBeforePass && equipRequests == RequestsBeforePass,
-                "Requesting an unavailable module must not change equipment or emit an equip action.");
+                && view.ModuleCount == 2, "The CAMERA slot must expose just the two real camera assets.");
             CheckpointRefitPreviewValidation.CheckModulePresentation(view);
             int target = -1;
             for (int i = 0; i < view.ModuleCount; i++)
@@ -476,8 +471,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 "The maintenance installation state must match the real photographic controller.");
             Require(equipRequests == RequestsBeforePass + 1,
                 "Each deliberate A / Enter press must emit exactly one equipment request, including while held.");
-            Require(!terminal.View.Document.rootVisualElement.Q<Button>("refit-equip").enabledInHierarchy,
-                "The newly installed camera must stop offering the Equip action.");
+            Require(terminal.View.Document.rootVisualElement.Q<Label>("refit-equip-caption").text == "UNEQUIP",
+                "The newly installed camera must offer the Unequip action.");
             CheckpointRefitPreviewValidation.CheckModulePresentation(terminal.View);
         }
         private InteractionMarker RequireMarker()
@@ -586,7 +581,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             if (failure != null) report.errors.Add(failure.ToString());
             InputSystem.onBeforeUpdate -= QueueHeldKeyboard;
             if (equipRequestsSubscribed && terminal != null && terminal.View != null)
-                terminal.View.EquipRequested -= OnEquipRequested;
+                terminal.View.EquipmentChangeRequested -= OnEquipRequested;
             if (terminal != null) terminal.enabled = false;
             foreach (int id in new[] { gamepadId, keyboardId })
             {

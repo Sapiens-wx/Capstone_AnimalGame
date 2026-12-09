@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using AnimalGame.MapTest;
 using AnimalGame.World.Map;
@@ -17,8 +18,10 @@ namespace AnimalGame.Editor
         {
             CheckCursorAndPins();
             CheckPinShapes();
+            CheckPinArrival();
             CheckAssets();
             CheckGpuContours();
+            CheckUnloadedContours();
             Debug.Log("PASS: world map cursor bounds, zoom anchoring, pin selection/relocation/deletion/snap escape, prefab references, stable triangle/square/diamond pins, GPU water hatch angle, spacing, opacity, current-independent sway, dashed shore and fog, unknown survey pattern, 14m interval, screen line widths and height emphasis.");
         }
 
@@ -108,6 +111,27 @@ namespace AnimalGame.Editor
                 "Reopening did not restore triangle selection while keeping placed pins.");
         }
 
+        private static void CheckPinArrival()
+        {
+            var view = new MapViewState();
+            Vector2 size = Vector2.one * 100;
+            view.Open(Vector2.zero, size, size);
+            foreach (var position in new[] { new Vector2(20, 20), new Vector2(25, 25), new Vector2(50, 50) })
+            {
+                view.SetFocus(position, position, size);
+                view.Submit();
+            }
+
+            view.RemoveReachedPins(new Vector2(14.9f, 20));
+            Require(view.Pins.Count == 3, "A pin outside five map metres was removed.");
+            view.RemoveReachedPins(new Vector2(20, 25));
+            Require(view.Pins.Count == 1 && view.GetPinShape(0) == 2 && view.SelectedPin == 0,
+                "Arrival must remove all pins on the five-metre boundary and preserve the other selection.");
+            view.RemoveReachedPins(new Vector2(50, 50));
+            Require(view.Pins.Count == 0 && view.SelectedPin == -1,
+                "Arriving at the selected pin left an invalid selection.");
+        }
+
         private static void CheckAssets()
         {
             const string mapPrefabPath = "Assets/Prefabs/Resources/UI/Map/WorldMapUI.prefab";
@@ -175,6 +199,49 @@ namespace AnimalGame.Editor
             finally
             {
                 renderer.Dispose();
+                Object.DestroyImmediate(source);
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
+        private static void CheckUnloadedContours()
+        {
+            var scene = EditorSceneManager.NewPreviewScene();
+            var go = new GameObject("Unloaded map tile fixture");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+            var source = new Texture2D(128, 128, TextureFormat.R16, false, true);
+            var pixels = new ushort[128 * 128];
+            for (int y = 0; y < 128; y++)
+            for (int x = 0; x < 128; x++)
+                pixels[y * 128 + x] = (ushort)(x * ushort.MaxValue / 127);
+            source.SetPixelData(pixels, 0);
+            source.Apply();
+            var map = go.AddComponent<MapTestSceneController>();
+            var type = typeof(WorldMapUI).Assembly.GetType("AnimalGame.World.Map.WorldMapRenderer", true);
+            using var renderer = (IDisposable)Activator.CreateInstance(type, new object[]
+            {
+                Shader.Find("AnimalGame/World Map Contours"), Vector2.one * (140f / 512)
+            });
+            try
+            {
+                using var fixture = new TiledMapTestFixture(map, source, 140, 1, 140);
+                var tile = map.RuntimeMap.Tiles.Single();
+                var field = tile.Field;
+                var fieldProperty = typeof(TiledMapRuntime.Tile).GetProperty(nameof(TiledMapRuntime.Tile.Field));
+                var state = new MapViewState();
+                state.Open(Vector2.one * 70, Vector2.one * 140, Vector2.one * 140);
+                Color[] loaded = Render(type, renderer, map, state);
+                fieldProperty.SetValue(tile, null);
+                try
+                {
+                    Color[] unloaded = Render(type, renderer, map, state);
+                    Require(unloaded[256 * 512 + 256].a > .99f && Sum(unloaded, 45, 58) > .01f
+                        && loaded.SequenceEqual(unloaded), "Unloaded R16 terrain did not draw the same map contours.");
+                }
+                finally { fieldProperty.SetValue(tile, field); }
+            }
+            finally
+            {
                 Object.DestroyImmediate(source);
                 EditorSceneManager.ClosePreviewScene(scene);
             }

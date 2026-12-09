@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using AnimalGame.Animals;
+using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -249,6 +250,7 @@ namespace AnimalGame.Editor
                         "A cancelled short hold leaked elapsed time into a new focus.");
                 }
             });
+            Check(result, "Zoom focus holds the robot steady on a slope that otherwise causes a tip-over", CheckFocusOnSlope);
             Check(result, "Zoom automatic capture emits once through direct return and photo review", () =>
             {
                 foreach (bool review in new[] { false, true })
@@ -377,6 +379,47 @@ namespace AnimalGame.Editor
                         "Switching to zoom did not restore its original aim artwork.");
                 }
             });
+        }
+
+        private static void CheckFocusOnSlope()
+        {
+            using var f = new Fixture(Load(ZoomPath));
+            var camera = f.Controller;
+            var mover = f.Owner.GetComponent<RobotMover>();
+            var balance = f.Owner.AddComponent<RobotBalanceController>();
+            var evaluator = f.Owner.AddComponent<HeightMapTraversalEvaluator>();
+            Call(balance, "Awake");
+            Set(camera, "balance", balance);
+            Call(camera, "OnEnable");
+            mover.SetTraversalEvaluator(evaluator);
+
+            var slope = new SlopeTraversalResult(true, true, false, UphillSlopeLevel.LevelThree,
+                80f, 0f, 0f, 0f, 80f, 0f, 0f, Vector2.right, TraversalBlockReason.None);
+            typeof(RobotMover).GetProperty(nameof(RobotMover.CurrentTraversalResult)).SetValue(mover, slope);
+            Vector2 SlideTarget() => (Vector2)Call(mover, "CalculateTerrainTargetVelocity", slope, 0f, 1f, 0f, 0f, 0f);
+            Vector2 slip = SlideTarget();
+            Require(slip.sqrMagnitude > 0f, "The test slope did not generate downhill motion.");
+            Call(mover, "EnterLevelThreeClimbPhase", LevelThreeClimbFailurePhase.Slip);
+            typeof(RobotMover).GetProperty(nameof(RobotMover.CurrentTerrainVelocity)).SetValue(mover, slip);
+            typeof(RobotMover).GetProperty(nameof(RobotMover.CurrentTerrainTurnSpeed)).SetValue(mover, 8f);
+
+            Step(camera, true, true, 0f);
+            Require(mover.CurrentTerrainVelocity == Vector2.zero && mover.CurrentTerrainTurnSpeed == 0f
+                && mover.CurrentLevelThreeClimbPhase == LevelThreeClimbFailurePhase.None,
+                "Starting focus retained the previous slope slip or turn.");
+            Require(SlideTarget() == Vector2.zero, "The slope still generates movement during focus.");
+            for (int frame = 0; frame < 46; frame++)
+            {
+                Call(balance, "SimulateBalance", .02f);
+                if (camera.IsActive && camera.IsFocusing) Step(camera, true, false, .02f);
+            }
+            Require(camera.IsActive && camera.IsFocused && !balance.IsTippedOver, "A steep slope interrupted the RB hold.");
+
+            Call(camera, "CancelFocus");
+            Require(SlideTarget().sqrMagnitude > 0f, "Slope movement did not resume when re-framing.");
+            for (int frame = 0; frame < 100 && !balance.IsTippedOver; frame++)
+                Call(balance, "SimulateBalance", .02f);
+            Require(balance.IsTippedOver, "Cancelling focus kept the robot braced against the slope.");
         }
 
         private void OnEnable() { if (running) Subscribe(); }

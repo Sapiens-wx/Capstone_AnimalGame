@@ -65,11 +65,11 @@ namespace AnimalGame.Tutorial
             RefreshPresentation();
         }
 
-        public void SetTarget(Vector2 logicalMapMeters)
+        public void SetTarget(Vector2 logicalMapMeters, bool restartBounceOnMove = true)
         {
             if (!Finite(logicalMapMeters)) { ClearTarget(); return; }
             // A controller may refresh the same destination every frame; preserve its bounce phase.
-            if (!hasTarget || (logicalMapMeters - targetMapMeters).sqrMagnitude > .000001f)
+            if (!hasTarget || (restartBounceOnMove && (logicalMapMeters - targetMapMeters).sqrMagnitude > .000001f))
                 bounceStartTime = Time.time;
             targetMapMeters = logicalMapMeters;
             hasTarget = true;
@@ -106,7 +106,6 @@ namespace AnimalGame.Tutorial
         private void RefreshPresentation()
         {
             if (!isActiveAndEnabled || !visible || !hasTarget || targetSprite == null
-                || gameObject.scene.path != TutorialDrivingLesson.ScenePath
                 || bootstrap == null || bootstrap.gameObject.scene != gameObject.scene
                 || bootstrap.map == null || !bootstrap.map.HasGeneratedMap || bootstrap.mapCamera == null
                 || Time.timeScale <= 0f || AnimalGame.MainUI.MainUI.BlocksGameplay

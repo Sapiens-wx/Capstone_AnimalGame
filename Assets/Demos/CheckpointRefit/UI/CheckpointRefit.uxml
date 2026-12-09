@@ -18,54 +18,41 @@
                     <ui:VisualElement name="tab-selection-border" class="maintenance-tab-selection-border" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="maintenance-divider" picking-mode="Ignore" />
             <ui:VisualElement name="refit-content" class="refit-content" picking-mode="Ignore">
                 <ui:Label name="refit-checkpoint" class="refit-checkpoint" picking-mode="Ignore" />
                 <ui:VisualElement class="refit-slot-navigation">
-                    <ui:Label text="BODY SLOTS" class="refit-eyebrow refit-nav-heading" />
+                    <ui:Label text="BODY SLOTS" class="maintenance-eyebrow refit-nav-heading" />
                     <ui:Button name="refit-slot-0" text="LEGS" class="refit-slot refit-selected" />
                     <ui:Button name="refit-slot-1" text="CAMERA" class="refit-slot" />
                     <ui:Button name="refit-slot-2" text="BACK" class="refit-slot" />
                     <ui:Button name="refit-slot-3" text="EXPANSION" class="refit-slot" />
                 </ui:VisualElement>
                 <ui:VisualElement class="refit-unit-panel">
-                    <ui:VisualElement class="refit-unit-caption">
-                        <ui:Label text="R-07 / UNIT PREVIEW" class="refit-eyebrow" />
-                        <ui:Label text="CURRENT UNIT" class="refit-preview-mode" />
-                    </ui:VisualElement>
+                    <ui:Label text="UNIT PREVIEW" class="maintenance-eyebrow" />
                     <ui:Image name="refit-player-preview" class="refit-robot-preview" picking-mode="Ignore" />
                     <refit:RefitMechanicalFrameElement frame-kind="unit" class="refit-unit-brackets" />
-                    <ui:Label name="refit-preview-caption" text="CURRENT CONFIGURATION" class="refit-preview-caption" />
+                    <ui:Label name="refit-preview-caption" class="refit-preview-caption" />
                 </ui:VisualElement>
                 <ui:VisualElement class="refit-module-library">
-                    <ui:Label name="refit-library-label" text="LEGS / MODULES" class="refit-eyebrow" />
+                    <ui:Label name="refit-library-label" text="MODULES" class="maintenance-eyebrow" />
                     <ui:VisualElement class="refit-module-row">
                         <ui:Button name="refit-module-0" class="refit-module">
-                            <ui:Label text="01 / LEGS" class="refit-module-code" />
-                            <ui:Label text="TRACKS" class="refit-module-name" />
-                            <ui:Label class="refit-module-state" />
-                            <refit:RefitModulePreviewElement module-kind="unavailable" class="refit-module-slash" />
+                            <ui:Label text="TRACKS" class="refit-module-name" picking-mode="Ignore" />
+                            <ui:Label class="refit-module-state" picking-mode="Ignore" />
                             <ui:VisualElement class="refit-module-rule" picking-mode="Ignore" />
                         </ui:Button>
                         <ui:Button name="refit-module-1" class="refit-module">
-                            <ui:Label text="02 / LEGS" class="refit-module-code" />
-                            <ui:Label text="SPIDER LEGS" class="refit-module-name" />
-                            <ui:Label class="refit-module-state" />
-                            <refit:RefitModulePreviewElement module-kind="unavailable" class="refit-module-slash" />
-                            <ui:VisualElement class="refit-module-rule" picking-mode="Ignore" />
-                        </ui:Button>
-                        <ui:Button name="refit-module-2" class="refit-module refit-module-last refit-module-unavailable">
-                            <ui:Label class="refit-module-code" />
-                            <ui:Label class="refit-module-name" />
-                            <ui:Label class="refit-module-state" />
-                            <refit:RefitModulePreviewElement module-kind="unavailable" class="refit-module-slash" />
+                            <ui:Label text="SPIDER LEGS" class="refit-module-name" picking-mode="Ignore" />
+                            <ui:Label class="refit-module-state" picking-mode="Ignore" />
                             <ui:VisualElement class="refit-module-rule" picking-mode="Ignore" />
                         </ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="refit-detail">
-                    <ui:Label name="refit-module-id" class="refit-eyebrow" />
-                    <ui:Label name="refit-detail-title" class="refit-detail-title" />
-                    <ui:Button name="refit-inspect" class="refit-inspection-window" tooltip="Enlarge inspection window">
+                <ui:VisualElement class="maintenance-main-column">
+                    <ui:Label name="refit-module-id" class="maintenance-eyebrow" />
+                    <ui:Label name="refit-detail-title" class="maintenance-detail-title refit-detail-title" />
+                    <ui:Button name="refit-inspect" class="maintenance-panel refit-inspection-window" tooltip="Enlarge inspection window">
                         <refit:RefitModulePreviewElement name="refit-inspection-preview" class="refit-inspection-drawing" />
                         <refit:RefitMechanicalFrameElement frame-kind="inspection" class="refit-window-frame" />
                         <ui:Label name="refit-photo-label" text="INSPECTION" class="refit-photo-label" />
@@ -73,25 +60,27 @@
                         <ui:Label name="refit-no-data" class="refit-no-data" />
                     </ui:Button>
                     <ui:VisualElement class="refit-description">
-                        <ui:Label text="Description" class="refit-description-label" />
-                        <ui:Label name="refit-description-text" class="refit-description-text" />
+                        <ui:Label name="refit-description-text" class="maintenance-body" />
                     </ui:VisualElement>
                     <ui:VisualElement class="refit-equip-area">
                         <ui:Label name="refit-equip-hint" class="refit-equip-hint" />
-                        <ui:Button name="refit-equip" class="refit-equip-button" enabled="false" />
+                        <ui:Button name="refit-equip" class="maintenance-action" enabled="false">
+                            <ui:Label name="refit-equip-key" text="A" class="maintenance-action-key" picking-mode="Ignore" />
+                            <ui:Label name="refit-equip-caption" class="maintenance-action-caption" picking-mode="Ignore" />
+                        </ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="repair-content" class="repair-content" picking-mode="Ignore">
                 <ui:VisualElement class="repair-gauge repair-integrity-gauge" picking-mode="Ignore">
-                    <ui:Label text="INTEGRITY" class="repair-gauge-title" picking-mode="Ignore" />
+                    <ui:Label text="INTEGRITY" class="maintenance-eyebrow repair-gauge-title" picking-mode="Ignore" />
                     <refit:RefitMechanicalFrameElement frame-kind="unit" class="repair-gauge-frame" />
                     <hud:CircularProgressElement name="repair-integrity-ring" progress="0" show-track="true" line-width="6" notch-depth="36" class="repair-gauge-ring" />
                     <ui:Label name="repair-integrity" text="—" class="repair-gauge-number" picking-mode="Ignore" />
                     <ui:Label text="CURRENT" class="repair-gauge-caption" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="repair-gauge repair-power-gauge" picking-mode="Ignore">
-                    <ui:Label text="POWER" class="repair-gauge-title" picking-mode="Ignore" />
+                    <ui:Label text="POWER" class="maintenance-eyebrow repair-gauge-title" picking-mode="Ignore" />
                     <refit:RefitMechanicalFrameElement frame-kind="unit" class="repair-gauge-frame" />
                     <hud:CircularProgressElement name="repair-power-ring" progress="0" show-track="true" outside="true" length="18" line-width="6" class="repair-gauge-ring" />
                     <ui:Label name="repair-power" text="—" class="repair-gauge-number" picking-mode="Ignore" />
@@ -101,13 +90,13 @@
                     <ui:Label text="AFTER REPAIR" class="repair-row-caption" />
                     <ui:Label name="repair-after" text="—" class="repair-row-number repair-after-value" />
                 </ui:VisualElement>
-                <ui:VisualElement class="repair-divider" picking-mode="Ignore" />
-                <ui:VisualElement class="repair-materials" picking-mode="Ignore">
+                <ui:VisualElement class="maintenance-main-column repair-materials" picking-mode="Ignore">
+                    <ui:Label text="MATERIALS" class="maintenance-eyebrow" picking-mode="Ignore" />
                     <ui:VisualElement class="repair-material-heading" picking-mode="Ignore">
-                        <ui:VisualElement class="repair-icon-frame" picking-mode="Ignore">
+                        <ui:VisualElement class="maintenance-panel repair-icon-frame" picking-mode="Ignore">
                             <ui:Image name="repair-icon" class="repair-material-icon" scale-mode="ScaleToFit" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:Label text="Metal Scrap" class="repair-material-title" picking-mode="Ignore" />
+                        <ui:Label text="Metal Scrap" class="maintenance-detail-title repair-material-title" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:VisualElement class="repair-ledger" picking-mode="Ignore">
                         <ui:VisualElement class="repair-row">
@@ -131,11 +120,11 @@
                             <ui:Label name="repair-remaining" text="—" class="repair-row-number" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Button name="repair-confirm" class="repair-confirm" enabled="false">
-                        <archive:ArchiveHoldCircleElement name="repair-hold" text="A" class="repair-hold" picking-mode="Ignore" />
-                        <ui:Label name="repair-confirm-caption" text="HOLD TO REPAIR" class="repair-confirm-caption" picking-mode="Ignore" />
+                    <ui:Button name="repair-confirm" class="maintenance-action repair-confirm" enabled="false">
+                        <archive:ArchiveHoldCircleElement name="repair-hold" text="A" class="maintenance-action-key" picking-mode="Ignore" />
+                        <ui:Label name="repair-confirm-caption" text="HOLD TO REPAIR" class="maintenance-action-caption" picking-mode="Ignore" />
                     </ui:Button>
-                    <ui:Label name="repair-message" class="repair-message" picking-mode="Ignore" />
+                    <ui:Label name="repair-message" class="maintenance-body repair-message" picking-mode="Ignore" />
                     <ui:VisualElement name="goal-fault-alert" class="goal-fault-alert" picking-mode="Ignore">
                         <ui:VisualElement name="goal-fault-flash" class="goal-fault-flash" picking-mode="Ignore" />
                         <ui:Label text="!" class="goal-fault-icon" picking-mode="Ignore" />
@@ -144,9 +133,9 @@
                             <ui:Label text="PERMANENTLY DAMAGED" class="goal-fault-title" picking-mode="Ignore" />
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:Button name="goal-reprogram-confirm" class="repair-confirm goal-reprogram-confirm">
-                        <archive:ArchiveHoldCircleElement name="goal-reprogram-hold" text="A" class="repair-hold" picking-mode="Ignore" />
-                        <ui:Label text="HOLD TO REPROGRAMM GOAL MODULE" class="repair-confirm-caption repair-tutorial-hint" picking-mode="Ignore" />
+                    <ui:Button name="goal-reprogram-confirm" class="maintenance-action goal-reprogram-confirm">
+                        <archive:ArchiveHoldCircleElement name="goal-reprogram-hold" text="A" class="maintenance-action-key" picking-mode="Ignore" />
+                        <ui:Label text="HOLD TO REPROGRAMM GOAL MODULE" class="maintenance-action-caption repair-tutorial-hint" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -157,7 +146,7 @@
                             <hud:DpadGlyphElement direction="0,1" opposite-directions="true" class="refit-control-dpad" />
                             <ui:Label text="UP / DOWN   SLOT" class="refit-control-hint" picking-mode="Ignore" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
+                        <ui:VisualElement name="refit-module-navigation-hint" class="refit-control-axis" picking-mode="Ignore">
                             <hud:DpadGlyphElement direction="1,0" opposite-directions="true" class="refit-control-dpad" />
                             <ui:Label text="LEFT / RIGHT   MODULE" class="refit-control-hint" picking-mode="Ignore" />
                         </ui:VisualElement>
@@ -176,17 +165,17 @@
             <ui:VisualElement name="refit-inspection-modal" class="refit-inspection-modal">
                 <ui:VisualElement class="refit-modal-header">
                     <ui:VisualElement>
-                        <ui:Label name="refit-modal-code" class="refit-eyebrow" />
+                        <ui:Label name="refit-modal-code" class="maintenance-eyebrow" />
                         <ui:Label name="refit-modal-title" class="refit-modal-title" />
                     </ui:VisualElement>
                     <ui:Button name="refit-inspection-close" text="B / ESC   CLOSE" class="refit-footer-button refit-modal-close" />
                 </ui:VisualElement>
-                <ui:VisualElement class="refit-modal-image">
+                <ui:VisualElement class="maintenance-panel refit-modal-image">
                     <refit:RefitModulePreviewElement name="refit-modal-preview" class="refit-inspection-drawing" />
                     <refit:RefitMechanicalFrameElement frame-kind="inspection" class="refit-window-frame" />
                     <ui:Label name="refit-modal-no-data" class="refit-modal-no-data" />
                 </ui:VisualElement>
-                <ui:Label name="refit-modal-caption" class="refit-modal-caption" />
+                <ui:Label name="refit-modal-caption" class="maintenance-body refit-modal-caption" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="goal-reprogram-focus" class="goal-reprogram-focus" picking-mode="Ignore">
@@ -194,8 +183,8 @@
             <ui:VisualElement name="goal-reprogram-focus-stage" class="refit-stage" picking-mode="Ignore">
                 <ui:VisualElement name="goal-reprogram-focus-bar" class="goal-reprogram-focus-bar" picking-mode="Ignore">
                     <ui:VisualElement name="goal-reprogram-focus-content" class="goal-reprogram-focus-content" picking-mode="Ignore">
-                        <archive:ArchiveHoldCircleElement name="goal-reprogram-focus-hold" text="A" class="repair-hold" picking-mode="Ignore" />
-                        <ui:Label name="goal-reprogram-focus-caption" class="repair-confirm-caption repair-tutorial-hint" picking-mode="Ignore" />
+                        <archive:ArchiveHoldCircleElement name="goal-reprogram-focus-hold" text="A" class="maintenance-action-key" picking-mode="Ignore" />
+                        <ui:Label name="goal-reprogram-focus-caption" class="maintenance-action-caption repair-tutorial-hint" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

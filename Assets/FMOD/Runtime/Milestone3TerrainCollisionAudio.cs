@@ -155,15 +155,13 @@ namespace Capstone.Audio
                 return;
             }
             if ((contact.Kind & (WorldInteractionKind.Pushable | WorldInteractionKind.Actor)) != 0) return;
-            TreeHabitat tree = contact.GetComponentInParent<TreeHabitat>();
-            WasteRobotBase machine = contact.GetComponentInParent<WasteRobotBase>();
-            if (tree != null && machine != null) return;
-            if (Usable(tree))
+            Milestone3Cue? cue = SolidImpactCue(contact);
+            if (cue is Milestone3Cue.LiveTreeImpact or Milestone3Cue.DeadTreeImpact)
             {
-                bool live = !tree.IsDead;
+                bool live = cue == Milestone3Cue.LiveTreeImpact;
                 if (live && touchingLiveTree == contact) return;
-                Milestone3Cue cue = live ? Milestone3Cue.LiveTreeImpact : Milestone3Cue.DeadTreeImpact;
-                if (!settings.HasCue(cue) || !voices.Play(cue, Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f))) return;
+                if (!settings.HasCue(cue.Value)
+                    || !voices.Play(cue.Value, Mathf.Clamp(sampleSpeed / sampleReferenceSpeed, .08f, 1f))) return;
                 if (live)
                 {
                     // The rejected step can leave a gap. An unblocked frame while
@@ -173,18 +171,28 @@ namespace Capstone.Audio
                     liveTreeReleasePenetration = Mathf.Min(0f, depth) - ContactClearance;
                 }
             }
-            else if (Usable(machine))
+            else if (cue == Milestone3Cue.RuinImpact)
             {
                 double now = Time.timeAsDouble;
                 if (now >= nextRuinImpactTime && settings.HasCue(Milestone3Cue.RuinImpact)
                     && voices.Play(Milestone3Cue.RuinImpact))
                     nextRuinImpactTime = now + RuinImpactCooldownSeconds;
             }
-            else if (observeGarbage && contact.TryGetComponent(out GarbageItem garbage) && Usable(garbage)
-                && garbage.Size == RecyclableSize.Big && contact.MotionOwner == null)
+            else if (observeGarbage && cue == Milestone3Cue.BigGarbageImpact && contact.MotionOwner == null)
             {
                 PlayGarbageImpact(contact, WorldInteractionQuery.Penetration(BodyAt(position), contact.GetShape(map)), medium: false);
             }
+        }
+
+        internal static Milestone3Cue? SolidImpactCue(WorldInteraction contact)
+        {
+            TreeHabitat tree = contact.GetComponentInParent<TreeHabitat>();
+            WasteRobotBase machine = contact.GetComponentInParent<WasteRobotBase>();
+            if (tree != null && machine != null) return null;
+            if (Usable(tree)) return tree.IsDead ? Milestone3Cue.DeadTreeImpact : Milestone3Cue.LiveTreeImpact;
+            if (Usable(machine)) return Milestone3Cue.RuinImpact;
+            return contact.TryGetComponent(out GarbageItem garbage) && Usable(garbage) && garbage.Size == RecyclableSize.Big
+                ? Milestone3Cue.BigGarbageImpact : null;
         }
 
         private InteractionShape BodyAt(Vector2 position) =>

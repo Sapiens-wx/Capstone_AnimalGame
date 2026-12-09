@@ -110,8 +110,9 @@ namespace AnimalGame.MapTest
             var level = tile.Level;
             bool water = level.BakedStaticWaterMask != null && level.StaticWaterTexture != null;
             properties.SetTexture("_WaterMaskTex", water ? level.BakedStaticWaterMask : Texture2D.blackTexture);
-            properties.SetTexture("_WaterUvTex", level.BakedStaticWaterUv != null
-                ? level.BakedStaticWaterUv : Texture2D.blackTexture);
+            Texture2D waterUv = level.BakedStaticWaterUv;
+            properties.SetTexture("_WaterUvTex", waterUv != null ? waterUv : Texture2D.blackTexture);
+            properties.SetFloat("_WaterUvEnabled", waterUv != null ? 1 : 0);
             Rect waterBounds = level.BakedStaticWaterBounds;
             properties.SetVector("_WaterMaskBounds", new Vector4(
                 waterBounds.x, waterBounds.y, waterBounds.width, waterBounds.height));

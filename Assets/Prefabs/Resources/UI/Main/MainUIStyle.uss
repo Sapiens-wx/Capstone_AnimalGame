@@ -180,6 +180,17 @@ Label {
     align-items: flex-start;
 }
 
+.equipment-hints {
+    position: absolute;
+    left: 88px;
+    bottom: 76px;
+    transform-origin: 0% 100%;
+}
+
+.equipment-hints > .driving-control {
+    display: none;
+}
+
 .driving-control {
     flex-direction: row;
     align-items: center;

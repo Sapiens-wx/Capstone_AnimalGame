@@ -28,13 +28,9 @@
     bottom: 0;
     background-color: rgb(5, 5, 5);
     color: rgb(237, 237, 237);
-    -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
+    -unity-font-definition: resource('UI/Font/Orbitron-Medium');
     -unity-font-style: normal;
     font-size: 24px;
-}
-
-.refit-screen.repair-page {
-    -unity-font-definition: resource('UI/Font/Orbitron-Medium');
 }
 
 .refit-screen Label {
@@ -103,27 +99,25 @@
     border-color: white;
     background-color: black;
     color: rgba(255, 255, 255, 0.795);
-    font-size: 48px;
+    font-size: 36px;
 }
 
 .refit-screen .maintenance-tabs #refit-tab { border-left-width: 0; }
 .refit-screen .maintenance-tabs .maintenance-tab:focus { background-color: black; }
+.refit-screen .maintenance-tabs .active-tab { color: white; }
 .refit-screen .maintenance-tabs .maintenance-tab > Label { margin-left: 5px; margin-right: 5px; }
 .refit-screen .maintenance-tabs .maintenance-tab > .key-badge {
-    padding: 4px 10px;
+    padding: 4px 7px;
     flex-shrink: 0;
     border-width: 1px;
     border-color: white;
     background-color: black;
     color: #D4B854;
-    font-size: 24px;
+    font-size: 19px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
     transform-origin: 50% 50%;
 }
-
-.refit-screen.repair-page #repair-tab > Label { margin-left: 2px; margin-right: 2px; }
-.refit-screen.repair-page #repair-tab > .key-badge { padding-left: 3px; padding-right: 3px; }
 
 .refit-screen .maintenance-tab-selection {
     position: absolute;
@@ -145,12 +139,24 @@
     background-color: white;
 }
 
-.refit-screen .refit-content { position: absolute; left: 0; top: -51px; right: 0; bottom: 51px; }
-.refit-screen .refit-checkpoint { display: none; }
-.refit-screen .refit-eyebrow { color: rgba(255, 255, 255, 0.803); -unity-font-style: bold; font-size: 19px; letter-spacing: 1.7px; }
+.refit-screen .maintenance-main-column { position: absolute; left: 1278px; right: 86px; top: 215px; bottom: 127px; }
+.refit-screen .maintenance-divider { position: absolute; left: 1234px; top: 215px; bottom: 127px; width: 1px; background-color: #3D3D3D; }
+.refit-screen .maintenance-eyebrow { color: rgba(255, 255, 255, 0.68); -unity-font-style: bold; font-size: 17px; letter-spacing: 1.5px; }
+.refit-screen .maintenance-detail-title { font-size: 35px; -unity-font-style: bold; letter-spacing: 1px; }
+.refit-screen .maintenance-panel { background-color: #0C0C0C; border-width: 1px; border-color: #3D3D3D; }
+.refit-screen .maintenance-body {
+    color: rgba(255, 255, 255, 0.795);
+    font-size: 24px;
+    -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
+    white-space: normal;
+}
 
-.refit-screen .refit-slot-navigation { position: absolute; left: 86px; top: 266px; width: 235px; }
-.refit-screen .refit-nav-heading { margin-bottom: 40px; font-size: 17px; }
+.refit-screen .refit-content,
+.refit-screen .repair-content { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.refit-screen .refit-checkpoint { display: none; }
+
+.refit-screen .refit-slot-navigation { position: absolute; left: 86px; top: 215px; width: 235px; }
+.refit-screen .refit-nav-heading { margin-bottom: 28px; }
 .refit-screen .refit-slot {
     height: 86px;
     padding-left: 20px;
@@ -166,68 +172,47 @@
 
 .refit-screen .refit-slot:focus { background-color: rgba(0, 0, 0, 0); border-right-color: rgb(113, 113, 113); }
 .refit-screen .refit-slot.refit-selected { background-color: rgba(212, 184, 84, 0.03); border-left-color: rgb(212, 184, 84); color: rgb(212, 184, 84); -unity-font-style: bold; }
-.refit-screen .refit-unit-panel { position: absolute; left: 380px; top: 266px; width: 950px; height: 494px; }
-.refit-screen .refit-unit-caption { flex-direction: row; justify-content: space-between; }
-.refit-screen .refit-preview-mode { color: rgba(255, 255, 255, 0.749); -unity-font-style: bold; font-size: 17px; letter-spacing: 1px; }
+.refit-screen .refit-unit-panel { position: absolute; left: 380px; top: 215px; width: 810px; height: 475px; }
 .refit-screen .refit-robot-preview { position: absolute; left: 28px; right: 28px; top: 44px; bottom: 39px; }
-.refit-screen .refit-unit-brackets { position: absolute; left: 250px; right: 250px; top: 54px; bottom: 31px; }
+.refit-screen .refit-unit-brackets { position: absolute; left: 180px; right: 180px; top: 54px; bottom: 31px; }
 .refit-screen .refit-preview-caption { position: absolute; left: 0; bottom: 0; color: rgba(255, 255, 255, 0.69); -unity-font-style: bold; font-size: 17px; letter-spacing: 1px; }
 
-.refit-screen .refit-module-library { position: absolute; left: 380px; top: 800px; width: 950px; height: 153px; border-top-width: 1px; border-top-color: rgb(61, 61, 61); padding-top: 23px; }
-.refit-screen .refit-module-library > .refit-eyebrow { font-size: 17px; }
+.refit-screen .refit-module-library { position: absolute; left: 380px; top: 730px; width: 810px; height: 172px; border-top-width: 1px; border-top-color: #3D3D3D; padding-top: 23px; }
 .refit-screen .refit-module-row { flex-direction: row; flex-grow: 1; margin-top: 20px; }
-.refit-screen .refit-module {
+.refit-screen .refit-module-row .refit-module {
     position: relative;
-    width: 30.9%;
-    margin-right: 3.65%;
-    padding-left: 18px;
-    padding-top: 3px;
-    padding-bottom: 6px;
-    border-bottom-width: 4px;
-    border-bottom-color: rgba(0, 0, 0, 0);
-    border-top-width: 1px;
-    border-top-color: rgba(164, 164, 164, 0);
+    width: 48%;
+    margin-right: 4%;
+    padding-left: 20px;
+    padding-right: 20px;
+    justify-content: center;
+    background-color: #0C0C0C;
+    border-width: 1px;
+    border-color: #3D3D3D;
 }
 
-.refit-screen .refit-module.refit-module-last { margin-right: 0; }
-.refit-screen .refit-module-code { position: absolute; left: 18px; top: 4px; font-size: 16px; color: rgba(255, 255, 255, 0.69); -unity-font-style: bold; }
-.refit-screen .refit-module-name { margin-top: 27px; font-size: 23px; -unity-font-style: bold; letter-spacing: 1px; }
-.refit-screen .refit-module-long-name .refit-module-name { margin-top: 23px; font-size: 18px; letter-spacing: 0; white-space: normal; }
-.refit-screen .refit-module-long-name .refit-module-state { margin-top: 2px; }
-.refit-screen .refit-module-state { font-size: 16px; margin-top: 5px; color: rgba(255, 255, 255, 0.621); -unity-font-style: bold; letter-spacing: 1px; }
-.refit-screen .refit-module-slash { display: none; position: absolute; left: 8px; right: 8px; top: 6px; bottom: 9px; color: rgba(255, 255, 255, 0.256); }
-.refit-screen .refit-module.refit-module-unavailable { background-color: rgb(10, 10, 10); }
-.refit-screen .refit-module-unavailable .refit-module-code,
-.refit-screen .refit-module-unavailable .refit-module-name,
-.refit-screen .refit-module-unavailable .refit-module-state { display: none; }
-.refit-screen .refit-module-unavailable .refit-module-slash { display: flex; }
-.refit-screen .refit-module:focus { background-color: rgba(0, 0, 0, 0); border-top-color: rgb(113, 113, 113); }
-.refit-screen .refit-module-rule { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background-color: rgb(61, 61, 61); }
-.refit-screen .refit-module.refit-selected { background-color: rgba(212, 184, 84, 0.03); }
-.refit-screen .refit-module.refit-selected .refit-module-rule { height: 4px; background-color: rgb(212, 184, 84); }
-.refit-screen .refit-module.refit-selected .refit-module-name { color: rgb(212, 184, 84); }
-.refit-screen .refit-module.refit-selected .refit-module-slash { color: rgb(212, 184, 84); }
+.refit-screen .refit-module-row .refit-module-last { margin-right: 0; }
+.refit-screen .refit-module-name { font-size: 23px; -unity-font-style: bold; }
+.refit-screen .refit-module-long-name .refit-module-name { font-size: 18px; white-space: normal; }
+.refit-screen .refit-module-state { font-size: 16px; margin-top: 7px; color: rgba(255, 255, 255, 0.621); -unity-font-style: bold; letter-spacing: 1px; }
+.refit-screen .refit-module-row .refit-module:focus { border-top-color: #717171; }
+.refit-screen .refit-module-rule { display: none; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: #D4B854; }
+.refit-screen .refit-module-row .refit-selected { background-color: #110F0A; }
+.refit-screen .refit-module.refit-selected .refit-module-rule { display: flex; }
+.refit-screen .refit-module.refit-selected .refit-module-name { color: #D4B854; }
 
-.refit-screen .refit-detail { position: absolute; left: 1412px; right: 86px; top: 266px; bottom: 127px; }
-.refit-screen .refit-detail > .refit-eyebrow { font-size: 17px; }
-.refit-screen .refit-detail-title { font-size: 40px; -unity-font-style: bold; margin-top: 15px; margin-bottom: 28px; letter-spacing: 1px; }
-.refit-screen .refit-detail-title.refit-detail-title-long { font-size: 30px; white-space: normal; margin-bottom: 18px; }
-.refit-screen .refit-inspection-window { position: relative; width: 422px; height: 282px; background-color: rgb(12, 12, 12); border-width: 2px; border-color: rgba(255, 255, 255, 0.074); }
-.refit-screen .refit-inspection-window:disabled { background-color: rgb(12, 12, 12); opacity: 1; }
+.refit-screen .refit-detail-title { margin-top: 14px; margin-bottom: 25px; }
+.refit-screen .refit-detail-title.refit-detail-title-long { font-size: 29px; white-space: normal; }
+.refit-screen .refit-inspection-window { position: relative; height: 290px; }
+.refit-screen .refit-inspection-window:disabled { background-color: #0C0C0C; }
 .refit-screen .refit-inspection-drawing { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: rgba(255, 255, 255, 0.256); }
 .refit-screen .refit-window-frame { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .refit-screen .refit-photo-label { position: absolute; left: 17px; top: 14px; font-size: 14px; letter-spacing: 1.5px; color: rgba(255, 255, 255, 0.803); -unity-font-style: bold; }
 .refit-screen .refit-photo-expand { position: absolute; right: 15px; top: 10px; font-size: 23px; color: rgb(212, 184, 84); }
 .refit-screen .refit-no-data { position: absolute; left: 0; right: 0; bottom: 23px; font-size: 16px; letter-spacing: 2px; color: rgba(255, 255, 255, 0.749); -unity-font-style: bold; -unity-text-align: middle-center; }
-.refit-screen .refit-description { margin-top: 34px; }
-.refit-screen .refit-description-label { font-size: 19px; color: rgba(255, 255, 255, 0.803); -unity-font-style: bold; margin-bottom: 12px; }
-.refit-screen .refit-description-text { font-size: 23px; white-space: normal; }
+.refit-screen .refit-description { margin-top: 25px; }
 .refit-screen .refit-equip-area { position: absolute; left: 0; right: 0; bottom: 0; }
 .refit-screen .refit-equip-hint { font-size: 16px; color: rgba(255, 255, 255, 0.69); -unity-font-style: bold; letter-spacing: 1px; margin-bottom: 17px; }
-.refit-screen .refit-equip-button { height: 65px; border-left-width: 1px; border-right-width: 1px; border-top-width: 1px; border-bottom-width: 1px; border-left-color: rgb(61, 61, 61); border-right-color: rgb(61, 61, 61); border-top-color: rgb(61, 61, 61); border-bottom-color: rgb(61, 61, 61); padding-left: 23px; font-size: 23px; letter-spacing: 2px; }
-.refit-screen .refit-equip-button:disabled { color: rgba(255, 255, 255, 0.588); -unity-font-style: bold; }
-.refit-screen .refit-equip-button:enabled { color: rgb(212, 184, 84); border-color: rgb(212, 184, 84); -unity-font-style: bold; }
-.refit-screen .refit-equip-button.refit-equip-unavailable { -unity-text-align: middle-center; font-size: 36px; }
 
 .refit-screen .refit-footer { position: absolute; left: 86px; right: 86px; bottom: 35px; height: 58px; border-top-width: 2px; border-top-color: rgba(255, 255, 255, 0.62); padding-top: 10px; flex-direction: row; justify-content: flex-end; align-items: center; }
 .refit-screen .refit-controls,
@@ -242,15 +227,15 @@
 .refit-screen .refit-modal-title { font-size: 43px; -unity-font-style: bold; margin-top: 12px; letter-spacing: 1px; }
 .refit-screen .refit-modal-title.refit-modal-title-long { font-size: 32px; white-space: normal; }
 .refit-screen .refit-modal-close { margin-left: 0; }
-.refit-screen .refit-modal-image { position: relative; width: 1160px; height: 650px; background-color: rgb(12, 12, 12); border-width: 2px; border-color: rgba(255, 255, 255, 0.074); }
+.refit-screen .refit-modal-image { position: relative; width: 1160px; height: 650px; }
 .refit-screen .refit-modal-no-data { position: absolute; left: 0; right: 0; bottom: 45px; -unity-text-align: middle-center; font-size: 25px; color: rgba(255, 255, 255, 0.749); -unity-font-style: bold; letter-spacing: 4px; }
 .refit-screen .refit-text-preview { top: 0; bottom: 0; }
-.refit-screen .refit-modal-caption { margin-top: 25px; color: rgba(255, 255, 255, 0.749); -unity-font-style: bold; font-size: 22px; }
+.refit-screen .refit-modal-caption { margin-top: 25px; }
 
-.refit-screen .repair-content { display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.refit-screen .repair-content { display: none; }
 .refit-screen .repair-gauge { position: absolute; top: 273px; width: 396px; height: 396px; }
-.refit-screen .repair-integrity-gauge { left: 110px; }
-.refit-screen .repair-power-gauge { left: 593px; }
+.refit-screen .repair-integrity-gauge { left: 142px; }
+.refit-screen .repair-power-gauge { left: 666px; }
 .refit-screen .repair-gauge-frame { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .refit-screen .repair-gauge-ring { position: absolute; top: 26px; left: 26px; width: 344px; height: 344px; }
 .refit-screen .repair-gauge-title {
@@ -259,9 +244,7 @@
     right: 0;
     top: -64px;
     height: 38px;
-    font-size: 25px;
-    letter-spacing: 2.5px;
-    -unity-font-style: bold;
+    font-size: 22px;
     -unity-text-align: middle-center;
 }
 
@@ -290,7 +273,6 @@
     -unity-text-align: middle-center;
 }
 
-.refit-screen .repair-divider { position: absolute; left: 1041px; top: 215px; width: 1px; height: 644px; background-color: #3D3D3D; }
 .refit-screen .repair-after-row,
 .refit-screen .repair-row {
     padding-left: 18px;
@@ -305,39 +287,34 @@
 .refit-screen .repair-after-row {
     position: absolute;
     top: 724px;
-    left: 110px;
+    left: 142px;
     width: 396px;
     height: 83px;
     border-bottom-width: 1px;
     border-bottom-color: #3D3D3D;
 }
 
-.refit-screen .repair-row-caption { color: rgba(255, 255, 255, 0.568); font-size: 21px; letter-spacing: 1.6px; -unity-font-style: bold; }
+.refit-screen .repair-row-caption { color: rgba(255, 255, 255, 0.68); font-size: 19px; letter-spacing: 1.5px; -unity-font-style: bold; }
 .refit-screen .repair-row-number { color: rgba(255, 255, 255, 0.795); font-size: 31px; -unity-font-definition: resource('UI/Font/Orbitron-Medium'); }
 .refit-screen .repair-after-value { color: #D4B854; font-size: 45px; }
-.refit-screen .repair-materials { position: absolute; left: 1118px; right: 86px; top: 202px; }
-.refit-screen .repair-material-heading { height: 98px; flex-direction: row; align-items: center; }
+.refit-screen .repair-material-heading { height: 82px; margin-top: 14px; flex-direction: row; align-items: center; }
 .refit-screen .repair-icon-frame {
-    width: 98px;
-    height: 98px;
+    width: 82px;
+    height: 82px;
     padding: 5px;
-    border-width: 1px;
-    border-color: #3D3D3D;
-    background-color: #0C0C0C;
 }
 
 .refit-screen .repair-material-icon { flex-grow: 1; border-width: 1px; border-color: rgba(255, 255, 255, 0.222); }
-.refit-screen .repair-material-title { margin-left: 27px; font-size: 39px; -unity-font-style: bold; }
-.refit-screen .repair-ledger { margin-top: 34px; border-bottom-width: 1px; border-bottom-color: #3D3D3D; }
-.refit-screen .repair-row { height: 66px; }
-.refit-screen .repair-total-row { height: 72px; background-color: #0C0C0C; }
+.refit-screen .repair-material-title { margin-left: 20px; }
+.refit-screen .repair-ledger { margin-top: 25px; border-bottom-width: 1px; border-bottom-color: #3D3D3D; }
+.refit-screen .repair-row { height: 62px; }
+.refit-screen .repair-total-row { height: 70px; background-color: #0C0C0C; }
 .refit-screen .repair-total-row .repair-row-caption { color: rgba(255, 255, 255, 0.795); }
 .refit-screen .repair-total-row .repair-row-number { font-size: 40px; }
 .refit-screen .repair-cost-value { color: #D4B854; }
 
-.refit-screen .repair-materials .repair-confirm {
+.refit-screen .maintenance-main-column .maintenance-action {
     height: 65px;
-    margin-top: 72px;
     padding-left: 18px;
     border-width: 1px;
     border-color: #D4B854;
@@ -348,10 +325,10 @@
     overflow: visible;
 }
 
-.refit-screen .repair-materials .repair-confirm:hover,
-.refit-screen .repair-materials .repair-confirm:focus { background-color: #211C10; }
-.refit-screen .repair-materials .repair-confirm:disabled { border-color: #3D3D3D; background-color: #0C0C0C; color: rgba(255, 255, 255, 0.222); }
-.refit-screen .repair-hold {
+.refit-screen .maintenance-main-column .maintenance-action:hover,
+.refit-screen .maintenance-main-column .maintenance-action:focus { background-color: #211C10; }
+.refit-screen .maintenance-main-column .maintenance-action:disabled { border-color: #3D3D3D; background-color: #0C0C0C; color: rgba(255, 255, 255, 0.45); }
+.refit-screen .maintenance-action-key {
     width: 42px;
     height: 42px;
     margin-right: 16px;
@@ -360,10 +337,11 @@
     border-radius: 50%;
     background-color: black;
     color: white;
-    font-size: 28px;
+    font-size: 23px;
     -unity-text-align: middle-center;
 }
 
+.refit-screen .repair-materials .repair-confirm { margin-top: 54px; }
 .refit-screen .repair-materials .goal-reprogram-confirm {
     display: none;
     margin-top: 8px;
@@ -426,8 +404,8 @@
 }
 .refit-screen .goal-fault-module { font-size: 16px; letter-spacing: 2px; }
 .refit-screen .goal-fault-title { font-size: 28px; -unity-font-style: bold; }
-.refit-screen .repair-confirm:disabled .repair-hold { border-color: rgba(255, 255, 255, 0.088); color: rgba(255, 255, 255, 0.222); }
-.refit-screen .repair-confirm-caption { font-size: 23px; letter-spacing: 1.9px; -unity-font-style: bold; }
+.refit-screen .maintenance-action:disabled .maintenance-action-key { border-color: rgba(255, 255, 255, 0.088); color: rgba(255, 255, 255, 0.222); }
+.refit-screen .maintenance-action-caption { font-size: 20px; letter-spacing: 1.1px; -unity-font-style: bold; }
 .refit-screen .repair-message { margin-top: 12px; color: rgba(255, 255, 255, 0.568); font-size: 20px; }
 .refit-screen .repair-tutorial-hint {
     color: white;

@@ -1,3 +1,4 @@
+using AnimalGame.Animals.UI;
 using AnimalGame.MapTest;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,26 +13,42 @@ namespace AnimalGame.Interaction
         [SerializeField] private string keyLabel = "A";
         [SerializeField] private string actionLabel = "INTERACT";
         private VisualElement prompt;
+        private ArchiveHoldCircleElement holdKey;
+        private float holdProgress;
+        private bool holdPrompt;
         private string secondKey, secondAction;
-        private bool ownsGameplayInput, bottomLeft, showPrimaryKey = true;
+        private bool ownsGameplayInput, showPrimaryKey = true;
 
-        internal void SetPrompt(string key, string label, bool bottomLeft, string alternateKey = null, string alternateAction = null)
+        internal void SetHoldPrompt(string key, string label)
+        {
+            holdPrompt = true;
+            SetPrompt(key, label);
+        }
+
+        internal void SetHoldProgress(float progress)
+        {
+            if (holdProgress == progress) return;
+            holdProgress = progress;
+            if (holdKey != null) holdKey.Progress = progress;
+        }
+
+        internal void SetPrompt(string key, string label, string alternateKey = null, string alternateAction = null)
         {
             keyLabel = key;
-            SetActionLabel(label, alternateKey, alternateAction, showKey: key != null, bottomLeft: bottomLeft);
+            SetActionLabel(label, alternateKey, alternateAction, showKey: key != null);
         }
 
         internal void SetActionLabel(string label, string alternateKey = null, string alternateAction = null,
-            bool ownsInput = false, bool showKey = true, bool bottomLeft = false)
+            bool ownsInput = false, bool showKey = true)
         {
             actionLabel = label;
             secondKey = alternateKey;
             secondAction = alternateAction;
             ownsGameplayInput = ownsInput;
             showPrimaryKey = showKey;
-            this.bottomLeft = bottomLeft;
             prompt?.RemoveFromHierarchy();
             prompt = null;
+            holdKey = null;
         }
 
         public static void ReplaceLegacyPrompt(GameObject anchor)
@@ -46,18 +63,11 @@ namespace AnimalGame.Interaction
             GameMainUI hud = GameMainUI.Active;
             if (hud != null && hud.gameObject.scene == gameObject.scene)
             {
-                if (bottomLeft)
+                var bootstrap = HeightMapPlayerSceneBootstrap.inst;
+                if (bootstrap != null && bootstrap.gameObject.scene == gameObject.scene && bootstrap.mapCamera != null)
                 {
-                    if (hud.TryPlaceBottomLeftInteractionHint(prompt ??= CreatePrompt())) return;
-                }
-                else
-                {
-                    var bootstrap = HeightMapPlayerSceneBootstrap.inst;
-                    if (bootstrap != null && bootstrap.gameObject.scene == gameObject.scene && bootstrap.mapCamera != null)
-                    {
-                        Vector3 screenPoint = bootstrap.mapCamera.WorldToScreenPoint(transform.position);
-                        if (hud.TryPlaceInteractionHint(prompt ??= CreatePrompt(), screenPoint, ownsGameplayInput)) return;
-                    }
+                    Vector3 screenPoint = bootstrap.mapCamera.WorldToScreenPoint(transform.position);
+                    if (hud.TryPlaceInteractionHint(prompt ??= CreatePrompt(), screenPoint, ownsGameplayInput)) return;
                 }
             }
 
@@ -68,20 +78,23 @@ namespace AnimalGame.Interaction
         {
             var group = new VisualElement { name = "WorldInteractionHint", pickingMode = PickingMode.Ignore };
             group.style.position = Position.Absolute;
-            group.style.transformOrigin = new TransformOrigin(Length.Percent(bottomLeft ? 0f : 50f), Length.Percent(100f));
-            if (!bottomLeft) group.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
-            group.Add(CreateRow(showPrimaryKey ? keyLabel : null, actionLabel));
+            group.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(100f));
+            group.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-100f));
+            group.Add(CreateRow(showPrimaryKey ? keyLabel : null, actionLabel, holdPrompt));
             if (secondAction != null) group.Add(CreateRow(secondKey, secondAction));
             return group;
         }
 
-        private static VisualElement CreateRow(string key, string label)
+        private VisualElement CreateRow(string key, string label, bool hold = false)
         {
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.AddToClassList("driving-control");
             if (key != null)
             {
-                var input = new Label(key) { pickingMode = PickingMode.Ignore };
+                Label input = hold
+                    ? holdKey = new ArchiveHoldCircleElement { text = key, Progress = holdProgress }
+                    : new Label(key);
+                input.pickingMode = PickingMode.Ignore;
                 input.AddToClassList("driving-control-key");
                 input.AddToClassList("driving-control-key-wide");
                 row.Add(input);

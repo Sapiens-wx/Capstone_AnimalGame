@@ -254,3 +254,6 @@ MonoBehaviour:
     image: {fileID: 2800000, guid: 25680fd0c3dc7bb4f800b1ce0b37d250, type: 3}
   - id: fd65dacab6e79b344b359ff122bf9497
     image: {fileID: 2800000, guid: fd65dacab6e79b344b359ff122bf9497, type: 3}
+  scriptedImages:
+  - id: 3ae3848ed9cc473ca2fb18eecafeded5
+    image: {fileID: 2800000, guid: 3ae3848ed9cc473ca2fb18eecafeded5, type: 3}

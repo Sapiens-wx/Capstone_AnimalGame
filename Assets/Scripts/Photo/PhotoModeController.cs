@@ -13,6 +13,8 @@ namespace AnimalGame.RobotMap
         [Header("Camera Model")]
         [Tooltip("The equipped camera controls framing, shutter handling and photo processing. Empty uses the original zoom handling and Basic processing.")]
         [SerializeField] private PhotoCameraDefinition currentCamera;
+        [Tooltip("Additional refit camera this player can restore from a save.")]
+        [SerializeField] private PhotoCameraDefinition alternateRefitCamera;
 
         public PhotoCameraDefinition CurrentCamera => currentCamera;
         public PhotoCaptureSettings LastCaptureSettings { get; private set; }
@@ -32,12 +34,34 @@ namespace AnimalGame.RobotMap
             : Mathf.Max(0.05f, focusDuration);
 
         /// <summary>Equipment systems may switch models even while an existing photo is being reviewed.</summary>
-        public void SetCamera(PhotoCameraDefinition camera)
+        public void SetCamera(PhotoCameraDefinition camera) => ApplyCameraProfile(camera, unequipped: false);
+
+        // A controller without an authored profile still supports Basic capture. Explicit removal disables photo mode.
+        internal void SetRefitCamera(PhotoCameraDefinition camera) => ApplyCameraProfile(camera, unequipped: camera == null);
+
+        internal void ApplyStartingEquipment(PhotoCameraDefinition sceneCamera, string savedCameraId)
         {
-            if (currentCamera == camera)
+            if (savedCameraId == null)
+            {
+                if (sceneCamera != null) SetCamera(sceneCamera);
+                return;
+            }
+
+            if (savedCameraId.Length == 0) SetRefitCamera(null);
+            else if (currentCamera != null && currentCamera.CameraId == savedCameraId) SetCamera(currentCamera);
+            else if (sceneCamera != null && sceneCamera.CameraId == savedCameraId) SetCamera(sceneCamera);
+            else if (alternateRefitCamera != null && alternateRefitCamera.CameraId == savedCameraId)
+                SetCamera(alternateRefitCamera);
+            else throw new InvalidOperationException($"Cannot restore equipped camera '{savedCameraId}'.");
+        }
+
+        private void ApplyCameraProfile(PhotoCameraDefinition camera, bool unequipped)
+        {
+            if (currentCamera == camera && cameraUnequipped == unequipped)
                 return;
 
             currentCamera = camera;
+            cameraUnequipped = unequipped;
             if (IsCapturing || IsReviewing)
             {
                 // The exposure and its review keep their original frame and copied
@@ -305,6 +329,7 @@ namespace AnimalGame.RobotMap
         private bool photoReviewRequested;
         private bool fixedHoldRequiresRelease;
         private bool zoomCaptureRequiresRelease;
+        private bool cameraUnequipped;
         private PhotoCameraDefinition captureCamera;
         private bool cameraHandlingChangePending;
         private bool entryInProgress;
@@ -1041,10 +1066,7 @@ namespace AnimalGame.RobotMap
 
         private bool CanEnterPhotoMode()
         {
-            return mover != null
-                   && mover.MovementMode == RobotMovementMode.Driven
-                   && !mover.IsArmInputCaptured
-                   && (balance == null || !balance.IsTippedOver);
+            return CanRemainInPhotoMode() && !mover.IsArmInputCaptured;
         }
 
         private bool CanUseKeyboardShutterForEntry()
@@ -1056,7 +1078,7 @@ namespace AnimalGame.RobotMap
 
         private bool CanRemainInPhotoMode()
         {
-            return mover != null
+            return !cameraUnequipped && mover != null
                    && mover.MovementMode == RobotMovementMode.Driven
                    && (balance == null || !balance.IsTippedOver);
         }

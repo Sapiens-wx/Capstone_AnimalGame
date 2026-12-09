@@ -80,7 +80,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         public float InteractionRadiusMeters => interactionRadiusMeters;
         public InteractionMarker Marker => interactionMarker;
         public RefitCameraEquipment CameraEquipment => cameraEquipment;
-        /// <summary>Optional owner-local submit interception. Returning true handles this press without equipping.</summary>
+        /// <summary>Optional owner-local submit interception. Returning true handles this press without changing equipment.</summary>
         public Func<bool> TutorialSubmitHandler { get; set; }
         /// <summary>Optional owner-local gate while a nearby tutorial card owns the same interaction press.</summary>
         public Func<bool> TutorialOpenBlocked { get; set; }
@@ -137,27 +137,29 @@ namespace AnimalGame.Demos.CheckpointRefit
             view.BindEquipment(player, cameraEquipment, zoomLens300, damagedPrime50);
         }
 
-        private void EquipSelectedModule()
+        private void ChangeSelectedEquipment()
         {
             if (!IsOpen || releasing || lease == null || !PlayerPresent || view == null
                 || view.IsInspectionOpen) return;
-            if (view.SelectedSlotIndex == 0)
+            bool unequip = view.IsSelectedModuleInstalled;
+            switch (view.SelectedSlotIndex)
             {
-                player.EquipLegs(view.SelectedLegs);
-                view.RefreshEquipment();
+                case 0:
+                    player.EquipLegs(view.SelectedLegs);
+                    break;
+                case 1:
+                    var camera = unequip ? null : view.SelectedCamera;
+                    if (!(unequip ? cameraEquipment.TryUnequip() : cameraEquipment.TryEquip(camera))) return;
+                    SaveSystem.SetEquippedCamera(camera);
+                    break;
+                case 2:
+                    player.EquipBackModule(unequip ? RobotBackModule.None : RobotBackModule.RecoveryWinch);
+                    break;
+                case 3:
+                    player.EquipExpansionModule(unequip ? RobotExpansionModule.None : RobotExpansionModule.Drone);
+                    break;
             }
-            else if (view.SelectedSlotIndex == 1 && cameraEquipment.TryEquip(view.SelectedCamera))
-                view.RefreshEquipment();
-            else if (view.SelectedSlotIndex == 2)
-            {
-                player.EquipBackModule(view.SelectedBackModule);
-                view.RefreshEquipment();
-            }
-            else if (view.SelectedSlotIndex == 3)
-            {
-                player.EquipExpansionModule(view.SelectedExpansionModule);
-                view.RefreshEquipment();
-            }
+            view.RefreshEquipment();
         }
 
         private void LateUpdate() => RefreshMarker();
@@ -293,7 +295,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 if (!view.IsInspectionOpen)
                 {
                     Navigate();
-                    if (interactPressed && !(TutorialSubmitHandler?.Invoke() ?? false)) view.RequestEquipSelected();
+                    if (interactPressed && !(TutorialSubmitHandler?.Invoke() ?? false)) view.RequestEquipmentChange();
                 }
                 return;
             }
@@ -539,7 +541,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 return false;
             }
             view.CloseRequested += Close;
-            view.EquipRequested += EquipSelectedModule;
+            view.EquipmentChangeRequested += ChangeSelectedEquipment;
             view.Hide();
             return true;
         }
@@ -549,7 +551,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (view != null)
             {
                 view.CloseRequested -= Close;
-                view.EquipRequested -= EquipSelectedModule;
+                view.EquipmentChangeRequested -= ChangeSelectedEquipment;
             }
             view = null;
             if (uiInstance == null) return;

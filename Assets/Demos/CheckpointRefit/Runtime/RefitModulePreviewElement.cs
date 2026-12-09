@@ -3,14 +3,14 @@ using UnityEngine.UIElements;
 
 namespace AnimalGame.Demos.CheckpointRefit
 {
-    /// <summary>Resolution-independent assembly views and a text-free unavailable bar.</summary>
+    /// <summary>Resolution-independent assembly views.</summary>
     [UxmlElement]
     public partial class RefitModulePreviewElement : VisualElement
     {
         private static readonly Color Outline = new Color32(255, 255, 255, 197);
         private static readonly Color Detail = new Color32(255, 255, 255, 53);
         private readonly Image spritePreview;
-        private string kind = "unavailable";
+        private string kind;
         private float scale;
         private Vector2 offset;
 
@@ -20,7 +20,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             get => kind;
             set
             {
-                kind = value ?? "unavailable";
+                kind = value;
                 spritePreview.style.display = kind is "winch" or "drone" ? DisplayStyle.Flex : DisplayStyle.None;
                 MarkDirtyRepaint();
             }
@@ -48,35 +48,14 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void Draw(MeshGenerationContext context)
         {
-            if (kind is "winch" or "drone" || contentRect.width < 2 || contentRect.height < 2) return;
+            if (kind is not ("tracks" or "camera") || contentRect.width < 2 || contentRect.height < 2) return;
             Painter2D painter = context.painter2D;
             painter.lineCap = LineCap.Butt;
             painter.lineJoin = LineJoin.Miter;
-            if (kind == "unavailable")
-            {
-                painter.strokeColor = resolvedStyle.color;
-                painter.lineWidth = 2.5f;
-                painter.BeginPath();
-                painter.MoveTo(new Vector2(contentRect.xMin + contentRect.width * .1f,
-                    contentRect.yMax - contentRect.height * .15f));
-                painter.LineTo(new Vector2(contentRect.xMax - contentRect.width * .1f,
-                    contentRect.yMin + contentRect.height * .15f));
-                painter.Stroke();
-                return;
-            }
             scale = Mathf.Min(contentRect.width / 600f, contentRect.height / 400f);
             offset = contentRect.center - new Vector2(300f, 200f) * scale;
             if (kind == "tracks") DrawTracks(painter);
-            else if (kind == "camera") DrawCamera(painter);
-            else if (kind == "empty-back") DrawBackMount(painter);
-        }
-
-        private void DrawBackMount(Painter2D painter)
-        {
-            Stroke(painter, new Color32(158, 158, 158, 255), 2.2f);
-            Capsule(painter, 300, 200, 130, 39);
-            Ellipse(painter, 199, 200, 12, 12);
-            Ellipse(painter, 401, 200, 12, 12);
+            else DrawCamera(painter);
         }
 
         private void DrawTracks(Painter2D painter)

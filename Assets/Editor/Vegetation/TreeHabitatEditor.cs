@@ -16,8 +16,8 @@ namespace AnimalGame.Editor
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Appearance", EditorStyles.boldLabel);
-            DrawScale(tree.transform.Find(TreePlacementScale.LeavesGroup), "Leaf Scale");
-            DrawScale(tree.transform.Find(TreePlacementScale.TrunkGroup), "Trunk Scale");
+            DrawScale(tree.transform.Find(EnvironmentPlacementVariation.LeavesGroup), "Leaf Scale");
+            DrawScale(tree.transform.Find(EnvironmentPlacementVariation.TrunkGroup), "Trunk Scale");
         }
 
         private static void DrawScale(Transform group, string label)

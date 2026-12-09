@@ -38,9 +38,12 @@ namespace AnimalGame.Save
         public (float Power, float Integrity)? playerVitals;
         internal InventoryStore cargo;
         public List<AnimalPhotoRecord> photos = new();
+        internal readonly Dictionary<string, (AnimalPhotoRecord Photo, bool CameraTaken)> observationPosts =
+            new(StringComparer.Ordinal);
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();
         public List<string> syncedStationIds = new();
+        public List<string> syncedMapPointIds = new();
         public List<string> discoveredRuinIds = new();
         public List<string> completedRepairTutorialIds = new();
         public bool reprogrammedGoalModule;
@@ -49,9 +52,12 @@ namespace AnimalGame.Save
         public RobotLegType equippedLegs = InitialLegs;
         public RobotBackModule equippedBackModule;
         public RobotExpansionModule equippedExpansionModule = InitialExpansionModule;
+        // Null uses the scene default; an empty ID is an explicitly unequipped camera.
+        public string equippedCameraId;
         public bool playedFirstTowerRavenFlyover;
         public bool playedOfficialMapOpening;
         public bool completedOfficialMapTutorial;
+        public List<string> receivedStationSignalIds = new();
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();
         public void ClearGarbageSnapshots() => sceneGarbage.Clear();

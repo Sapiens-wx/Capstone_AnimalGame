@@ -10332,6 +10332,10 @@ PrefabInstance:
       propertyPath: stationId
       value: WX-05
       objectReference: {fileID: 0}
+    - target: {fileID: 298538153781828694, guid: 2df2dd0230f3d3f4399915f967b228ef, type: 3}
+      propertyPath: coverageRadiusMeters
+      value: 425
+      objectReference: {fileID: 0}
     - target: {fileID: 1971499455111464976, guid: 2df2dd0230f3d3f4399915f967b228ef, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0

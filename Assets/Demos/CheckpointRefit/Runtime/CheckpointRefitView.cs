@@ -21,8 +21,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         private const float GoalHoldReturnDuration = .22f;
         private static readonly Rect GoalHoldTarget = new Rect(380f, 334f, 1410f, 294f);
         private readonly Button[] slotButtons = new Button[4];
-        private readonly Button[] moduleButtons = new Button[3];
-        private readonly PhotoCameraDefinition[] cameraModules = new PhotoCameraDefinition[3];
+        private readonly Button[] moduleButtons = new Button[2];
+        private readonly PhotoCameraDefinition[] cameraModules = new PhotoCameraDefinition[2];
         private readonly List<KeyValuePair<Button, Action>> clickHandlers = new List<KeyValuePair<Button, Action>>();
         private UIDocument document;
         private VisualElement boundRoot;
@@ -32,6 +32,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private VisualElement repairContent;
         private VisualElement footer;
         private VisualElement refitFooterActions;
+        private VisualElement moduleNavigationHint;
         private VisualElement tabs;
         private VisualElement tabSelection;
         private VisualElement tabSelectionBorder;
@@ -83,6 +84,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Button inspectButton;
         private Button inspectFooterButton;
         private Button equipButton;
+        private Label equipKey;
+        private Label equipCaption;
         private Button equipFooterButton;
         private Button inspectionCloseButton;
         private RefitCameraEquipment cameraEquipment;
@@ -93,7 +96,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private bool refitLocked;
 
         public event Action CloseRequested;
-        public event Action EquipRequested;
+        public event Action EquipmentChangeRequested;
         public bool IsVisible { get; private set; }
         public bool IsInspectionOpen { get; private set; }
         public bool IsRepairPage { get; private set; }
@@ -103,13 +106,11 @@ namespace AnimalGame.Demos.CheckpointRefit
         public int SelectedSlotIndex { get; private set; }
         public int SelectedModuleIndex { get; private set; }
         public int SlotCount => SlotNames.Length;
-        public int ModuleCount => moduleButtons.Length;
+        public int ModuleCount => GetModuleCount(SelectedSlotIndex);
         public bool IsSelectedModuleAvailable => IsModuleAvailable(SelectedSlotIndex, SelectedModuleIndex);
         public bool IsSelectedModuleInstalled => IsModuleInstalled(SelectedSlotIndex, SelectedModuleIndex);
         public PhotoCameraDefinition SelectedCamera => SelectedSlotIndex == 1 ? GetCameraModule(SelectedModuleIndex) : null;
         public RobotLegType SelectedLegs => (RobotLegType)SelectedModuleIndex;
-        public RobotBackModule SelectedBackModule => GetBackModule(SelectedModuleIndex);
-        public RobotExpansionModule SelectedExpansionModule => GetExpansionModule(SelectedModuleIndex);
         public UIDocument Document => document != null ? document : (document = GetComponent<UIDocument>());
         internal VisualElement ScreenElement => screen;
 
@@ -131,26 +132,33 @@ namespace AnimalGame.Demos.CheckpointRefit
             => index >= 0 && index < cameraModules.Length ? cameraModules[index] : null;
 
         public bool IsModuleAvailable(int slotIndex, int moduleIndex)
+            => moduleIndex >= 0 && moduleIndex < GetModuleCount(slotIndex);
+
+        private int GetModuleCount(int slotIndex) => slotIndex switch
         {
-            if (slotIndex == 0) return player != null && (moduleIndex == (int)RobotLegType.Tracks || moduleIndex == (int)RobotLegType.Spider);
-            if (slotIndex is 2 or 3) return player != null && moduleIndex is 0 or 1;
-            if (slotIndex != 1) return false;
-            var camera = GetCameraModule(moduleIndex);
-            return camera != null && (camera == zoomLens300 || (cameraEquipment != null && cameraEquipment.IsUnlocked(camera)));
-        }
+            0 => player != null ? 2 : 0,
+            1 => cameraModules[0] == null ? 0 : cameraModules[1] == null ? 1 : 2,
+            2 or 3 => player != null ? 1 : 0,
+            _ => 0
+        };
 
         public bool IsModuleInstalled(int slotIndex, int moduleIndex)
         {
-            if (slotIndex == 0) return player != null && (int)player.EquippedLegs == moduleIndex;
-            if (slotIndex == 2) return IsModuleAvailable(slotIndex, moduleIndex) && player.EquippedBackModule == GetBackModule(moduleIndex);
-            if (slotIndex == 3) return IsModuleAvailable(slotIndex, moduleIndex) && player.EquippedExpansionModule == GetExpansionModule(moduleIndex);
-            return slotIndex == 1 && cameraEquipment != null && cameraEquipment.IsInstalled(GetCameraModule(moduleIndex));
+            if (!IsModuleAvailable(slotIndex, moduleIndex)) return false;
+            return slotIndex switch
+            {
+                0 => (int)player.EquippedLegs == moduleIndex,
+                1 => cameraEquipment != null && cameraEquipment.IsInstalled(GetCameraModule(moduleIndex)),
+                2 => player.EquippedBackModule == RobotBackModule.RecoveryWinch,
+                3 => player.EquippedExpansionModule == RobotExpansionModule.Drone,
+                _ => false
+            };
         }
 
-        public void RequestEquipSelected()
+        public void RequestEquipmentChange()
         {
-            if (!CanUseRefit || !CanEquipSelection) return;
-            EquipRequested?.Invoke();
+            if (!CanUseRefit || !CanChangeEquipment) return;
+            EquipmentChangeRequested?.Invoke();
         }
 
         public void RefreshEquipment() => RefreshSelection();
@@ -158,7 +166,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Button ActiveRepairButton => IsGoalReprogrammingRequired ? goalReprogramConfirm : repairConfirm;
         private bool CanUseRefit => IsVisible && !IsInspectionOpen && !IsRepairPage && !IsPageSwitchPending;
 
-        private bool CanEquipSelection => IsSelectedModuleAvailable && !IsSelectedModuleInstalled
+        private bool CanChangeEquipment => IsSelectedModuleAvailable
+            && (SelectedSlotIndex != 0 || !IsSelectedModuleInstalled)
             && (SelectedSlotIndex != 1 || (cameraEquipment != null && cameraEquipment.IsAvailable));
 
         private void OnEnable()
@@ -213,7 +222,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             RefreshSelection();
             FitStage();
             if (IsRepairPage) repairTab.Focus();
-            else moduleButtons[SelectedModuleIndex]?.Focus();
+            else FocusSelectedModule();
         }
 
         public void Hide()
@@ -248,7 +257,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 IsRepairPage = repair;
                 RefreshPage();
                 if (repair) repairTab.Focus();
-                else moduleButtons[SelectedModuleIndex]?.Focus();
+                else FocusSelectedModule();
             });
             return true;
         }
@@ -400,7 +409,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 playerPreview.tintColor = Color.white;
             }
             if (previewCaption != null)
-                previewCaption.text = texture != null ? "CURRENT CONFIGURATION" : "PREVIEW UNAVAILABLE";
+                previewCaption.text = texture != null ? string.Empty : "PREVIEW UNAVAILABLE";
         }
 
         public void NavigateSlot(int delta)
@@ -412,10 +421,14 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         public void NavigateModule(int delta)
         {
-            if (!CanUseRefit || delta == 0) return;
-            SelectModule(Wrap(SelectedModuleIndex + delta, moduleButtons.Length));
-            moduleButtons[SelectedModuleIndex]?.Focus();
+            int count = ModuleCount;
+            if (!CanUseRefit || delta == 0 || count == 0) return;
+            SelectModule(Wrap(SelectedModuleIndex + delta, count));
+            FocusSelectedModule();
         }
+
+        private void FocusSelectedModule() =>
+            (ModuleCount > 0 ? moduleButtons[SelectedModuleIndex] : slotButtons[SelectedSlotIndex])?.Focus();
 
         public void OpenInspection()
         {
@@ -445,7 +458,6 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void RefreshPage()
         {
-            screen.EnableInClassList("repair-page", IsRepairPage);
             content.style.display = IsRepairPage ? DisplayStyle.None : DisplayStyle.Flex;
             repairContent.style.display = IsRepairPage ? DisplayStyle.Flex : DisplayStyle.None;
             refitFooterActions.style.display = IsRepairPage ? DisplayStyle.None : DisplayStyle.Flex;
@@ -560,7 +572,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             goalHoldContents = goalHoldBar.Q("goal-reprogram-focus-content");
             goalHoldFocusRing = goalHoldBar.Q<ArchiveHoldCircleElement>("goal-reprogram-focus-hold");
             goalHoldBar.Q<Label>("goal-reprogram-focus-caption").text =
-                goalReprogramConfirm.Q<Label>(className: "repair-confirm-caption").text;
+                goalReprogramConfirm.Q<Label>(className: "maintenance-action-caption").text;
             repairConfirm.generateVisualContent += DrawRepairWaves;
             goalReprogramConfirm.generateVisualContent += DrawGoalReprogramWaves;
             BindClick(repairTab, () => RequestPage(true));
@@ -573,6 +585,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             inspectionModal = root.Q<VisualElement>("refit-inspection-modal");
             checkpoint = root.Q<Label>("refit-checkpoint");
             libraryLabel = root.Q<Label>("refit-library-label");
+            moduleNavigationHint = root.Q("refit-module-navigation-hint");
             moduleId = root.Q<Label>("refit-module-id");
             modalCode = root.Q<Label>("refit-modal-code");
             detailTitle = root.Q<Label>("refit-detail-title");
@@ -590,6 +603,8 @@ namespace AnimalGame.Demos.CheckpointRefit
             inspectButton = root.Q<Button>("refit-inspect");
             inspectFooterButton = root.Q<Button>("refit-inspect-footer");
             equipButton = root.Q<Button>("refit-equip");
+            equipKey = equipButton.Q<Label>("refit-equip-key");
+            equipCaption = equipButton.Q<Label>("refit-equip-caption");
             equipFooterButton = root.Q<Button>("refit-equip-footer");
             inspectionCloseButton = root.Q<Button>("refit-inspection-close");
             for (int i = 0; i < slotButtons.Length; i++)
@@ -608,8 +623,8 @@ namespace AnimalGame.Demos.CheckpointRefit
             BindClick(inspectFooterButton, OpenInspection);
             BindClick(inspectionCloseButton, () => CloseInspection());
             BindClick(root.Q<Button>("refit-close"), () => CloseRequested?.Invoke());
-            BindClick(equipButton, RequestEquipSelected);
-            BindClick(equipFooterButton, RequestEquipSelected);
+            BindClick(equipButton, RequestEquipmentChange);
+            BindClick(equipFooterButton, RequestEquipmentChange);
             // The terminal owns directional navigation. Capture at the document root, including
             // events targeting that root after a focus change. Pointer clicks and Tab remain native.
             root.RegisterCallback<NavigationMoveEvent>(SuppressMove, TrickleDown.TrickleDown);
@@ -687,49 +702,48 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void SelectModule(int index)
         {
-            if (!CanUseRefit) return;
-            SelectedModuleIndex = Wrap(index, moduleButtons.Length);
+            if (!CanUseRefit || !IsModuleAvailable(SelectedSlotIndex, index)) return;
+            SelectedModuleIndex = index;
             RefreshSelection();
         }
 
         private void RefreshSelection()
         {
             bool selectionMoved = RefreshCameraModuleOrder();
+            int moduleCount = ModuleCount;
             for (int i = 0; i < slotButtons.Length; i++) slotButtons[i]?.EnableInClassList("refit-selected", i == SelectedSlotIndex);
             for (int i = 0; i < moduleButtons.Length; i++)
             {
                 var button = moduleButtons[i];
                 if (button == null) continue;
-                bool available = IsModuleAvailable(SelectedSlotIndex, i);
+                bool available = i < moduleCount;
+                button.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+                button.EnableInClassList("refit-module-last", i == moduleCount - 1);
+                if (!available) continue;
                 bool installed = IsModuleInstalled(SelectedSlotIndex, i);
                 string name = GetModuleName(i);
-                bool longName = available && name != null && name.Length > 22;
                 button.EnableInClassList("refit-selected", i == SelectedModuleIndex);
-                button.EnableInClassList("refit-module-unavailable", !available);
-                button.EnableInClassList("refit-module-long-name", longName);
-                button.tooltip = available ? name + (installed ? " / Installed" : " / Available") : "Module unavailable";
-                SetCardLabel(button, "refit-module-code", (i + 1).ToString("00") + " / " + SlotNames[SelectedSlotIndex], available);
-                SetCardLabel(button, "refit-module-name", name, available);
-                SetCardLabel(button, "refit-module-state", installed ? "INSTALLED" : "AVAILABLE", available);
-                var slash = button.Q<VisualElement>(className: "refit-module-slash");
-                if (slash != null) slash.style.display = available ? DisplayStyle.None : DisplayStyle.Flex;
+                button.EnableInClassList("refit-module-long-name", name.Length > 22);
+                button.tooltip = name + (installed ? " / Installed" : " / Available");
+                button.Q<Label>(className: "refit-module-name").text = name;
+                button.Q<Label>(className: "refit-module-state").text = installed ? "INSTALLED" : "AVAILABLE";
             }
 
-            if (libraryLabel != null) libraryLabel.text = SlotNames[SelectedSlotIndex] + " / MODULES";
+            if (libraryLabel != null) libraryLabel.text = moduleCount > 0 ? "MODULES" : "NO MODULES AVAILABLE";
+            if (moduleNavigationHint != null)
+                moduleNavigationHint.style.display = moduleCount > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             bool selectedAvailable = IsSelectedModuleAvailable;
             bool selectedInstalled = IsSelectedModuleInstalled;
             bool selectedDamagedCamera = SelectedSlotIndex == 1 && SelectedCamera != null && SelectedCamera == damagedPrime50;
             bool spider = SelectedSlotIndex == 0 && SelectedLegs == RobotLegType.Spider && selectedAvailable;
-            bool emptyBack = SelectedSlotIndex == 2 && SelectedBackModule == RobotBackModule.None;
-            bool emptyExpansion = SelectedSlotIndex == 3 && SelectedExpansionModule == RobotExpansionModule.None;
-            bool remove = emptyBack || emptyExpansion;
-            string kind = !selectedAvailable ? "unavailable" : SelectedSlotIndex switch
+            bool remove = selectedInstalled && SelectedSlotIndex != 0;
+            string kind = !selectedAvailable ? null : SelectedSlotIndex switch
             {
                 0 => spider ? "spider" : "tracks",
                 1 => "camera",
-                2 => emptyBack ? "empty-back" : "winch",
-                3 => emptyExpansion ? "empty-back" : "drone",
-                _ => "unavailable"
+                2 => "winch",
+                3 => "drone",
+                _ => null
             };
             string title = selectedAvailable ? GetModuleName(SelectedModuleIndex) : "NO MODULE DATA";
             string description = kind switch
@@ -741,7 +755,6 @@ namespace AnimalGame.Demos.CheckpointRefit
                     : "Variable-zoom lens in good condition. Captures the unit's original photographic finish.",
                 "winch" => $"Tap Y to plant, then tap Y to toggle tension. Drive toward the winch under tension to climb up to {RobotMover.RecoveryWinchAssistedClimbAngle:0}°. Hold Y nearby to pick it up. It recalls beyond cable reach.",
                 "drone" => "Press X to deploy. Left stick moves forward, back and sideways. Right stick controls height. Hold LB and release to scan. Hold B to return.",
-                "empty-back" => emptyExpansion ? "The expansion slot is empty." : "The rear mount is empty.",
                 _ => "No module data available."
             };
             string code = SlotNames[SelectedSlotIndex] + (selectedAvailable ? (selectedInstalled ? " / INSTALLED" : " / AVAILABLE") : " / \u2014");
@@ -768,23 +781,25 @@ namespace AnimalGame.Demos.CheckpointRefit
                 "drone" => $"FLIGHT RADIUS / {RobotDroneController.FlightRadiusMeters:0} M",
                 _ => "\u2014"
             };
-            string equipControl = remove ? "A / ENTER   REMOVE" : "A / ENTER   EQUIP";
+            bool canChange = CanChangeEquipment;
+            string action = remove ? "UNEQUIP" : "EQUIP";
             if (equipButton != null)
             {
-                equipButton.text = selectedAvailable ? (selectedInstalled ? "INSTALLED" : equipControl) : "/";
-                equipButton.tooltip = selectedAvailable ? (selectedInstalled ? "Currently installed" : remove ? "Remove module" : "Equip selected module") : "Module unavailable";
-                equipButton.EnableInClassList("refit-equip-unavailable", !selectedAvailable);
-                equipButton.SetEnabled(CanEquipSelection);
+                equipCaption.text = !canChange && selectedInstalled ? "INSTALLED" : action;
+                equipKey.style.display = canChange ? DisplayStyle.Flex : DisplayStyle.None;
+                equipButton.style.display = selectedAvailable ? DisplayStyle.Flex : DisplayStyle.None;
+                equipButton.tooltip = canChange ? action + " (A or Enter)" : null;
+                equipButton.SetEnabled(canChange);
             }
             if (equipFooterButton != null)
             {
-                equipFooterButton.text = equipControl;
-                equipFooterButton.SetEnabled(CanEquipSelection);
-                equipFooterButton.style.display = CanEquipSelection ? DisplayStyle.Flex : DisplayStyle.None;
+                equipFooterButton.text = "A / ENTER   " + action;
+                equipFooterButton.SetEnabled(canChange);
+                equipFooterButton.style.display = canChange ? DisplayStyle.Flex : DisplayStyle.None;
             }
             if (kind is "winch" or "drone")
             {
-                Sprite sprite = kind == "drone" ? player.GetComponent<RobotMarkerView>().DroneArtwork
+                Sprite sprite = kind == "drone" ? player.GetComponent<RobotMarkerView>()?.DroneArtwork
                     : player.GetComponent<RobotRecoveryWinchView>()?.WinchSprite;
                 inspectionPreview?.SetModuleSprite(sprite);
                 modalPreview?.SetModuleSprite(sprite);
@@ -796,22 +811,17 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (photoExpand != null) photoExpand.style.display = selectedAvailable ? DisplayStyle.Flex : DisplayStyle.None;
             SetPreviewCaption(noData, spider, selectedAvailable);
             SetPreviewCaption(modalNoData, spider, selectedAvailable);
-            if (selectionMoved && CanUseRefit) moduleButtons[SelectedModuleIndex]?.Focus();
+            if (selectionMoved && CanUseRefit) FocusSelectedModule();
         }
 
         private string GetModuleName(int index) => SelectedSlotIndex switch
         {
             0 => index == (int)RobotLegType.Spider ? "SPIDER LEGS" : "TRACKS",
             1 => GetCameraModule(index)?.DisplayName,
-            2 when index == 0 => "RECOVERY WINCH",
-            2 when index == 1 => "EMPTY BACK",
-            3 when index == 0 => "DRONE",
-            3 when index == 1 => "EMPTY EXPANSION",
+            2 => "RECOVERY WINCH",
+            3 => "DRONE",
             _ => null
         };
-
-        private static RobotBackModule GetBackModule(int index) => index == 0 ? RobotBackModule.RecoveryWinch : RobotBackModule.None;
-        private static RobotExpansionModule GetExpansionModule(int index) => index == 0 ? RobotExpansionModule.Drone : RobotExpansionModule.None;
 
         private static void SetPreviewCaption(Label label, bool spider, bool available)
         {
@@ -825,34 +835,20 @@ namespace AnimalGame.Demos.CheckpointRefit
         {
             var selected = SelectedCamera;
             int previousIndex = SelectedModuleIndex;
-            cameraModules[0] = zoomLens300;
-            cameraModules[1] = damagedPrime50;
-            cameraModules[2] = null;
             displayedInstalledCamera = cameraEquipment != null ? cameraEquipment.CurrentCamera : null;
-            // Move the installed definition to the front without changing the
-            // relative order of the other modules or the identity of the selection.
-            for (int i = 1; i < cameraModules.Length; i++)
+            var first = zoomLens300;
+            var second = damagedPrime50 != zoomLens300 && cameraEquipment != null && cameraEquipment.IsUnlocked(damagedPrime50)
+                ? damagedPrime50 : null;
+            if (first == null || (second != null && second == displayedInstalledCamera))
+                (first, second) = (second, first);
+            cameraModules[0] = first;
+            cameraModules[1] = second;
+            if (SelectedSlotIndex == 1)
             {
-                if (cameraModules[i] == null || cameraModules[i] != displayedInstalledCamera) continue;
-                var installed = cameraModules[i];
-                for (int j = i; j > 0; j--) cameraModules[j] = cameraModules[j - 1];
-                cameraModules[0] = installed;
-                break;
-            }
-            if (selected != null)
-            {
-                int nextIndex = Array.IndexOf(cameraModules, selected);
+                int nextIndex = selected != null ? Array.IndexOf(cameraModules, selected) : -1;
                 SelectedModuleIndex = nextIndex >= 0 ? nextIndex : 0;
             }
             return SelectedModuleIndex != previousIndex;
-        }
-
-        private static void SetCardLabel(Button button, string className, string text, bool visible)
-        {
-            var label = button.Q<Label>(className: className);
-            if (label == null) return;
-            label.text = visible ? text : string.Empty;
-            label.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void OnGeometryChanged(GeometryChangedEvent evt) => FitStage();

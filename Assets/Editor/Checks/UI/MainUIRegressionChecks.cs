@@ -100,14 +100,27 @@ namespace AnimalGame.Editor
                 typeof(Hud).GetField("slopeSource", Flags).SetValue(hud, null);
                 level.degree = 45;
                 Assert(!hud.TryGetRingScreenGeometry(out _, out _), "No scan geometry before first layout");
+                var launchHint = root.Q("DroneLaunchHint");
+                var placeHint = root.Q("WinchPlacementHint");
                 var screenSizes = new[] { new Vector2(1920, 1080), new Vector2(1280, 720),
                     new Vector2(1440, 1080), new Vector2(1920, 1200), new Vector2(2560, 1080) };
                 foreach (var size in screenSizes)
                 {
                     root.style.width = size.x; root.style.height = size.y;
                     ValidateLayout(root);
+                    Assert(launchHint.resolvedStyle.display == DisplayStyle.None && placeHint.resolvedStyle.display == DisplayStyle.None,
+                        "Equipment prompts are initially hidden without a player");
+                    launchHint.style.display = placeHint.style.display = DisplayStyle.Flex;
+                    ValidateLayout(root);
                     Invoke(hud, "ApplyLayout");
                     ValidateLayout(root);
+                    Rect dock = root.Q("EquipmentHints").worldBound;
+                    float fit = Mathf.Min(size.x / 1920f, size.y / 1080f);
+                    Assert(launchHint.worldBound.yMax < placeHint.worldBound.yMin
+                        && Mathf.Abs(dock.xMin - root.worldBound.xMin - 88f * fit) < 1f
+                        && Mathf.Abs(root.worldBound.yMax - dock.yMax - 76f * fit) < 1f,
+                        "The equipment prompts anchor to the bottom-left with X above Y at " + size);
+                    launchHint.style.display = placeHint.style.display = StyleKeyword.Null;
                     CompareGeometry(hud, root, "Geometry at " + size);
                     Assert(Vector2.Distance(level.worldBound.center,
                         level.Q<Label>("DegreeText").worldBound.center) < .1f,
@@ -678,19 +691,22 @@ namespace AnimalGame.Editor
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.Flex && tab.style.display.value == DisplayStyle.None,
                     "The panel slides fully out and replaces its tab");
-                Assert(lesson.style.display.value == DisplayStyle.None && panel.Q<DpadGlyphElement>() == null,
-                    "Opening the module dismisses the opening lesson without a close prompt");
+                Assert(lesson.style.display.value == DisplayStyle.Flex
+                    && lesson.Q<DpadGlyphElement>().Direction == Vector2.right
+                    && lesson.Q<Label>().text == "CLOSE GOAL MODULE" && panel.Q<DpadGlyphElement>() == null,
+                    "Opening the module switches the separate lesson to the right-press close prompt");
                 Input(left);
                 Assert(IsOpen(), "Holding the opening press cannot close the notebook");
                 Input(default);
-                Input(left);
-                Assert(!IsOpen(), "A fresh left press closes the notebook");
+                Input(right);
+                Assert(!IsOpen() && !hud.IsInventoryOpen && Time.timeScale == gameplayTimeScale,
+                    "One right press closes the Goal Module without opening Cargo or pausing gameplay");
                 Invoke(hud, "RefreshRobotNotebook", 1f);
                 Assert(panel.style.display.value == DisplayStyle.None && tab.style.display.value == DisplayStyle.Flex,
                     "The panel slides back to its tab");
                 Assert(lesson.style.display.value == DisplayStyle.None, "Closing the module does not restore the lesson");
 
-                Input(left);
+                Input(right);
                 Assert(!IsOpen() && !hud.IsInventoryOpen, "Holding the closing press leaves both panels closed");
                 Input(default);
                 Input(right);
@@ -719,6 +735,19 @@ namespace AnimalGame.Editor
                     && tab.Q<DpadGlyphElement>() == null,
                     "The NOTEBOOK tab retains the rotated title style and has no D-pad prompt");
                 CheckTabMotion(reprogrammed: true);
+                hud.CloseInventory();
+                Step(hud, 1f);
+                Input(default);
+                Input(left);
+                Assert(IsOpen(), "Left opens the reprogrammed notebook");
+                Input(default);
+                Input(right);
+                Assert(!IsOpen() && !hud.IsInventoryOpen, "Right closes the reprogrammed notebook without opening Cargo");
+                Input(default);
+                Input(left);
+                Input(default);
+                Input(left);
+                Assert(!IsOpen(), "Left still toggles the notebook closed");
 
                 void CheckTabMotion(bool reprogrammed)
                 {

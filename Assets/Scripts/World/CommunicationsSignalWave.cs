@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 namespace AnimalGame.World
 {
-    // Owned by the station, but ticked by its tower even while the roof is hidden.
+    // Tower waves are ticked by their tower even while the roof is hidden.
     internal sealed class CommunicationsSignalWave
     {
         private static readonly int FrontProperty = Shader.PropertyToID("_Front");
@@ -17,6 +17,7 @@ namespace AnimalGame.World
         private const int MaxLobes = 9;
 
         private readonly CommunicationsStation station;
+        private readonly System.Action<RobotMover> reportReception;
         private readonly GameObject view;
         private readonly Mesh mesh;
         private readonly MeshRenderer renderer;
@@ -30,11 +31,17 @@ namespace AnimalGame.World
         private bool disposed;
 
         internal CommunicationsSignalWave(CommunicationsStation owner)
+            : this(owner.gameObject, owner.SignalMaterial, owner.ReportSignalReceived)
         {
             station = owner;
+        }
+
+        internal CommunicationsSignalWave(GameObject owner, Material material, System.Action<RobotMover> reportReception)
+        {
+            this.reportReception = reportReception;
             // World-space scale keeps the signal circular when the device is scaled or rotated.
             view = new GameObject(owner.name + " Signal Wave");
-            SceneManager.MoveGameObjectToScene(view, owner.gameObject.scene);
+            SceneManager.MoveGameObjectToScene(view, owner.scene);
             mesh = new Mesh
             {
                 name = "Communications Signal Quad",
@@ -49,7 +56,7 @@ namespace AnimalGame.World
             mesh.RecalculateBounds();
             view.AddComponent<MeshFilter>().sharedMesh = mesh;
             renderer = view.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = owner.SignalMaterial;
+            renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off;
@@ -86,10 +93,17 @@ namespace AnimalGame.World
                 return;
             }
 
+            TickPulse(deltaTime, station.SignalOrigin, station.SignalInterval,
+                station.SignalDuration, station.SignalRadius, station.SignalOpacity, player);
+        }
+
+        internal void TickPulse(float deltaTime, Transform origin, float interval, float duration,
+            float radius, float opacity, RobotMover receiver)
+        {
             float previousElapsed = elapsed;
             elapsed += deltaTime;
-            int completed = Mathf.FloorToInt(elapsed / station.SignalInterval);
-            elapsed -= completed * station.SignalInterval;
+            int completed = Mathf.FloorToInt(elapsed / interval);
+            elapsed -= completed * interval;
             if (completed > 0)
             {
                 GenerateCurveProfile();
@@ -98,29 +112,28 @@ namespace AnimalGame.World
                 receivedThisPulse = false;
             }
 
-            float progress = Mathf.Clamp01(elapsed / station.SignalDuration);
+            float progress = Mathf.Clamp01(elapsed / duration);
             bool transmitting = progress < 1f;
             renderer.enabled = transmitting;
             // Test reception on the final frame that completes each pulse.
-            if (!transmitting && previousElapsed >= station.SignalDuration) return;
+            if (!transmitting && previousElapsed >= duration) return;
 
             float travel = .12f * progress + .88f * progress * progress;
             float front = Mathf.Lerp(14f / 210f, .995f, travel);
-            Transform origin = station.SignalOrigin;
             Quaternion rotation = Quaternion.Euler(0f, 0f, origin.eulerAngles.z);
-            if (deltaTime > 0f) CheckReception(player, origin.position, rotation, front);
+            if (deltaTime > 0f) CheckReception(receiver, origin.position, rotation, front * radius);
             if (!transmitting) return;
 
             float fade = Mathf.SmoothStep(0f, 1f, progress / .08f)
                 * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.84f, 1f, travel)));
             view.transform.SetPositionAndRotation(origin.position, rotation);
-            view.transform.localScale = Vector3.one * (station.SignalRadius * 2f);
+            view.transform.localScale = Vector3.one * (radius * 2f);
             properties.SetFloat(FrontProperty, front);
-            properties.SetFloat(OpacityProperty, station.SignalOpacity * fade);
+            properties.SetFloat(OpacityProperty, opacity * fade);
             renderer.SetPropertyBlock(properties);
         }
 
-        private void CheckReception(RobotMover player, Vector3 origin, Quaternion rotation, float front)
+        private void CheckReception(RobotMover player, Vector3 origin, Quaternion rotation, float frontRadius)
         {
             if (receivedThisPulse) return;
             if (player == null || !player.isActiveAndEnabled)
@@ -135,7 +148,7 @@ namespace AnimalGame.World
             int index = Mathf.FloorToInt(sample);
             float profile = Mathf.Lerp(curveSamples[index % ProfileResolution],
                 curveSamples[(index + 1) % ProfileResolution], sample - index);
-            float gap = offset.magnitude - front * profile * station.SignalRadius;
+            float gap = offset.magnitude - frontRadius * profile;
             // Compare consecutive positions on the same pulse, so a fast-moving robot can
             // intercept the wave even when neither frame places it exactly on the front.
             float previousGap = previousReceiverGap.GetValueOrDefault(float.PositiveInfinity);
@@ -146,7 +159,7 @@ namespace AnimalGame.World
             receivedThisPulse = true;
             if (player.TryGetComponent(out BioScanAnimalMarkerUI feedback))
                 feedback.PlayHitBurst(player.GetInstanceID(), player.transform.position);
-            station.ReportSignalReceived(player);
+            reportReception(player);
         }
 
         private void GenerateCurveProfile()
@@ -200,14 +213,14 @@ namespace AnimalGame.World
         internal void Hide()
         {
             previousReceiverGap = null;
-            if (!disposed) renderer.enabled = false;
+            if (renderer != null) renderer.enabled = false;
         }
 
         internal void Dispose()
         {
             if (disposed) return;
             disposed = true;
-            renderer.enabled = false;
+            Hide();
             Object.Destroy(view);
             Object.Destroy(mesh);
             Object.Destroy(curveProfile);

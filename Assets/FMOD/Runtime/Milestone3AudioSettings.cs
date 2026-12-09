@@ -56,7 +56,7 @@ namespace Capstone.Audio
         internal float GarbageImpactPitchVariation => Mathf.Clamp(garbageImpactPitchVariation, 0f, .12f);
         internal bool HasWorldEvents => HasEvents(Milestone3Cue.HeavyPullStart, Milestone3Cue.ClimbableLand)
             || HasCue(Milestone3Cue.HeavyTearMiddle) || HasCue(Milestone3Cue.HeavyTearLate)
-            || HasEvents(Milestone3Cue.WaterMove, Milestone3Cue.RuinImpact);
+            || HasEvents(Milestone3Cue.WaterMove, Milestone3Cue.BigGarbageImpact);
         internal bool HasScanEvents => HasEvents(Milestone3Cue.ScanDeploy, Milestone3Cue.ScanHit);
         internal bool HasLiftEvents => HasEvents(Milestone3Cue.LiftStart, Milestone3Cue.LiftArrive);
         private bool HasEvents(Milestone3Cue first, Milestone3Cue last)

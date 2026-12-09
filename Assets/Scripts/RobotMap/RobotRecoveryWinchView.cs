@@ -56,7 +56,8 @@ namespace AnimalGame.RobotMap
 
             cable.enabled = cableEdge.enabled = anchor.HasValue;
             if (anchor.HasValue) DrawCable(mount, drum, diameter, mover.IsRecoveryWinchPulling);
-            UpdateHint(anchor, diameter);
+            hint.enabled = anchor.HasValue && mover.CanUseRecoveryWinch();
+            if (hint.enabled) UpdateHint(anchor.Value, diameter);
         }
 
         private void DrawCable(Vector3 mount, Vector3 drum, float diameter, bool taut)
@@ -76,29 +77,21 @@ namespace AnimalGame.RobotMap
             cable.SetPositions(cablePoints);
         }
 
-        private void UpdateHint(Vector2? anchor, float diameter)
+        private void UpdateHint(Vector2 anchor, float diameter)
         {
-            hint.enabled = mover.CanUseRecoveryWinch();
-            if (!hint.enabled) return;
-
-            bool canPickUp = anchor.HasValue && mover.CanPickUpRecoveryWinch(anchor.Value);
-            string action;
-            if (!anchor.HasValue) action = "PLACE WINCH";
-            else if (mover.RecoveryWinchAssistsClimb) action = "END CLIMB ASSIST";
-            else action = mover.IsRecoveryWinchPulling ? "RELEASE TENSION" : "APPLY TENSION";
+            bool canPickUp = mover.CanPickUpRecoveryWinch(anchor);
+            string action = mover.RecoveryWinchAssistsClimb ? "END CLIMB ASSIST"
+                : mover.IsRecoveryWinchPulling ? "RELEASE TENSION" : "APPLY TENSION";
 
             if (lastHint != action || lastPickupHint != canPickUp)
             {
                 lastHint = action;
                 lastPickupHint = canPickUp;
-                hint.SetPrompt("Y", action, bottomLeft: !anchor.HasValue,
+                hint.SetPrompt("Y", action,
                     alternateKey: canPickUp ? "HOLD Y" : null, alternateAction: canPickUp ? "RECOVER WINCH" : null);
             }
-            if (anchor.HasValue)
-            {
-                Vector2 point = canPickUp ? anchor.Value : (Vector2)transform.position;
-                hint.transform.position = new Vector3(point.x, point.y + diameter * .67f, transform.position.z);
-            }
+            Vector2 point = canPickUp ? anchor : (Vector2)transform.position;
+            hint.transform.position = new Vector3(point.x, point.y + diameter * .67f, transform.position.z);
         }
 
         private void CreateArtwork()

@@ -30,6 +30,7 @@ namespace Capstone.Audio
         private readonly bool observeHeavy, observeLoose, observeClimb;
         private readonly bool observeWater, observeBushCrush;
         private readonly Milestone3ReedContactObserver reeds;
+        private readonly Milestone3ClawContactAudio clawContacts;
         private readonly List<WorldInteraction> nearby = new List<WorldInteraction>(64);
         private readonly TrackedGarbage[] tracked = new TrackedGarbage[MaximumTrackedGarbage];
         private RobotMover mover;
@@ -66,6 +67,10 @@ namespace Capstone.Audio
             observeWater = settings.HasCue(Milestone3Cue.WaterMove);
             observeBushCrush = settings.HasCue(Milestone3Cue.BushCrush);
             if (settings.HasCue(Milestone3Cue.ReedRustle)) reeds = new Milestone3ReedContactObserver();
+            if (observeBushCrush || settings.HasCue(Milestone3Cue.BushRustle) || settings.HasCue(Milestone3Cue.SmallGarbageClimb)
+                || settings.HasCue(Milestone3Cue.DeadTreeImpact) || settings.HasCue(Milestone3Cue.LiveTreeImpact)
+                || settings.HasCue(Milestone3Cue.RuinImpact) || settings.HasCue(Milestone3Cue.BigGarbageImpact))
+                clawContacts = new Milestone3ClawContactAudio(voices);
         }
 
         internal void Bind(RobotMover source, RobotArmController armSource)
@@ -75,13 +80,14 @@ namespace Capstone.Audio
             StopAllImmediately();
             mover = source;
             arm = armSource;
+            clawContacts?.Bind(arm);
             height = null;
             map = null;
             reeds?.Bind(Usable(mover) ? mover : null);
-            if (!Usable(mover) || (!observeHeavy && !observeLoose && !observeClimb && !observeWater && reeds == null)) return;
-            if (observeClimb || observeWater || reeds != null)
+            if (!Usable(mover)) return;
+            bodyRadius = Milestone2MovementAudio.WorldBodyRadius(mover);
+            if (observeClimb || observeWater || reeds != null || clawContacts != null)
             {
-                bodyRadius = Milestone2MovementAudio.WorldBodyRadius(mover);
                 mover.TryGetComponent(out height);
                 if (height != null && observeClimb) height.Landed += OnHeightLanded;
             }
@@ -95,7 +101,7 @@ namespace Capstone.Audio
 
         internal void Tick(float deltaTime)
         {
-            if (!observeHeavy && !observeLoose && !observeClimb && !observeWater && reeds == null) return;
+            if (!observeHeavy && !observeLoose && !observeClimb && !observeWater && reeds == null && clawContacts == null) return;
             if (deltaTime <= 0f || !Usable(mover)) { StopAllImmediately(); return; }
             bool first = !hasBaseline;
             Vector2 position = mover.transform.position;
@@ -108,6 +114,7 @@ namespace Capstone.Audio
             hasBaseline = true;
             if (observeHeavy) TickHeavy(first);
             if (observeLoose) TickLoose(deltaTime);
+            clawContacts?.Tick(Usable(height) && height.IsAirborne);
             if (observeClimb) TickClimb((distance + turnDistance) / deltaTime, first);
             if (observeWater || reeds != null)
                 TickTerrain(distance / deltaTime, turnDistance / deltaTime, first, deltaTime);
@@ -435,9 +442,7 @@ namespace Capstone.Audio
             if (surfaceItem != contact)
             {
                 surfaceItem = contact;
-                // Bush contact lives on Solid Core, below the plant's food source.
-                AnimalFoodSource food = contact != null ? contact.GetComponentInParent<AnimalFoodSource>() : null;
-                surfaceIsBush = food != null && food.FoodType == AnimalFoodType.Bush;
+                surfaceIsBush = contact != null && IsBushContact(contact);
                 surfaceIsSmallGarbage = contact != null && contact.TryGetComponent(out GarbageItem garbage)
                     && garbage.Size == RecyclableSize.Small;
             }
@@ -446,18 +451,24 @@ namespace Capstone.Audio
             bool moving = !first && mover.MovementMode == RobotMovementMode.Driven && touching
                 && speed > settings.WorldMotionThreshold && (!Usable(height) || !height.IsAirborne);
             float strength = Mathf.Clamp01(speed / settings.WorldReferenceSpeed);
-            voices.SetParameter(Milestone3Cue.BushRustle, Milestone3Parameter.Speed, strength);
-            voices.SetParameter(Milestone3Cue.SmallGarbageClimb, Milestone3Parameter.Speed, strength);
+            bool bodyBush = moving && surfaceIsBush;
+            float clawBush = clawContacts?.BushStrength ?? 0f;
+            float bushStrength = Mathf.Max(strength, clawBush);
+            voices.SetParameter(Milestone3Cue.BushRustle, Milestone3Parameter.Speed, bushStrength);
             // T02 replaces the same contact layer only after its own delivery is
             // bound. An empty T02 slot preserves the currently delivered G14.
-            voices.SetLoop(Milestone3Cue.BushRustle, !observeBushCrush && moving && surfaceIsBush, strength);
+            voices.SetLoop(Milestone3Cue.BushRustle, !observeBushCrush && (bodyBush || clawBush > 0f), bushStrength);
             if (observeBushCrush)
             {
-                voices.SetParameter(Milestone3Cue.BushCrush, Milestone3Parameter.Speed, strength);
-                voices.SetTerrainContact(Milestone3Cue.BushCrush, moving && surfaceIsBush
-                    && mover.CurrentClimbableAreaSpeedMultiplier < 1f);
+                voices.SetParameter(Milestone3Cue.BushCrush, Milestone3Parameter.Speed, bushStrength);
+                voices.SetTerrainContact(Milestone3Cue.BushCrush, clawBush > 0f
+                    || (bodyBush && mover.CurrentClimbableAreaSpeedMultiplier < 1f));
             }
-            voices.SetLoop(Milestone3Cue.SmallGarbageClimb, moving && surfaceIsSmallGarbage, strength);
+            bool bodySmallGarbage = moving && surfaceIsSmallGarbage;
+            float clawSmallGarbage = clawContacts?.SmallGarbageStrength ?? 0f;
+            float smallGarbageStrength = Mathf.Max(strength, clawSmallGarbage);
+            voices.SetParameter(Milestone3Cue.SmallGarbageClimb, Milestone3Parameter.Speed, smallGarbageStrength);
+            voices.SetLoop(Milestone3Cue.SmallGarbageClimb, bodySmallGarbage || clawSmallGarbage > 0f, smallGarbageStrength);
             if (!first && mover.ClimbableLandedThisFrame && climbLandingFrame != Time.frameCount
                 && heightLandingFrame != Time.frameCount
                 && !Milestone3AudioRuntime.SuppressesOrdinaryLanding(mover))
@@ -466,6 +477,13 @@ namespace Capstone.Audio
                 voices.SetParameter(Milestone3Cue.ClimbableLand, Milestone3Parameter.Impact, 1f);
                 voices.Play(Milestone3Cue.ClimbableLand);
             }
+        }
+
+        internal static bool IsBushContact(WorldInteraction contact)
+        {
+            // The plant's contact shape lives below its food source.
+            AnimalFoodSource food = contact.GetComponentInParent<AnimalFoodSource>();
+            return food != null && food.FoodType == AnimalFoodType.Bush;
         }
 
         private void OnHeightLanded(RobotLandingImpact impact) => heightLandingFrame = Time.frameCount;
@@ -490,6 +508,7 @@ namespace Capstone.Audio
             for (int cue = (int)Milestone3Cue.WaterMove; cue <= (int)Milestone3Cue.RuinImpact; cue++)
                 voices.Stop((Milestone3Cue)cue, true);
             reeds?.Clear();
+            clawContacts?.Clear();
             waterTargetFlow = 0f;
             terrainFall = default;
             for (int i = 0; i < tracked.Length; i++) tracked[i] = default;

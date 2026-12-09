@@ -19,6 +19,7 @@ namespace AnimalGame.MainUI
     {
         private const float OpeningControlHintFadeOut = .6f;
         private const float OpeningControlHintFadeIn = .24f;
+        private const float OpeningHintSideOffset = 150f;
         private const float OpeningTraversalHintDuration = 8f;
         private const float OpeningCargoSlideDuration = .55f;
         private OpeningPresentation openingPresentation;
@@ -128,7 +129,7 @@ namespace AnimalGame.MainUI
             openingDrivingHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
             openingDrivingHint.style.opacity = openingDrivingHintOpacity;
-            openingDrivingHint.style.marginLeft = 150f * fit;
+            openingDrivingHint.style.marginLeft = OpeningHintSideOffset * fit;
             openingDrivingHint.style.marginTop = -132f * fit;
             openingDrivingHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
         }
@@ -326,7 +327,7 @@ namespace AnimalGame.MainUI
         private void AdvanceOpeningCargoHint(float deltaTime)
         {
             if (!openingCargoHintPending && openingCargoHintOpacity <= 0f) return;
-            bool visible = openingCargoHintPending && !OpeningHudPresentationBlocked;
+            bool visible = openingCargoHintPending && !robotNotebookOpen && !OpeningHudPresentationBlocked;
             openingCargoHintOpacity = Mathf.MoveTowards(openingCargoHintOpacity, visible ? 1f : 0f,
                 deltaTime / OpeningControlHintFadeIn);
             openingCargoHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
@@ -363,8 +364,8 @@ namespace AnimalGame.MainUI
             if (!visible) return;
             stationSignalPromptOpacity = Mathf.MoveTowards(stationSignalPromptOpacity, 1f, deltaTime / .24f);
             stationSignalPrompt.style.opacity = stationSignalPromptOpacity;
-            stationSignalPrompt.style.marginLeft = 270f * fit;
-            stationSignalPrompt.style.marginTop = -60f * fit;
+            stationSignalPrompt.style.marginLeft = 112f * fit;
+            stationSignalPrompt.style.marginTop = 196f * fit;
             stationSignalPrompt.style.scale = new Scale(new Vector3(fit, fit, 1f));
             stationSignalMapKey.text = WorldMapUI.OpenControlLabel;
         }

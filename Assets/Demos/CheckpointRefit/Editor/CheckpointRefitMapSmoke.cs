@@ -344,7 +344,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             }
             terminal.View.NavigateSlot(initialSlot - terminal.View.SelectedSlotIndex);
             terminal.View.NavigateModule(initialModule - terminal.View.SelectedModuleIndex);
-            report.checks.Add("All four map maintenance slots distinguish installed equipment, available refits and empty cards.");
+            report.checks.Add("All four map maintenance slots show real equipment and its installation status.");
         }
 
         private void CheckRestored(string operation)

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &870000000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1316065703375316041, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: m_Name
+      value: FerretTutorialObservationPost
+      objectReference: {fileID: 0}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: postId
+      value: wx04-ferret-tutorial
+      objectReference: {fileID: 0}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: cameraItem
+      value:
+      objectReference: {fileID: 11400000, guid: fcd4417dc2724efb8dc7aae6aebfcf51, type: 2}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: scriptedPhoto
+      value:
+      objectReference: {fileID: 2800000, guid: 3ae3848ed9cc473ca2fb18eecafeded5, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+--- !u!114 &870000000000000002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+  m_PrefabInstance: {fileID: 870000000000000001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 870000000000000003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6e34247741c9949a15b22b80507a16, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!1 &870000000000000003 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1316065703375316041, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+  m_PrefabInstance: {fileID: 870000000000000001}
+  m_PrefabAsset: {fileID: 0}

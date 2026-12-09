@@ -36,6 +36,9 @@ namespace AnimalGame.RobotArm
         public bool CanReachStationPlug(Vector2 socket, Vector2 direction) =>
             FindStationPlugArm(socket, direction) != null;
 
+        internal bool HasStationPlugAt(Vector2 socket) =>
+            StationPlugActive && (stationSocketWorld - socket).sqrMagnitude < .000001f;
+
         public bool TryBeginStationPlug(Vector2 socket, Vector2 direction)
         {
             if (StationPlugActive) return false;

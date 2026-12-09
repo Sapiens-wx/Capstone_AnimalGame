@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using AnimalGame.Animals;
 using AnimalGame.RobotMap;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace AnimalGame.Save
     [Serializable]
     public sealed class AnimalPhotoRecord
     {
+        private const string ObservationCameraId = "wildlife-observation-post";
         public string id, sourceId, displayName, scientificName, regionName;
         public AnimalSpecies species;
         public long capturedTicks;
@@ -25,6 +27,30 @@ namespace AnimalGame.Save
         public InstantFilmSettings instantFilm;
         public DamagedPrimeSettings damagedPrime;
         public DateTime CapturedAt => new DateTime(capturedTicks);
+        internal bool IsObservationPost => cameraId == ObservationCameraId;
+        internal Vector2 CapturePoint => hasCoordinates ? new Vector2(longitude, latitude) : mapPosition;
+        internal string CaptureLocation => hasCoordinates
+            ? $"{Mathf.Abs(latitude).ToString("F5", CultureInfo.InvariantCulture)}° {(latitude < 0 ? "S" : "N")} / {Mathf.Abs(longitude).ToString("F5", CultureInfo.InvariantCulture)}° {(longitude < 0 ? "W" : "E")}"
+            : $"Coordinates ({mapPosition.x:0.0}, {mapPosition.y:0.0})";
+
+        internal static AnimalPhotoRecord CaptureObservationPost(AnimalPhoto photo, AnimalSpecies species,
+            Vector2 location, bool geographic) =>
+            ObservationPost(Guid.NewGuid().ToString("N"), AnimalArchiveAssets.Active.SourceId(photo.Source), species,
+                SaveSystem.CurrentGameTime.Ticks, location, geographic, photo.Crop, photo.Saturation, false);
+
+        internal static AnimalPhotoRecord ObservationPost(string id, string sourceId, AnimalSpecies species,
+            long capturedTicks, Vector2 location, bool geographic, Rect crop, float saturation, bool sent)
+        {
+            var record = new AnimalPhotoRecord
+            {
+                id = id, sourceId = sourceId, species = species, capturedTicks = capturedTicks, cameraId = ObservationCameraId,
+                crop = crop, saturation = saturation, sent = sent, hasCoordinates = geographic,
+                recognitionValue = saturation > 0f ? 5 : 1
+            };
+            if (geographic) { record.longitude = location.x; record.latitude = location.y; }
+            else record.mapPosition = location;
+            return record;
+        }
 
         public static AnimalPhotoRecord Capture(PhotoResultSnapshot result)
         {
@@ -65,6 +91,8 @@ namespace AnimalGame.Save
 
         public AnimalPhoto RestorePhoto()
         {
+            if (IsObservationPost) return new AnimalPhoto(AnimalArchiveAssets.Active.Source(sourceId), crop, saturation);
+
             PhotoRenderSnapshot render;
             switch (effect)
             {

@@ -44,38 +44,27 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 Require(slot != null && slot.text == slots[i], "Unexpected maintenance body slot " + i + ".");
             }
             Require(root.Q<Button>("refit-slot-4") == null, "The removed ARMS or SENSORS slot remains in the layout.");
-            string visibleText = string.Join(" ", root.Query<TextElement>().ToList()
-                .Where(IsShown).Select(element => element.text));
-            Require(visibleText.IndexOf("UNKNOWN", StringComparison.OrdinalIgnoreCase) < 0
-                && visibleText.IndexOf("LOCKED", StringComparison.OrdinalIgnoreCase) < 0,
-                "Unavailable equipment must use a slash presentation instead of UNKNOWN / LOCKED text.");
-            for (int module = 0; module < view.ModuleCount; module++)
+            Require(root.Q<Button>("refit-module-2") == null, "The placeholder equipment card remains in the layout.");
+            for (int module = 0; module < 2; module++)
             {
                 Button card = root.Q<Button>("refit-module-" + module);
                 Require(card != null, "Missing module card " + module + ".");
                 bool available = view.IsModuleAvailable(view.SelectedSlotIndex, module);
                 bool installed = view.IsModuleInstalled(view.SelectedSlotIndex, module);
                 Require(!installed || available, "Installed equipment must also be available.");
-                Require(card.ClassListContains("refit-module-unavailable") != available,
-                    "Available and undiscovered module presentation differs from the player's equipment.");
-                VisualElement slash = card.Q<VisualElement>(className: "refit-module-slash");
-                Require(slash != null && IsShown(slash) != available,
-                    "Undiscovered module cards must be crossed through; available cards must retain their labels.");
-                string text = string.Join(" ", card.Query<TextElement>().ToList().Where(IsShown).Select(element => element.text)).Trim();
-                if (available)
+                Require(IsShown(card) == available, "Only available equipment is shown in the library.");
+                if (!available) continue;
+                string title = view.SelectedSlotIndex switch
                 {
-                    string title = view.SelectedSlotIndex switch
-                    {
-                        0 => module == 0 ? "TRACKS" : "SPIDER LEGS",
-                        1 => view.GetCameraModule(module)?.DisplayName,
-                        2 => module == 0 ? "RECOVERY WINCH" : "EMPTY BACK",
-                        _ => null
-                    };
-                    Require(!string.IsNullOrEmpty(title) && text.Contains(title)
-                        && text.Contains(installed ? "INSTALLED" : "AVAILABLE"),
-                        "Available equipment must show its actual name and installation state.");
-                }
-                else Require(string.IsNullOrWhiteSpace(text), "Unavailable module bars must have no name, number, or locked text.");
+                    0 => module == 0 ? "TRACKS" : "SPIDER LEGS",
+                    1 => view.GetCameraModule(module)?.DisplayName,
+                    2 => "RECOVERY WINCH",
+                    3 => "DRONE",
+                    _ => null
+                };
+                Require(card.Q<Label>(className: "refit-module-name").text == title
+                    && card.Q<Label>(className: "refit-module-state").text == (installed ? "INSTALLED" : "AVAILABLE"),
+                    "Each equipment card must show its actual name and installation state.");
             }
             bool selectedInstalled = view.IsModuleInstalled(view.SelectedSlotIndex, view.SelectedModuleIndex);
             bool selectedAvailable = view.IsModuleAvailable(view.SelectedSlotIndex, view.SelectedModuleIndex);
@@ -83,8 +72,15 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             Require(view.IsSelectedModuleAvailable == selectedAvailable, "Selected module availability state is inconsistent.");
             Button equip = root.Q<Button>("refit-equip");
             Require(equip != null, "Missing equipment action.");
-            Require(equip.enabledInHierarchy == (selectedAvailable && !selectedInstalled),
-                "Equip must be enabled for available, uninstalled modules.");
+            bool canChange = selectedAvailable && (!selectedInstalled || view.SelectedSlotIndex != 0);
+            Require(equip.enabledInHierarchy == canChange, "Equipment action must support optional module removal.");
+            if (selectedAvailable)
+            {
+                string action = selectedInstalled ? (canChange ? "UNEQUIP" : "INSTALLED") : "EQUIP";
+                Require(equip.Q<Label>("refit-equip-caption").text == action
+                    && IsShown(equip.Q("refit-equip-key")) == canChange,
+                    "The action and its button prompt must describe what pressing A will do.");
+            }
             if (selectedAvailable && view.SelectedSlotIndex == 1)
             {
                 Label hint = root.Q<Label>("refit-equip-hint");

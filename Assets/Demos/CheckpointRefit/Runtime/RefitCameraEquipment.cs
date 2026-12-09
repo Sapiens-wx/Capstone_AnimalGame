@@ -40,7 +40,14 @@ namespace AnimalGame.Demos.CheckpointRefit
         public bool TryEquip(PhotoCameraDefinition camera)
         {
             if (controller == null || !IsUnlocked(camera)) return false;
-            controller.SetCamera(camera);
+            controller.SetRefitCamera(camera);
+            return true;
+        }
+
+        internal bool TryUnequip()
+        {
+            if (CurrentCamera == null) return false;
+            controller.SetRefitCamera(null);
             return true;
         }
     }

@@ -138,3 +138,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef137b91c60f99c459f57f132f2fd960, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  coverageRadiusMeters: 0
+  signalMaterial: {fileID: 2100000, guid: b118dbc63cd4460cbb2274c13098954e, type: 2}
+  signalRadius: 36

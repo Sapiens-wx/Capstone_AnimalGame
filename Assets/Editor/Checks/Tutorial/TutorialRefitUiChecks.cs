@@ -201,8 +201,8 @@ namespace AnimalGame.Editor
             fixture.View.CloseInspection();
             Require(fixture.Equipment.TryEquip(fixture.Zoom), "The native equipment operation installs the actual target definition.");
             fixture.View.RefreshEquipment(); fixture.LayoutMenu(Sizes[0]);
-            Require(root.Q<Button>("refit-equip").text == "INSTALLED",
-                "The native installed caption remains fully controlled by the equipment UI.");
+            Require(root.Q<Label>("refit-equip-caption").text == "UNEQUIP",
+                "The native equipment UI offers removal after installing the lens.");
             Require(fixture.Terminal.TutorialSubmitHandler == submit,
                 "Selecting, inspecting and installing never gives the tutorial submit ownership.");
             Invoke(fixture.Lesson, "UnhookTerminal");

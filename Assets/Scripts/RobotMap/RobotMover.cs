@@ -1287,6 +1287,7 @@ namespace AnimalGame.RobotMap
                 return;
 
             ClearHeavyPullMotion();
+            ClearTerrainMotion();
             CurrentSpeed = 0f;
             CurrentTurnSpeed = 0f;
         }
@@ -1333,9 +1334,16 @@ namespace AnimalGame.RobotMap
             CurrentWaterFlow = Vector2.zero;
             CurrentWaterFlowVelocity = Vector2.zero;
             ResetClimbableContact();
+            ClearTerrainMotion();
+            IsSlopeBlocked = false;
+            CurrentTraversalResult = SlopeTraversalResult.NoData;
+            CurrentWaterSpeedMultiplier = 1f;
+        }
+
+        private void ClearTerrainMotion()
+        {
             CurrentTerrainTurnSpeed = 0f;
             CurrentTerrainVelocity = Vector2.zero;
-            IsSlopeBlocked = false;
             IsLevelThreeUnstable = false;
             IsAutoAligningDownhill = false;
             IsDownhillBoosted = false;
@@ -1347,8 +1355,6 @@ namespace AnimalGame.RobotMap
             downhillHeadingRecoveryEndTime = 0f;
             downhillHeadingRecoveryDirection = Vector2.zero;
             pendingDownhillRecoveryFromLevelThreeSlip = false;
-            CurrentTraversalResult = SlopeTraversalResult.NoData;
-            CurrentWaterSpeedMultiplier = 1f;
         }
 
         private void UpdateTurning(
@@ -1423,6 +1429,7 @@ namespace AnimalGame.RobotMap
             targetTerrainTurnSpeed = 0f;
             IsLevelThreeUnstable = false;
             IsDownhillBoosted = false;
+            if (IsPhotoModeInputLocked) return Vector2.zero;
             if (!groundResult.HasData || traversalEvaluator == null)
             {
                 RelaxUnstableDrift();

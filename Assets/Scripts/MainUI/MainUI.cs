@@ -111,6 +111,7 @@ namespace AnimalGame.MainUI
             || AnimalGame.World.StationLogUI.BlocksGameplay
             || AnimalGame.World.WarehouseUI.BlocksGameplay
             || FieldSampleCaseInteractor.BlocksGameplay
+            || WildlifeObservationPost.BlocksGameplay
             || (Active != null && Active.IsPauseMenuActive);
         internal static bool GameplayModalOpen => OfficialMapOpening.IsPlaying || GoalModuleReprogramming.IsPlaying || WorldPanelOpen
             || (Active != null && Active.isActiveAndEnabled && Active.pauseOwned);
@@ -280,6 +281,7 @@ namespace AnimalGame.MainUI
 
             BindOpeningGoalHint();
             BindPauseMenu();
+            BindEquipmentHints();
             BindDroneHud();
             root.pickingMode = PickingMode.Ignore;
             foreach (VisualElement element in root.Query<VisualElement>().ToList())
@@ -415,8 +417,8 @@ namespace AnimalGame.MainUI
             AdvanceOpeningCargoSlide(Time.unscaledDeltaTime);
             if (!RobotDroneController.CapturesPlayerInput)
             {
-                UpdateRobotNotebookInput();
-                if (!IsCargoLocked && !OfficialMapOpening.IsPlaying && !GoalModuleReprogramming.IsPlaying)
+                bool closedNotebookWithRight = UpdateRobotNotebookInput();
+                if (!closedNotebookWithRight && !IsCargoLocked && !OfficialMapOpening.IsPlaying && !GoalModuleReprogramming.IsPlaying)
                     InventoryController.Tick();
             }
             AdvancePanelAnimations(Time.unscaledDeltaTime);
@@ -455,6 +457,7 @@ namespace AnimalGame.MainUI
             AdvanceOpeningCargoHint(Time.unscaledDeltaTime);
             UpdateDriveDamageWarning();
             RefreshRobotNotebook(Time.unscaledDeltaTime);
+            RefreshEquipmentHints();
         }
 
         private void UpdateLevelIndicator()
@@ -521,6 +524,7 @@ namespace AnimalGame.MainUI
             viewportOffset = (size - new Vector2(DesignWidth, DesignHeight) * fit) * .5f;
             bool paused = IsPauseMenuActive;
             if (!paused) UpdateOpeningDrivingHint();
+            if (equipmentHints != null) FitScreenElement(equipmentHints, right: false, bottom: true);
             // Keep authored layout coordinates intact; apply screen fitting through transforms only.
             Vector2 viewOffset = viewportOffset + view.layout.position * (fit - 1);
             view.style.translate = new Translate(viewOffset.x, viewOffset.y);

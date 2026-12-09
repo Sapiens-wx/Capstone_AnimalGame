@@ -20,8 +20,14 @@ namespace AnimalGame.MainUI
             if (hud == null) return;
             var bootstrap = HeightMapPlayerSceneBootstrap.inst;
             Camera camera = targetCamera != null ? targetCamera : bootstrap != null ? bootstrap.mapCamera : null;
-            if (camera == null || !camera.orthographic) { Restore(); return; }
+            if (camera == null || !camera.orthographic)
+            {
+                Restore();
+                hud.HideMapPinHints();
+                return;
+            }
             ApplyHudProjection(camera);
+            hud.RefreshMapPinHints(camera, bootstrap);
             hud.AdvanceOpeningRepairHint(camera, Time.unscaledDeltaTime);
         }
 
@@ -43,6 +49,10 @@ namespace AnimalGame.MainUI
             if (applied && shiftedCamera != null) shiftedCamera.ResetProjectionMatrix();
             applied = false;
         }
-        private void OnDisable() => Restore();
+        private void OnDisable()
+        {
+            Restore();
+            if (hud != null) hud.HideMapPinHints();
+        }
     }
 }

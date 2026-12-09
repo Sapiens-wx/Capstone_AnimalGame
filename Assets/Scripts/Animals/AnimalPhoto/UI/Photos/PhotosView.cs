@@ -109,7 +109,8 @@ namespace AnimalGame.Animals.UI
                 number.AddToClassList("photo-tile-number");
                 picture.Add(number);
                 button.Add(picture);
-                var name = new Label(record.displayName) { pickingMode = PickingMode.Ignore };
+                var name = new Label(record.IsObservationPost ? record.CaptureLocation : record.displayName)
+                    { pickingMode = PickingMode.Ignore };
                 name.AddToClassList("photo-tile-name");
                 button.Add(name);
                 var date = new Label(record.CapturedAt.ToString("yyyy.MM.dd\nHH:mm", CultureInfo.InvariantCulture)) { pickingMode = PickingMode.Ignore };
@@ -140,15 +141,24 @@ namespace AnimalGame.Animals.UI
             if (inspection && (!viewingInspection || motionPhotoId != current?.id)) idleTilt.Reset();
             viewingInspection = inspection;
             motionPhotoId = current?.id;
+            bool observation = current?.IsObservationPost == true;
+            StyleEnum<DisplayStyle> additionalDetails = observation ? DisplayStyle.None : StyleKeyword.Null;
+            heading.style.display = additionalDetails;
             root.Q("photo-delete").style.display = current != null ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Label>("photo-name").text = current?.displayName ?? "No saved photographs";
             root.Q<Label>("photo-scientific").text = current?.scientificName ?? "";
-            root.Q<Label>("photo-region").text = current?.regionName ?? "";
+            root.Q<Label>("photo-region").text = observation ? current.CaptureLocation : current?.regionName ?? "";
             root.Q("photo-uploaded").style.display = current != null && current.sent ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Label>("photo-captured").text = current?.CapturedAt.ToString("HH:mm  yyyy.MM.dd", CultureInfo.InvariantCulture) ?? "";
-            root.Q<Label>("photo-altitude").text = current == null ? "" : current.hasHeight ? $"{current.altitude:0} m" : "- m";
-            root.Q<Label>("photo-position").text = current == null ? "" : Position(current);
-            root.Q<Label>("photo-camera").text = current?.cameraName ?? "";
+            var altitude = root.Q<Label>("photo-altitude");
+            altitude.parent.style.display = additionalDetails;
+            altitude.text = current == null ? "" : current.hasHeight ? $"{current.altitude:0} m" : "- m";
+            var position = root.Q<Label>("photo-position");
+            position.parent.style.display = additionalDetails;
+            position.text = current?.CaptureLocation ?? "";
+            var camera = root.Q<Label>("photo-camera");
+            camera.parent.style.display = additionalDetails;
+            camera.text = current?.cameraName ?? "";
             root.Q("photo-navigation").style.display = inspection ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Button>("photo-previous").SetEnabled(current != null && collection.Selected > 0);
             root.Q<Button>("photo-next").SetEnabled(current != null && collection.Selected < collection.Photos.Count - 1);
@@ -169,13 +179,6 @@ namespace AnimalGame.Animals.UI
         private Action sortHandler, openHandler, catalogHandler;
 
         public void SetDeleteProgress(float progress) => root.Q<ArchiveHoldCircleElement>("photo-delete-progress").Progress = progress;
-
-        private static string Position(AnimalPhotoRecord p)
-        {
-            return p.hasCoordinates
-                ? $"{Mathf.Abs(p.latitude).ToString("F5", CultureInfo.InvariantCulture)}° {(p.latitude < 0 ? "S" : "N")} / {Mathf.Abs(p.longitude).ToString("F5", CultureInfo.InvariantCulture)}° {(p.longitude < 0 ? "W" : "E")}" 
-                : $"Coordinates ({p.mapPosition.x:0.0}, {p.mapPosition.y:0.0})";
-        }
 
         public void Tilt(Vector2 input)
         {

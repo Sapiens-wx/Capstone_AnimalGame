@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using AnimalGame.Animals;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -122,6 +123,13 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 view.Show("ORDER CHECK", "ORDER-01"); fixture.Layout();
                 Check(!view.IsRepairPage && fixture.Root.Q<Button>("refit-tab").resolvedStyle.display == DisplayStyle.Flex,
                     "Reopening the unrestricted demo must restore the Refit tab and default page.");
+                Label refitTitle = fixture.Root.Q<Label>("refit-detail-title");
+                Label repairTitle = fixture.Root.Q<Label>(className: "repair-material-title");
+                Check(refitTitle.resolvedStyle.unityFontDefinition.font == hudFont
+                    && refitTitle.resolvedStyle.fontSize == repairTitle.resolvedStyle.fontSize
+                    && fixture.Root.Q("refit-equip").ClassListContains("maintenance-action")
+                    && fixture.Root.Q("repair-confirm").ClassListContains("maintenance-action"),
+                    "Refit and Repair must share the same title typography and action styling.");
                 var player = fixture.Controller.GetComponent<RobotMover>();
                 int installedLeg = (int)player.EquippedLegs;
                 Check(view.SelectedSlotIndex == 0 && view.SelectedModuleIndex == installedLeg && view.IsSelectedModuleInstalled
@@ -140,8 +148,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     "Returning from CAMERA to LEGS must select the equipped chassis.");
                 view.NavigateSlot(1); fixture.Layout();
                 Check(view.GetCameraModule(0) == zoom && view.GetCameraModule(1) == damaged
-                    && view.GetCameraModule(2) == null && view.SelectedModuleIndex == 0 && view.IsSelectedModuleInstalled,
-                    "CAMERA must initially begin with the actual installed zoom lens and retain its unavailable third card.");
+                    && view.ModuleCount == 2 && view.SelectedModuleIndex == 0 && view.IsSelectedModuleInstalled,
+                    "CAMERA must show both real lenses with the installed one first.");
 
                 view.NavigateModule(1);
                 Check(fixture.Equipment.TryEquip(view.SelectedCamera), "The selected unlocked damaged camera must equip.");
@@ -153,8 +161,9 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 CheckpointRefitPreviewValidation.CheckModulePresentation(view);
                 Check(fixture.Root.Q<Label>("refit-detail-title").text == damaged.DisplayName
                     && fixture.Root.Q<Label>("refit-equip-hint").text.Contains("DAMAGED")
-                    && !fixture.Root.Q<Button>("refit-equip").enabledInHierarchy,
-                    "Details and installation actions must continue to describe the moved damaged camera.");
+                    && fixture.Root.Q<Button>("refit-equip").enabledInHierarchy
+                    && fixture.Root.Q<Label>("refit-equip-caption").text == "UNEQUIP",
+                    "The details and removal action must continue to describe the moved damaged camera.");
 
                 view.Hide(); view.Show("ORDER CHECK", "ORDER-02");
                 view.NavigateSlot(1); view.NavigateSlot(-1); fixture.Layout();
@@ -169,8 +178,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
 
                 PhotoCameraDefinition requested = null;
                 int requests = 0;
-                view.EquipRequested += () => { requested = view.SelectedCamera; requests++; };
-                view.NavigateModule(1); view.RequestEquipSelected();
+                view.EquipmentChangeRequested += () => { requested = view.SelectedCamera; requests++; };
+                view.NavigateModule(1); view.RequestEquipmentChange();
                 Check(requests == 1 && requested == zoom && fixture.Equipment.TryEquip(requested),
                     "The second displayed card must request the zoom camera after the damaged camera has moved left.");
                 view.RefreshEquipment(); fixture.Layout();
@@ -184,19 +193,70 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 Check(view.GetCameraModule(0) == damaged && view.IsModuleInstalled(1, 0)
                     && view.SelectedCamera == zoom && view.SelectedModuleIndex == 1,
                     "An external equipment change must update the order without changing the selected camera's identity.");
-                view.NavigateModule(1); view.RequestEquipSelected();
-                Check(view.SelectedModuleIndex == 2 && !view.IsSelectedModuleAvailable && requests == 1,
-                    "The unavailable third card must never become equipable after either sort direction.");
+                view.NavigateModule(1); view.RequestEquipmentChange();
+                Check(view.SelectedModuleIndex == 0 && view.IsSelectedModuleInstalled && requests == 2 && requested == damaged,
+                    "Navigation wraps to the first real card and requests removal of the equipped lens.");
+                Check(fixture.Equipment.IsInstalled(damaged), "Requesting a change leaves the actual transaction to the terminal.");
             }
             using (var fixture = new OrderingFixture(zoom, damaged, false))
             {
                 fixture.View.Show("LOCK CHECK", "ORDER-04"); fixture.View.NavigateSlot(1); fixture.View.NavigateModule(1);
-                Check(!fixture.View.IsSelectedModuleAvailable && !fixture.Equipment.TryEquip(damaged)
+                Check(fixture.View.ModuleCount == 1 && fixture.View.SelectedModuleIndex == 0 && !fixture.Equipment.TryEquip(damaged)
                     && fixture.Controller.CurrentCamera == zoom && fixture.View.GetCameraModule(0) == zoom,
-                    "Sorting must not unlock an undiscovered camera or change the installed camera.");
+                    "Browsing must stay on the only available camera without unlocking the other lens.");
             }
+            CheckSavedCameraEquipment(zoom, damaged);
             Debug.Log("Checkpoint Refit equipment ordering checks PASS: " + checks
-                + " checks; repair-only access, equipped-first cards, selection and focus, camera identities, reopening, document rebuild, external changes and unavailable modules.");
+                + " UI checks, plus camera equipment save and restore.");
+        }
+
+        private static void CheckSavedCameraEquipment(PhotoCameraDefinition zoom, PhotoCameraDefinition damaged)
+        {
+            string path = Path.GetFullPath(Path.Combine("Temp", "refit-camera-" + Guid.NewGuid().ToString("N") + ".bin"));
+            var scene = EditorSceneManager.NewPreviewScene();
+            var prefab = Resources.Load<GameObject>("Robot/RobotMarker");
+            try
+            {
+                Verify(string.Empty, null, null);
+                Verify(damaged.CameraId, null, damaged);
+                Verify(zoom.CameraId, damaged, zoom);
+                Verify(null, damaged, damaged);
+                // Version 30 ended before the nullable camera ID. Verify an existing save takes the scene default.
+                using (var file = new FileStream(path, FileMode.Open, FileAccess.Write))
+                using (var writer = new BinaryWriter(file))
+                {
+                    file.SetLength(file.Length - 1);
+                    file.Position = sizeof(int);
+                    writer.Write(30);
+                }
+                VerifyLoaded(null, damaged, damaged);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+                File.Delete(path);
+            }
+
+            void Verify(string id, PhotoCameraDefinition sceneCamera, PhotoCameraDefinition expected)
+            {
+                File.Delete(path);
+                SaveSystem.WriteTo(path, new GameSave { equippedCameraId = id });
+                VerifyLoaded(id, sceneCamera, expected);
+            }
+
+            void VerifyLoaded(string id, PhotoCameraDefinition sceneCamera, PhotoCameraDefinition expected)
+            {
+                var save = SaveSystem.ReadSave(path);
+                Require(save.equippedCameraId == id, "The save must distinguish default, equipped and explicitly removed cameras.");
+                var robot = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                var photo = robot.GetComponent<PhotoModeController>();
+                OrderingFixture.Call(photo, "Awake");
+                OrderingFixture.Call(photo, "ApplyStartingEquipment", sceneCamera, save.equippedCameraId);
+                Require(photo.CurrentCamera == expected, "The player must restore the saved camera equipment.");
+                Require((bool)OrderingFixture.Call(photo, "CanRemainInPhotoMode") == (expected != null),
+                    "An explicitly removed camera must block photo mode.");
+                UnityEngine.Object.DestroyImmediate(robot);
+            }
         }
 
         private sealed class OrderingFixture : IDisposable
@@ -236,8 +296,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 Call(Root.panel, "ValidateLayout");
             }
 
-            public static void Call(object target, string method)
-                => target.GetType().GetMethod(method, Flags).Invoke(target, null);
+            public static object Call(object target, string method, params object[] args)
+                => target.GetType().GetMethod(method, Flags).Invoke(target, args);
 
             public void Dispose()
             {

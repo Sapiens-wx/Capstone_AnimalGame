@@ -40,7 +40,12 @@ namespace AnimalGame.Save
         private const int CargoVersion = 24;
         private const int GarbageVersion = 25;
         private const int ExpansionModuleVersion = 26;
-        private const int FileVersion = ExpansionModuleVersion;
+        private const int StationSignalReceptionVersion = 27;
+        private const int MapPointSyncVersion = 28;
+        private const int ObservationPostPhotoVersion = 29;
+        private const int ObservationPostStorageVersion = 30;
+        private const int CameraEquipmentVersion = 31;
+        private const int FileVersion = CameraEquipmentVersion;
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -201,7 +206,9 @@ namespace AnimalGame.Save
         {
             var save = new GameSave();
             int photoCount = ReadCount(reader);
-            for (int i = 0; i < photoCount; i++) save.photos.Add(ReadPhoto(reader));
+            for (int i = 0; i < photoCount; i++)
+                save.photos.Add(version >= ObservationPostStorageVersion && reader.ReadBoolean()
+                    ? ReadObservationPostPhoto(reader) : ReadPhoto(reader));
             int progressCount = ReadCount(reader);
             for (int i = 0; i < progressCount; i++)
                 save.speciesProgress.Add(new SpeciesProgress {
@@ -346,6 +353,31 @@ namespace AnimalGame.Save
                 if (save.equippedExpansionModule is not (RobotExpansionModule.None or RobotExpansionModule.Drone))
                     throw new InvalidDataException("Unknown equipped expansion module in game save.");
             }
+            if (version >= StationSignalReceptionVersion) ReadIds(reader, save.receivedStationSignalIds);
+            if (version >= MapPointSyncVersion) ReadIds(reader, save.syncedMapPointIds);
+            if (version >= ObservationPostPhotoVersion)
+            {
+                for (int posts = ReadCount(reader); posts > 0; posts--)
+                {
+                    string id = reader.ReadString();
+                    AnimalPhotoRecord photo = null;
+                    bool cameraTaken = false;
+                    if (version >= ObservationPostStorageVersion)
+                    {
+                        cameraTaken = reader.ReadBoolean();
+                        if (reader.ReadBoolean()) photo = ReadObservationPostPhoto(reader);
+                    }
+                    else
+                    {
+                        // The old buffer appended each capture. Keep the newest one in the single slot.
+                        for (int count = ReadCount(reader); count > 0; count--) photo = ReadPhoto(reader);
+                    }
+                    // A scripted post keeps its entry after the player downloads its only photo.
+                    if (version >= ObservationPostStorageVersion || photo != null)
+                        save.observationPosts.Add(id, (photo, cameraTaken));
+                }
+            }
+            if (version >= CameraEquipmentVersion) save.equippedCameraId = ReadString(reader);
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -395,7 +427,12 @@ namespace AnimalGame.Save
                     writer.Write(FileSignature);
                     writer.Write(FileVersion);
                     writer.Write(data.photos.Count);
-                    foreach (var photo in data.photos) WritePhoto(writer, photo);
+                    foreach (var photo in data.photos)
+                    {
+                        writer.Write(photo.IsObservationPost);
+                        if (photo.IsObservationPost) WriteObservationPostPhoto(writer, photo);
+                        else WritePhoto(writer, photo);
+                    }
                     writer.Write(data.speciesProgress.Count);
                     foreach (var progress in data.speciesProgress)
                     {
@@ -472,6 +509,17 @@ namespace AnimalGame.Save
                     CargoSave.Write(writer, data.cargo);
                     WriteGarbage(writer, data);
                     writer.Write((byte)data.equippedExpansionModule);
+                    WriteIds(writer, data.receivedStationSignalIds);
+                    WriteIds(writer, data.syncedMapPointIds);
+                    writer.Write(data.observationPosts.Count);
+                    foreach (var (id, post) in data.observationPosts)
+                    {
+                        writer.Write(id);
+                        writer.Write(post.CameraTaken);
+                        writer.Write(post.Photo != null);
+                        if (post.Photo != null) WriteObservationPostPhoto(writer, post.Photo);
+                    }
+                    WriteString(writer, data.equippedCameraId);
                 }
             });
         }
@@ -585,6 +633,13 @@ namespace AnimalGame.Save
             Changed?.Invoke();
         }
 
+        internal static void SetEquippedCamera(PhotoCameraDefinition camera)
+        {
+            Initialize();
+            Current.equippedCameraId = camera != null ? camera.CameraId : string.Empty;
+            Changed?.Invoke();
+        }
+
         public static bool IsStationSynced(string stationId)
         {
             Initialize();
@@ -597,6 +652,18 @@ namespace AnimalGame.Save
                 throw new ArgumentException("A station must have an ID to sync.", nameof(stationId));
             Initialize();
             return RecordId(Current.syncedStationIds, stationId);
+        }
+
+        public static bool IsMapPointSynced(string id)
+        {
+            Initialize();
+            return Current.syncedMapPointIds.Contains(id);
+        }
+
+        internal static bool SyncMapPoint(string id)
+        {
+            Initialize();
+            return RecordId(Current.syncedMapPointIds, id);
         }
 
         public static bool IsRuinDiscovered(string ruinId)
@@ -665,6 +732,12 @@ namespace AnimalGame.Save
             return RecordId(Current.readStationLogs, (stationId, recordId));
         }
 
+        internal static bool MarkUnknownSignalReceived(string signalId)
+        {
+            Initialize();
+            return RecordId(Current.receivedStationSignalIds, signalId);
+        }
+
         internal static bool HasViewedStationCommunications(string stationId)
         {
             Initialize();
@@ -707,17 +780,64 @@ namespace AnimalGame.Save
         public static bool StorePhoto(AnimalPhotoRecord photo)
         {
             Initialize();
-            if (Current.photos.Exists(p => p.id == photo.id)) return false;
             var previous = Current.Progress(photo.species);
             int previousRecognition = previous?.recognition ?? 0;
             int previousTier = previous?.Tier ?? 0;
-            Current.photos.Add(photo);
-            CreditCapture(Current, photo);
+            if (!AddPhoto(Current, photo)) return false;
             var progress = Current.Progress(photo.species);
             bool advanced = (progress?.Tier ?? 0) > previousTier
                 || SpeciesProgress.UnlockedCatalogInfo(previousRecognition, progress?.recognition ?? 0);
             Changed?.Invoke();
             return advanced;
+        }
+
+        internal static (AnimalPhotoRecord Photo, bool CameraTaken) GetObservationPost(string postId)
+        {
+            Initialize();
+            Current.observationPosts.TryGetValue(postId, out var post);
+            return post;
+        }
+
+        internal static void BufferObservationPostPhoto(string postId, AnimalPhotoRecord photo)
+        {
+            var post = GetObservationPost(postId);
+            if (!post.CameraTaken && post.Photo == null) Current.observationPosts[postId] = (photo, false);
+        }
+
+        internal static bool HasScriptedObservationPostCapture(string postId)
+        {
+            Initialize();
+            return Current.observationPosts.ContainsKey(postId);
+        }
+
+        internal static bool DownloadObservationPostPhoto(string postId, bool retainCapture = false)
+        {
+            var post = GetObservationPost(postId);
+            if (post.Photo == null) return false;
+            if (post.CameraTaken || retainCapture) Current.observationPosts[postId] = (null, post.CameraTaken);
+            else Current.observationPosts.Remove(postId);
+            if (!AddPhoto(Current, post.Photo)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        internal static bool TakeObservationPostCamera(string postId, InventoryStore cargo, InventoryItem camera)
+        {
+            var post = GetObservationPost(postId);
+            // The camera occupies a single Cargo slot. Commit the removal before inventory listeners fire.
+            if (post.CameraTaken || Array.IndexOf(cargo.Items, null) < 0) return false;
+            Current.observationPosts[postId] = (post.Photo, true);
+            cargo.Add(camera, 1);
+            Changed?.Invoke();
+            return true;
+        }
+
+        private static bool AddPhoto(GameSave save, AnimalPhotoRecord photo)
+        {
+            if (save.photos.Exists(p => p.id == photo.id)) return false;
+            save.photos.Add(photo);
+            CreditCapture(save, photo);
+            return true;
         }
 
         private static void CreditCapture(GameSave save, AnimalPhotoRecord photo)
@@ -886,6 +1006,27 @@ namespace AnimalGame.Save
         }
 
         private static string ReadString(BinaryReader reader) => reader.ReadBoolean() ? reader.ReadString() : null;
+
+        private static void WriteObservationPostPhoto(BinaryWriter writer, AnimalPhotoRecord photo)
+        {
+            writer.Write(photo.id);
+            writer.Write(photo.sourceId);
+            writer.Write((int)photo.species);
+            writer.Write(photo.capturedTicks);
+            Vector2 location = photo.CapturePoint;
+            writer.Write(location.x); writer.Write(location.y);
+            writer.Write(photo.hasCoordinates);
+            writer.Write(photo.crop.x); writer.Write(photo.crop.y);
+            writer.Write(photo.crop.width); writer.Write(photo.crop.height);
+            writer.Write(photo.saturation);
+            writer.Write(photo.sent);
+        }
+
+        private static AnimalPhotoRecord ReadObservationPostPhoto(BinaryReader reader) => AnimalPhotoRecord.ObservationPost(
+            reader.ReadString(), reader.ReadString(), (AnimalSpecies)reader.ReadInt32(), reader.ReadInt64(),
+            new Vector2(reader.ReadSingle(), reader.ReadSingle()), reader.ReadBoolean(),
+            new Rect(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()),
+            reader.ReadSingle(), reader.ReadBoolean());
 
         private static void WritePhoto(BinaryWriter writer, AnimalPhotoRecord value)
         {

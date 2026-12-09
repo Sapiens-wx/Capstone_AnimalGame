@@ -15,6 +15,8 @@ namespace AnimalGame.MainUI
         private string appendedNotebookEntry;
         private float goalModuleRewriteElapsed;
         private VisualElement openingGoalHint;
+        private DpadGlyphElement openingGoalHintDpad;
+        private Label openingGoalHintAction;
         private Rect? openingGoalHintArea;
         private bool openingGoalHintPending;
         private float openingGoalHintOpacity;
@@ -69,7 +71,12 @@ namespace AnimalGame.MainUI
             robotNotebookView.SetReprogrammed(SaveSystem.HasReprogrammedGoalModule, SaveSystem.NotebookEntries);
         }
 
-        private void BindOpeningGoalHint() => openingGoalHint = root.Q("OpeningGoalModuleHint");
+        private void BindOpeningGoalHint()
+        {
+            openingGoalHint = root.Q("OpeningGoalModuleHint");
+            openingGoalHintDpad = openingGoalHint.Q<DpadGlyphElement>();
+            openingGoalHintAction = openingGoalHint.Q<Label>();
+        }
 
         private void BindRobotNotebook()
         {
@@ -92,19 +99,23 @@ namespace AnimalGame.MainUI
                 || (bootstrap.photoResultView != null && bootstrap.photoResultView.IsShowing));
         }
 
-        private void UpdateRobotNotebookInput()
+        private bool UpdateRobotNotebookInput()
         {
-            if (!HasRobotNotebook || goalModuleReprogramming || !CanShowRobotNotebook()) return;
+            if (!HasRobotNotebook || goalModuleReprogramming || !CanShowRobotNotebook()) return false;
 
             if (openingGoalHintArea is Rect area && area.Contains(openingHintRobot.MapPosition))
             {
                 openingGoalHintArea = null;
-                openingGoalHintPending = !robotNotebookOpen;
+                openingGoalHintPending = true;
             }
 
-            if (!AdaptiveLegacyGamepadInput.WasDpadLeftPressedThisFrame()) return;
-            robotNotebookOpen = !robotNotebookOpen;
-            openingGoalHintPending = false;
+            bool closeWithRight = robotNotebookOpen && AdaptiveLegacyGamepadInput.WasDpadRightPressedThisFrame();
+            if (closeWithRight || AdaptiveLegacyGamepadInput.WasDpadLeftPressedThisFrame())
+            {
+                robotNotebookOpen = !robotNotebookOpen;
+                if (!robotNotebookOpen) openingGoalHintPending = false;
+            }
+            return closeWithRight;
         }
 
         private void RefreshRobotNotebook(float deltaTime)
@@ -126,6 +137,11 @@ namespace AnimalGame.MainUI
             openingGoalHint.style.display = openingGoalHintOpacity > 0f ? DisplayStyle.Flex : DisplayStyle.None;
             if (openingGoalHintOpacity <= 0f) return;
 
+            if (openingGoalHintPending)
+            {
+                openingGoalHintDpad.Direction = robotNotebookOpen ? Vector2.right : Vector2.left;
+                openingGoalHintAction.text = robotNotebookOpen ? "CLOSE GOAL MODULE" : "OPEN GOAL MODULE";
+            }
             openingGoalHint.style.opacity = openingGoalHintOpacity;
             openingGoalHint.style.marginLeft = 145f * fit;
             openingGoalHint.style.scale = new Scale(new Vector3(fit, fit, 1f));

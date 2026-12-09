@@ -74,7 +74,8 @@ namespace AnimalGame.World.Map
         private Vector2 mapPanelSize;
         private VisualElement mapDataNoticeLayer;
         private VisualElement unknownSignal;
-        private string unknownSignalStationId;
+        private string unknownSignalId;
+        private bool unknownSignalIsMapPoint;
         private Vector2? unknownSignalWorldPosition;
         private bool frameUnknownSignalOnOpen;
         private Label mapDataNotice;
@@ -121,6 +122,7 @@ namespace AnimalGame.World.Map
         private float lastRenderedBearing;
         private CheckpointManager checkpointManager;
         private StationLogUI surveyTerminal;
+        private string surveyTitle;
         private RenderTexture previousSurveyFog;
         private Vector2 surveyOrigin;
         private float surveyStartedAt;
@@ -395,6 +397,9 @@ namespace AnimalGame.World.Map
 
         private void Update()
         {
+            var player = HeightMapPlayerSceneBootstrap.inst;
+            if (View.Pins.Count > 0 && map != null && player != null && player.map == map && player.robot != null)
+                View.RemoveReachedPins(WorldToMap(player.robot.transform.position));
             Keyboard keyboard = Keyboard.current;
             Gamepad pad = Gamepad.current;
             if (!IsOpen)
@@ -720,20 +725,38 @@ namespace AnimalGame.World.Map
 
         private void OnStationSignalReceived(CommunicationsStation source, RobotMover receiver)
         {
-            if (receiver.gameObject.scene != gameObject.scene || string.IsNullOrEmpty(source.StationId)) return;
+            string stationId = source.StationId;
+            if (receiver.gameObject.scene != gameObject.scene || string.IsNullOrEmpty(stationId)) return;
 
-            RevealUnknownSignal(source.StationId, source.SignalOrigin.position);
+            RevealUnknownSignal(stationId, source.SignalOrigin.position);
+            ShowUnknownSignalPrompt(stationId);
+        }
+
+        internal void ReceiveMapPointSignal(Checkpoint point, RobotMover receiver)
+        {
+            if (receiver.gameObject.scene != gameObject.scene || point.Visited) return;
+            TryRevealUnknownSignal(point.MapPointId, point.transform.position, isMapPoint: true);
+            // The existing save field stores broadcast history. Scope point IDs to keep them distinct from tower IDs.
+            ShowUnknownSignalPrompt("map-point:" + point.MapPointId);
+        }
+
+        private void ShowUnknownSignalPrompt(string signalId)
+        {
             var hud = GameplayHud.Active;
-            if (hud != null && hud.gameObject.scene == gameObject.scene)
+            if (hud != null && hud.gameObject.scene == gameObject.scene && SaveSystem.MarkUnknownSignalReceived(signalId))
                 hud.ShowStationSignalPrompt(this);
         }
 
         internal bool RevealUnknownSignal(string stationId, Vector2 worldPosition)
+            => TryRevealUnknownSignal(stationId, worldPosition, isMapPoint: false);
+
+        private bool TryRevealUnknownSignal(string id, Vector2 worldPosition, bool isMapPoint)
         {
-            if (SaveSystem.IsStationSynced(stationId)) return false;
+            if (IsSignalSynced(id, isMapPoint)) return false;
             // Keep the current discovery framed until its survey is synced.
-            if (unknownSignalWorldPosition.HasValue && !SaveSystem.IsStationSynced(unknownSignalStationId)) return false;
-            unknownSignalStationId = stationId;
+            if (unknownSignalWorldPosition.HasValue && !IsSignalSynced(unknownSignalId, unknownSignalIsMapPoint)) return false;
+            unknownSignalId = id;
+            unknownSignalIsMapPoint = isMapPoint;
             unknownSignalWorldPosition = worldPosition;
             frameUnknownSignalOnOpen = true;
             return true;
@@ -741,14 +764,18 @@ namespace AnimalGame.World.Map
 
         private void ClearSyncedUnknownSignal()
         {
-            if (unknownSignalWorldPosition.HasValue && SaveSystem.IsStationSynced(unknownSignalStationId))
+            if (unknownSignalWorldPosition.HasValue && IsSignalSynced(unknownSignalId, unknownSignalIsMapPoint))
                 ClearUnknownSignal();
         }
+
+        private static bool IsSignalSynced(string id, bool isMapPoint) =>
+            isMapPoint ? SaveSystem.IsMapPointSynced(id) : SaveSystem.IsStationSynced(id);
 
         internal void ClearUnknownSignal()
         {
             unknownSignalWorldPosition = null;
-            unknownSignalStationId = null;
+            unknownSignalId = null;
+            unknownSignalIsMapPoint = false;
             frameUnknownSignalOnOpen = false;
             unknownSignal.style.display = DisplayStyle.None;
         }
@@ -759,8 +786,10 @@ namespace AnimalGame.World.Map
             OpenMap(null);
         }
 
-        // The station keeps its gameplay pause until the survey map finishes closing.
-        internal bool OpenMap(StationLogUI terminal)
+        internal bool OpenMapPoint(Checkpoint point) => OpenMap(null, point);
+
+        // A station terminal keeps its gameplay pause until the survey map finishes closing.
+        internal bool OpenMap(StationLogUI terminal, Checkpoint point = null)
         {
             if (BlocksGameplay || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels) return false;
             var hud = GameplayHud.Active;
@@ -807,17 +836,24 @@ namespace AnimalGame.World.Map
             Vector3 playerWorld = bootstrap.robotObject.transform.position;
             Vector2 player = WorldToMap(playerWorld);
             ClearSyncedUnknownSignal();
-            Vector2? openingSignal = terminal == null && frameUnknownSignalOnOpen ? WorldToMap(unknownSignalWorldPosition.Value) : null;
-            Rect stationRegion = default;
-            if (terminal != null)
+            bool surveying = terminal != null || point != null;
+            string stationId = terminal != null ? terminal.Station.StationId : null;
+            Vector2? openingSignal = !surveying && frameUnknownSignalOnOpen ? WorldToMap(unknownSignalWorldPosition.Value) : null;
+            Rect surveyRegion = default;
+            if (surveying)
             {
-                if (terminal.gameObject.scene != gameObject.scene || checkpointManager == null
-                    || !checkpointManager.TryGetStationRegion(map, terminal.Station.StationId, out surveyOrigin, out stationRegion))
-                    return false;
+                if (checkpointManager == null) return false;
+                bool hasRegion = terminal != null
+                    ? terminal.gameObject.scene == gameObject.scene && checkpointManager.TryGetStationRegion(map, stationId,
+                        WorldToMap(terminal.Station.transform.position), out surveyOrigin, out surveyRegion)
+                    : point.Owner == checkpointManager && point.IsStandaloneMapPoint
+                        && checkpointManager.TryGetMapPointRegion(map, point, out surveyOrigin, out surveyRegion);
+                if (!hasRegion) return false;
                 var before = checkpointManager.CaptureFog(map);
                 try
                 {
-                    if (!SaveSystem.SyncStation(terminal.Station.StationId)) return false;
+                    bool unlocked = terminal != null ? SaveSystem.SyncStation(stationId) : SaveSystem.SyncMapPoint(point.MapPointId);
+                    if (!unlocked) return false;
                     previousSurveyFog = before;
                 }
                 finally
@@ -825,7 +861,8 @@ namespace AnimalGame.World.Map
                     if (previousSurveyFog == null) RenderTexture.ReleaseTemporary(before);
                 }
                 surveyTerminal = terminal;
-                float fit = Mathf.Max(stationRegion.width / baseViewSize.x, stationRegion.height / baseViewSize.y);
+                surveyTitle = terminal != null ? stationId : point.MapPointId;
+                float fit = Mathf.Max(surveyRegion.width / baseViewSize.x, surveyRegion.height / baseViewSize.y);
                 CurrentZoom = Mathf.Clamp(fit * 1.08f, MinimumZoom, MaximumZoom);
             }
             if (openingSignal is Vector2 signal)
@@ -844,7 +881,7 @@ namespace AnimalGame.World.Map
             Vector3 playerScreen = camera.WorldToScreenPoint(playerWorld);
             openingPlayerScreenFraction = new Vector2(playerScreen.x / Screen.width, playerScreen.y / Screen.height);
             View.Open(player, baseViewSize * CurrentZoom, map.MapSizeMeters);
-            if (terminal != null) View.SetFocus(stationRegion.center, stationRegion.center, map.MapSizeMeters);
+            if (surveying) View.SetFocus(surveyRegion.center, surveyRegion.center, map.MapSizeMeters);
             FitWholeMap();
             if (openingSignal is Vector2 source) View.SetFocus((player + source) * .5f, source, map.MapSizeMeters);
             hoverMapPosition = View.DisplayCursor;
@@ -876,12 +913,12 @@ namespace AnimalGame.World.Map
             frameLayer.Add(sharedFrame);
             map.FadeOutSurfaceForOverlay(OpenApertureDuration);
             ApplyTransitionPose(viewportSize);
-            mapDataNotice.EnableInClassList("survey-notice", terminal != null);
-            RebuildSyncedLocations(terminal == null ? null : terminal.Station.StationId);
-            if (terminal != null)
+            mapDataNotice.EnableInClassList("survey-notice", surveying);
+            RebuildSyncedLocations(stationId);
+            if (surveying)
             {
                 surveyStartedAt = Time.unscaledTime;
-                mapDataNotice.text = terminal.Station.StationId + "  /  RECEIVING MAP DATA";
+                mapDataNotice.text = surveyTitle + "  /  RECEIVING MAP DATA";
                 mapDataNotice.style.opacity = 1f;
                 mapDataNotice.style.display = DisplayStyle.Flex;
             }
@@ -1181,7 +1218,7 @@ namespace AnimalGame.World.Map
                 }
                 EndSurveySweep();
                 RebuildSyncedLocations(null);
-                mapDataNotice.text = surveyTerminal.Station.StationId + "  /  MAP DATA SYNCED";
+                mapDataNotice.text = surveyTitle + "  /  MAP DATA SYNCED";
                 mapDataNoticeStartsAt = Time.unscaledTime;
             }
             float age = Time.unscaledTime - mapDataNoticeStartsAt;
@@ -1295,6 +1332,7 @@ namespace AnimalGame.World.Map
             UnityEngine.Cursor.visible = savedCursorVisible;
             StationLogUI terminal = surveyTerminal;
             surveyTerminal = null;
+            surveyTitle = null;
             if (terminal == null || !terminal.isActiveAndEnabled) return;
             if (notifyStationClosed) terminal.FinishClose();
             else StationLogUI.CloseFor(terminal.Station);

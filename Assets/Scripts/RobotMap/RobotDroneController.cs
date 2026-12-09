@@ -110,8 +110,8 @@ namespace AnimalGame.RobotMap
             float dt = Time.deltaTime;
             if (phase == Phase.Stowed)
             {
-                if (dt > 0f && (Input.GetKeyDown(KeyCode.X) || AdaptiveLegacyGamepadInput.WasWestFaceButtonPressedThisFrame())
-                    && CanLaunch() && ReadBodyPosition(out Vector2 origin, out bodyElevation))
+                if ((Input.GetKeyDown(KeyCode.X) || AdaptiveLegacyGamepadInput.WasWestFaceButtonPressedThisFrame())
+                    && CanLaunch && ReadBodyPosition(out Vector2 origin, out bodyElevation))
                     BeginLaunch(origin);
                 return;
             }
@@ -212,9 +212,8 @@ namespace AnimalGame.RobotMap
             }
         }
 
-        private bool CanLaunch() =>
-            mover.EquippedExpansionModule == RobotExpansionModule.Drone && !mover.IsMovementLocked
-            && !scene.heightMotion.IsAirborne && !scene.balance.IsTippedOver && !mover.IgnoreCollisionAndTerrain
+        internal bool CanLaunch => phase == Phase.Stowed && isActiveAndEnabled && Time.deltaTime > 0f
+            && mover.EquippedExpansionModule == RobotExpansionModule.Drone && !mover.IgnoreCollisionAndTerrain
             && !GameHud.BlocksGameplay && !hud.HasViewDisplacement && !DebugUI.BlocksOtherPanels
             && !TutorialTipOverLesson.BlocksGameplayForReading(gameObject)
             && !scene.photoMode.IsActive && !scene.photoMode.IsInputLocked

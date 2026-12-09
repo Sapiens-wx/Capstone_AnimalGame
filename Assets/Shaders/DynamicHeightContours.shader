@@ -30,6 +30,7 @@ Shader "AnimalGame/Dynamic Height Contours"
         _OutsideRevealDarkening ("Outside Reveal Darkening", Range(0, 1)) = 0.3
         _WaterMaskTex ("Static Water Range And Depth", 2D) = "black" {}
         _WaterUvTex ("Baked Water UV (RGHalf)", 2D) = "black" {}
+        [HideInInspector] _WaterUvEnabled ("Baked Water UV Enabled", Float) = 0
         _WaterMaskBounds ("Water Mask Map UV Bounds", Vector) = (0, 0, 1, 1)
         _WaterPatternTex ("Animated Water Pattern", 2D) = "black" {}
         _WaterEnabled ("Animated Water Enabled", Float) = 0
@@ -193,8 +194,8 @@ Shader "AnimalGame/Dynamic Height Contours"
                 float rippleTransmission = 1.0;
                 float2 mapMeters = contourUv * _MapSizeMeters.xy + _WaterOriginMeters.xy;
                 // Use the continuous tile UV for the pattern footprint across scan band edges.
-                float2 terrainDx = ddx(input.uv) * _MapSizeMeters.xy;
-                float2 terrainDy = ddy(input.uv) * _MapSizeMeters.xy;
+                float2 mapDx = ddx(input.uv) * _MapSizeMeters.xy;
+                float2 mapDy = ddy(input.uv) * _MapSizeMeters.xy;
                 if (_SurfaceRevealEnabled > 0.5)
                 {
                     float2 pixelPosition = screenUv * _ScreenParams.xy;
@@ -215,8 +216,7 @@ Shader "AnimalGame/Dynamic Height Contours"
                 if (_PhotoContoursOnly < .5 && (_SurfaceEnabled > 0.5 || _WaterEnabled > 0.5))
                 {
                     float2 waterUv;
-                    float insideWaterBounds;
-                    fixed4 waterData = ReadMapWater(contourUv, waterUv, insideWaterBounds);
+                    fixed4 waterData = ReadMapWater(contourUv, waterUv);
                     // Fade only on the dry side of the mask's midpoint.
                     landVisibility -= _DashSubmergedContours * smoothstep(0.02, 0.5, waterData.r);
 
@@ -230,7 +230,7 @@ Shader "AnimalGame/Dynamic Height Contours"
                         if (surfaceScanning)
                         {
                             // Read the shifted surface without shifting the already restored contours.
-                            waterData = ReadMapWater(surfaceUv, waterUv, insideWaterBounds);
+                            waterData = ReadMapWater(surfaceUv, waterUv);
                             surfaceLandVisibility = 1 - _DashSubmergedContours * smoothstep(.02, .5, waterData.r);
                         }
                         float waterRange = smoothstep(.02, .98, waterData.r);
@@ -239,11 +239,11 @@ Shader "AnimalGame/Dynamic Height Contours"
                         [branch] if (revealMask > 0 && landVisibilityFactor > 0)
                         {
                             fixed4 terrainSurface = _SurfaceEnabled > 0.5
-                                ? SampleOriginalTerrain(surfaceUv, terrainDx, terrainDy)
+                                ? SampleOriginalTerrain(surfaceUv, mapDx, mapDy)
                                 : fixed4(0.0, 0.0, 0.0, 0.0);
                             if (_GrassEnabled > .5 && revealMask > .0001)
                                 terrainSurface = CombineGrassland(terrainSurface,
-                                    SampleGrassland(surfaceUv, terrainDx, terrainDy, _GrassActive * step(.001, revealMask)));
+                                    SampleGrassland(surfaceUv, mapDx, mapDy, _GrassActive * step(.001, revealMask)));
                             if (terrainSurface.a * revealMask > .0001)
                                 terrainSurface.a *= MapShoreTerrainOpacity(surfaceUv, _MapSizeMeters.xy);
                             float terrainBlend = saturate(terrainSurface.a * revealMask * landVisibilityFactor);
@@ -254,7 +254,7 @@ Shader "AnimalGame/Dynamic Height Contours"
                         {
                             float waterBlend;
                             baseColor.rgb = ApplyMapWater(baseColor.rgb, surfaceUv, _MapSizeMeters.xy,
-                                revealMask, waterUv, insideWaterBounds, waterData, waterBlend);
+                                revealMask, waterUv, waterData, mapDx, mapDy, waterBlend);
                             rippleTransmission = 1.0 - waterBlend;
                         }
                         baseColor.rgb *= liveSurfaceVisibility;

@@ -75,8 +75,8 @@ namespace AnimalGame.Editor
                 data.equippedLegs = RobotLegType.Spider;
                 data.equippedBackModule = RobotBackModule.RecoveryWinch;
                 data.equippedExpansionModule = RobotExpansionModule.None;
-                // Empty log, notebook, location and garbage scene counts, six flags, and three equipment bytes.
-                const int laterFieldsSize = 4 * sizeof(int) + 6 * sizeof(bool) + 3 * sizeof(byte);
+                // Empty log, notebook, location, garbage, signal, map point and observation post counts.
+                const int laterFieldsSize = 7 * sizeof(int) + 6 * sizeof(bool) + 3 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] withoutCommunications = File.ReadAllBytes(path);
                 Array.Resize(ref withoutCommunications, withoutCommunications.Length - laterFieldsSize - sizeof(int));
@@ -88,6 +88,11 @@ namespace AnimalGame.Editor
                 data.readStationLogs.Add(("WX-04", "001"));
                 data.playedOfficialMapOpening = true;
                 data.completedOfficialMapTutorial = true;
+                SaveSystem.WriteTo(path, data);
+                byte[] withoutSignalReception = File.ReadAllBytes(path);
+                Array.Resize(ref withoutSignalReception, withoutSignalReception.Length - 3 * sizeof(int));
+                withoutSignalReception[4] = 26;
+                data.receivedStationSignalIds.Add("WX-05");
                 SaveSystem.WriteTo(path, data);
                 var loaded = SaveSystem.ReadSave(path);
                 Require(loaded.equippedLegs == RobotLegType.Spider && loaded.equippedBackModule == RobotBackModule.RecoveryWinch
@@ -105,6 +110,8 @@ namespace AnimalGame.Editor
                     "The completed animation and tutorial stay skipped on reload.");
                 Require(loaded.viewedStationCommunicationsIds.SequenceEqual(new[] { "WX-04" }),
                     "Only the visited station stops broadcasting after reload.");
+                Require(loaded.receivedStationSignalIds.SequenceEqual(new[] { "WX-05" }),
+                    "First signal reception survives reload without marking the tower visited.");
                 Require(loaded.readStationLogs.SequenceEqual(new[] { ("WX-04", "001") }),
                     "Read log flags retain both the station and record ID.");
                 for (int i = 0; i < snapshots.Length; i++)
@@ -132,6 +139,12 @@ namespace AnimalGame.Editor
                 byte[] binary = File.ReadAllBytes(path);
                 Require(binary[0] != (byte)'{', "Save file contains binary data.");
                 CheckLegacyMapAndEquipmentSaves(path);
+                File.WriteAllBytes(path, withoutSignalReception);
+                var beforeSignalReception = SaveSystem.ReadSave(path);
+                Require(beforeSignalReception.receivedStationSignalIds.Count == 0
+                    && beforeSignalReception.viewedStationCommunicationsIds.SequenceEqual(data.viewedStationCommunicationsIds)
+                    && beforeSignalReception.equippedExpansionModule == data.equippedExpansionModule,
+                    "Version 26 starts signal history empty and preserves existing station and equipment progress.");
                 File.WriteAllBytes(path, legacyReadFlags);
                 var migratedReadFlags = SaveSystem.ReadSave(path);
                 Require(migratedReadFlags.equippedLegs == RobotLegType.Tracks
@@ -370,16 +383,17 @@ namespace AnimalGame.Editor
                 Require(mainSave.playerVitals == (.25f, .75f) && mainSave.equippedExpansionModule == RobotExpansionModule.Drone,
                     $"Main v{version} restores vitals and defaults the expansion.");
 
-                // v26 extends the v25 payload with the expansion byte. v24 also gains an empty garbage scene count.
+                // v29 adds the expansion byte and empty signal, map point and observation post counts.
+                // Version 24 also gains an empty garbage scene count.
                 byte[] original = File.ReadAllBytes(path);
-                original[4] = 26;
-                byte[] expected = original.Concat(new byte[version == 24 ? sizeof(int) + 1 : 1]).ToArray();
+                original[4] = 29;
+                byte[] expected = original.Concat(new byte[(version == 24 ? 4 : 3) * sizeof(int) + 1]).ToArray();
                 mainSave.equippedExpansionModule = RobotExpansionModule.None;
                 SaveSystem.WriteTo(path, mainSave);
                 var upgraded = SaveSystem.ReadSave(path);
                 Require(File.ReadAllBytes(path).SequenceEqual(expected) && upgraded.equippedExpansionModule == RobotExpansionModule.None
                     && upgraded.playerVitals == mainSave.playerVitals,
-                    $"Upgrading v{version} preserves its equipment, vitals, Cargo and garbage bytes alongside the v26 expansion.");
+                    $"Upgrading v{version} preserves its equipment, vitals, Cargo and garbage bytes.");
             }
         }
 

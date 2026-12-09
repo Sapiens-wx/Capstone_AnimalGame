@@ -94,8 +94,13 @@ namespace AnimalGame.Animals.Communication
                 image.AddToClassList("picker-image"); picture.Add(image);
                 var number = new Label($"{i + 1:000}") { pickingMode = PickingMode.Ignore }; number.AddToClassList("picker-number"); picture.Add(number);
                 tile.Add(picture);
-                var name = new Label(record.displayName) { pickingMode = PickingMode.Ignore }; name.AddToClassList("picker-name"); tile.Add(name);
-                var region = new Label(record.regionName) { pickingMode = PickingMode.Ignore }; region.AddToClassList("picker-region"); tile.Add(region);
+                var name = new Label(record.IsObservationPost
+                    ? record.CapturedAt.ToString("yyyy.MM.dd  HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+                    : record.displayName) { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("picker-name"); tile.Add(name);
+                var region = new Label(record.IsObservationPost ? record.CaptureLocation : record.regionName)
+                    { pickingMode = PickingMode.Ignore };
+                region.AddToClassList("picker-region"); tile.Add(region);
                 grid.Add(tile); tiles.Add(tile);
             }
             Resize(); UpdateSelection();

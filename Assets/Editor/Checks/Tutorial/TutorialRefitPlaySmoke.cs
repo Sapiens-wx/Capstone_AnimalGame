@@ -116,7 +116,7 @@ namespace AnimalGame.Editor
         {
             EditorApplication.update -= Tick; InputSystem.onBeforeUpdate -= Drive;
             Application.logMessageReceived -= OnLog;
-            if (terminal?.View != null) terminal.View.EquipRequested -= OnEquipRequested;
+            if (terminal?.View != null) terminal.View.EquipmentChangeRequested -= OnEquipRequested;
         }
         private void OnEquipRequested() => report.equipRequests++;
 
@@ -244,7 +244,7 @@ namespace AnimalGame.Editor
                         CheckPausedNativeMenu();
                         Require(lesson.Progress.Step == RefitTutorialStep.EquipLens && bootstrap.photoMode.CurrentCamera == damagedCamera,
                             "Opening the station starts passive equipment observation without an in-menu tutorial.");
-                        terminal.View.EquipRequested -= OnEquipRequested; terminal.View.EquipRequested += OnEquipRequested;
+                        terminal.View.EquipmentChangeRequested -= OnEquipRequested; terminal.View.EquipmentChangeRequested += OnEquipRequested;
                         report.openedWithNativeA = true; Begin(Phase.WaitIntroduction); break;
                     case Phase.WaitIntroduction:
                         CheckPausedNativeMenu();
@@ -605,7 +605,7 @@ namespace AnimalGame.Editor
             if (phase == Phase.Finishing) return;
             if (error != null) report.errors.Add(error.ToString());
             InputSystem.onBeforeUpdate -= Drive;
-            if (terminal?.View != null) terminal.View.EquipRequested -= OnEquipRequested;
+            if (terminal?.View != null) terminal.View.EquipmentChangeRequested -= OnEquipRequested;
             if (terminal != null && terminal.IsOpen) terminal.Close();
             if (cameraFollowSuspended && bootstrap?.cameraFollow != null) bootstrap.cameraFollow.enabled = true;
             var pad = InputSystem.GetDeviceById(gamepadId); if (pad != null) InputSystem.RemoveDevice(pad);

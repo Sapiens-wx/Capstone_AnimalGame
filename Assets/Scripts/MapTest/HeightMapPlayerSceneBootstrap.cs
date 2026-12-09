@@ -157,8 +157,7 @@ namespace AnimalGame.MapTest
                 robotObject.GetComponent<PhotoModeController>();
             if (photoMode == null)
                 photoMode = robotObject.AddComponent<PhotoModeController>();
-            if (initialPhotoCamera != null)
-                photoMode.SetCamera(initialPhotoCamera);
+            photoMode.ApplyStartingEquipment(initialPhotoCamera, SaveSystem.Current.equippedCameraId);
             tumble =
                 robotObject.GetComponent<RobotTumbleController>();
             if (tumble == null)

@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:inventory="AnimalGame.MainUI.Inventory" editor-extension-mode="False">
+    <ui:Template name="CameraSlot" src="EmptyInventoryItem.uxml" />
+    <Style src="FieldSampleCase.uss" />
+    <Style src="WildlifeObservationPost.uss" />
+    <ui:VisualElement name="PostCard" class="post-card">
+        <inventory:InventoryOutlineElement compact="true" class="case-outline" picking-mode="Ignore" />
+        <ui:Label text="OBSERVATION POST" class="post-title" picking-mode="Ignore" />
+        <ui:VisualElement class="post-row">
+            <ui:VisualElement class="post-preview" picking-mode="Ignore">
+                <ui:Image name="PostPhoto" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="post-details">
+                <ui:Label text="PHOTO" class="post-section" picking-mode="Ignore" />
+                <ui:Label name="PostTime" class="post-metadata" picking-mode="Ignore" />
+                <ui:Label name="PostLocation" class="post-metadata" picking-mode="Ignore" />
+                <ui:Button name="PostDownload" text="DOWNLOAD" class="case-action post-action" focusable="false" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="post-storage post-row">
+            <ui:Instance template="CameraSlot" name="PostCameraSlot" class="post-camera-slot" picking-mode="Ignore" />
+            <ui:VisualElement class="post-details">
+                <ui:Label text="STORAGE" class="post-section" picking-mode="Ignore" />
+                <ui:Button name="PostTakeCamera" text="TAKE CAMERA" class="case-action post-action" focusable="false" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="post-footer">
+            <ui:Label name="PostStatus" picking-mode="Ignore" />
+            <ui:Button name="PostClose" text="B   CLOSE" class="case-action post-close" focusable="false" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

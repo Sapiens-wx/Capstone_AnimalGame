@@ -7,6 +7,7 @@ namespace AnimalGame.World.Map
     public sealed class MapViewState
     {
         public const int PinLimit = 3;
+        private const float ArrivalDistanceMeters = 5f;
         private readonly List<Vector2> pins = new List<Vector2>(PinLimit);
         private Vector2 projectionOffset;
         public IReadOnlyList<Vector2> Pins => pins;
@@ -100,9 +101,7 @@ namespace AnimalGame.World.Map
             if (SelectedPin >= 0)
             {
                 Cursor = pins[SelectedPin];
-                pins.RemoveAt(SelectedPin);
-                pinShapes.RemoveAt(SelectedPin);
-                SelectedPin = -1;
+                RemovePinAt(SelectedPin);
                 return;
             }
             int existing = pinShapes.IndexOf(SelectedPinShape);
@@ -118,6 +117,21 @@ namespace AnimalGame.World.Map
                 SelectedPin = pins.Count - 1;
             }
             CyclePinShape(1);
+        }
+
+        public void RemoveReachedPins(Vector2 playerPositionMeters)
+        {
+            for (int i = pins.Count - 1; i >= 0; i--)
+                if ((pins[i] - playerPositionMeters).sqrMagnitude <= ArrivalDistanceMeters * ArrivalDistanceMeters)
+                    RemovePinAt(i);
+        }
+
+        private void RemovePinAt(int index)
+        {
+            pins.RemoveAt(index);
+            pinShapes.RemoveAt(index);
+            if (SelectedPin == index) SelectedPin = -1;
+            else if (SelectedPin > index) SelectedPin--;
         }
 
         public Vector2 ToScreen(Vector2 position, Vector2 screenSize)

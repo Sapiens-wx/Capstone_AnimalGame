@@ -25,6 +25,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
         private enum Phase
         {
             WaitingForPlay, Warmup, Outside, Nearby, PadOpen, PadHeld, OpenReleased,
+            CameraRemoveHeld, CameraRemoveReleased, CameraEquipHeld, CameraEquipReleased,
             PadDown, PadDownReleased, PadUp, PadUpReleased, KeyDown, KeyDownReleased,
             KeyUp, KeyUpReleased, PadWrapUp, PadWrapUpReleased, PadWrapDown, PadWrapDownReleased, FocusMoved, FocusRestored,
             ModalOpen, ModalBack, BlockedInputs, PrepareCapture, Capture, CaptureCamera, CloseSetup,
@@ -192,6 +193,31 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         CheckAllInitialModules();
                         CheckLegSwap();
                         CheckBackModuleSwap();
+                        CheckExpansionModuleSwap();
+                        terminal.View.NavigateSlot(1);
+                        Require(terminal.View.IsSelectedModuleInstalled, "The installed zoom lens must be selected.");
+                        SendPad(new GamepadState().WithButton(GamepadButton.South));
+                        Begin(Phase.CameraRemoveHeld); break;
+                    case Phase.CameraRemoveHeld:
+                        if (!Settled(8)) break;
+                        Require(terminal.CameraEquipment.CurrentCamera == null && !terminal.View.IsSelectedModuleInstalled,
+                            "Holding A must remove the camera exactly once.");
+                        CheckModuleUI();
+                        Neutral(); Begin(Phase.CameraRemoveReleased); break;
+                    case Phase.CameraRemoveReleased:
+                        if (!Settled()) break;
+                        SendPad(new GamepadState().WithButton(GamepadButton.South));
+                        Begin(Phase.CameraEquipHeld); break;
+                    case Phase.CameraEquipHeld:
+                        if (!Settled(8)) break;
+                        Require(terminal.View.IsSelectedModuleInstalled && terminal.CameraEquipment.CurrentCamera == terminal.View.SelectedCamera,
+                            "A second A press must reinstall the selected camera exactly once.");
+                        CheckModuleUI();
+                        report.checks.Add("Gamepad A removes and reinstalls the same camera without repeating while held.");
+                        Neutral(); Begin(Phase.CameraEquipReleased); break;
+                    case Phase.CameraEquipReleased:
+                        if (!Settled()) break;
+                        terminal.View.NavigateSlot(-1);
                         navigationExpectedSlot = (terminal.View.SelectedSlotIndex + 1) % terminal.View.SlotCount;
                         SendPad(new GamepadState { leftStick = Vector2.down });
                         Begin(Phase.PadDown); break;
@@ -260,14 +286,11 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                         int slotBefore = terminal.View.SelectedSlotIndex;
                         int moduleBefore = terminal.View.SelectedModuleIndex;
                         terminal.View.NavigateSlot(1);
-                        terminal.View.NavigateModule(2);
+                        terminal.View.NavigateModule(1);
                         Record(terminal.View.SelectedSlotIndex != slotBefore,
                             "Body-slot navigation updates the selected slot without equipping an item.");
                         Record(terminal.View.SelectedModuleIndex != moduleBefore,
-                            "Module navigation can select an unavailable slash bar without equipping an item.");
-                        CheckModuleUI();
-                        terminal.View.OpenInspection();
-                        Record(!terminal.View.IsInspectionOpen, "An unavailable slash bar does not open a fabricated inspection.");
+                            "Module navigation can browse the other available camera without equipping it.");
                         terminal.View.NavigateModule(-terminal.View.SelectedModuleIndex);
                         CheckModuleUI();
                         terminal.View.OpenInspection(); Begin(Phase.ModalOpen); break;
@@ -447,7 +470,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             UIDocument document = terminal.View.GetComponent<UIDocument>();
             Require(document != null && document.rootVisualElement.panel != null, "UI document did not attach to a live panel.");
             CheckpointRefitPreviewValidation.CheckModulePresentation(terminal.View);
-            report.checks.Add("Slot cards show equipment status and reserve slash bars for unavailable modules.");
+            report.checks.Add("Slot cards show installation status, and the A prompt matches the selected equipment action.");
         }
 
         private void CheckAllInitialModules()
@@ -465,29 +488,32 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             }
             terminal.View.NavigateSlot(initialSlot - terminal.View.SelectedSlotIndex);
             terminal.View.NavigateModule(initialModule - terminal.View.SelectedModuleIndex);
-            report.checks.Add("All four slots distinguish available modules, installed defaults and empty cards.");
+            report.checks.Add("All four slots show real equipment and its installation status.");
         }
 
         private void CheckLegSwap()
         {
             CheckpointRefitView view = terminal.View;
             var lens = terminal.CameraEquipment.CurrentCamera;
+            view.RequestEquipmentChange();
+            Require(player.EquippedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled,
+                "Submitting already installed legs must leave the chassis installed.");
             view.NavigateModule(1);
             Require(view.SelectedLegs == RobotLegType.Spider && player.EquippedLegs == RobotLegType.Tracks
                 && view.IsSelectedModuleAvailable && !view.IsSelectedModuleInstalled,
                 "Browsing SPIDER LEGS must leave the player's tracks installed.");
             view.OpenInspection();
-            view.RequestEquipSelected();
+            view.RequestEquipmentChange();
             Require(view.IsInspectionOpen && player.EquippedLegs == RobotLegType.Tracks, "Inspection must not install the selected legs.");
             view.CloseInspection();
-            view.RequestEquipSelected();
+            view.RequestEquipmentChange();
             Require(player.EquippedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 0),
                 "Submitting SPIDER LEGS must equip the bound player through the live terminal.");
             view.NavigateSlot(1); view.NavigateSlot(-1);
             Require(view.SelectedLegs == RobotLegType.Spider && view.IsSelectedModuleInstalled,
                 "Returning to LEGS after a swap must select installed spider legs.");
             view.NavigateModule(-1);
-            view.RequestEquipSelected();
+            view.RequestEquipmentChange();
             Require(player.EquippedLegs == RobotLegType.Tracks && view.IsSelectedModuleInstalled && !view.IsModuleInstalled(0, 1)
                 && terminal.CameraEquipment.CurrentCamera == lens, "Reinstalling tracks must preserve the camera.");
             report.checks.Add("The live LEGS terminal installs SPIDER LEGS and reinstalls TRACKS without changing the camera or equipping during inspection.");
@@ -499,18 +525,33 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
             var lens = terminal.CameraEquipment.CurrentCamera;
             Require(player.EquippedBackModule == RobotBackModule.None, "A new player must start with an empty back mount.");
             view.NavigateSlot(2);
-            Require(view.SelectedBackModule == RobotBackModule.RecoveryWinch && view.IsSelectedModuleAvailable
-                && !view.IsSelectedModuleInstalled && view.IsModuleInstalled(2, 1), "The BACK slot must offer a recovery winch.");
-            view.RequestEquipSelected();
+            Require(view.ModuleCount == 1 && view.IsSelectedModuleAvailable && !view.IsSelectedModuleInstalled,
+                "The BACK slot must offer just the recovery winch.");
+            view.RequestEquipmentChange();
             Require(player.EquippedBackModule == RobotBackModule.RecoveryWinch && view.IsSelectedModuleInstalled,
                 "Submitting RECOVERY WINCH must install it through the live terminal.");
             view.NavigateModule(1);
-            view.RequestEquipSelected();
-            Require(player.EquippedBackModule == RobotBackModule.None && view.IsSelectedModuleInstalled
+            view.RequestEquipmentChange();
+            Require(player.EquippedBackModule == RobotBackModule.None && !view.IsSelectedModuleInstalled
                 && player.EquippedLegs == RobotLegType.Tracks && terminal.CameraEquipment.CurrentCamera == lens,
-                "Selecting EMPTY BACK must remove the winch and preserve the other slots.");
+                "Submitting the same installed winch must remove it and preserve the other slots.");
             view.NavigateSlot(-2);
-            report.checks.Add("The live BACK terminal installs the recovery winch and removes it with EMPTY BACK.");
+            report.checks.Add("The live BACK terminal installs and removes the recovery winch using the same card.");
+        }
+
+        private void CheckExpansionModuleSwap()
+        {
+            CheckpointRefitView view = terminal.View;
+            view.NavigateSlot(-1);
+            Require(view.ModuleCount == 1 && view.IsSelectedModuleInstalled, "The expansion slot starts with the drone equipped.");
+            view.RequestEquipmentChange();
+            Require(player.EquippedExpansionModule == RobotExpansionModule.None && !view.IsSelectedModuleInstalled,
+                "Submitting the installed drone must clear the expansion slot.");
+            view.RequestEquipmentChange();
+            Require(player.EquippedExpansionModule == RobotExpansionModule.Drone && view.IsSelectedModuleInstalled,
+                "The drone remains available and can be reinstalled.");
+            view.NavigateSlot(1);
+            report.checks.Add("The live EXPANSION terminal removes and reinstalls the drone using the same card.");
         }
 
         private void CheckInventoryClosed()

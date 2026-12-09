@@ -38,6 +38,16 @@ namespace AnimalGame.MapTest
         [SerializeField] private Vector2 interestScanHintLineSouth;
         [SerializeField] private Vector2 interestScanHintLineNorth;
 
+        [Header("Ferret guide (map meters)")]
+        [SerializeField] private Vector2 ferretLineSouth;
+        [SerializeField] private Vector2 ferretLineNorth;
+        [SerializeField] private Vector2[] ferretRoute;
+        [SerializeField] private int ferretCaptureWaypoint;
+        [SerializeField] private Vector2 ferretPostPosition;
+        [SerializeField] private WildlifeObservationPost ferretObservationPost;
+        [SerializeField] private Sprite ferretGuideSprite;
+        [SerializeField] private Sprite ferretWaypointSprite;
+
         [Header("Drive fault activation line (map meters)")]
         [SerializeField] private Vector2 damageLineSouth;
         [SerializeField] private Vector2 damageLineNorth;
@@ -402,6 +412,12 @@ namespace AnimalGame.MapTest
             gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
                 firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
                 firstTower.GetComponentInChildren<StationLogConsole>(true), robot, arms, hud, cameraShake);
+
+            var post = Instantiate(ferretObservationPost, map.MapPositionToWorld(ferretPostPosition),
+                Quaternion.identity, transform);
+            gameObject.AddComponent<OpeningFerretGuide>().Bind(GetComponent<HeightMapPlayerSceneBootstrap>(),
+                hud, post, ferretLineSouth, ferretLineNorth, ferretRoute, ferretCaptureWaypoint,
+                ferretGuideSprite, ferretWaypointSprite);
         }
 
         private bool AdvanceSkipHold(float deltaTime, bool held)

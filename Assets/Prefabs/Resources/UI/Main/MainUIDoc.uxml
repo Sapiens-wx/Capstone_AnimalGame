@@ -143,6 +143,16 @@
                 <ui:Label text="TAP TO OPEN CARGO" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="EquipmentHints" picking-mode="Ignore" class="equipment-hints">
+            <ui:VisualElement name="DroneLaunchHint" class="driving-control">
+                <ui:Label text="X" class="driving-control-key driving-control-key-wide" />
+                <ui:Label text="LAUNCH DRONE" class="driving-control-action" />
+            </ui:VisualElement>
+            <ui:VisualElement name="WinchPlacementHint" class="driving-control">
+                <ui:Label text="Y" class="driving-control-key driving-control-key-wide" />
+                <ui:Label text="PLACE WINCH" class="driving-control-action" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:Label name="UnstuckFailure" text="附近没有安全落点" picking-mode="Ignore" class="unstuck-failure" />
         <ui:VisualElement name="PauseMenu" class="pause-menu" picking-mode="Ignore">
             <ui:Label name="PauseContinueOption" text="Continue" class="pause-menu-item" picking-mode="Ignore" />

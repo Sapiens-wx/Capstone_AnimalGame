@@ -131,11 +131,12 @@ namespace AnimalGame.World.Map
             Vector2 tileSize = map.LevelAsset.TileSizeMeters;
             foreach (var tile in map.RuntimeMap.Tiles)
             {
-                if (tile.Field == null) continue;
                 Vector2 origin = Vector2.Scale(tile.Coordinate, tileSize);
                 if (!viewBounds.Overlaps(new Rect(origin, tileSize))) continue;
-                properties.Clear();
                 var level = tile.Level;
+                var heightTexture = DirectHeightSource(level) ?? tile.Field?.SurfaceTexture;
+                if (heightTexture == null) continue;
+                properties.Clear();
                 var waterMask = level.BakedStaticWaterMask;
                 bool visibleWater = false;
                 if (waterMask != null)
@@ -154,7 +155,7 @@ namespace AnimalGame.World.Map
                 properties.SetFloat("_WaterEnabled", visibleWater ? 1 : 0);
                 properties.SetFloat(BankOpacity, shoreline.Contains(level) ? 0 : ShorelineOpacity);
                 properties.SetVector("_TileRect", new Vector4(origin.x, origin.y, tileSize.x, tileSize.y));
-                properties.SetTexture("_HeightTex", tile.Field.SurfaceTexture);
+                properties.SetTexture("_HeightTex", heightTexture);
                 properties.SetFloat("_MinimumHeight", level.MinimumHeightMeters);
                 properties.SetFloat("_MaximumHeight", level.MaximumHeightMeters);
                 commands.DrawMesh(quad, Matrix4x4.identity, material, 0, 0, properties);
@@ -239,6 +240,15 @@ namespace AnimalGame.World.Map
             openingTexture = null;
         }
 
+        private static Texture2D DirectHeightSource(HeightMapLevelAsset level)
+        {
+            // A linear R16 DEM without normalization or surface smoothing already encodes
+            // the map's height range and can display terrain beyond the player's loaded tiles.
+            var source = level.HeightMap;
+            return !level.NormalizeSourceRange && level.SurfaceSmoothingSigmaMeters == 0f
+                && source.format == TextureFormat.R16 && source.isReadable ? source : null;
+        }
+
         private static void FindVisibleRange(MapTestSceneController map, Rect view, out float minimum, out float maximum)
         {
             minimum = float.PositiveInfinity;
@@ -247,11 +257,13 @@ namespace AnimalGame.World.Map
             Vector2 tileSize = map.LevelAsset.TileSizeMeters;
             foreach (var tile in map.RuntimeMap.Tiles)
             {
-                if (tile.Field == null) continue;
                 Vector2 origin = Vector2.Scale(tile.Coordinate, tileSize);
                 Vector2 lo = Vector2.Max(view.min, origin);
                 Vector2 hi = Vector2.Min(view.max, origin + tileSize);
                 if (hi.x <= lo.x || hi.y <= lo.y) continue;
+                var source = DirectHeightSource(tile.Level);
+                if (source == null && tile.Field == null) continue;
+                var heights = source != null ? source.GetPixelData<ushort>(0) : default;
                 int nx = Mathf.Clamp(Mathf.CeilToInt((hi.x - lo.x) / view.width * 80), 2, 80);
                 int ny = Mathf.Clamp(Mathf.CeilToInt((hi.y - lo.y) / view.height * 48), 2, 48);
                 for (int y = 0; y <= ny; y++)
@@ -259,10 +271,16 @@ namespace AnimalGame.World.Map
                 {
                     Vector2 position = new Vector2(Mathf.Lerp(lo.x, hi.x, x / (float)nx),
                         Mathf.Lerp(lo.y, hi.y, y / (float)ny));
-                    Vector2 uv = position - origin;
-                    uv = new Vector2(uv.x / tileSize.x, uv.y / tileSize.y);
-                    if (!tile.Field.IsPlayable(uv)) continue;
-                    float sample = tile.Field.SampleSurfaceHeight(uv);
+                    Vector2 uv = (position - origin) / tileSize;
+                    float sample;
+                    if (source != null)
+                    {
+                        int px = Mathf.Min((int)(uv.x * source.width), source.width - 1);
+                        int py = Mathf.Min((int)(uv.y * source.height), source.height - 1);
+                        sample = Mathf.Lerp(tile.Level.MinimumHeightMeters, tile.Level.MaximumHeightMeters,
+                            heights[py * source.width + px] / (float)ushort.MaxValue);
+                    }
+                    else sample = tile.Field.SampleSurfaceHeight(uv);
                     minimum = Mathf.Min(minimum, sample);
                     maximum = Mathf.Max(maximum, sample);
                 }

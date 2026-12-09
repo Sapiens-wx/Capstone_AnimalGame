@@ -124,6 +124,13 @@ namespace AnimalGame.RobotArm
             : State == RobotArmState.Recycling || (IsArmModeActive && IsRecycleReady);
         public bool IsBlocked { get; private set; }
         public WorldInteraction HeldObject => heldObject;
+        internal event System.Action<WorldInteraction> ObjectGrabbed;
+        internal bool ClawsCanContactWorld => initialized && HandsReady && Upright && CanOperate
+            && State != RobotArmState.Recycling && !IsTumbleArmLayoutActive && !mover.IgnoreCollisionAndTerrain
+            && !StationPlugActive && !GoalReprogrammingPlugActive && !CaseSearchActive
+            && !openingArmPresentation && !inventoryPresentationActive
+            && !AnimalGame.MainUI.MainUI.BlocksGameplay
+            && !AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(gameObject);
         /// <summary>Read-only native inlet geometry for optional scene-local teaching cues, in MarkerVisualRoot coordinates.</summary>
         public bool TryGetRecyclingInlet(out Vector2 center, out Vector2 halfExtents)
         {
@@ -805,6 +812,7 @@ namespace AnimalGame.RobotArm
             heldRotation = Quaternion.Inverse(transform.rotation) * HeldMotionRoot.rotation;
             SetHandGrip(true);
             PlayGarbageGrabFeedback(best);
+            ObjectGrabbed?.Invoke(best);
         }
         private void PlayGarbageGrabFeedback(WorldInteraction item)
         {
@@ -830,6 +838,17 @@ namespace AnimalGame.RobotArm
         {
             Vector2 point = InteractionShape.ToQuery(HandWorld(arm), map);
             WorldInteractionQuery.Query(InteractionShape.Capsule(point, point, 0f), WorldInteractionKind.Grabbable,
+                map, gameObject.scene, results, transform, restrictTo: mover.TowerCollisionRoot);
+        }
+
+        internal void QueryClawContacts(bool leftHand, List<WorldInteraction> results)
+        {
+            Arm arm = leftHand ? left : right;
+            // Keep the same contact footprint through the closing animation.
+            Bounds bounds = arm.OpenHandSprite.bounds;
+            InteractionShape shape = InteractionShape.Box(arm.Hand, bounds.center, bounds.size, map);
+            WorldInteractionQuery.Query(shape, WorldInteractionKind.Collision | WorldInteractionKind.BodyCollision
+                | WorldInteractionKind.Climbable | WorldInteractionKind.Grabbable,
                 map, gameObject.scene, results, transform, restrictTo: mover.TowerCollisionRoot);
         }
         private Vector2 AnchorOffset() => heldHands == 3 ? Vector2.zero
