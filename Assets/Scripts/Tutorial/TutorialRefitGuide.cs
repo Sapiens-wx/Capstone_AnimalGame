@@ -141,11 +141,7 @@ namespace AnimalGame.Tutorial
 
         private void RefreshGamepadText()
         {
-            // These overrides belong to this active tutorial's UI clone. Native selection refreshes
-            // can replace the equip caption, so patch only the known keyboard-bearing forms.
-            Override(boundRoot.Q<Button>("refit-equip"), "A / ENTER   EQUIP", "A   EQUIP");
-            Override(boundRoot.Q<Button>("refit-equip-footer"), "A / ENTER   EQUIP", "A   EQUIP");
-            Override(boundRoot.Q<Button>("refit-inspect-footer"), "X / I   INSPECT", "X   INSPECT");
+            // These overrides belong to the active tutorial's UI clone.
             Override(boundRoot.Q<Button>("refit-close"), "B / ESC   BACK", "B   BACK");
             Override(boundRoot.Q<Button>("refit-inspection-close"), "B / ESC   CLOSE", "B   CLOSE");
             Override(boundRoot.Q<Label>("refit-interaction-prompt"), "[Enter]  Maintenance", "[A]  Maintenance");

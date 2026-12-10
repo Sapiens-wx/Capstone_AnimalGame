@@ -59,6 +59,7 @@ namespace Capstone.Audio
             || HasEvents(Milestone3Cue.WaterMove, Milestone3Cue.BigGarbageImpact);
         internal bool HasScanEvents => HasEvents(Milestone3Cue.ScanDeploy, Milestone3Cue.ScanHit);
         internal bool HasLiftEvents => HasEvents(Milestone3Cue.LiftStart, Milestone3Cue.LiftArrive);
+        internal bool HasAnimalContacts => HasEvents(Milestone3Cue.HoofDirt, Milestone3Cue.SwimStroke);
         private bool HasEvents(Milestone3Cue first, Milestone3Cue last)
         {
             for (int i = (int)first; i <= (int)last; i++)

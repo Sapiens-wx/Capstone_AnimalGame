@@ -103,16 +103,21 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     && fixture.Root.Q<Label>(className: "repair-material-title").resolvedStyle.unityFontDefinition.font == hudFont
                     && fixture.Root.Q<Label>("repair-confirm-caption").resolvedStyle.unityFontDefinition.font == hudFont,
                     "Repair labels and the repair action must use the main HUD font.");
-                var close = fixture.Root.Q<Button>("refit-close");
-                var badge = close.Q<Label>(className: "controller-prompt-key");
-                var caption = close.Q<Label>(className: "controller-prompt-caption");
-                var underline = close.Q(className: "controller-prompt-underline");
-                Check(badge.text == "B" && caption.text == "Close"
-                    && close.resolvedStyle.flexDirection == FlexDirection.Row
-                    && Mathf.Approximately(badge.resolvedStyle.borderLeftWidth, 4f)
-                    && Mathf.Approximately(underline.resolvedStyle.height, 1f)
-                    && caption.resolvedStyle.unityFontDefinition.fontAsset == Resources.Load<UnityEngine.TextCore.Text.FontAsset>("UI/Photo/GeosansLightStatic"),
-                    "Repair Close uses the Warehouse font, horizontal layout, yellow badge ring and underline.");
+                var promptFont = Resources.Load<UnityEngine.TextCore.Text.FontAsset>("UI/Photo/GeosansLightStatic");
+                void CheckFooterPrompt(string buttonName, string key, string action)
+                {
+                    var button = fixture.Root.Q<Button>(buttonName);
+                    var badge = button.Q<Label>(className: "controller-prompt-key");
+                    var caption = button.Q<Label>(className: "controller-prompt-caption");
+                    var underline = button.Q(className: "controller-prompt-underline");
+                    Check(badge.text == key && caption.text == action
+                        && button.resolvedStyle.flexDirection == FlexDirection.Row
+                        && Mathf.Approximately(badge.resolvedStyle.borderLeftWidth, 4f)
+                        && Mathf.Approximately(underline.resolvedStyle.height, 1f)
+                        && caption.resolvedStyle.unityFontDefinition.fontAsset == promptFont,
+                        buttonName + " uses the shared controller prompt layout, font, ring and underline.");
+                }
+                CheckFooterPrompt("refit-close", "B", "Close");
                 Check(view.IsRepairPage && fixture.Root.Q("repair-content").resolvedStyle.display == DisplayStyle.Flex
                     && fixture.Root.Q<Button>("refit-tab").resolvedStyle.display == DisplayStyle.None,
                     "Locked refit must open Repair with the Refit tab hidden.");
@@ -123,13 +128,24 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 view.Show("ORDER CHECK", "ORDER-01"); fixture.Layout();
                 Check(!view.IsRepairPage && fixture.Root.Q<Button>("refit-tab").resolvedStyle.display == DisplayStyle.Flex,
                     "Reopening the unrestricted demo must restore the Refit tab and default page.");
-                Label refitTitle = fixture.Root.Q<Label>("refit-detail-title");
-                Label repairTitle = fixture.Root.Q<Label>(className: "repair-material-title");
-                Check(refitTitle.resolvedStyle.unityFontDefinition.font == hudFont
-                    && refitTitle.resolvedStyle.fontSize == repairTitle.resolvedStyle.fontSize
+                Check(fixture.Root.Q<Button>("refit-tab").resolvedStyle.unityFontDefinition.font == hudFont
+                    && fixture.Root.Q<Label>("refit-detail-title").resolvedStyle.unityFontDefinition.font == hudFont
+                    && fixture.Root.Q<Label>("refit-description-text").resolvedStyle.unityFontDefinition.font == hudFont
+                    && fixture.Root.Q<Button>("refit-equip").resolvedStyle.unityFontDefinition.font == hudFont,
+                    "Refit typography must use the same HUD font as Repair.");
+                var detailName = fixture.Root.Q<Label>("refit-detail-title").resolvedStyle;
+                var cardName = fixture.Root.Q<Button>("refit-module-0").Q<Label>(className: "refit-module-name").resolvedStyle;
+                Color moduleYellow = new Color32(212, 184, 84, 255);
+                Check(Mathf.Approximately(detailName.fontSize, 30f) && detailName.color == moduleYellow
+                    && Mathf.Approximately(cardName.fontSize, 30f) && cardName.color == moduleYellow,
+                    "Refit detail and card names must share the Recovery Winch size and yellow.");
+                Check(detailName.fontSize == fixture.Root.Q<Label>(className: "repair-material-title").resolvedStyle.fontSize
                     && fixture.Root.Q("refit-equip").ClassListContains("maintenance-action")
                     && fixture.Root.Q("repair-confirm").ClassListContains("maintenance-action"),
                     "Refit and Repair must share the same title typography and action styling.");
+                CheckFooterPrompt("refit-inspect-footer", "X", "Inspect");
+                Check(fixture.Root.Q("refit-footer-actions").Q(className: "refit-control-axis") == null,
+                    "Refit shows only the requested controller action hints.");
                 var player = fixture.Controller.GetComponent<RobotMover>();
                 int installedLeg = (int)player.EquippedLegs;
                 Check(view.SelectedSlotIndex == 0 && view.SelectedModuleIndex == installedLeg && view.IsSelectedModuleInstalled
@@ -137,6 +153,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     "Opening LEGS must focus the player's equipped chassis in its fixed card position.");
                 int otherLeg = 1 - installedLeg;
                 view.NavigateModule(otherLeg - installedLeg);
+                fixture.Layout();
+                CheckFooterPrompt("refit-equip-footer", "A", "Equip");
                 view.Hide();
                 view.BindEquipment(player, fixture.Equipment, zoom, damaged);
                 view.Show("ORDER CHECK", "ORDER-01"); fixture.Layout();
@@ -164,6 +182,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     && fixture.Root.Q<Button>("refit-equip").enabledInHierarchy
                     && fixture.Root.Q<Label>("refit-equip-caption").text == "UNEQUIP",
                     "The details and removal action must continue to describe the moved damaged camera.");
+                CheckFooterPrompt("refit-equip-footer", "A", "Unequip");
 
                 view.Hide(); view.Show("ORDER CHECK", "ORDER-02");
                 view.NavigateSlot(1); view.NavigateSlot(-1); fixture.Layout();

@@ -20,6 +20,7 @@ namespace Capstone.Audio
         private Milestone3HatchAudio hatch;
         private Milestone3StationAudio station;
         private Milestone3WorldAudio world;
+        private AnimalMovementAudio animals;
         private Milestone3WorldMotionSampler worldMotionSampler;
         private Milestone3TerrainCollisionAudio terrainCollision;
         private Milestone3TerrainMotionSampler terrainMotionSampler;
@@ -76,6 +77,7 @@ namespace Capstone.Audio
                 ? new Milestone3StationAudio(config, voices) : null;
             // Unbound extensions do not discover world objects or scan UI.
             world = config.HasWorldEvents ? new Milestone3WorldAudio(config, voices) : null;
+            animals = config.HasAnimalContacts ? new AnimalMovementAudio(config) : null;
             if (world != null && world.NeedsMotionSampling)
             {
                 if (worldMotionSampler == null)
@@ -114,7 +116,8 @@ namespace Capstone.Audio
                     station?.ObservePlug();
                     station?.WatchSeatedPlugPopup();
                 }
-                ReleaseBindings(preserveScanHitState: true, keepStationAudio: true);
+                animals?.SetPaused(timePaused);
+                ReleaseBindings(preserveScanHitState: true, keepStationAudio: true, keepAnimals: true);
                 if (!timePaused) Discover();
             }
             if (timePaused) return;
@@ -143,6 +146,7 @@ namespace Capstone.Audio
             station?.ObserveBroadcasts();
             station?.ObserveLift();
             world?.Tick(Time.deltaTime);
+            if (mover != null) animals?.Tick(mover, Time.deltaTime);
             terrainCollision?.Tick(Time.deltaTime);
             scan?.Tick(Time.deltaTime);
             voices.Tick(Time.unscaledDeltaTime);
@@ -262,7 +266,7 @@ namespace Capstone.Audio
         internal static bool SuppressesOrdinaryLanding(RobotMover source) => instance != null
             && instance.isActiveAndEnabled && !instance.shuttingDown && !instance.applicationPaused
             && !instance.timePaused && instance.balance != null && instance.balance.SuppressesOrdinaryLanding(source);
-        private void ReleaseBindings(bool preserveScanHitState = false, bool keepStationAudio = false)
+        private void ReleaseBindings(bool preserveScanHitState = false, bool keepStationAudio = false, bool keepAnimals = false)
         {
             checkedRepairView = repairWasHeld = false;
             repairHold = null;
@@ -272,6 +276,7 @@ namespace Capstone.Audio
             if (!keepStationAudio || !timePaused) station?.ForgetPopup();
             station?.Bind(null, null);
             world?.Bind(null, null);
+            if (!keepAnimals) animals?.Reset();
             worldMotionSampler?.Bind(null);
             terrainCollision?.Bind(null, null);
             terrainMotionSampler?.Bind(null);
@@ -294,7 +299,8 @@ namespace Capstone.Audio
         private void OnApplicationPause(bool value)
         {
             applicationPaused = value;
-            if (value) ReleaseBindings(preserveScanHitState: true); else Discover();
+            animals?.SetPaused(value || timePaused);
+            if (value) ReleaseBindings(preserveScanHitState: true, keepAnimals: true); else Discover();
         }
         private void OnEnable() { Discover(); }
         private void OnDisable() { ReleaseBindings(); }

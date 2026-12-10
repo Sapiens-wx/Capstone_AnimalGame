@@ -58,7 +58,8 @@ namespace Capstone.Audio
             fieldConsole = new FieldConsoleAudio(voices);
             notebook = new GoalNotebookAudio(voices, Resources.Load<OpeningAudioSettings>(OpeningAudioSettings.ResourceName));
             notebookWrite = config.HasAny(InventoryCue.NotebookWrite, InventoryCue.NotebookRobot) ? new NotebookWriteAudio(voices) : null;
-            pauseMenu = config.HasAny(InventoryCue.PauseConfirm, InventoryCue.PauseConfirm) ? new PauseMenuAudio(voices) : null;
+            pauseMenu = config.HasCue(InventoryCue.PauseConfirm) || config.HasCue(InventoryCue.PauseNavigate)
+                ? new PauseMenuAudio(voices) : null;
             initialized = true;
             enabled = true;
             SceneManager.sceneUnloaded += OnSceneUnloaded;

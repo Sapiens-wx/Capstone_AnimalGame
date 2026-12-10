@@ -96,7 +96,8 @@ namespace Capstone.Audio
                 {
                     if (ReadAction() is InventoryCue cue)
                     {
-                        if (console) cue = cue == InventoryCue.Navigate ? InventoryCue.ConsoleNavigate : InventoryCue.ConsoleConfirm;
+                        if (console && cue != InventoryCue.InventorySwitch)
+                            cue = cue == InventoryCue.Navigate ? InventoryCue.ConsoleNavigate : InventoryCue.ConsoleConfirm;
                         voices.Play(cue);
                     }
                 }
@@ -215,10 +216,11 @@ namespace Capstone.Audio
                 bool inspecting = view.IsInspectionOpen;
                 int nextSlot = view.SelectedSlotIndex, nextModule = view.SelectedModuleIndex;
                 bool equipped = !onRepair && view.IsSelectedModuleInstalled;
-                bool selected = onRepair != repair || nextSlot != slot || nextModule != module;
+                bool selected = nextSlot != slot || nextModule != module;
                 float health = robot != null ? robot.Integrity : 0f;
                 bool reprogrammed = view.IsGoalReprogrammingRequired && reprogram.Progress >= 1f;
-                InventoryCue? cue = selected ? InventoryCue.Navigate
+                InventoryCue? cue = onRepair != repair ? InventoryCue.InventorySwitch
+                    : selected ? InventoryCue.Navigate
                     : (inspecting && !inspection) || (equipped && !installed) || (onRepair && health > integrity)
                         || (reprogrammed && !goalComplete) ? InventoryCue.MoveConfirm : (InventoryCue?)null;
                 repair = onRepair; inspection = inspecting; installed = equipped; goalComplete = reprogrammed;
@@ -264,6 +266,7 @@ namespace Capstone.Audio
                 bool focus = sort.ClassListContains("selected");
                 InventoryCue? cue = null;
                 if (count < photoCount) cue = InventoryCue.Discard;
+                else if (photos != (page == Page.Photos || page == Page.Detail)) cue = InventoryCue.InventorySwitch;
                 else if (next != page) cue = next == Page.Detail || next == Page.Species
                     ? InventoryCue.MoveSelect : InventoryCue.Navigate;
                 else if (photos && sort.text != sortOrder) cue = InventoryCue.MoveConfirm;

@@ -236,7 +236,6 @@ namespace AnimalGame.Demos.CheckpointRefit
 
             modalCode.text = slot + (fabricating ? " / BLUEPRINT" : repaired ? " / REPAIRED" : " / DAMAGED");
             modalTitle.text = titleText.ToUpperInvariant();
-            modalTitle.EnableInClassList("refit-modal-title-long", modalTitle.text.Length > 22);
             modalNoData.style.display = DisplayStyle.None;
             modalPreview.SetWorkbenchDrawing(EquipmentWorkbench.Drawing(selected), fabricating);
             if (fabricating)

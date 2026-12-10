@@ -212,18 +212,16 @@
                 <ui:Label name="workbench-page-hint" text="LB / RB     SWITCH PAGE" class="refit-control-hint workbench-page-hint" picking-mode="Ignore" />
                 <ui:VisualElement class="refit-controls">
                     <ui:VisualElement name="refit-footer-actions" class="refit-footer-actions">
-                        <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
-                            <hud:DpadGlyphElement direction="0,1" opposite-directions="true" class="refit-control-dpad" />
-                            <ui:Label text="UP / DOWN   SLOT" class="refit-control-hint" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:VisualElement name="refit-module-navigation-hint" class="refit-control-axis" picking-mode="Ignore">
-                            <hud:DpadGlyphElement direction="1,0" opposite-directions="true" class="refit-control-dpad" />
-                            <ui:Label text="LEFT / RIGHT   MODULE" class="refit-control-hint" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:Button name="refit-equip-footer" text="A / ENTER   EQUIP" class="refit-footer-button" />
-                        <ui:VisualElement name="refit-inspect-help">
-                            <ui:Button name="refit-inspect-footer" text="X / I   INSPECT" class="refit-footer-button" />
-                        </ui:VisualElement>
+                        <ui:Button name="refit-equip-footer" class="controller-prompt controller-prompt-button">
+                            <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                            <ui:Label text="A" class="controller-prompt-key" picking-mode="Ignore" />
+                            <ui:Label name="refit-equip-footer-caption" text="Equip" class="controller-prompt-caption" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Button name="refit-inspect-footer" class="controller-prompt controller-prompt-button">
+                            <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />
+                            <ui:Label text="X" class="controller-prompt-key" picking-mode="Ignore" />
+                            <ui:Label text="Inspect" class="controller-prompt-caption" picking-mode="Ignore" />
+                        </ui:Button>
                     </ui:VisualElement>
                     <ui:VisualElement name="workbench-footer-actions" class="refit-footer-actions">
                         <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">

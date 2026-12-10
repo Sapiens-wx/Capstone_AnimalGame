@@ -580,6 +580,84 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 0
     soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -1612439329, Data2: 1082745321, Data3: -60342386, Data4: -1135511586}
+      Path: event:/Robot/Animals/Hoof_Dirt
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 862488320, Data2: 1243551096, Data3: -286942573, Data4: -587838708}
+      Path: event:/Robot/Animals/Hoof_Grass
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 878488462, Data2: 1262016776, Data3: -2095671926, Data4: -1112803797}
+      Path: event:/Robot/Animals/Hoof_Sand
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -322251585, Data2: 1190157604, Data3: 1146559903, Data4: 900316661}
+      Path: event:/Robot/Animals/Hoof_Gravel
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 326919337, Data2: 1129606521, Data3: 1531235484, Data4: 1799974405}
+      Path: event:/Robot/Animals/Hoof_Rock
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 2079387854, Data2: 1302409921, Data3: 2002197413, Data4: 608469912}
+      Path: event:/Robot/Animals/Hoof_Snow
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -1612439329, Data2: 1082745321, Data3: -60342386, Data4: -1135511586}
+      Path: event:/Robot/Animals/Hoof_Dirt
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 862488320, Data2: 1243551096, Data3: -286942573, Data4: -587838708}
+      Path: event:/Robot/Animals/Hoof_Grass
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 878488462, Data2: 1262016776, Data3: -2095671926, Data4: -1112803797}
+      Path: event:/Robot/Animals/Hoof_Sand
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -322251585, Data2: 1190157604, Data3: 1146559903, Data4: 900316661}
+      Path: event:/Robot/Animals/Hoof_Gravel
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 326919337, Data2: 1129606521, Data3: 1531235484, Data4: 1799974405}
+      Path: event:/Robot/Animals/Hoof_Rock
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: 2079387854, Data2: 1302409921, Data3: 2002197413, Data4: 608469912}
+      Path: event:/Robot/Animals/Hoof_Snow
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
+  - eventReference:
+      Guid: {Data1: -659827643, Data2: 1095075203, Data3: 1426159777, Data4: 279788173}
+      Path: event:/Robot/Animals/Swim_Stroke
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0.5
   fadeOutSeconds: 0.05
   parameterEpsilon: 0.005
   tumbleMotionThreshold: 0.01

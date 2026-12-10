@@ -104,3 +104,15 @@ MonoBehaviour:
     gainDb: 0
     readBySoundUI: 0
     soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: -1848204987, Data2: 1321018181, Data3: 1605608854, Data4: -1697876529}
+      Path: event:/Robot/Pause/Navigate
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0
+  - eventReference:
+      Guid: {Data1: 1637187947, Data2: 1167841706, Data3: 436023431, Data4: 2001412610}
+      Path: event:/Robot/Inventory/Switch
+    gainDb: 0
+    readBySoundUI: 0
+    soundUIStrength: 0

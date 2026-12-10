@@ -34,7 +34,6 @@ namespace AnimalGame.Demos.CheckpointRefit
         private VisualElement repairContent;
         private VisualElement footer;
         private VisualElement refitFooterActions;
-        private VisualElement moduleNavigationHint;
         private VisualElement tabs;
         private VisualElement tabSelection;
         private VisualElement tabSelectionBorder;
@@ -89,6 +88,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Label equipKey;
         private Label equipCaption;
         private Button equipFooterButton;
+        private Label equipFooterCaption;
         private Button inspectionCloseButton;
         private RefitCameraEquipment cameraEquipment;
         private RobotMover player;
@@ -624,7 +624,6 @@ namespace AnimalGame.Demos.CheckpointRefit
             inspectionModal = root.Q<VisualElement>("refit-inspection-modal");
             checkpoint = root.Q<Label>("refit-checkpoint");
             libraryLabel = root.Q<Label>("refit-library-label");
-            moduleNavigationHint = root.Q("refit-module-navigation-hint");
             moduleId = root.Q<Label>("refit-module-id");
             modalCode = root.Q<Label>("refit-modal-code");
             detailTitle = root.Q<Label>("refit-detail-title");
@@ -645,6 +644,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             equipKey = equipButton.Q<Label>("refit-equip-key");
             equipCaption = equipButton.Q<Label>("refit-equip-caption");
             equipFooterButton = root.Q<Button>("refit-equip-footer");
+            equipFooterCaption = root.Q<Label>("refit-equip-footer-caption");
             inspectionCloseButton = root.Q<Button>("refit-inspection-close");
             BindWorkbenchControls(root);
             for (int i = 0; i < slotButtons.Length; i++)
@@ -766,7 +766,6 @@ namespace AnimalGame.Demos.CheckpointRefit
                 bool installed = IsModuleInstalled(SelectedSlotIndex, i);
                 string name = GetModuleName(i);
                 button.EnableInClassList("refit-selected", i == SelectedModuleIndex);
-                button.EnableInClassList("refit-module-long-name", name.Length > 22);
                 button.tooltip = name + (installed ? " / Installed" : " / Available");
                 button.Q<Label>(className: "refit-module-name").text = name;
                 button.Q<Label>(className: "refit-module-state").text = installed ? "INSTALLED"
@@ -774,8 +773,6 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
 
             if (libraryLabel != null) libraryLabel.text = moduleCount > 0 ? "MODULES" : "NO MODULES AVAILABLE";
-            if (moduleNavigationHint != null)
-                moduleNavigationHint.style.display = moduleCount > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             bool selectedAvailable = IsSelectedModuleAvailable;
             bool selectedInstalled = IsSelectedModuleInstalled;
             bool selectedDamagedCamera = SelectedSlotIndex == 1 && SelectedCamera != null && SelectedCamera == damagedPrime50;
@@ -806,16 +803,8 @@ namespace AnimalGame.Demos.CheckpointRefit
             string code = SlotNames[SelectedSlotIndex] + (selectedAvailable ? (selectedInstalled ? " / INSTALLED" : " / AVAILABLE") : " / \u2014");
             if (moduleId != null) moduleId.text = code;
             if (modalCode != null) modalCode.text = code;
-            if (detailTitle != null)
-            {
-                detailTitle.text = title;
-                detailTitle.EnableInClassList("refit-detail-title-long", title.Length > 22);
-            }
-            if (modalTitle != null)
-            {
-                modalTitle.text = title;
-                modalTitle.EnableInClassList("refit-modal-title-long", title.Length > 22);
-            }
+            if (detailTitle != null) detailTitle.text = title;
+            if (modalTitle != null) modalTitle.text = title;
             if (descriptionText != null) descriptionText.text = description;
             if (modalCaption != null) modalCaption.text = description;
             if (equipHint != null) equipHint.text = kind switch
@@ -841,7 +830,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
             if (equipFooterButton != null)
             {
-                equipFooterButton.text = "A / ENTER   " + action;
+                equipFooterCaption.text = remove ? "Unequip" : "Equip";
                 equipFooterButton.SetEnabled(canChange);
                 equipFooterButton.style.display = canChange ? DisplayStyle.Flex : DisplayStyle.None;
             }
