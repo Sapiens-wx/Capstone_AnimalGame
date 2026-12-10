@@ -14,11 +14,13 @@
                         <ui:Label text="Capstone Team:" class="credits-heading" picking-mode="Ignore" />
                         <ui:VisualElement class="credits-entry" picking-mode="Ignore">
                             <ui:Label text="Andson You" class="credits-name" picking-mode="Ignore" />
-                            <ui:Label text="Game Design, Level Design, Narrative" class="credits-role" picking-mode="Ignore" />
+                            <ui:Label text="Game Design, Narrative," class="credits-role" picking-mode="Ignore" />
+                            <ui:Label text="Level Design" class="credits-role" picking-mode="Ignore" />
                         </ui:VisualElement>
                         <ui:VisualElement class="credits-entry" picking-mode="Ignore">
                             <ui:Label text="Andy Enqi Li" class="credits-name" picking-mode="Ignore" />
-                            <ui:Label text="Game Design, Art, Project Management" class="credits-role" picking-mode="Ignore" />
+                            <ui:Label text="Game Design, Art," class="credits-role" picking-mode="Ignore" />
+                            <ui:Label text="Project Management" class="credits-role" picking-mode="Ignore" />
                         </ui:VisualElement>
                         <ui:VisualElement class="credits-entry" picking-mode="Ignore">
                             <ui:Label text="Anthony He" class="credits-name" picking-mode="Ignore" />

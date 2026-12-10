@@ -1,3 +1,5 @@
+@import url("/Assets/Prefabs/Resources/UI/ControllerPrompt.uss");
+
 Label {
     color: white;
     -unity-font-definition: resource('UI/Font/Orbitron-Medium');
@@ -74,6 +76,33 @@ Label {
     bottom: 14%;
     left: 22%;
     right: 22%;
+}
+
+.save-slot-panel--load > .save-slot-list {
+    bottom: 19%;
+}
+
+.save-slot-actions {
+    position: absolute;
+    display: none;
+    left: 22%;
+    right: 22%;
+    bottom: 13%;
+    height: 42px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.save-slot-actions > .controller-prompt {
+    margin-left: 9px;
+    margin-right: 9px;
+}
+
+.save-slot-actions .controller-prompt-key,
+.save-slot-actions .controller-prompt-caption {
+    -unity-font-definition: resource('UI/Font/Orbitron-Regular');
+    -unity-font-style: normal;
 }
 
 .save-slot-row {

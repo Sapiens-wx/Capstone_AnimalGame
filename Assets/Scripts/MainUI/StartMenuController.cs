@@ -137,6 +137,7 @@ namespace AnimalGame.MainUI
                 if (SlotsFocused)
                 {
                     slots.Move(ref navigation);
+                    if (slots.UpdateDeleteInput()) return;
                     if (confirm) EnterGame(slots.Selection, panel == LeftPanel.Replace);
                     return;
                 }
@@ -207,7 +208,11 @@ namespace AnimalGame.MainUI
         private void ShowPanel(LeftPanel next)
         {
             panel = next;
-            if (SlotsFocused) slots.Open(yellowWhenSelected: next == LeftPanel.Continue);
+            if (SlotsFocused)
+            {
+                bool continuing = next == LeftPanel.Continue;
+                slots.Open(loadMode: continuing, yellowWhenSelected: continuing);
+            }
             status.text = next == LeftPanel.Replace ? "Select a slot to replace" : string.Empty;
             slots.Show(SlotsFocused ? 1f : 0f);
             bool showingCredits = next == LeftPanel.Credits;

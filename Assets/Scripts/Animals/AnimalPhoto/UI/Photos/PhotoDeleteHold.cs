@@ -10,27 +10,27 @@ namespace AnimalGame.Animals.UI
         private string target;
         private bool latched;
 
-        public bool Update(bool held, string photoId, float deltaTime)
+        public bool Update(bool held, string targetId, float deltaTime, bool canStart = true)
         {
             if (!held)
             {
                 elapsed = 0; target = null; latched = false;
                 return false;
             }
-            if (latched) return false;
-            if (photoId == null || (target != null && target != photoId))
+            if (latched || (target == null && !canStart)) return false;
+            if (targetId == null || (target != null && target != targetId))
             {
                 Cancel();
                 return false;
             }
-            target = photoId;
+            target = targetId;
             elapsed += deltaTime;
             if (elapsed < Duration) return false;
             latched = true;
             return true;
         }
 
-        // A new photo or page must never inherit a partially completed hold.
+        // A new selection must wait for the button to be released.
         public void Cancel() { elapsed = 0; target = null; latched = true; }
     }
 }

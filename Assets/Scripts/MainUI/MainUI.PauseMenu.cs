@@ -74,7 +74,7 @@ namespace AnimalGame.MainUI
             pauseSlots = new SaveSlotList(ring.Q("PauseSaveSlots"));
             if (pausePanel is PausePanel.Save or PausePanel.Load)
             {
-                pauseSlots.Open();
+                pauseSlots.Open(loadMode: pausePanel == PausePanel.Load);
                 pauseSlots.SetFocused(pauseSlotsFocused);
             }
             if (IsPauseMenuActive)
@@ -116,6 +116,7 @@ namespace AnimalGame.MainUI
                     return;
                 }
                 pauseSlots.Move(ref pauseNavigation);
+                if (pauseSlots.UpdateDeleteInput()) return;
                 if (confirmPressed)
                 {
                     if (gamepadConfirmPressed) TutorialContinueInput.DisarmUntilRelease(gameObject.scene);
@@ -167,7 +168,7 @@ namespace AnimalGame.MainUI
         private void SelectPausePanel(PausePanel panel)
         {
             pauseSlotsFocused = panel is PausePanel.Save or PausePanel.Load;
-            if (pauseSlotsFocused) pauseSlots.Open();
+            if (pauseSlotsFocused) pauseSlots.Open(loadMode: panel == PausePanel.Load);
             pausePanel = panel;
             if (panel != PausePanel.None) visiblePausePanel = panel;
             RefreshPauseSelection();

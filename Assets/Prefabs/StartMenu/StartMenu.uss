@@ -56,7 +56,17 @@
     right: 20%;
     top: 0;
     bottom: 0;
-    justify-content: center;
+}
+
+.credits-team,
+.credits-help {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.credits-team {
+    top: 14%;
 }
 
 .credits-team Label {
@@ -74,7 +84,7 @@
 }
 
 .credits-help {
-    margin-top: 12px;
+    top: 55%;
 }
 
 .credits-entry {
@@ -89,6 +99,23 @@
     -unity-font-definition: resource('UI/Font/Orbitron-Regular');
     font-size: 23px;
     color: rgba(255, 255, 255, 0.76);
+}
+
+.credits-team .credits-heading {
+    font-size: 48px;
+    margin-bottom: 14px;
+}
+
+.credits-team .credits-entry {
+    margin-bottom: 14px;
+}
+
+.credits-team .credits-name {
+    font-size: 37px;
+}
+
+.credits-team .credits-role {
+    font-size: 29px;
 }
 
 .start-menu-options {
