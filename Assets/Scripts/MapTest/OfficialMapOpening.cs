@@ -1,9 +1,13 @@
 using System.Collections.Generic;
+using AnimalGame.Animals;
 using AnimalGame.Demos.CheckpointRefit;
+using AnimalGame.Garbage;
 using AnimalGame.MainUI;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
+using AnimalGame.Tutorial;
 using AnimalGame.World;
 using Capstone.Audio;
 using UnityEngine;
@@ -33,6 +37,9 @@ namespace AnimalGame.MapTest
         [Header("Arm tutorial line (map meters)")]
         [SerializeField] private Vector2 armHintLineSouth;
         [SerializeField] private Vector2 armHintLineNorth;
+        [SerializeField] private GarbageItem armTutorialWaste;
+        [SerializeField] private InventoryItem armTutorialScrap;
+        [SerializeField] private Sprite tutorialWaypointSprite;
 
         [Header("Interest scan tutorial line (map meters)")]
         [SerializeField] private Vector2 interestScanHintLineSouth;
@@ -41,12 +48,14 @@ namespace AnimalGame.MapTest
         [Header("Ferret guide (map meters)")]
         [SerializeField] private Vector2 ferretLineSouth;
         [SerializeField] private Vector2 ferretLineNorth;
+        [SerializeField] private FieldSampleCase ferretTriggerCase;
         [SerializeField] private Vector2[] ferretRoute;
         [SerializeField] private int ferretCaptureWaypoint;
         [SerializeField] private Vector2 ferretPostPosition;
         [SerializeField] private WildlifeObservationPost ferretObservationPost;
-        [SerializeField] private Sprite ferretGuideSprite;
-        [SerializeField] private Sprite ferretWaypointSprite;
+        [SerializeField] private SpriteRenderer ferretUnknownAppearance;
+        [SerializeField] private PhotoCameraDefinition wildlifeTutorialZoomCamera;
+        [SerializeField] private Texture2D wildlifeTutorialWolfPhoto;
 
         [Header("Drive fault activation line (map meters)")]
         [SerializeField] private Vector2 damageLineSouth;
@@ -219,6 +228,7 @@ namespace AnimalGame.MapTest
             mapCamera = bootstrap.mapCamera;
             cameraFollow = bootstrap.cameraFollow;
             cameraShake = bootstrap.cameraShake;
+            hud.SetOpeningArmWaste(armTutorialWaste.PersistentId, armTutorialScrap);
             hud.ShowOpeningRepairHint(signalTower.GetComponentInChildren<CheckpointRefitTerminal>(true));
             if (SaveSystem.Current.playedOfficialMapOpening) return;
 
@@ -382,12 +392,14 @@ namespace AnimalGame.MapTest
                 map.MapPositionToWorld(traversalHintLineNorth));
             Vector2 goalAreaMin = map.MapPositionToWorld(goalHintArea.min);
             Vector2 goalAreaMax = map.MapPositionToWorld(goalHintArea.max);
+            var bootstrap = GetComponent<HeightMapPlayerSceneBootstrap>();
+            var wasteWaypoint = hud.gameObject.AddComponent<TutorialWaypointIndicator>();
+            wasteWaypoint.Configure(bootstrap, tutorialWaypointSprite);
             hud.ShowOpeningArmHints(arms, marker, map.MapPositionToWorld(armHintLineSouth),
                 map.MapPositionToWorld(armHintLineNorth),
-                map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters));
-            var scanInput = GetComponent<HeightMapPlayerSceneBootstrap>().scanChargeUi;
+                map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters), wasteWaypoint);
             gameObject.AddComponent<OpeningInterestScanLesson>().Bind(firstTower,
-                robot, hud, scanInput, map.MapPositionToWorld(interestScanHintLineSouth),
+                robot, hud, bootstrap.scanChargeUi, map.MapPositionToWorld(interestScanHintLineSouth),
                 map.MapPositionToWorld(interestScanHintLineNorth));
             if (!SaveSystem.HasPlayedFirstTowerRavenFlyover)
                 gameObject.AddComponent<CommunicationsRavenFlyover>().Bind(
@@ -408,6 +420,8 @@ namespace AnimalGame.MapTest
 
         private void EnableGameplay(WeatherTower firstTower, Rect? goalLessonArea)
         {
+            var bootstrap = GetComponent<HeightMapPlayerSceneBootstrap>();
+            hud.EnableOpeningRecoveryTutorial(bootstrap);
             hud.EnableRobotGoalModule(goalLessonArea);
             gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
                 firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
@@ -415,9 +429,11 @@ namespace AnimalGame.MapTest
 
             var post = Instantiate(ferretObservationPost, map.MapPositionToWorld(ferretPostPosition),
                 Quaternion.identity, transform);
-            gameObject.AddComponent<OpeningFerretGuide>().Bind(GetComponent<HeightMapPlayerSceneBootstrap>(),
-                hud, post, ferretLineSouth, ferretLineNorth, ferretRoute, ferretCaptureWaypoint,
-                ferretGuideSprite, ferretWaypointSprite);
+            gameObject.AddComponent<OpeningFerretGuide>().Bind(bootstrap, hud, post, ferretLineSouth, ferretLineNorth,
+                ferretTriggerCase, ferretRoute, ferretCaptureWaypoint,
+                ferretUnknownAppearance, tutorialWaypointSprite);
+            gameObject.AddComponent<OpeningWildlifeTutorial>().Bind(bootstrap, hud, post, ferretPostPosition,
+                tutorialWaypointSprite, wildlifeTutorialZoomCamera, wildlifeTutorialWolfPhoto);
         }
 
         private bool AdvanceSkipHold(float deltaTime, bool held)

@@ -41,7 +41,7 @@ namespace AnimalGame.Tutorial
         private float completionDelay;
         private RecyclingTutorialStep displayedStep = (RecyclingTutorialStep)(-1);
         private string practiceStatus;
-        private InletOutline inletOutline;
+        private RecyclingInletOutline inletOutline;
         private GameMainUI inventoryUi;
         private readonly Dictionary<InventoryItem, int> inventorySnapshot = new Dictionary<InventoryItem, int>();
         private readonly HashSet<InventoryItem> recoveredMaterials = new HashSet<InventoryItem>();
@@ -68,7 +68,7 @@ namespace AnimalGame.Tutorial
         {
             ownsPresentation = value;
             if (!value) ClearInventoryPresentation();
-            if (!value && inletOutline != null) inletOutline.style.display = DisplayStyle.None;
+            if (!value) inletOutline?.Hide();
         }
         private RecyclingLessonText Text => tutorialText != null && tutorialText.Recycling != null ? tutorialText.Recycling : defaultText;
         private TutorialPanelText PanelText => tutorialText != null ? tutorialText.Panel : defaultPanelText;
@@ -102,7 +102,7 @@ namespace AnimalGame.Tutorial
                 interrupted = true;
                 previousToggleHeld = AdaptiveLegacyGamepadInput.IsLeftStickButtonHeld();
                 if (waypoint != null) waypoint.SetVisible(false);
-                if (inletOutline != null) inletOutline.style.display = DisplayStyle.None;
+                inletOutline?.Hide();
                 return;
             }
             if (interrupted)
@@ -137,7 +137,7 @@ namespace AnimalGame.Tutorial
             if (modal || !CanPractice())
             {
                 progress.Suspend(); Panel.SetContinuePrompt(false);
-                if (inletOutline != null) inletOutline.style.display = DisplayStyle.None;
+                inletOutline?.Hide();
                 if (!modal) RefreshPanel(false);
                 return;
             }
@@ -296,7 +296,7 @@ namespace AnimalGame.Tutorial
             Panel.SetInventoryTutorialVisible(valid);
             Panel.SetVisible(valid);
             waypoint?.ClearTarget();
-            if (inletOutline != null) inletOutline.style.display = DisplayStyle.None;
+            inletOutline?.Hide();
             if (!valid)
             {
                 progress.Suspend();
@@ -516,7 +516,7 @@ namespace AnimalGame.Tutorial
             ClearInventoryPresentation();
             if (Panel != null) { Panel.SetContinuePrompt(false); Panel.SetVisible(false); Panel.SetLessonHint(string.Empty); }
             if (waypoint != null) waypoint.ClearTarget();
-            if (inletOutline != null) inletOutline.style.display = DisplayStyle.None;
+            inletOutline?.Hide();
         }
 
         private void UpdateWaypoint()
@@ -547,50 +547,17 @@ namespace AnimalGame.Tutorial
             RobotArmController arm = bootstrap.armController;
             bool received = IsLargePractice ? acceptedFragmentRecycle : acceptedRecycle;
             bool show = !received && progress.IsHoldingWaste && !progress.IsHoldingLargeWaste && !progress.IsProcessing
-                && !Panel.IsCollapsed && Panel.Root?.panel != null && bootstrap.mapCamera != null
-                && arm.TryGetRecyclingInlet(out _, out _);
-            if (!show) { if (inletOutline != null) inletOutline.style.display = DisplayStyle.None; return; }
-            if (inletOutline == null || inletOutline.parent != Panel.Root)
+                && !Panel.IsCollapsed && Panel.Root?.panel != null && bootstrap.mapCamera != null;
+            if (!show || !arm.TryGetRecyclingInlet(out Vector2 dock, out Vector2 half)
+                || !bootstrap.robot.TryGetComponent(out RobotMarkerView marker) || marker.MarkerVisualRoot == null)
             {
-                inletOutline?.RemoveFromHierarchy(); inletOutline = new InletOutline(); Panel.Root.Add(inletOutline);
+                inletOutline?.Hide();
+                return;
             }
-            var marker = bootstrap.robot.GetComponent<RobotMarkerView>();
-            if (marker == null || marker.MarkerVisualRoot == null) return;
-            arm.TryGetRecyclingInlet(out Vector2 dock, out Vector2 half);
-            var points = inletOutline.Points; points.Clear();
-            // Observe the native receiving geometry for the held small waste or medium fragment.
-            AddOutlinePoint(new Vector2(dock.x + half.x, .01f), marker.MarkerVisualRoot, points);
-            for (int i = 0; i <= 20; i++)
-            {
-                float angle = i * Mathf.PI / 20f;
-                AddOutlinePoint(dock + new Vector2(Mathf.Cos(angle) * half.x, Mathf.Sin(angle) * half.y), marker.MarkerVisualRoot, points);
-            }
-            AddOutlinePoint(new Vector2(dock.x - half.x, .01f), marker.MarkerVisualRoot, points);
-            inletOutline.style.display = DisplayStyle.Flex; inletOutline.MarkDirtyRepaint();
-        }
 
-        private void AddOutlinePoint(Vector2 local, Transform frame, List<Vector2> points)
-        {
-            Vector3 screen = bootstrap.mapCamera.WorldToScreenPoint(frame.TransformPoint(local));
-            points.Add(RuntimePanelUtils.ScreenToPanel(Panel.Root.panel, new Vector2(screen.x, Screen.height - screen.y)));
-        }
-
-        private sealed class InletOutline : VisualElement
-        {
-            public readonly List<Vector2> Points = new List<Vector2>();
-            public InletOutline()
-            {
-                name = "TutorialRecyclingInlet"; pickingMode = PickingMode.Ignore;
-                style.position = Position.Absolute; style.left = style.top = style.right = style.bottom = 0f;
-                generateVisualContent += context =>
-                {
-                    if (Points.Count < 2) return;
-                    var painter = context.painter2D; painter.lineWidth = 1.5f;
-                    painter.strokeColor = new Color(212f / 255f, 184f / 255f, 84f / 255f); painter.BeginPath(); painter.MoveTo(Points[0]);
-                    for (int i = 1; i < Points.Count; i++) painter.LineTo(Points[i]);
-                    painter.Stroke();
-                };
-            }
+            inletOutline ??= new RecyclingInletOutline();
+            if (inletOutline.parent != Panel.Root) Panel.Root.Add(inletOutline);
+            inletOutline.Show(bootstrap.mapCamera, marker.MarkerVisualRoot, dock, half);
         }
 
         [ContextMenu("Restart Recycling Lesson")]

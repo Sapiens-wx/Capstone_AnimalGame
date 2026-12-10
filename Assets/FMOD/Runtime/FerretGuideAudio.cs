@@ -11,18 +11,20 @@ namespace Capstone.Audio
     internal sealed class FerretGuideAudio : IDisposable
     {
         private const float CallGapSeconds = .7f;
+        private const float CallGain = .35f;
         private static readonly string[] recordings = { "FerretCall_01.wav", "FerretCall_02.wav", "FerretCall_03.wav" };
-        private static readonly AnimalSoundWaveSettings callWave = new(4.2f, .8f, 4, 1f, 1f);
 
         private readonly Sound[] samples = new Sound[recordings.Length];
+        private readonly AnimalSoundEmitter waveProfile;
         private Channel channel;
         private SoundHandle hudSound;
         private int nextRecording;
         private float gapRemaining;
         private bool channelPaused;
 
-        internal FerretGuideAudio()
+        internal FerretGuideAudio(AnimalSoundEmitter waveProfile)
         {
+            this.waveProfile = waveProfile;
             try
             {
                 var core = RuntimeManager.CoreSystem;
@@ -75,13 +77,12 @@ namespace Capstone.Audio
                 Check(channel.set3DMinMaxDistance(16f, 80f));
                 Check(PlaceChannel(worldPosition));
                 // The first recording is quieter than the other two.
-                Check(channel.setVolume(nextRecording == 0 ? 2.1f : 1f));
+                Check(channel.setVolume(CallGain * (nextRecording == 0 ? 2.1f : 1f)));
                 Check(channel.setPaused(false));
                 nextRecording = (nextRecording + 1) % recordings.Length;
 
-                hudSound = SoundUIPlayback.BeginSound(.65f);
-                AnimalSoundWaveManager.Emit(worldPosition, callWave, null, new Color(.88f, .88f, .88f, .9f),
-                    .38f, .28f, 995, 1f, 1f);
+                hudSound = SoundUIPlayback.BeginSound(.65f * CallGain);
+                waveProfile.EmitAt(AnimalSoundKind.Fleeing, worldPosition);
             }
             catch (Exception error)
             {

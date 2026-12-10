@@ -337,6 +337,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4583535369229041511}
   - component: {fileID: 4908765249353302555}
+  - component: {fileID: 8581223904819350792}
   m_Layer: 0
   m_Name: WeatherTower
   m_TagString: Untagged
@@ -391,6 +392,27 @@ MonoBehaviour:
   towerHeightMeters: 12
   travelSeconds: 2.4
   outdoorZoomMultiplier: 2.25
+--- !u!114 &8581223904819350792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553717845638633451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd50b41bc48044c0bee18d13ed4b8917, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  outline:
+  - {x: 2.31, y: -5.35}
+  - {x: 2.31, y: 5.15}
+  - {x: 4.46, y: 7.45}
+  - {x: 16.25, y: 7.45}
+  - {x: 18.35, y: 5.35}
+  - {x: 18.35, y: -5.45}
+  - {x: 16.25, y: -7.55}
+  - {x: 4.61, y: -7.55}
 --- !u!1 &585041864768203414
 GameObject:
   m_ObjectHideFlags: 0

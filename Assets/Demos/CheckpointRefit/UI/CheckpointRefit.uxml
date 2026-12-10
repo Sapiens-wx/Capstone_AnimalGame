@@ -14,6 +14,10 @@
                     <ui:Label text="Refit" picking-mode="Ignore" />
                     <ui:Label name="refit-tab-key" text="RB" class="key-badge" picking-mode="Ignore" />
                 </ui:Button>
+                <ui:Button name="fabricate-tab" class="maintenance-tab">
+                    <ui:Label text="Fabricate" picking-mode="Ignore" />
+                    <ui:Label text="RB" class="key-badge" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:VisualElement name="tab-selection" class="maintenance-tab-selection" picking-mode="Ignore">
                     <ui:VisualElement name="tab-selection-border" class="maintenance-tab-selection-border" picking-mode="Ignore" />
                 </ui:VisualElement>
@@ -36,7 +40,7 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="refit-module-library">
                     <ui:Label name="refit-library-label" text="MODULES" class="maintenance-eyebrow" />
-                    <ui:VisualElement class="refit-module-row">
+                    <ui:VisualElement name="refit-module-row" class="refit-module-row">
                         <ui:Button name="refit-module-0" class="refit-module">
                             <ui:Label text="TRACKS" class="refit-module-name" picking-mode="Ignore" />
                             <ui:Label class="refit-module-state" picking-mode="Ignore" />
@@ -139,7 +143,73 @@
                     </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement name="repair-targets" class="refit-slot-navigation workbench-navigation">
+                <ui:Label text="REPAIR TARGET" class="maintenance-eyebrow refit-nav-heading" />
+                <ui:Button name="workbench-chassis" text="CHASSIS" class="refit-slot" />
+                <ui:Button name="workbench-equipment" text="EQUIPMENT" class="refit-slot" />
+            </ui:VisualElement>
+            <ui:VisualElement name="workbench-filters" class="refit-slot-navigation workbench-navigation">
+                <ui:Label text="BLUEPRINT SLOT" class="maintenance-eyebrow refit-nav-heading" />
+                <ui:VisualElement name="workbench-filter-buttons" />
+            </ui:VisualElement>
+            <ui:VisualElement name="workbench-content" class="repair-content workbench-content" picking-mode="Ignore">
+                <ui:VisualElement class="refit-unit-panel workbench-unit" picking-mode="Ignore">
+                    <ui:VisualElement name="workbench-details" picking-mode="Ignore">
+                        <ui:Label name="workbench-slot" class="maintenance-eyebrow" picking-mode="Ignore" />
+                        <ui:Label name="workbench-title" class="maintenance-detail-title refit-detail-title" picking-mode="Ignore" />
+                        <ui:Button name="workbench-inspect" class="maintenance-panel refit-inspection-window workbench-inspection" tooltip="Enlarge inspection window">
+                            <refit:RefitModulePreviewElement name="workbench-drawing" class="refit-inspection-drawing" />
+                            <refit:RefitMechanicalFrameElement frame-kind="inspection" class="refit-window-frame" />
+                            <ui:Label name="workbench-drawing-caption" class="refit-photo-label" picking-mode="Ignore" />
+                            <ui:Label name="workbench-optical-damage" text="OPTICAL DAMAGE" class="workbench-optical-damage" picking-mode="Ignore" />
+                            <ui:Label text="+" class="refit-photo-expand" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:VisualElement class="workbench-specs" picking-mode="Ignore">
+                            <ui:VisualElement class="workbench-spec" picking-mode="Ignore">
+                                <ui:Label name="workbench-spec-left" class="maintenance-eyebrow" />
+                                <ui:Label name="workbench-value-left" class="workbench-spec-value" />
+                                <ui:Label name="workbench-description-left" class="maintenance-body" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="workbench-spec workbench-spec-right" picking-mode="Ignore">
+                                <ui:Label name="workbench-spec-right" class="maintenance-eyebrow" />
+                                <ui:Label name="workbench-value-right" class="workbench-spec-value" />
+                                <ui:Label name="workbench-description-right" class="maintenance-body" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="workbench-empty" class="workbench-empty" picking-mode="Ignore">
+                        <ui:Label name="workbench-empty-title" class="maintenance-detail-title" />
+                        <ui:Label name="workbench-empty-detail" class="maintenance-body" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="workbench-library" class="refit-module-library workbench-library">
+                    <ui:Label name="workbench-library-title" class="maintenance-eyebrow" />
+                    <ui:VisualElement name="workbench-card-row" class="refit-module-row" />
+                </ui:VisualElement>
+                <ui:VisualElement class="maintenance-main-column" picking-mode="Ignore">
+                    <ui:VisualElement name="workbench-order" picking-mode="Ignore">
+                        <ui:Label text="MATERIALS" class="maintenance-eyebrow" />
+                        <ui:VisualElement name="workbench-ledger" class="workbench-ledger" picking-mode="Ignore" />
+                        <ui:VisualElement class="workbench-output" picking-mode="Ignore">
+                            <ui:VisualElement class="workbench-output-heading" picking-mode="Ignore">
+                                <ui:Label name="workbench-output-label" class="maintenance-eyebrow" />
+                                <ui:Label name="workbench-destination" class="maintenance-eyebrow" />
+                            </ui:VisualElement>
+                            <ui:Label name="workbench-output-title" class="workbench-spec-value" />
+                            <ui:Label name="workbench-output-note" class="maintenance-body" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="refit-equip-area" picking-mode="Ignore">
+                        <ui:Label name="workbench-message" class="maintenance-body workbench-message" />
+                        <ui:Button name="workbench-confirm" class="maintenance-action" enabled="false">
+                            <archive:ArchiveHoldCircleElement name="workbench-hold" text="A" class="maintenance-action-key" picking-mode="Ignore" />
+                            <ui:Label name="workbench-confirm-caption" class="maintenance-action-caption" picking-mode="Ignore" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement name="refit-footer" class="refit-footer">
+                <ui:Label name="workbench-page-hint" text="LB / RB     SWITCH PAGE" class="refit-control-hint workbench-page-hint" picking-mode="Ignore" />
                 <ui:VisualElement class="refit-controls">
                     <ui:VisualElement name="refit-footer-actions" class="refit-footer-actions">
                         <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
@@ -154,6 +224,17 @@
                         <ui:VisualElement name="refit-inspect-help">
                             <ui:Button name="refit-inspect-footer" text="X / I   INSPECT" class="refit-footer-button" />
                         </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="workbench-footer-actions" class="refit-footer-actions">
+                        <ui:VisualElement class="refit-control-axis" picking-mode="Ignore">
+                            <hud:DpadGlyphElement direction="0,1" opposite-directions="true" class="refit-control-dpad" />
+                            <ui:Label name="workbench-up-down" class="refit-control-hint" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="workbench-horizontal-hint" class="refit-control-axis" picking-mode="Ignore">
+                            <hud:DpadGlyphElement direction="1,0" opposite-directions="true" class="refit-control-dpad" />
+                            <ui:Label name="workbench-left-right" class="refit-control-hint" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Button name="workbench-inspect-footer" text="X / I   INSPECT" class="refit-footer-button" />
                     </ui:VisualElement>
                     <ui:Button name="refit-close" class="controller-prompt controller-prompt-button" tooltip="Close (Esc or B)">
                         <ui:VisualElement class="controller-prompt-underline" picking-mode="Ignore" />

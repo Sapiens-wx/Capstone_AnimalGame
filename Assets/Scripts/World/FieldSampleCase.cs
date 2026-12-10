@@ -37,6 +37,7 @@ namespace AnimalGame.World
         public InventoryItem Definition => definition;
         internal bool PromptVisible => openPrompt.activeSelf;
         internal WorldInteraction Body { get; private set; }
+        internal event Action Interacted;
 
         private void Awake()
         {
@@ -48,6 +49,7 @@ namespace AnimalGame.World
         }
 
         internal void BindContents(InventoryStore store) => Contents = store;
+        internal void NotifyInteracted() => Interacted?.Invoke();
 
         internal Vector2 SlotWorld(int slot) => contents[slot].clawTarget.position;
 

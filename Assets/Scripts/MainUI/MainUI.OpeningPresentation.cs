@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Text;
 using AnimalGame.Demos.CheckpointRefit;
 using AnimalGame.Garbage;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.MapTest;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
+using AnimalGame.Tutorial;
 using AnimalGame.World;
 using AnimalGame.World.Map;
 using UnityEngine;
@@ -22,6 +24,7 @@ namespace AnimalGame.MainUI
         private const float OpeningHintSideOffset = 150f;
         private const float OpeningTraversalHintDuration = 8f;
         private const float OpeningCargoSlideDuration = .55f;
+        private const int OpeningArmScrapQuantity = 3;
         private OpeningPresentation openingPresentation;
         private bool navigationTelemetryUnavailable;
         private Vector2 openingScreenShift;
@@ -35,6 +38,9 @@ namespace AnimalGame.MainUI
         private Vector2 openingTraversalHintEastNormal;
         private float openingTraversalHintRemaining;
         private VisualElement openingInterestScanHint;
+        private VisualElement openingWildlifeHint, openingWildlifeScan, openingWildlifePhotos, openingWildlifeCamera, openingWildlifeShot;
+        internal enum OpeningWildlifePrompt { None, Scan, Photos, Camera, Shot }
+        private OpeningWildlifePrompt openingWildlifePrompt;
         private bool openingInterestScanHintPending;
         private float openingInterestScanHintOpacity;
         private VisualElement openingArmHint, openingArmMotionHint, openingGrabHint;
@@ -43,8 +49,10 @@ namespace AnimalGame.MainUI
         private RobotMarkerView openingArmMarker;
         private Vector2 openingArmHintLineSouth, openingArmHintNorthDirection;
         private float openingArmHintLineLength, openingArmHintDepth, openingArmHintOpacity;
-        private WorldInteraction openingRecycleItem;
-        private bool openingArmHintCompleted;
+        private string openingArmWasteId;
+        private InventoryItem openingArmScrap;
+        private TutorialWaypointIndicator openingWasteWaypoint;
+        private RecyclingInletOutline openingInletOutline;
         private VisualElement openingHeavyGarbageHint;
         private GarbageFragmentSpawner openingHeavyGarbageTarget;
         private bool openingHeavyGarbageHintCompleted;
@@ -112,20 +120,21 @@ namespace AnimalGame.MainUI
 
         private void AdvanceOpeningDrivingHint(float deltaTime)
         {
-            if (openingDrivingHintOpacity <= 0f || BlocksGameplay) return;
-            if (!openingDrivingHintDismissed && Vector2.Dot(openingDrivingHintEastNormal,
-                    openingHintRobot.MapPosition - openingDrivingHintLinePoint) <= 0f) return;
-
-            openingDrivingHintDismissed = true;
-            openingDrivingHintOpacity = Mathf.MoveTowards(openingDrivingHintOpacity, 0f,
-                deltaTime / OpeningControlHintFadeOut);
+            if (openingDrivingHintOpacity <= 0f) return;
+            if (!BlocksGameplay && !RecoveryHintVisible && (openingDrivingHintDismissed
+                || Vector2.Dot(openingDrivingHintEastNormal, openingHintRobot.MapPosition - openingDrivingHintLinePoint) > 0f))
+            {
+                openingDrivingHintDismissed = true;
+                openingDrivingHintOpacity = Mathf.MoveTowards(openingDrivingHintOpacity, 0f,
+                    deltaTime / OpeningControlHintFadeOut);
+            }
             UpdateOpeningDrivingHint();
         }
 
         private void UpdateOpeningDrivingHint()
         {
             if (openingDrivingHint == null) return;
-            bool visible = openingDrivingHintOpacity > 0f && !BlocksGameplay;
+            bool visible = openingDrivingHintOpacity > 0f && !BlocksGameplay && !RecoveryHintVisible;
             openingDrivingHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
             openingDrivingHint.style.opacity = openingDrivingHintOpacity;
@@ -138,7 +147,7 @@ namespace AnimalGame.MainUI
         {
             if (openingTraversalHintLinePoint == null && openingTraversalHintRemaining <= 0f) return;
 
-            bool blocked = BlocksGameplay;
+            bool blocked = BlocksGameplay || RecoveryHintVisible;
             if (!blocked)
             {
                 openingTraversalHintRemaining = Mathf.Max(0f, openingTraversalHintRemaining - deltaTime);
@@ -169,7 +178,7 @@ namespace AnimalGame.MainUI
         {
             if (!openingInterestScanHintPending && openingInterestScanHintOpacity <= 0f) return;
 
-            bool blocked = OpeningHudPresentationBlocked || InventoryProgress > .001f
+            bool blocked = OpeningControlHintsBlocked || openingWildlifePrompt != OpeningWildlifePrompt.None || InventoryProgress > .001f
                 || HeightMapPlayerSceneBootstrap.inst?.photoMode?.IsInputLocked == true;
             float duration = openingInterestScanHintPending ? OpeningControlHintFadeIn : OpeningControlHintFadeOut;
             openingInterestScanHintOpacity = blocked ? 0f : Mathf.MoveTowards(openingInterestScanHintOpacity,
@@ -184,8 +193,31 @@ namespace AnimalGame.MainUI
             openingInterestScanHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
         }
 
+        internal void ShowOpeningWildlifePrompt(OpeningWildlifePrompt prompt)
+        {
+            openingWildlifePrompt = prompt;
+            if (openingWildlifeHint == null) return;
+            openingWildlifeHint.style.display = prompt == OpeningWildlifePrompt.None ? DisplayStyle.None : DisplayStyle.Flex;
+            if (prompt == OpeningWildlifePrompt.None) return;
+            openingInterestScanHint.style.display = DisplayStyle.None;
+            openingWildlifeScan.style.display = prompt == OpeningWildlifePrompt.Scan ? DisplayStyle.Flex : DisplayStyle.None;
+            openingWildlifePhotos.style.display = prompt == OpeningWildlifePrompt.Photos ? DisplayStyle.Flex : DisplayStyle.None;
+            openingWildlifeCamera.style.display = prompt == OpeningWildlifePrompt.Camera ? DisplayStyle.Flex : DisplayStyle.None;
+            openingWildlifeShot.style.display = prompt == OpeningWildlifePrompt.Shot ? DisplayStyle.Flex : DisplayStyle.None;
+            openingWildlifeHint.style.marginLeft = 125f * fit;
+            openingWildlifeHint.style.marginTop = 54f * fit;
+            openingWildlifeHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
+        }
+
+        internal void SetOpeningArmWaste(string persistentId, InventoryItem scrap)
+        {
+            // Loading an earlier save can recreate the object. Both the arrow and its reward follow its ID.
+            openingArmWasteId = persistentId;
+            openingArmScrap = scrap;
+        }
+
         internal void ShowOpeningArmHints(RobotArmController arms, RobotMarkerView marker,
-            Vector2 lineSouth, Vector2 lineNorth, float approachDepth)
+            Vector2 lineSouth, Vector2 lineNorth, float approachDepth, TutorialWaypointIndicator wasteWaypoint)
         {
             openingArms = arms;
             openingArmMarker = marker;
@@ -194,9 +226,10 @@ namespace AnimalGame.MainUI
             openingArmHintLineLength = line.magnitude;
             openingArmHintNorthDirection = line / openingArmHintLineLength;
             openingArmHintDepth = approachDepth;
+            openingWasteWaypoint = wasteWaypoint;
         }
 
-        private void AdvanceOpeningArmHint(float deltaTime)
+        internal void AdvanceOpeningArmHint(Camera camera, float deltaTime)
         {
             if (openingArms == null) return;
 
@@ -207,28 +240,48 @@ namespace AnimalGame.MainUI
             bool atEntrance = east >= 0f && east <= openingArmHintDepth
                 && along >= 0f && along <= openingArmHintLineLength;
             bool recycling = openingArms.State == RobotArmState.Recycling;
-            if (!recycling) TrackOpeningRecycle(null);
-            else if (atEntrance && !openingArmHintCompleted) TrackOpeningRecycle(openingArms.HeldObject);
-
-            bool blocked = BlocksGameplay || IsInventoryOpen || Time.timeScale <= 0f || openingArms.StationPlugActive
+            bool armsDeployed = openingArms.IsArmModeActive && openingArms.VisibleDeployment01 >= .999f;
+            bool blocked = OpeningControlHintsBlocked || IsInventoryOpen || InventoryProgress > .001f
                 || openingHeavyGarbageHintOpacity > 0f;
-            bool show = !blocked && atEntrance && !recycling && !openingArmHintCompleted;
+            GarbageItem target = GarbageItem.FindLive(openingArmWasteId);
+            bool holdingWaste = armsDeployed && openingArms.HasRecyclableHeldObject;
+            bool holdingTarget = holdingWaste && target != null && openingArms.HeldObject == target.Interaction;
+            bool show = !blocked && (atEntrance || holdingTarget) && !recycling
+                && target != null && target.isActiveAndEnabled && !SaveSystem.Current.completedOfficialMapTutorial;
+            if (show && armsDeployed && !holdingTarget && HeightMapPlayerSceneBootstrap.inst.map.TrySampleWorldPosition(
+                    target.transform.position, out Vector2 meters, out _))
+                openingWasteWaypoint.SetTarget(meters, restartBounceOnMove: false);
+            else if (openingWasteWaypoint.HasTarget)
+                openingWasteWaypoint.ClearTarget();
+
+            if (show && holdingTarget && stage.panel != null
+                && openingArms.TryGetRecyclingInlet(out Vector2 dock, out Vector2 half))
+            {
+                openingInletOutline ??= new RecyclingInletOutline { name = "OpeningRecyclingInlet" };
+                if (openingInletOutline.parent != stage) stage.Add(openingInletOutline);
+                openingInletOutline.Show(camera, openingArmMarker.MarkerVisualRoot, dock, half);
+            }
+            else openingInletOutline?.Hide();
+
             float fadeDuration = show ? OpeningControlHintFadeIn : OpeningControlHintFadeOut;
             openingArmHintOpacity = Mathf.MoveTowards(openingArmHintOpacity, show ? 1f : 0f, deltaTime / fadeDuration);
             bool visible = !blocked && !recycling && openingArmHintOpacity > 0f;
             openingArmHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
 
-            bool armsDeployed = openingArms.IsArmModeActive && openingArms.VisibleDeployment01 >= .999f;
-            DisplayStyle controlVisibility = armsDeployed ? DisplayStyle.Flex : DisplayStyle.None;
-            openingArmMotionHint.style.display = openingGrabHint.style.display = controlVisibility;
+            bool ready = holdingWaste && openingArms.IsRecycleReady && !openingArmMarker.AreBodyHatchesClosed;
+            bool guideToInlet = holdingTarget && !ready;
+            openingArmMotionHint.style.display = armsDeployed && !(holdingTarget && ready)
+                ? DisplayStyle.Flex : DisplayStyle.None;
+            openingGrabHint.style.display = armsDeployed && !guideToInlet ? DisplayStyle.Flex : DisplayStyle.None;
             if (armsDeployed)
             {
-                bool holdingWaste = openingArms.HasRecyclableHeldObject;
-                bool ready = holdingWaste && openingArms.IsRecycleReady && !openingArmMarker.AreBodyHatchesClosed;
-                openingArmMotionAction.text = holdingWaste && !ready ? "PULL WASTE TO FRONT INLET" : "MOVE ARMS";
-                openingGrabAction.text = ready ? "RELEASE TO RECYCLE"
-                    : holdingWaste ? "KEEP HOLDING" : "HOLD TO GRAB / RELEASE TO DROP";
+                openingArmMotionAction.text = guideToInlet ? "PULL WASTE INTO YELLOW AREA"
+                    : holdingWaste && !ready ? "PULL WASTE TO FRONT INLET" : "MOVE ARMS";
+                if (ready)
+                    openingGrabAction.text = openingArms.HeldObject.CanRecycleIntoCargo ? "RELEASE TO RECYCLE" : "CARGO FULL";
+                else if (!guideToInlet)
+                    openingGrabAction.text = holdingWaste ? "KEEP HOLDING" : "HOLD TO GRAB / RELEASE TO DROP";
             }
 
             openingArmHint.style.opacity = openingArmHintOpacity;
@@ -249,7 +302,7 @@ namespace AnimalGame.MainUI
                 TrackOpeningHeavyGarbage(holdingHeavyGarbage ? held.GetComponent<GarbageFragmentSpawner>() : null);
             }
 
-            bool blocked = OpeningHudPresentationBlocked || InventoryProgress > .001f;
+            bool blocked = OpeningControlHintsBlocked || InventoryProgress > .001f;
             bool show = !blocked && openingHeavyGarbageTarget != null;
             float duration = show ? OpeningControlHintFadeIn : OpeningControlHintFadeOut;
             openingHeavyGarbageHintOpacity = blocked ? 0f : Mathf.MoveTowards(
@@ -278,26 +331,12 @@ namespace AnimalGame.MainUI
             TrackOpeningHeavyGarbage(null);
         }
 
-        private void TrackOpeningRecycle(WorldInteraction item)
-        {
-            if (ReferenceEquals(openingRecycleItem, item)) return;
-            if (!ReferenceEquals(openingRecycleItem, null)) openingRecycleItem.Recycled -= CompleteOpeningArmHint;
-            openingRecycleItem = item;
-            if (item != null) item.Recycled += CompleteOpeningArmHint;
-        }
-
-        private void CompleteOpeningArmHint()
-        {
-            openingArmHintCompleted = true;
-            TrackOpeningRecycle(null);
-        }
-
         internal void ShowOpeningRepairHint(CheckpointRefitTerminal station) => openingRepairStation = station;
 
         internal void AdvanceOpeningRepairHint(Camera camera, float deltaTime)
         {
             if (openingRepairStation == null || IsPauseMenuActive) return;
-            bool blocked = OpeningHudPresentationBlocked || InventoryProgress > .001f;
+            bool blocked = OpeningControlHintsBlocked || InventoryProgress > .001f;
             if (blocked || !openingRepairStation.CanGuideRepair(openingHintRobot)
                 || !TryPlaceInteractionHint(openingRepairHint,
                     camera.WorldToScreenPoint(openingRepairStation.RepairHintAnchor), new Vector2(26f, -17f)))
@@ -314,6 +353,7 @@ namespace AnimalGame.MainUI
         private bool OpeningHudPresentationBlocked => BlocksGameplay || Time.timeScale <= 0f
             || HeightMapPlayerSceneBootstrap.StationPlugOwnsInput
             || AnimalGame.AnimalDebug.DebugUI.BlocksOtherPanels;
+        private bool OpeningControlHintsBlocked => OpeningHudPresentationBlocked || RecoveryHintVisible;
 
         private void AdvanceOpeningCargoSlide(float deltaTime)
         {
@@ -327,7 +367,7 @@ namespace AnimalGame.MainUI
         private void AdvanceOpeningCargoHint(float deltaTime)
         {
             if (!openingCargoHintPending && openingCargoHintOpacity <= 0f) return;
-            bool visible = openingCargoHintPending && !robotNotebookOpen && !OpeningHudPresentationBlocked;
+            bool visible = openingCargoHintPending && !robotNotebookOpen && !OpeningControlHintsBlocked;
             openingCargoHintOpacity = Mathf.MoveTowards(openingCargoHintOpacity, visible ? 1f : 0f,
                 deltaTime / OpeningControlHintFadeIn);
             openingCargoHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
@@ -359,7 +399,7 @@ namespace AnimalGame.MainUI
                 return;
             }
 
-            bool visible = !BlocksGameplay;
+            bool visible = !BlocksGameplay && !RecoveryHintVisible;
             stationSignalPrompt.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
             stationSignalPromptOpacity = Mathf.MoveTowards(stationSignalPromptOpacity, 1f, deltaTime / .24f);

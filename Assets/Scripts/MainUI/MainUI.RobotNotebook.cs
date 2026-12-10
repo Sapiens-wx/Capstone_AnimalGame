@@ -25,6 +25,7 @@ namespace AnimalGame.MainUI
         internal bool HasRobotNotebook { get; private set; }
         internal bool GoalModuleReprogrammingPanelOpen =>
             goalModuleReprogramming && robotNotebookView.IsFullyOpen;
+        internal bool GoalModuleReprogrammingPanelClosed => robotNotebookView.IsFullyClosed;
 
         internal void EnableRobotGoalModule(Rect? lessonArea)
         {
@@ -58,7 +59,7 @@ namespace AnimalGame.MainUI
         {
             goalModuleReprogramming = false;
             appendedNotebookEntry = null;
-            robotNotebookOpen = true;
+            robotNotebookOpen = false;
             openingGoalHintPending = false;
             openingGoalHintArea = null;
             robotNotebookView.SetReprogrammed(true, SaveSystem.NotebookEntries);
@@ -121,10 +122,10 @@ namespace AnimalGame.MainUI
         private void RefreshRobotNotebook(float deltaTime)
         {
             if (!HasRobotNotebook) return;
-            bool canShow = goalModuleReprogramming || CanShowRobotNotebook();
+            bool canShow = goalModuleReprogramming || GoalModuleReprogramming.IsClosingNotebook || CanShowRobotNotebook();
             robotNotebookView?.Tick(robotNotebookOpen || goalModuleReprogramming, canShow, deltaTime,
                 tabDamaged: goalModuleReprogramming || GoalTabDamaged);
-            RefreshOpeningGoalHint(!goalModuleReprogramming && canShow, deltaTime);
+            RefreshOpeningGoalHint(!goalModuleReprogramming && canShow && !RecoveryHintVisible, deltaTime);
         }
 
         private void RefreshOpeningGoalHint(bool canShow, float deltaTime)

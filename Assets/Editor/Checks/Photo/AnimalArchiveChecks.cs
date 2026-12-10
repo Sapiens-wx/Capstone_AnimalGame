@@ -47,6 +47,8 @@ namespace AnimalGame.Editor
                 Require(data.gameTime == new DateTime(3164, 8, 4), "A new game starts at midnight on August 4, 3164.");
                 var newGameReloaded = SaveSystem.ReadSave(path);
                 Require(!ReferenceEquals(data, newGameReloaded), "Binary load creates independent save data.");
+                Require(!newGameReloaded.completedOpeningWildlifeTutorial, "A new game starts before the wildlife tutorial.");
+                Require(!newGameReloaded.completedOpeningExpansionTutorial, "The expansion tutorial starts incomplete.");
                 Require(data.equippedLegs == RobotLegType.Tracks && newGameReloaded.equippedLegs == RobotLegType.Tracks
                     && data.equippedExpansionModule == RobotExpansionModule.Drone
                     && newGameReloaded.equippedExpansionModule == RobotExpansionModule.Drone,
@@ -81,7 +83,7 @@ namespace AnimalGame.Editor
                 data.equippedExpansionModule = RobotExpansionModule.None;
                 // The legacy fixtures share one regular photo before the typed photo format.
                 data.photos.Add(capturedPhotos[0]);
-                const int laterFieldsSize = 7 * sizeof(int) + 7 * sizeof(bool) + 3 * sizeof(byte);
+                const int laterFieldsSize = 8 * sizeof(int) + 9 * sizeof(bool) + 3 * sizeof(byte);
                 SaveSystem.WriteTo(path, data);
                 byte[] legacyBroadcast = ReadLegacyPhotoFixture(path, 10, laterFieldsSize + sizeof(int));
                 data.viewedStationCommunicationsIds.Add("WX-04");
@@ -91,9 +93,11 @@ namespace AnimalGame.Editor
                 data.playedOfficialMapOpening = true;
                 data.completedOfficialMapTutorial = true;
                 SaveSystem.WriteTo(path, data);
-                byte[] withoutSignalReception = ReadLegacyPhotoFixture(path, 26, 3 * sizeof(int) + sizeof(bool));
+                byte[] withoutSignalReception = ReadLegacyPhotoFixture(path, 26, 4 * sizeof(int) + 3 * sizeof(bool));
                 data.photos.AddRange(capturedPhotos.Skip(1));
                 data.receivedStationSignalIds.Add("WX-05");
+                data.completedOpeningWildlifeTutorial = true;
+                data.completedOpeningExpansionTutorial = true;
                 SaveSystem.WriteTo(path, data);
                 var loaded = SaveSystem.ReadSave(path);
                 Require(loaded.equippedLegs == RobotLegType.Spider && loaded.equippedBackModule == RobotBackModule.RecoveryWinch
@@ -109,6 +113,8 @@ namespace AnimalGame.Editor
                 Require(loaded.playedFirstTowerRavenFlyover, "The first tower raven flyover stays played on reload.");
                 Require(loaded.playedOfficialMapOpening && loaded.completedOfficialMapTutorial,
                     "The completed animation and tutorial stay skipped on reload.");
+                Require(loaded.completedOpeningWildlifeTutorial, "Wildlife tutorial completion stays recorded after reload.");
+                Require(loaded.completedOpeningExpansionTutorial, "The first drone launch stays recorded after reload.");
                 Require(loaded.viewedStationCommunicationsIds.SequenceEqual(new[] { "WX-04" }),
                     "Only the visited station stops broadcasting after reload.");
                 Require(loaded.receivedStationSignalIds.SequenceEqual(new[] { "WX-05" }),
@@ -139,6 +145,12 @@ namespace AnimalGame.Editor
                 }
                 byte[] binary = File.ReadAllBytes(path);
                 Require(binary[0] != (byte)'{', "Save file contains binary data.");
+                byte[] beforeExpansionTutorial = binary.Take(binary.Length - sizeof(bool)).ToArray();
+                beforeExpansionTutorial[4] = 32;
+                File.WriteAllBytes(path, beforeExpansionTutorial);
+                var legacyWildlife = SaveSystem.ReadSave(path);
+                Require(legacyWildlife.completedOpeningWildlifeTutorial && !legacyWildlife.completedOpeningExpansionTutorial,
+                    "Version 32 preserves wildlife completion and introduces the first drone launch tutorial.");
                 CheckLegacyMapAndEquipmentSaves(path);
                 File.WriteAllBytes(path, withoutSignalReception);
                 var beforeSignalReception = SaveSystem.ReadSave(path);
@@ -250,10 +262,59 @@ namespace AnimalGame.Editor
                 foreach (string name in new[] { "photos-page", "photo-index", "photo-tiles", "photo-image", "catalog-page", "species-page", "catalog-details", "recognition", "back" })
                     Require(tree.Q(name) != null, "UXML binding: " + name);
                 CheckCatalogUnlocks(tree);
+                CheckFerretPhotos(path, assets);
                 File.WriteAllText(Path.Combine(folder, "checks.txt"), $"PASS: {checks} archive assertions.\nRender pixels matched for Basic, InstantFilm and DamagedPrime after disk reload.\n");
                 Debug.Log($"ANIMAL ARCHIVE CHECKS PASSED: {checks} assertions.");
             }
             finally { File.Delete(path); }
+        }
+
+        private static void CheckFerretPhotos(string path, AnimalArchiveAssets assets)
+        {
+            const AnimalSpecies ferret = AnimalSpecies.BlackFootedFerret;
+            const string postId = "wx04-ferret-tutorial";
+            Require(assets.animalInfo.TryChoosePhoto(ferret, AnimalPhotoEnvironment.Ground, out var fieldPhoto),
+                "A live black-footed ferret has a usable field photo.");
+            string sourceId = assets.SourceId(fieldPhoto.Source);
+            var save = new GameSave();
+            save.photos.Add(LegacyPhoto("ferret-album", sent: true));
+            ObservationPosts(save).Add(postId, (LegacyPhoto("ferret-buffer", sent: false), true));
+            save.speciesProgress.Add(new SpeciesProgress { species = AnimalSpecies.Unknown, sentPhotos = 1 });
+            SaveSystem.WriteTo(path, save);
+
+            var migrated = SaveSystem.ReadSave(path);
+            var albumPhoto = migrated.photos.Single();
+            Require(albumPhoto.species == ferret && albumPhoto.displayName == assets.Photos[ferret].DisplayName
+                && albumPhoto.scientificName == assets.Photos[ferret].ScientificName
+                && albumPhoto.RestorePhoto().Source == fieldPhoto.Source,
+                "An old ferret photo acquires the catalog identity and keeps its original image.");
+            var pending = ObservationPosts(migrated)[postId];
+            Require(pending.Photo.species == ferret && pending.CameraTaken,
+                "An undownloaded ferret photo is identified and the post keeps its camera pickup state.");
+            Require(albumPhoto.crop == pending.Photo.crop && albumPhoto.crop.width < 1f && albumPhoto.crop.height < 1f
+                && Mathf.Approximately(albumPhoto.crop.width * fieldPhoto.Source.width, albumPhoto.crop.height * fieldPhoto.Source.height),
+                "The downloaded and buffered tutorial photos migrate to the same focused square crop.");
+            Require(migrated.Progress(ferret).recognition == 5 && migrated.Progress(ferret).sentPhotos == 1
+                && migrated.Progress(AnimalSpecies.Unknown).sentPhotos == 0,
+                "Only the downloaded photo grants recognition and its sent count moves to the correct species.");
+
+            SaveSystem.WriteTo(path, migrated);
+            var reloaded = SaveSystem.ReadSave(path);
+            Require(reloaded.Progress(ferret).recognition == 5 && reloaded.Progress(ferret).sentPhotos == 1,
+                "Reloading a migrated photo does not apply recognition or sent counts twice.");
+            Require(reloaded.photos.Single().crop == albumPhoto.crop && ObservationPosts(reloaded)[postId].Photo.crop == albumPhoto.crop,
+                "The focused crop survives reload without being reapplied.");
+
+            AnimalPhotoRecord LegacyPhoto(string id, bool sent) => new()
+            {
+                id = id, sourceId = sourceId, species = AnimalSpecies.Unknown, sent = sent,
+                cameraId = "wildlife-observation-post", capturedTicks = GameSave.InitialGameTime.Ticks,
+                mapPosition = Vector2.one, crop = new Rect(0, 0, 1, 1), saturation = 1f
+            };
+
+            static Dictionary<string, (AnimalPhotoRecord Photo, bool CameraTaken)> ObservationPosts(GameSave game) =>
+                (Dictionary<string, (AnimalPhotoRecord, bool)>)typeof(GameSave)
+                    .GetField("observationPosts", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game);
         }
 
         private static void CheckCatalogUnlocks(VisualElement tree)
@@ -392,17 +453,18 @@ namespace AnimalGame.Editor
                 Require(mainSave.playerVitals == (.25f, .75f) && mainSave.equippedExpansionModule == RobotExpansionModule.Drone,
                     $"Main v{version} restores vitals and defaults the expansion.");
 
-                // The new tail includes expansion, signal and map IDs, observation posts and a null camera ID.
+                // The new tail includes expansion, signal and map IDs, observation posts, a null camera ID,
+                // and the wildlife tutorial and observation post visit records.
                 // Version 24 also gains an empty garbage scene count.
                 byte[] original = File.ReadAllBytes(path);
-                original[4] = 31;
-                int tailSize = (version == 24 ? 4 : 3) * sizeof(int) + sizeof(byte) + sizeof(bool);
+                original[4] = 32;
+                int tailSize = (version == 24 ? 5 : 4) * sizeof(int) + sizeof(byte) + 3 * sizeof(bool);
                 byte[] expected = original.Concat(new byte[tailSize]).ToArray();
                 mainSave.equippedExpansionModule = RobotExpansionModule.None;
                 SaveSystem.WriteTo(path, mainSave);
                 var upgraded = SaveSystem.ReadSave(path);
                 Require(File.ReadAllBytes(path).SequenceEqual(expected) && upgraded.equippedExpansionModule == RobotExpansionModule.None
-                    && upgraded.playerVitals == mainSave.playerVitals,
+                    && upgraded.playerVitals == mainSave.playerVitals && !upgraded.completedOpeningWildlifeTutorial,
                     $"Upgrading v{version} preserves its equipment, vitals, Cargo and garbage bytes.");
             }
         }

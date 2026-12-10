@@ -111,6 +111,7 @@ namespace AnimalGame.World
                     target.SetCarrier(arms);
                     target.Body.SetParent(null);
                     stage = Stage.Carrying;
+                    target.NotifyInteracted();
                 }
                 else if (!interactHeld)
                 {
@@ -167,6 +168,7 @@ namespace AnimalGame.World
                         view = new FieldSampleCaseView(Hud.Active, target.Contents, Hud.Active.Inventory, Select, Close);
                         previousTimeScale = Time.timeScale;
                         Time.timeScale = 0f;
+                        target.NotifyInteracted();
                     }
                     break;
                 case Stage.Browsing:

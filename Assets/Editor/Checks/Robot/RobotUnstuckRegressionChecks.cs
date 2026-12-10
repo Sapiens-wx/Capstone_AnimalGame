@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using AnimalGame.Garbage;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
 using AnimalGame.World;
@@ -20,10 +21,13 @@ namespace AnimalGame.Editor
             try
             {
                 CheckNearestOverlapEscape();
-                CheckWallBlocksTeleport();
+                CheckWallsAndGarbage();
                 CheckBodyStaysInsideMap();
                 CheckWaterAndSlope();
-                Debug.Log("Robot unstuck checks PASS: clear pose, nearest overlap escape, wall, map edge, water and steep slope.");
+                CheckSkipsDeadEndAndSearchesBeyond24Meters();
+                CheckTurnsTowardExit();
+                CheckUsesEquippedLegs();
+                Debug.Log("Robot unstuck checks PASS: pose, collision, wall, garbage, boundary, water, slope, radius, exit and legs.");
                 EditorApplication.Exit(0);
             }
             catch (Exception error)
@@ -46,22 +50,28 @@ namespace AnimalGame.Editor
             Require(prop.WorldPosition == propBefore, "Searching moved the pushable obstacle.");
         }
 
-        private static void CheckWallBlocksTeleport()
+        private static void CheckWallsAndGarbage()
         {
             using var f = new Fixture();
-            f.Obstacle(new Vector2(17f, 16f), new Vector2(0.1f, 32f));
-            f.Obstacle(new Vector2(8.25f, 17.75f), new Vector2(16.5f, 0.2f));
-            f.Obstacle(new Vector2(8.25f, 14.25f), new Vector2(16.5f, 0.2f));
-            f.Place(new Vector2(18f, 16f));
+            var eastWall = f.Obstacle(Centre + Vector2.right * 2f, new Vector2(.2f, 4.2f));
+            f.Obstacle(Centre + Vector2.left * 2f, new Vector2(.2f, 4.2f));
+            f.Obstacle(Centre + Vector2.up * 2f, new Vector2(4.2f, .2f));
+            f.Obstacle(Centre + Vector2.down * 2f, new Vector2(4.2f, .2f));
+            f.Place(Centre + Vector2.right * 4f);
             f.Find("AlreadyClear", out _);
             f.Place(Centre);
             f.Find("NoSafePosition", out _);
+
+            eastWall.gameObject.AddComponent<GarbageItem>();
+            f.Find("Found", out Vector2 destination);
+            Require(destination.x > Centre.x + 2f,
+                "The jump did not escape through the garbage opening.");
         }
 
         private static void CheckBodyStaysInsideMap()
         {
             using var f = new Fixture();
-            f.Mover.LocalSize = new Vector2(3.5f, 2f);
+            f.Mover.LocalSize = Vector2.one * 3.5f;
             f.Place(new Vector2(1f, 16f));
             f.Find("Found", out Vector2 inside);
             Require(Vector2.Distance(inside, new Vector2(2f, 16f)) < 0.001f,
@@ -88,11 +98,62 @@ namespace AnimalGame.Editor
             steep.Find("NoSafePosition", out _);
         }
 
+        private static void CheckSkipsDeadEndAndSearchesBeyond24Meters()
+        {
+            using var f = new Fixture(sizeMeters: 128f);
+            Vector2 start = new(40f, 64f);
+            f.Map.Presentation.FillStaticWaterDepth(3f);
+            f.PaintDry(start + Vector2.up * 4.5f, 3f);
+            f.PaintDry(start + Vector2.right * 37f, 9f);
+            f.Place(start);
+            f.Find("Found", out Vector2 landing, out Quaternion facing);
+
+            Require(Vector2.Distance(landing, start) is > 24f and <= 48f,
+                "The search selected the isolated island or failed to reach the outer search ring.");
+            f.Place(landing);
+            f.Mover.transform.rotation = facing;
+            f.Find("AlreadyClear", out _);
+        }
+
+        private static void CheckTurnsTowardExit()
+        {
+            using var f = new Fixture();
+            f.Map.Presentation.FillStaticWaterDepth(3f);
+            f.PaintDry(Centre + Vector2.left * 8f, 7f);
+            f.Obstacle(Centre + Vector2.up * 1.5f, new Vector2(32f, .2f));
+            f.Obstacle(Centre + Vector2.down * 1.5f, new Vector2(32f, .2f));
+            f.Find("Found", out Vector2 landing, out Quaternion facing);
+            Require(landing.x < Centre.x && Vector2.Dot(facing * Vector3.up, Vector2.left) > .999f,
+                "The robot did not face the clear end of the corridor.");
+            f.Place(landing);
+            f.Mover.transform.rotation = facing;
+            f.Find("AlreadyClear", out _);
+        }
+
+        private static void CheckUsesEquippedLegs()
+        {
+            using var f = new Fixture(elevationRange: 32f);
+            RobotLegType previous = f.Mover.EquippedLegs;
+            try
+            {
+                f.Mover.EquipLegs(RobotLegType.Tracks);
+                f.SetTrackSlopeLimit(38f);
+                f.Find("NoSafePosition", out _);
+                f.Mover.EquipLegs(RobotLegType.Spider);
+                f.Find("AlreadyClear", out _);
+            }
+            finally
+            {
+                f.Mover.EquipLegs(previous);
+            }
+        }
+
         private sealed class Fixture : IDisposable
         {
-            private static readonly MethodInfo FindDestination = typeof(RobotMover).Assembly
-                .GetType("AnimalGame.RobotMap.RobotUnstuckSearch", throwOnError: true)
-                .GetMethod("Find", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            private const BindingFlags SearchMembers = BindingFlags.Instance | BindingFlags.NonPublic;
+            private static readonly Type SearchType = typeof(RobotMover).Assembly
+                .GetType("AnimalGame.RobotMap.RobotUnstuckSearch", throwOnError: true);
+            private static readonly MethodInfo AdvanceSearch = SearchType.GetMethod("Advance", SearchMembers);
             private readonly Scene scene = EditorSceneManager.NewPreviewScene();
             private readonly Texture2D height = new(2, 2, TextureFormat.R16, false, true);
             private readonly TiledMapTestFixture mapFixture;
@@ -100,14 +161,14 @@ namespace AnimalGame.Editor
             public readonly MapTestSceneController Map;
             public readonly RobotMover Mover;
 
-            public Fixture(float elevationRange = 1f)
+            public Fixture(float elevationRange = 1f, float sizeMeters = 32f)
             {
                 ushort high = elevationRange > 1f ? ushort.MaxValue : (ushort)0;
                 height.SetPixelData(new ushort[] { 0, 0, high, high }, 0);
                 height.Apply();
                 Map = MakeObject("Unstuck map").AddComponent<MapTestSceneController>();
                 Map.enabled = false;
-                mapFixture = new TiledMapTestFixture(Map, height, 32f, 2f, elevationRange);
+                mapFixture = new TiledMapTestFixture(Map, height, sizeMeters, 2f, elevationRange);
                 evaluator = Map.gameObject.AddComponent<HeightMapTraversalEvaluator>();
                 var evaluatorSettings = new SerializedObject(evaluator);
                 evaluatorSettings.FindProperty("robotFootprintLengthMeters").floatValue = 2f;
@@ -124,16 +185,31 @@ namespace AnimalGame.Editor
 
             public void Place(Vector2 point) => Mover.transform.position = Map.MapPositionToWorld(point);
 
-            public void Find(string expected, out Vector2 destination)
+            public void PaintDry(Vector2 point, float radius) => Map.Presentation.PaintStaticWaterDepth(
+                point, radius, StaticWaterDepthPaintMode.Set, targetDepthMeters: 0f,
+                depthStepMeters: 0f, strength: 1f, hardness: 1f);
+
+            public void SetTrackSlopeLimit(float degrees) => evaluator.SetMaximumPassableSlopeAngle(degrees);
+
+            public void Find(string expected, out Vector2 destination) => Find(expected, out destination, out _);
+
+            public void Find(string expected, out Vector2 destination, out Quaternion facing)
             {
-                var before = Mover.transform.position;
-                var args = new object[] { Mover, evaluator, Map, Vector2.zero };
-                object outcome = FindDestination.Invoke(null, args);
-                Require(outcome.ToString() == expected, $"Expected {expected}, received {outcome}.");
-                Require(Mover.transform.position == before, "Destination search moved the robot.");
+                Vector3 before = Mover.transform.position;
+                Quaternion beforeRotation = Mover.transform.rotation;
+                object search = Activator.CreateInstance(SearchType, SearchMembers, binder: null,
+                    new object[] { Mover, evaluator, Map }, culture: null);
+                var args = new object[] { Vector2.zero, Quaternion.identity };
+                string outcome;
+                do { outcome = AdvanceSearch.Invoke(search, args).ToString(); }
+                while (outcome == "Searching");
+                Require(outcome == expected, $"Expected {expected}, received {outcome}.");
+                Require(Mover.transform.position == before && Mover.transform.rotation == beforeRotation,
+                    "Destination search moved or rotated the robot.");
                 destination = default;
+                facing = (Quaternion)args[1];
                 if (expected == "Found")
-                    Require(Map.TrySampleWorldPosition((Vector2)args[3], out destination, out _),
+                    Require(Map.TrySampleWorldPosition((Vector2)args[0], out destination, out _),
                         "Search returned a position without map height data.");
             }
 

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using AnimalGame.Garbage;
+using AnimalGame.MainUI.Inventory;
 using AnimalGame.MapTest;
 using UnityEngine;
 using UnityEngine.Events;
@@ -388,12 +390,14 @@ namespace AnimalGame.World
             Owner = null;
             onReleased?.Invoke();
         }
+        internal bool CanRecycleIntoCargo => !TryGetComponent(out GarbageItem garbage) || GarbageInventoryRewards.CanGrant(garbage);
+
         public virtual void Recycle(Object owner)
         {
             if (owner == null || Owner != owner || !recyclable || !Available) return;
+            if (TryGetComponent(out GarbageItem garbage) && !GarbageInventoryRewards.CanGrant(garbage)) return;
             Owner = null;
-            if (TryGetComponent<AnimalGame.Garbage.GarbageItem>(out var garbage))
-                AnimalGame.MainUI.Inventory.GarbageInventoryRewards.Grant(garbage);
+            if (garbage != null) GarbageInventoryRewards.Grant(garbage);
             onRecycled?.Invoke();
             if (garbage != null) garbage.RemoveFromScene();
             else gameObject.SetActive(false);

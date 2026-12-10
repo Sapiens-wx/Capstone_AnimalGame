@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f57e59eff1174bb8b56a8de69056cc5c, type: 3}
+  m_Name: EquipmentWorkbench
+  m_EditorClassIdentifier:
+  spiderLegs: {fileID: 11400000, guid: 790b62ed47614431abee9f501c412f70, type: 2}
+  zoomLens: {fileID: 11400000, guid: 0f20149b54c7482b8f650e071255c9a7, type: 2}
+  damagedPrime: {fileID: 11400000, guid: fcd4417dc2724efb8dc7aae6aebfcf51, type: 2}
+  repairedPrime: {fileID: 11400000, guid: a58c2c235723467e80043fadb20bd68b, type: 2}
+  recoveryWinch: {fileID: 11400000, guid: 33ed28c8096542f4933f107da3d4ddb5, type: 2}
+  drone: {fileID: 11400000, guid: f033bc3a57d7e6848a20706ce75cfbf1, type: 2}
+  repairedPrimeCamera: {fileID: 11400000, guid: 542512f4363d432eaea857e5926dd548, type: 2}
+  primeRepairMaterials:
+  - item: {fileID: 11400000, guid: 4cb9dfc202c74b118e627a9f4703a283, type: 2}
+    quantity: 3
+  - item: {fileID: 11400000, guid: 18af5d91ce6f42429db22c786b0ba911, type: 2}
+    quantity: 1
+  blueprints:
+  - module: 6
+    stationId: WX-04
+    materials:
+    - item: {fileID: 11400000, guid: 4cb9dfc202c74b118e627a9f4703a283, type: 2}
+      quantity: 4
+    - item: {fileID: 11400000, guid: 18af5d91ce6f42429db22c786b0ba911, type: 2}
+      quantity: 3
+  - module: 2
+    stationId: WX-05
+    materials:
+    - item: {fileID: 11400000, guid: 4cb9dfc202c74b118e627a9f4703a283, type: 2}
+      quantity: 9
+    - item: {fileID: 11400000, guid: 18af5d91ce6f42429db22c786b0ba911, type: 2}
+      quantity: 2
+  - module: 3
+    stationId: WX-05
+    materials:
+    - item: {fileID: 11400000, guid: 4cb9dfc202c74b118e627a9f4703a283, type: 2}
+      quantity: 3
+    - item: {fileID: 11400000, guid: 18af5d91ce6f42429db22c786b0ba911, type: 2}
+      quantity: 2

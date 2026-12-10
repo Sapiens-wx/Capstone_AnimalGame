@@ -909,6 +909,9 @@ namespace AnimalGame.MapTest
                 true);
         }
 
+        internal SlopeTraversalResult EvaluateMapTerrainPath(Vector2 startMapPosition, Vector2 endMapPosition) =>
+            EvaluateMapPathInternal(startMapPosition, endMapPosition, includeMapObstacles: false);
+
         private SlopeTraversalResult EvaluateMapPathInternal(
             Vector2 startMapPosition,
             Vector2 endMapPosition,

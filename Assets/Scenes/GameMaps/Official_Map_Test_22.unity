@@ -8720,6 +8720,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4abfab0402dc5b66b0aca1620fdefb41, type: 3}
+--- !u!114 &792776190 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 105, guid: 4abfab0402dc5b66b0aca1620fdefb41, type: 3}
+  m_PrefabInstance: {fileID: 792776189}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d1196f4cd124611bc8e9b83dd837b2a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &805896005
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9050,6 +9061,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6e55cb8bfb169e144b4f628f6ebecab9, type: 3}
+--- !u!114 &839040325 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6200000000000000001, guid: 6e55cb8bfb169e144b4f628f6ebecab9, type: 3}
+  m_PrefabInstance: {fileID: 839040324}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cac827775450435fac65d6483e53322c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &865529122
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22428,10 +22450,14 @@ MonoBehaviour:
   traversalHintLineNorth: {x: 934.1, y: 999}
   armHintLineSouth: {x: 992.93, y: 869.82}
   armHintLineNorth: {x: 992.06, y: 971.61}
+  armTutorialWaste: {fileID: 839040325}
+  armTutorialScrap: {fileID: 11400000, guid: 4cb9dfc202c74b118e627a9f4703a283, type: 2}
+  tutorialWaypointSprite: {fileID: -4119334708683220384, guid: 4feca9c9273d73146b3b53fab283d329, type: 3}
   interestScanHintLineSouth: {x: 1148.3, y: 820.1}
   interestScanHintLineNorth: {x: 1165.3, y: 1005.6}
   ferretLineSouth: {x: 1229.05, y: 784.63}
   ferretLineNorth: {x: 1229.81, y: 1006.12}
+  ferretTriggerCase: {fileID: 792776190}
   ferretRoute:
   - {x: 1233.09, y: 902.57}
   - {x: 1258.58, y: 901.06}
@@ -22450,10 +22476,11 @@ MonoBehaviour:
   - {x: 1410.5, y: 851.98}
   - {x: 1417, y: 846.28}
   ferretCaptureWaypoint: 14
-  ferretPostPosition: {x: 1408.25, y: 829.83}
+  ferretPostPosition: {x: 1410.55, y: 847.46}
   ferretObservationPost: {fileID: 870000000000000002, guid: 5dcf131f7b19449ab56e5887762485f3, type: 3}
-  ferretGuideSprite: {fileID: 21300000, guid: 559042c64f0f40249cb52a25882e6dc7, type: 3}
-  ferretWaypointSprite: {fileID: -4119334708683220384, guid: 4feca9c9273d73146b3b53fab283d329, type: 3}
+  ferretUnknownAppearance: {fileID: 6651709899444584041, guid: b743261073084a1889ea490f1f633c35, type: 3}
+  wildlifeTutorialZoomCamera: {fileID: 11400000, guid: 4197a39da5c1459da8ae34670d152477, type: 2}
+  wildlifeTutorialWolfPhoto: {fileID: 2800000, guid: 2277555fd15cc5546a8b9141be1e2b5f, type: 3}
   damageLineSouth: {x: 758.53, y: 838.31}
   damageLineNorth: {x: 755.52, y: 958.96}
   woodpeckerAppearance: {fileID: 6615615931770090119, guid: 584d974b1c461ef40b5dcfe8ec8ee817, type: 3}

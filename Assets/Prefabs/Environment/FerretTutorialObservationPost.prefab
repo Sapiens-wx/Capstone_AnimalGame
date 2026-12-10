@@ -24,6 +24,26 @@ PrefabInstance:
       propertyPath: scriptedPhoto
       value:
       objectReference: {fileID: 2800000, guid: 3ae3848ed9cc473ca2fb18eecafeded5, type: 3}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: activationRadiusMeters
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: sideSocketOffsets.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: sideSocketOffsets.Array.data[0].x
+      value: -0.151
+      objectReference: {fileID: 0}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: sideSocketOffsets.Array.data[1].x
+      value: 0.151
+      objectReference: {fileID: 0}
+    - target: {fileID: 9110936458998944989, guid: 1e5222dab6591454d885abcb4947f5be, type: 3}
+      propertyPath: sideSocketOffsets.Array.data[2].y
+      value: 0.114
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -99,6 +99,30 @@
                 <ui:Label text="HOLD, THEN RELEASE FOR INTEREST SCAN" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="OpeningWildlifeHint" picking-mode="Ignore" class="opening-control-hint">
+            <ui:VisualElement name="OpeningWildlifeScan" class="driving-control">
+                <ui:Label text="LB" class="driving-control-key" />
+                <ui:Label text="HOLD, THEN RELEASE FOR INTEREST SCAN" class="driving-control-action" />
+            </ui:VisualElement>
+            <ui:VisualElement name="OpeningWildlifePhotos" class="driving-control">
+                <hud:DpadGlyphElement direction="0,1" class="driving-control-dpad" />
+                <ui:Label text="OPEN PHOTOS" class="driving-control-action" />
+            </ui:VisualElement>
+            <ui:VisualElement name="OpeningWildlifeCamera" class="driving-control">
+                <ui:Label text="RB" class="driving-control-key" />
+                <ui:Label text="OPEN CAMERA" class="driving-control-action" />
+            </ui:VisualElement>
+            <ui:VisualElement name="OpeningWildlifeShot">
+                <ui:VisualElement class="driving-control">
+                    <ui:Label text="R" class="driving-control-key driving-control-stick" />
+                    <ui:Label text="MOVE PHOTO AIM" class="driving-control-action" />
+                </ui:VisualElement>
+                <ui:VisualElement class="driving-control">
+                    <ui:Label text="RB" class="driving-control-key" />
+                    <ui:Label text="HOLD TO TAKE PHOTO" class="driving-control-action" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="OpeningGoalModuleHint" picking-mode="Ignore" class="opening-control-hint opening-control-hint-large">
             <ui:VisualElement class="driving-control">
                 <hud:DpadGlyphElement direction="-1,0" class="driving-control-dpad" />
@@ -141,6 +165,33 @@
             <ui:VisualElement class="driving-control">
                 <hud:DpadGlyphElement direction="1,0" class="driving-control-dpad" />
                 <ui:Label text="TAP TO OPEN CARGO" class="driving-control-action" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="OpeningRecoveryHint" picking-mode="Ignore" class="opening-control-hint">
+            <ui:VisualElement class="driving-control">
+                <ui:Label name="OpeningRecoveryTitle" class="driving-control-action opening-signal-title" />
+            </ui:VisualElement>
+            <ui:VisualElement name="OpeningRecoveryBrace" class="driving-control">
+                <ui:Label text="L" class="driving-control-key driving-control-stick" />
+                <ui:VisualElement name="OpeningRecoveryBraceArrow" class="recovery-stick-direction" />
+                <ui:Label text="KEEP BRACING" class="driving-control-action" />
+            </ui:VisualElement>
+            <ui:VisualElement name="OpeningRecoveryActionRow" class="driving-control">
+                <ui:Label name="OpeningRecoveryKey" class="driving-control-key driving-control-stick" />
+                <ui:VisualElement name="OpeningRecoveryActionArrow" class="recovery-stick-direction" />
+                <ui:Label name="OpeningRecoveryAction" class="driving-control-action" />
+            </ui:VisualElement>
+            <ui:VisualElement name="OpeningRecoveryEffort" class="driving-control recovery-effort">
+                <ui:Label name="OpeningRecoveryCadence" class="driving-control-action" />
+                <ui:VisualElement class="recovery-effort-track">
+                    <ui:VisualElement name="OpeningRecoveryEffortFill" class="recovery-effort-fill" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="OpeningExpansionHint" picking-mode="Ignore" class="opening-control-hint">
+            <ui:VisualElement class="driving-control">
+                <ui:Label text="X" class="driving-control-key driving-control-key-wide" />
+                <ui:Label text="ACTIVATE EXPANSION MODULE" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="EquipmentHints" picking-mode="Ignore" class="equipment-hints">

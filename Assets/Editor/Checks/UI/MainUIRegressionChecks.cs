@@ -749,6 +749,18 @@ namespace AnimalGame.Editor
                 Input(left);
                 Assert(!IsOpen(), "Left still toggles the notebook closed");
 
+                Invoke(hud, "BeginGoalModuleReprogramming", "?ELYN?");
+                Invoke(hud, "RefreshRobotNotebook", 1f);
+                float openNotebookLeft = panel.style.left.value.value;
+                Invoke(hud, "EndGoalModuleReprogramming");
+                Invoke(hud, "RefreshRobotNotebook", .22f);
+                Assert(!IsOpen() && panel.style.display.value == DisplayStyle.Flex
+                    && panel.style.left.value.value > openNotebookLeft,
+                    "Finishing a story entry starts sliding the notebook back without input");
+                Invoke(hud, "RefreshRobotNotebook", .3f);
+                Assert(panel.style.display.value == DisplayStyle.None && tab.style.display.value == DisplayStyle.Flex,
+                    "The story notebook finishes closing with its tab visible");
+
                 void CheckTabMotion(bool reprogrammed)
                 {
                     void TickNotebook(bool opening, float seconds) =>

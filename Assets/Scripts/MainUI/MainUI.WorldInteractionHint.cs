@@ -8,14 +8,17 @@ namespace AnimalGame.MainUI
 {
     public sealed partial class MainUI
     {
+        private const float MapPinDisplayScale = 1.7f;
+        private const float MapPinHopPeriodSeconds = .85f;
         private readonly VisualElement[] mapPinHints = new VisualElement[MapViewState.PinLimit];
-        private VisualElement equipmentHints, droneLaunchHint, winchPlacementHint;
+        private VisualElement equipmentHints, droneLaunchHint, winchPlacementHint, openingExpansionHint;
 
         private void BindEquipmentHints()
         {
             equipmentHints = stage.Q("EquipmentHints");
             droneLaunchHint = equipmentHints?.Q("DroneLaunchHint");
             winchPlacementHint = equipmentHints?.Q("WinchPlacementHint");
+            openingExpansionHint = stage.Q("OpeningExpansionHint");
         }
 
         private void RefreshEquipmentHints()
@@ -24,7 +27,17 @@ namespace AnimalGame.MainUI
             var player = HeightMapPlayerSceneBootstrap.inst;
             if (player != null && player.gameObject.scene != gameObject.scene) player = null;
             var mover = player?.robot;
-            droneLaunchHint.style.display = player?.Drone?.CanLaunch == true ? DisplayStyle.Flex : DisplayStyle.None;
+            bool canLaunchDrone = player?.Drone?.CanLaunch == true;
+            droneLaunchHint.style.display = canLaunchDrone ? DisplayStyle.Flex : DisplayStyle.None;
+            bool teachExpansion = canLaunchDrone && !IsInventoryOpen
+                && OpeningWildlifeTutorial.ShouldTeachExpansion(player.gameObject.scene);
+            openingExpansionHint.style.display = teachExpansion ? DisplayStyle.Flex : DisplayStyle.None;
+            if (teachExpansion)
+            {
+                openingExpansionHint.style.marginLeft = 125f * fit;
+                openingExpansionHint.style.marginTop = 54f * fit;
+                openingExpansionHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            }
             winchPlacementHint.style.display = mover != null && mover.EquippedBackModule == RobotBackModule.RecoveryWinch
                 && !mover.RecoveryWinchAnchorWorld.HasValue && mover.CanUseRecoveryWinch()
                 ? DisplayStyle.Flex : DisplayStyle.None;
@@ -65,7 +78,7 @@ namespace AnimalGame.MainUI
                     continue;
                 }
 
-                float hop = Mathf.Clamp01(Mathf.Repeat(Time.time / 1.15f + shape * .17f, 1f) * 1.7f);
+                float hop = Mathf.Clamp01(Mathf.Repeat(Time.time / MapPinHopPeriodSeconds + shape * .17f, 1f) * 1.7f);
                 screen.y += radiusPixels * 2.8f * hop * (1f - hop);
                 Vector2 center = stage.WorldToLocal(RuntimePanelUtils.ScreenToPanel(stage.panel,
                     new Vector2(screen.x, Screen.height - screen.y)));
@@ -89,6 +102,7 @@ namespace AnimalGame.MainUI
         {
             var hint = new VisualElement { name = $"gameplay-map-pin-{shape}", pickingMode = PickingMode.Ignore };
             hint.style.position = Position.Absolute;
+            hint.style.scale = new Scale(new Vector3(MapPinDisplayScale, MapPinDisplayScale, 1f));
             hint.generateVisualContent += context => WorldMapUI.DrawPinShape(context.painter2D, hint.contentRect.center,
                 Mathf.Max(0, hint.contentRect.width * .5f - 1f), shape);
             return hint;

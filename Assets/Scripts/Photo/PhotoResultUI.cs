@@ -64,6 +64,7 @@ namespace AnimalGame.RobotMap
         public AnimalPhotoSubject DisplayedSubject => displayedSubject;
         public bool HasSavedDisplayedResult => displayedResult != null;
         public AnimalInfoLibrary Library { get => animalInfoLibrary; set => animalInfoLibrary = value; }
+        internal OpeningTutorialWolf TutorialWolf { get; set; }
 
         public event Action<AnimalPhotoSubject, PhotoResultSnapshot> ResultShown;
         public event Action<AnimalPhotoSubject, PhotoResultSnapshot> PhotoSaved;
@@ -145,8 +146,8 @@ namespace AnimalGame.RobotMap
             if (closePressed) { PlayResultAction("close-badge", () => resultView.Close()); return; }
             bool photosPressed = Input.GetKeyDown(photosKey)
                 || AdaptiveLegacyGamepadInput.WasNorthFaceButtonPressedThisFrame();
-            bool catalogPressed = Input.GetKeyDown(catalogKey)
-                || AdaptiveLegacyGamepadInput.WasWestFaceButtonPressedThisFrame();
+            bool catalogPressed = OpeningWildlifeTutorial.CatalogUnlocked(gameObject.scene)
+                && (Input.GetKeyDown(catalogKey) || AdaptiveLegacyGamepadInput.WasWestFaceButtonPressedThisFrame());
             if (photosPressed || catalogPressed)
                 PlayResultAction(catalogPressed ? "catalog-badge" : "save-badge", () =>
                 {
@@ -182,15 +183,17 @@ namespace AnimalGame.RobotMap
                 return;
             }
 
-            AnimalPhoto selectedPhoto = null;
-            AnimalPhotoEnvironment environment = subject.PhotoEnvironment;
-            if (animalInfoLibrary == null)
+            AnimalPhoto selectedPhoto = TutorialWolf != null ? TutorialWolf.GetPhoto(subject) : null;
+            bool isTutorialPhoto = selectedPhoto != null;
+            if (!isTutorialPhoto)
             {
-                Debug.LogError("Cannot photograph animal: assign AnimalInfoLibrary on PhotoResultUI.", this);
-                return;
+                if (animalInfoLibrary == null)
+                {
+                    Debug.LogError("Cannot photograph animal: assign AnimalInfoLibrary on PhotoResultUI.", this);
+                    return;
+                }
+                if (!animalInfoLibrary.TryChoosePhoto(subject.Species, subject.PhotoEnvironment, out selectedPhoto)) return;
             }
-
-            if (!animalInfoLibrary.TryChoosePhoto(subject.Species, environment, out selectedPhoto)) return;
 
             pendingResult = CreateSnapshot(
                 subject,
@@ -199,6 +202,7 @@ namespace AnimalGame.RobotMap
                 frameCoverage);
             pendingSubject = subject;
             PhotoAlbumService.Save(pendingResult);
+            if (isTutorialPhoto) TutorialWolf.MarkPhotographed(controller.transform);
             if (resultView != null) resultView.HasPendingReview = true;
             if (resultView == null || controller == null || !controller.RequestPhotoReview())
             {
@@ -209,7 +213,7 @@ namespace AnimalGame.RobotMap
             }
             // Freeze at the shutter event, before the review transition.
             contourCapture.Capture(mapCamera, map, resultView.SnapshotResolution, resultView.SnapshotDisplayDiameter);
-            if (subject.TryGetComponent(out AnimalAgent photographedAnimal))
+            if (!isTutorialPhoto && subject.TryGetComponent(out AnimalAgent photographedAnimal))
                 photographedAnimal.NotifyPhotographed(controller.transform);
         }
 
@@ -259,6 +263,7 @@ namespace AnimalGame.RobotMap
             {
                 if (subject == null
                     || !subject.IsPhotographable()
+                    || (TutorialWolf != null && !TutorialWolf.CanPhotograph(subject))
                     || !subject.TryGetWorldBounds(out Bounds worldBounds)
                     || !TryProjectBoundsToScreen(
                         worldBounds,

@@ -344,9 +344,8 @@ namespace AnimalGame.RobotMap
             pendingTextRevealLabels.Clear();
             foreach (string name in labelNames)
             {
-                if (name == "catalog-new-star" && !currentResult.ShowCatalogStar) continue;
                 Label label = root.Q<Label>(name);
-                if (label == null) continue;
+                if (label == null || label.style.display.value == DisplayStyle.None) continue;
                 revealTargets[label] = label.text ?? string.Empty;
                 revealRichTextStates[label] = label.enableRichText;
                 revealVisibleCharacters[label] = 0;
@@ -450,7 +449,12 @@ namespace AnimalGame.RobotMap
             root.Q<Label>("scientific-name").text = result.ScientificName;
             UpdateLocation(result);
             UpdateRecognitionText();
-            root.Q("catalog-new-star").style.display = result.ShowCatalogStar ? DisplayStyle.Flex : DisplayStyle.None;
+            bool showCatalog = IsWarmingUp || OpeningWildlifeTutorial.CatalogUnlocked(gameObject.scene);
+            DisplayStyle catalogDisplay = showCatalog ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q("catalog-badge").style.display = catalogDisplay;
+            root.Q("catalog-label").style.display = catalogDisplay;
+            root.Q("photo-save-rule").style.display = catalogDisplay;
+            root.Q("catalog-new-star").style.display = showCatalog && result.ShowCatalogStar ? DisplayStyle.Flex : DisplayStyle.None;
             photosLabel.text = "Photos";
         }
 

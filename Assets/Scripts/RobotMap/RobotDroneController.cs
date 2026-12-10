@@ -213,6 +213,7 @@ namespace AnimalGame.RobotMap
         }
 
         internal bool CanLaunch => phase == Phase.Stowed && isActiveAndEnabled && Time.deltaTime > 0f
+            && OpeningWildlifeTutorial.IsCompleteOrNotRequired(scene.gameObject.scene)
             && mover.EquippedExpansionModule == RobotExpansionModule.Drone && !mover.IgnoreCollisionAndTerrain
             && !GameHud.BlocksGameplay && !hud.HasViewDisplacement && !DebugUI.BlocksOtherPanels
             && !TutorialTipOverLesson.BlocksGameplayForReading(gameObject)
@@ -278,6 +279,8 @@ namespace AnimalGame.RobotMap
             if (phaseTime < LaunchSeconds) return;
             marker.DroneRequestsOpenHatches = false;
             SetPhase(Phase.Connecting);
+            if (OpeningWildlifeTutorial.ShouldTeachExpansion(scene.gameObject.scene))
+                SaveSystem.CompleteOpeningExpansionTutorial();
         }
 
         private float Fly(Vector2 home, float dt)

@@ -20,6 +20,8 @@ namespace AnimalGame.Animals.UI
         public Shader compositeShader;
         public static bool BlocksGameplay { get; private set; }
         private enum Page { Photos, Inspection, Catalog, Species }
+        internal bool IsViewingPhotos => BlocksGameplay && (page == Page.Photos || page == Page.Inspection);
+        private bool CanOpenCatalog => OpeningWildlifeTutorial.CatalogUnlocked(gameObject.scene);
         private sealed class Location
         {
             public Page page;
@@ -86,7 +88,7 @@ namespace AnimalGame.Animals.UI
         public void Open() => Open(Page.Photos, false);
 
         public bool OpenFromPhotoResult(bool catalog, AnimalSpecies photographedSpecies) =>
-            Open(catalog ? Page.Species : Page.Photos, true, photographedSpecies);
+            (!catalog || CanOpenCatalog) && Open(catalog ? Page.Species : Page.Photos, true, photographedSpecies);
 
         private bool Open(Page initialPage, bool fromPhotoResult, AnimalSpecies initialSpecies = AnimalSpecies.Unknown)
         {
@@ -139,7 +141,7 @@ namespace AnimalGame.Animals.UI
 
         private void Navigate(Page target)
         {
-            if (target == page) return;
+            if (target == page || (target == Page.Catalog && !CanOpenCatalog)) return;
             previousLocation = CaptureLocation(); page = target;
             if (target == Page.Catalog) { catalogIndex = -1; species = AnimalSpecies.Unknown; }
             Refresh();
@@ -160,7 +162,7 @@ namespace AnimalGame.Animals.UI
 
         private void OpenPhotoCatalog()
         {
-            if (photos.Current == null) return;
+            if (!CanOpenCatalog || photos.Current == null) return;
             var selectedSpecies = photos.Current.species;
             if (!IsIdentified(selectedSpecies)) { Navigate(Page.Catalog); return; }
             previousLocation = CaptureLocation(); species = selectedSpecies; page = Page.Species; Refresh();
@@ -180,7 +182,8 @@ namespace AnimalGame.Animals.UI
             var selectedCollection = collections.Count == 0 ? null : collections[collection];
             collections.Clear();
             collections.Add(null); // All Collection has no species filter.
-            collections.AddRange(SaveSystem.Current.photos.Select(p => p.species).Distinct()
+            collections.AddRange(SaveSystem.Current.photos.Select(p => p.species)
+                .Where(s => s != AnimalSpecies.Unknown).Distinct()
                 .OrderBy(s => AnimalArchiveAssets.Active.Photos[s].DisplayName, StringComparer.OrdinalIgnoreCase)
                 .Select(s => (AnimalSpecies?)s));
             collection = Math.Max(0, collections.IndexOf(selectedCollection));
@@ -197,7 +200,11 @@ namespace AnimalGame.Animals.UI
             var grid = root.Q("archive-grid");
             if (grid.parent != activePage) activePage.Insert(0, grid);
             root.Q<Button>("photos-tab").EnableInClassList("active-tab", isPhotos);
-            root.Q<Button>("catalog-tab").EnableInClassList("active-tab", !isPhotos);
+            var catalogTab = root.Q<Button>("catalog-tab");
+            DisplayStyle catalogDisplay = CanOpenCatalog ? DisplayStyle.Flex : DisplayStyle.None;
+            catalogTab.EnableInClassList("active-tab", !isPhotos);
+            catalogTab.style.display = catalogDisplay;
+            root.Q("photo-catalog").style.display = catalogDisplay;
             UpdateTabSelection();
             foreach (string name in new[] { "sidebar-title", "collections", "collection-navigation", "photo-divider" })
                 root.Q(name).style.display = isPhotos ? DisplayStyle.Flex : DisplayStyle.None;
@@ -405,11 +412,16 @@ namespace AnimalGame.Animals.UI
             }
             if (buttonFeedback.IsWaitingForAction) return;
             if (back) { buttonFeedback.Run("back", Back); return; }
-            if (rb) { buttonFeedback.Run(page == Page.Species ? "main-catalog" : "catalog-tab", () => Navigate(Page.Catalog)); return; }
+            if (rb && CanOpenCatalog)
+            {
+                buttonFeedback.Run(page == Page.Species ? "main-catalog" : "catalog-tab", () => Navigate(Page.Catalog));
+                return;
+            }
             if (lb && page != Page.Photos) { buttonFeedback.Run("photos-tab", () => Navigate(Page.Photos)); return; }
             if (y)
             {
-                if (page == Page.Photos || page == Page.Inspection) buttonFeedback.Run("photo-catalog", OpenPhotoCatalog);
+                if (CanOpenCatalog && (page == Page.Photos || page == Page.Inspection))
+                    buttonFeedback.Run("photo-catalog", OpenPhotoCatalog);
                 else if (page == Page.Species) buttonFeedback.Run("species-photos", ViewSpeciesPhotos);
                 return;
             }

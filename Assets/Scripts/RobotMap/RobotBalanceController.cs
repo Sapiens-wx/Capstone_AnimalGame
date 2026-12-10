@@ -142,6 +142,8 @@ namespace AnimalGame.RobotMap
         [SerializeField, Min(0f)] private float cameraFollowOffsetAtRing = 1.25f;
 
         public RobotBalanceState CurrentState { get; private set; }
+        internal Vector2 SelfRightingCounterDirectionLocal =>
+            selfRightingInertiaMagnitude > 0f ? -selfRightingInertiaDirectionLocal : Vector2.zero;
         internal Camera ProjectionCamera => balanceCamera != null ? balanceCamera.ProjectionCamera : null;
         internal float CameraZoomScale => balanceCamera != null ? balanceCamera.ScreenZoomScale : 1f;
         internal bool IsSpiderAnchored => mover.IsSpiderAnchored;

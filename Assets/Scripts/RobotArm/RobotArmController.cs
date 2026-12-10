@@ -157,7 +157,7 @@ namespace AnimalGame.RobotArm
         private float recycleTime, stepDelta;
         private bool previousGrab, initialized;
         private bool grabArmSession, armRequiresFreshPress, armToggleActive, previousArmButtonHeld;
-        private bool stationGrabRequiresRelease;
+        private bool stationGrabRequiresRelease, grabRequiresRelease;
         private Vector2 inputLocal, targetLocal;
         private Vector3 framePosition;
         private Quaternion frameRotation;
@@ -279,7 +279,8 @@ namespace AnimalGame.RobotArm
             // A held through an insertion sequence belongs to that sequence until released.
             stationGrabRequiresRelease = gamepadGrabHeld
                 && (StationPlugActive || GoalReprogrammingPlugActive || stationGrabRequiresRelease);
-            caseGrabRequiresRelease = (keyboardGrabHeld || gamepadGrabHeld) && (CaseSearchActive || caseGrabRequiresRelease);
+            grabRequiresRelease = (keyboardGrabHeld || gamepadGrabHeld)
+                && (CaseSearchActive || inventoryPresentationActive || grabRequiresRelease);
             if (StationPlugActive || CaseSearchActive || GoalReprogrammingPlugActive)
             {
                 previousArmButtonHeld = armButtonHeld;
@@ -310,7 +311,7 @@ namespace AnimalGame.RobotArm
             EnsureVisuals();
             if (!initialized) return;
             bool grab = (keyboardGrabHeld || (gamepadGrabHeld && !stationGrabRequiresRelease))
-                && !caseGrabRequiresRelease && !AnimalGame.Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene);
+                && !grabRequiresRelease && !AnimalGame.Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene);
             // Tower devices claim a fresh A press before it can pick up nearby garbage.
             deferredStationGrab = grab && HandsReady && heldObject == null
                 && AdaptiveLegacyGamepadInput.WasSouthFaceButtonPressedThisFrame()
@@ -945,6 +946,11 @@ namespace AnimalGame.RobotArm
         private void BeginRecycle()
         {
             bool keepArmsOpen = armToggleActive;
+            if (!heldObject.CanRecycleIntoCargo)
+            {
+                Drop(keepArmsOpen);
+                return;
+            }
             EndGrabArmSession();
             // Finish the grip without discarding the player's deployment switch.
             // A simultaneous L3 close still takes effect after the full recycle animation.
@@ -1053,6 +1059,11 @@ namespace AnimalGame.RobotArm
             if (recycleTime < duration) return;
             WorldInteraction item = heldObject;
             bool keepArmsOpen = recycleKeepArmsOpen;
+            if (!item.CanRecycleIntoCargo)
+            {
+                Drop(keepArmsOpen);
+                return;
+            }
             recycleCompleting = true;
             ClearHeld();
             recycleCompleting = false;

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef99f88617f112c4b9dc5bcf95523774, type: 3}
+  m_Name: ZoomLens300
+  m_EditorClassIdentifier:
+  itemId: equipment-zoom-lens-300
+  itemName: Zoom Lens 300
+  image: {fileID: 21300000, guid: ad04dbb83f19b354390faaa3f278c9b3, type: 3}
+  info: A variable-zoom camera for distant wildlife.
+  maxStack: 1
+  isPortableCase: 0

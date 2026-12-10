@@ -728,7 +728,7 @@ namespace AnimalGame.World.Map
             string stationId = source.StationId;
             if (receiver.gameObject.scene != gameObject.scene || string.IsNullOrEmpty(stationId)) return;
 
-            RevealUnknownSignal(stationId, source.SignalOrigin.position);
+            RevealUnknownSignal(stationId, source.InteractionWorldPosition);
             ShowUnknownSignalPrompt(stationId);
         }
 

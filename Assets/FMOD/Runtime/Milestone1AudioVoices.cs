@@ -19,12 +19,13 @@ namespace Capstone.Audio
             this.settings = settings;
         }
 
-        internal Milestone1AudioVoice Play(Milestone1Cue cue)
+        internal Milestone1AudioVoice Play(Milestone1Cue cue, float gainScale = 1f)
         {
-            return Play(cue, null, 0f);
+            return Play(cue, null, 0f, gainScale: gainScale);
         }
 
-        internal Milestone1AudioVoice Play(Milestone1Cue cue, string parameterName, float parameterValue, float playbackRate = 1f)
+        internal Milestone1AudioVoice Play(Milestone1Cue cue, string parameterName, float parameterValue,
+            float playbackRate = 1f, float gainScale = 1f)
         {
             AudioCueSettings cueSettings = settings.GetCue(cue);
             if (cueSettings == null || cueSettings.EventReference.IsNull)
@@ -37,14 +38,15 @@ namespace Capstone.Audio
             try
             {
                 instance = RuntimeManager.CreateInstance(cueSettings.EventReference);
-                var voice = new Milestone1AudioVoice(instance, cueSettings.LinearGain);
+                float volume = cueSettings.LinearGain * gainScale;
+                var voice = new Milestone1AudioVoice(instance, volume);
                 // Set the initial value before start so an authored default does not
                 // leak into the first mixer update. Unauthored parameters are optional.
                 if (!string.IsNullOrEmpty(parameterName))
                     voice.SetNormalizedParameter(parameterName, parameterValue, settings.CameraParameterEpsilon);
                 if (!Mathf.Approximately(playbackRate, 1f))
                     voice.SetPlaybackRate(playbackRate);
-                RESULT result = instance.setVolume(cueSettings.LinearGain);
+                RESULT result = instance.setVolume(volume);
                 if (result == RESULT.OK)
                     result = instance.start();
                 if (result != RESULT.OK)
@@ -57,7 +59,7 @@ namespace Capstone.Audio
 
                 voices.Add(voice);
                 if (cueSettings.ReadBySoundUI)
-                    voice.SoundUIHandle = SoundUIPlayback.BeginSound(cueSettings.SoundUIStrength);
+                    voice.SoundUIHandle = SoundUIPlayback.BeginSound(cueSettings.SoundUIStrength * gainScale);
                 Milestone1AudioDiagnostics.RecordStarted(EventPath(cue));
                 return voice;
             }

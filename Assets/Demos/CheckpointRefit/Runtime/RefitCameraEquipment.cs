@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using AnimalGame.Animals;
 using AnimalGame.RobotMap;
+using AnimalGame.Save;
 using UnityEngine;
 
 namespace AnimalGame.Demos.CheckpointRefit
@@ -44,11 +45,11 @@ namespace AnimalGame.Demos.CheckpointRefit
             return true;
         }
 
-        internal bool TryUnequip()
+        internal void InstallAndSave(PhotoCameraDefinition camera)
         {
-            if (CurrentCamera == null) return false;
-            controller.SetRefitCamera(null);
-            return true;
+            Unlock(camera);
+            controller.SetRefitCamera(camera);
+            SaveSystem.SetEquippedCamera(camera);
         }
     }
 }

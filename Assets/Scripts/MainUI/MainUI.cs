@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using AnimalGame.Animals;
+using AnimalGame.Garbage;
 using AnimalGame.MainUI.Inventory;
 using AnimalGame.MapTest;
 using AnimalGame.RobotMap;
@@ -84,11 +85,16 @@ namespace AnimalGame.MainUI
             set => InventoryController.DiscardRequested = value;
         }
         public InventoryStore.AddResult AddItem(InventoryItem item, int quantity = 1) => InventoryController.AddItem(item, quantity);
-        public InventoryStore.AddResult GrantRecycleRewards(RecyclableSize size)
+        private bool IsOpeningArmWaste(GarbageItem garbage) => garbage.PersistentId == openingArmWasteId;
+
+        internal bool CanGrantRecycleRewards(GarbageItem garbage) =>
+            !IsOpeningArmWaste(garbage) || Inventory.CanFit(openingArmScrap, OpeningArmScrapQuantity);
+
+        internal void GrantRecycleRewards(GarbageItem garbage)
         {
-            var result = InventoryController.GrantRecycleRewards(size);
+            if (IsOpeningArmWaste(garbage)) AddItem(openingArmScrap, OpeningArmScrapQuantity);
+            else InventoryController.GrantRecycleRewards(garbage.Size);
             if (IsCargoLocked && !OpeningCargoSliding) openingCargoSlide = 0f;
-            return result;
         }
         public void SetItem(int index, InventoryItem item) => InventoryController.SetItem(index, item);
         internal bool TryPlaceInventoryCase(int slot)
@@ -251,6 +257,11 @@ namespace AnimalGame.MainUI
             stationSignalMapKey = root.Q<Label>("StationSignalMapKey");
             openingTraversalHint = root.Q("OpeningTraversalHint");
             openingInterestScanHint = root.Q("OpeningInterestScanHint");
+            openingWildlifeHint = root.Q("OpeningWildlifeHint");
+            openingWildlifeScan = root.Q("OpeningWildlifeScan");
+            openingWildlifePhotos = root.Q("OpeningWildlifePhotos");
+            openingWildlifeCamera = root.Q("OpeningWildlifeCamera");
+            openingWildlifeShot = root.Q("OpeningWildlifeShot");
             openingArmHint = root.Q("OpeningArmHint");
             openingArmMotionHint = root.Q("OpeningArmMotionHint");
             openingArmMotionAction = root.Q<Label>("OpeningArmMotionAction");
@@ -280,6 +291,7 @@ namespace AnimalGame.MainUI
             if (stage == null || view == null || innerRing == null || grid == null) return;
 
             BindOpeningGoalHint();
+            BindOpeningRecoveryHint();
             BindPauseMenu();
             BindEquipmentHints();
             BindDroneHud();
@@ -445,6 +457,7 @@ namespace AnimalGame.MainUI
 
         private void LateUpdate()
         {
+            AdvanceOpeningRecoveryTutorial(Time.unscaledDeltaTime);
             if (IsPauseMenuActive) return;
             RefreshLatePresentation();
             AdvanceNavigationTelemetryReveal(Time.unscaledDeltaTime);
@@ -453,7 +466,6 @@ namespace AnimalGame.MainUI
             AdvanceOpeningTraversalHint(Time.unscaledDeltaTime);
             AdvanceOpeningInterestScanHint(Time.unscaledDeltaTime);
             AdvanceOpeningHeavyGarbageHint(Time.unscaledDeltaTime);
-            AdvanceOpeningArmHint(Time.unscaledDeltaTime);
             AdvanceOpeningCargoHint(Time.unscaledDeltaTime);
             UpdateDriveDamageWarning();
             RefreshRobotNotebook(Time.unscaledDeltaTime);
@@ -842,10 +854,12 @@ namespace AnimalGame.MainUI
         private void OnDisable()
         {
             ResetPauseMenu();
+            ResetOpeningRecoveryTutorial();
             if (navigationRevealAge > 0f) HideNavigationReveal();
             EndOpeningPresentation();
             HideDriveDamageWarning();
-            TrackOpeningRecycle(null);
+            if (openingWasteWaypoint != null) openingWasteWaypoint.ClearTarget();
+            openingInletOutline?.Hide();
             TrackOpeningHeavyGarbage(null);
             robotNotebookOpen = false;
             robotNotebookView?.Tick(false, false, 0f, tabDamaged: false);

@@ -11,11 +11,13 @@ namespace AnimalGame.MainUI.Inventory
         // completion/destruction frame must never grant a second reward.
         private static readonly ConditionalWeakTable<GarbageItem, Receipt> receipts = new();
 
+        internal static bool CanGrant(GarbageItem garbage) => MainUI.Active?.CanGrantRecycleRewards(garbage) != false;
+
         public static void Grant(GarbageItem garbage)
         {
             if (garbage == null || !UnityEngine.Application.isPlaying || receipts.TryGetValue(garbage, out _)) return;
             receipts.Add(garbage, new Receipt());
-            MainUI.Active?.GrantRecycleRewards(garbage.Size);
+            MainUI.Active?.GrantRecycleRewards(garbage);
         }
     }
 }

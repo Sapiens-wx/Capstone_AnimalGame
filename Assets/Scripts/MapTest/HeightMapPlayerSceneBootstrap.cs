@@ -6,6 +6,7 @@ using AnimalGame.Save;
 using AnimalGame.Tutorial;
 using AnimalGame.World;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using GameMainUI = AnimalGame.MainUI.MainUI;
 
 namespace AnimalGame.MapTest
@@ -100,6 +101,7 @@ namespace AnimalGame.MapTest
         private GarbageSceneSnapshot initialGarbage;
         private TutorialRecyclingLesson recyclingLesson;
         private VegetationSpriteDeformation.Driver vegetationDeformation;
+        private RobotUnstuckSearch unstuckSearch;
         public float InitialViewRadiusMeters => animalWorld?.InitialViewRadiusMeters ?? 0f;
         private System.Collections.IEnumerator Start()
         {
@@ -274,6 +276,7 @@ namespace AnimalGame.MapTest
 
         internal void ApplyLoadedGame(GameSave save)
         {
+            unstuckSearch = null;
             var scene = gameObject.scene;
             var location = save.playerLocations.TryGetValue(scene.name, out var savedLocation)
                 ? savedLocation : new PlayerSaveLocation(map.MapPositionToWorld(playerSpawnMapPositionMeters));
@@ -286,8 +289,14 @@ namespace AnimalGame.MapTest
             robot.SupportingWeatherTower?.ResetTower();
             selfRightingController.ResetSystem();
             tumble.RestoreUprightForLoad();
+            playerHud.ResetOpeningRecoveryTutorial();
             robot.Teleport(location.Position);
             robot.transform.SetPositionAndRotation(location.Position, Quaternion.Euler(0f, 0f, playerSpawnRotationDegrees));
+            GetComponent<OpeningFerretGuide>()?.ResetAfterLoad();
+            GetComponent<OpeningWildlifeTutorial>()?.ResetAfterLoad();
+            if (!OpeningWildlifeTutorial.IsCompleteOrNotRequired(scene))
+                foreach (AnimalAgent animal in AnimalAgent.ActiveAgents)
+                    if (animal.transform.parent == map.transform) animal.Despawn();
             if (tower != null) tower.RestorePlayerFloor(location.Floor);
             WorldInteraction.MarkHierarchySpatialDirty(robot.transform);
             cameraFollow.SnapToTarget();
@@ -324,14 +333,13 @@ namespace AnimalGame.MapTest
         {
             if (map == null || robot == null || robot.IgnoreCollisionAndTerrain || robot.HasTowerSupport)
             {
+                unstuckSearch = null;
                 vegetationDeformation?.LateUpdate();
                 return;
             }
 
-            bool unstuckPressed = playerHud.HasRobotNotebook ? AdaptiveLegacyGamepadInput.WasDpadDownPressedThisFrame()
-                : AdaptiveLegacyGamepadInput.WasDpadLeftPressedThisFrame();
-            if (unstuckPressed)
-                TryUnstuck();
+            if (unstuckSearch != null || Keyboard.current?.uKey.wasPressedThisFrame == true)
+                UpdateUnstuck();
 
             Bounds bounds = map.WorldBounds;
             Vector3 position = robot.transform.position;
@@ -342,19 +350,26 @@ namespace AnimalGame.MapTest
             vegetationDeformation?.LateUpdate();
         }
 
-        private void TryUnstuck()
+        private void UpdateUnstuck()
         {
             // Run after gameplay and modal input so UI changes in this frame take priority.
             if (Time.timeScale <= 0f || Time.deltaTime <= 0f
                 || GameMainUI.BlocksGameplay || AnimalDebug.DebugUI.BlocksOtherPanels
                 || TutorialTipOverLesson.BlocksGameplayForReading(gameObject)
                 || photoMode.IsActive || photoMode.IsInputLocked || (photoResultView != null && photoResultView.IsShowing)
-                || !robot.isActiveAndEnabled || robot.IsMovementLocked || tumble.HasTumbleBalanceState
+                || !robot.isActiveAndEnabled || robot.IsMovementLocked || robot.SpiderAnchorBlocksSteering
+                || tumble.HasTumbleBalanceState
                 || heightMotion.IsAirborne || robot.GetComponent<PlayerCombatReceiver>().IsDisplaced
                 || armController.State == RobotArmState.Recycling || armController.StationPlugActive)
+            {
+                unstuckSearch = null;
                 return;
+            }
 
-            RobotUnstuckResult result = RobotUnstuckSearch.Find(robot, traversalEvaluator, map, out Vector2 destination);
+            unstuckSearch ??= new RobotUnstuckSearch(robot, traversalEvaluator, map);
+            RobotUnstuckResult result = unstuckSearch.Advance(out Vector2 destination, out Quaternion heading);
+            if (result == RobotUnstuckResult.Searching) return;
+            unstuckSearch = null;
             if (result == RobotUnstuckResult.NoSafePosition)
                 playerHud.ShowUnstuckFailure();
             if (result != RobotUnstuckResult.Found)
@@ -362,7 +377,7 @@ namespace AnimalGame.MapTest
 
             if (armController.State != RobotArmState.Retracted)
                 armController.CancelArmControl();
-            robot.Teleport(destination);
+            robot.Teleport(destination, heading);
             balance.ResetBalance();
             heightMotion.SynchronizeToCurrentGround();
             robot.GetComponent<GrasslandTrampleController>().ResetTravelDirection();

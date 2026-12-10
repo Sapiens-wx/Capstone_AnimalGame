@@ -39,6 +39,9 @@ namespace AnimalGame.World
         internal static event Action<CommunicationsStation, RobotMover> InteractionCompleted;
 
         public BoxCollider2D InteractionTrigger => interactionTrigger;
+        internal Vector3 InteractionWorldPosition => tower != null && tower.UsesStationPlugs
+            ? tower.SocketWorldPosition(WeatherTowerSocket.Log)
+            : transform.TransformPoint(interactionTrigger.offset);
         internal Transform SignalOrigin => signalOrigin;
         internal Material SignalMaterial => signalMaterial;
         internal float SignalInterval => signalInterval;
@@ -93,7 +96,6 @@ namespace AnimalGame.World
 
         private void Awake()
         {
-            interactionTrigger = GetComponent<BoxCollider2D>();
             if (useTutorialInteractionHint) WorldInteractionHint.ReplaceLegacyPrompt(interactionPrompt);
             InitializeSignal(GetComponentInParent<WeatherTower>());
         }
@@ -102,6 +104,7 @@ namespace AnimalGame.World
         {
             if (signal != null) return signal;
             tower = owner;
+            interactionTrigger = GetComponent<BoxCollider2D>();
             stationLog = GetComponent<StationLogConsole>();
             return signal = new CommunicationsSignalWave(this);
         }

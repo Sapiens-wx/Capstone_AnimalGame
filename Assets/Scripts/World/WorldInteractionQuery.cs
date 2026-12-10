@@ -249,7 +249,7 @@ namespace AnimalGame.World
             float t = d.sqrMagnitude < 1e-12f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, d) / d.sqrMagnitude);
             return (p - a - d * t).sqrMagnitude;
         }
-        private static float SegmentDistanceSquared(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+        internal static float SegmentDistanceSquared(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
         {
             Vector2 u = b - a, v = d - c;
             float cross = Cross(u, v);

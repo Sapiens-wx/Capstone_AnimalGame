@@ -7,6 +7,7 @@ using AnimalGame.MapTest;
 using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
+using Capstone.Audio;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Serialization;
@@ -19,7 +20,10 @@ namespace AnimalGame.World
     public sealed class WildlifeObservationPost : MonoBehaviour
     {
         private const float RiseSeconds = .28f, LowerSeconds = .24f;
-        private const float ShutterDelay = .08f, FlashSeconds = .12f;
+        private const float ShutterDelay = .08f, FlashSeconds = .75f, FlashPeakSeconds = .1f;
+        private const float FlashPeakScale = 2.4f, FlashEndScale = 3f;
+        private const float FlashScaleForDoubleArea = 1.41421356f;
+        private const float ShutterNearMeters = 5f, ShutterAudibleMeters = 24f;
         private const float ProbeInterval = .05f;
         private const float ReflectionSeconds = .8f, ReflectionRadius = 1.8f;
         private const float BearingStart = .125f, BearingEnd = .825f;
@@ -44,6 +48,8 @@ namespace AnimalGame.World
         [FormerlySerializedAs("scanWakeSeconds")]
         [SerializeField, Min(1f)] private float activeSeconds = 9f;
         [SerializeField] private Transform socketContact;
+        [Tooltip("Additional socket positions in post-local space, each facing in toward the post.")]
+        [SerializeField] private Vector2[] sideSocketOffsets = Array.Empty<Vector2>();
         [SerializeField] private WorldInteractionHint interactionHint;
 
         [Header("Appearance")]
@@ -55,9 +61,12 @@ namespace AnimalGame.World
         private ScannableInteractable scanTarget;
         private GameSave currentGame;
         private string storageKey;
-        private Vector3 lampScale;
+        private Vector3 lampScale, shutterScale;
+        private Color shutterColor;
         private AnimalPhotoRecord pendingPhoto;
+        private SpriteRenderer[] sideSocketArt;
         private RobotArmController connectedArm;
+        private int connectedSocket;
         private WildlifeObservationPostView panel;
         private float previousTimeScale;
         private LineRenderer reflection;
@@ -66,6 +75,18 @@ namespace AnimalGame.World
         private Prompt prompt;
         private float opening, deployedUntil, shutterAt, flashUntil, nextProbe, scanHitElapsed;
         private bool scanned, interactWasHeld, playerInView;
+
+        internal bool IsUnderground => state == State.Hidden;
+
+        internal (bool Captured, bool Opened, bool Downloaded, bool CameraTaken) ScriptedTutorialProgress
+        {
+            get
+            {
+                if (scriptedPhoto == null || !TryGetLevel(out var level)) return default;
+                BindSave(level.map);
+                return SaveSystem.GetScriptedObservationPostProgress(storageKey);
+            }
+        }
 
         public bool HasScriptedPhoto
         {
@@ -81,10 +102,10 @@ namespace AnimalGame.World
         {
             if (scriptedPhoto == null || !TryGetLevel(out var level)) return false;
             BindSave(level.map);
-            if (SaveSystem.HasScriptedObservationPostCapture(storageKey)) return true;
+            if (pendingPhoto != null || SaveSystem.HasScriptedObservationPostCapture(storageKey)) return true;
 
-            var photo = new AnimalPhoto(scriptedPhoto, new Rect(0f, 0f, 1f, 1f), 1f);
-            SaveSystem.BufferObservationPostPhoto(storageKey, CreatePhoto(level.map, photo, species));
+            var photo = new AnimalPhoto(scriptedPhoto, SaveSystem.ScriptedObservationPostCrop(scriptedPhoto), 1f);
+            pendingPhoto = CreatePhoto(level.map, photo, species);
             QueueShutter(Time.time);
             return true;
         }
@@ -104,6 +125,9 @@ namespace AnimalGame.World
 
             scanTarget = GetComponent<ScannableInteractable>();
             lampScale = statusLight.transform.localScale;
+            shutterScale = shutter.transform.localScale;
+            shutterColor = shutter.color;
+            CreateSideSocketArt();
             ResetActivity();
         }
 
@@ -264,6 +288,9 @@ namespace AnimalGame.World
                 pendingPhoto = null;
                 shutterAt = 0f;
                 flashUntil = now + FlashSeconds;
+                Vector2 worldOffset = level.robot.transform.position - lensHead.position;
+                float distance = (worldOffset / InteractionShape.WorldUnitsPerQueryUnit(level.map)).magnitude;
+                Milestone1AudioRuntime.PlayObservationPostShutter(Mathf.InverseLerp(ShutterAudibleMeters, ShutterNearMeters, distance));
             }
 
             if (now >= deployedUntil)
@@ -375,28 +402,55 @@ namespace AnimalGame.World
         {
             if (player.TowerCollisionRoot != null
                 || !WorldStationInteraction.CanUseControls(player, allowStationPlug: true)
-                || !CanReachSocket(player, arm) || arm.StationPlugActive)
+                || arm.StationPlugActive || !TryChooseSocket(player.transform.position, arm, out int socketIndex))
             {
                 ShowPrompt(Prompt.None);
                 return;
             }
 
-            if (pressed && shutterAt <= 0f && arm.TryBeginStationPlug(socketContact.position, socketContact.up))
+            if (pressed && shutterAt <= 0f)
             {
-                connectedArm = arm;
-                flashUntil = 0f;
-                state = State.Connecting;
-                ShowPrompt(Prompt.Connecting);
-                return;
+                var socket = SocketAt(socketIndex);
+                if (arm.TryBeginStationPlug(socket.Position, socket.Inward))
+                {
+                    connectedArm = arm;
+                    connectedSocket = socketIndex;
+                    flashUntil = 0f;
+                    state = State.Connecting;
+                    ShowPrompt(Prompt.Connecting);
+                    return;
+                }
             }
             ShowPrompt(Prompt.PlugIn);
         }
 
-        private bool CanReachSocket(RobotMover player, RobotArmController arm) =>
-            Vector2.Dot(socketContact.position - player.transform.position, socketContact.up) > 0f
-            && arm.CanReachStationPlug(socketContact.position, socketContact.up);
+        private (Vector2 Position, Vector2 Inward) SocketAt(int index)
+        {
+            if (index == 0) return (socketContact.position, socketContact.up);
+            Vector2 offset = sideSocketOffsets[index - 1];
+            return (transform.TransformPoint(offset), transform.TransformDirection(-offset.normalized));
+        }
 
-        private bool OwnsPlug() => connectedArm != null && connectedArm.HasStationPlugAt(socketContact.position);
+        private bool TryChooseSocket(Vector2 player, RobotArmController arm, out int index)
+        {
+            index = -1;
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i <= sideSocketOffsets.Length; i++)
+            {
+                var socket = SocketAt(i);
+                float distance = (socket.Position - player).sqrMagnitude;
+                if (distance >= nearest || !CanReachSocket(player, arm, socket)) continue;
+                nearest = distance;
+                index = i;
+            }
+            return index >= 0;
+        }
+
+        private static bool CanReachSocket(Vector2 player, RobotArmController arm, (Vector2 Position, Vector2 Inward) socket) =>
+            Vector2.Dot(socket.Position - player, socket.Inward) > 0f
+            && arm.CanReachStationPlug(socket.Position, socket.Inward);
+
+        private bool OwnsPlug() => connectedArm != null && connectedArm.HasStationPlugAt(SocketAt(connectedSocket).Position);
 
         private void TickPlug(HeightMapPlayerSceneBootstrap level)
         {
@@ -407,7 +461,8 @@ namespace AnimalGame.World
             }
             if (state == State.Withdrawing) return;
             RobotMover player = level.robot;
-            if (player.TowerCollisionRoot != null || player.IgnoreCollisionAndTerrain || !CanReachSocket(player, connectedArm))
+            if (player.TowerCollisionRoot != null || player.IgnoreCollisionAndTerrain
+                || !CanReachSocket(player.transform.position, connectedArm, SocketAt(connectedSocket)))
             {
                 connectedArm.CancelStationPlug();
                 EndPlug();
@@ -428,6 +483,7 @@ namespace AnimalGame.World
             state = State.Browsing;
             ShowPrompt(Prompt.None);
             RefreshPanel();
+            if (scriptedPhoto != null) SaveSystem.MarkScriptedObservationPostOpened(storageKey);
         }
 
         private void DownloadPhoto()
@@ -480,13 +536,39 @@ namespace AnimalGame.World
             }
         }
 
+        private void CreateSideSocketArt()
+        {
+            sideSocketArt = new SpriteRenderer[sideSocketOffsets.Length];
+            float inset = socketContact.InverseTransformPoint(dataSocket.transform.position).y;
+            for (int i = 0; i < sideSocketOffsets.Length; i++)
+            {
+                Vector2 offset = sideSocketOffsets[i];
+                Vector2 inward = -offset.normalized;
+                SpriteRenderer sprite = Instantiate(dataSocket, lensHead);
+                sprite.transform.SetLocalPositionAndRotation(offset + inward * inset,
+                    Quaternion.Euler(0f, 0f, Vector2.SignedAngle(Vector2.up, inward)));
+                sideSocketArt[i] = sprite;
+            }
+        }
+
         private void PresentLens()
         {
             bool visible = opening > .015f;
             housing.enabled = visible;
-            shutter.enabled = visible && state == State.Active && Time.time < flashUntil;
+            float flashRemaining = flashUntil - Time.time;
+            shutter.enabled = visible && state == State.Active && flashRemaining > 0f;
+            if (shutter.enabled)
+            {
+                float fade = Mathf.SmoothStep(0f, 1f, 1f - flashRemaining / (FlashSeconds - FlashPeakSeconds));
+                shutter.transform.localScale = shutterScale * (FlashScaleForDoubleArea * Mathf.Lerp(FlashPeakScale, FlashEndScale, fade));
+                Color color = shutterColor;
+                color.a *= 1f - fade;
+                shutter.color = color;
+            }
             statusLight.enabled = visible && state == State.Active && (shutterAt > 0f || shutter.enabled);
-            dataSocket.enabled = opening > .65f && state != State.Lowering;
+            bool socketsVisible = opening > .65f && state != State.Lowering;
+            dataSocket.enabled = socketsVisible;
+            foreach (SpriteRenderer sprite in sideSocketArt) sprite.enabled = socketsVisible;
             bool solid = opening > .65f;
             if (body.enabled != solid) body.enabled = solid;
 

@@ -45,6 +45,7 @@ namespace AnimalGame.MainUI
 
         internal VisualElement Root { get; }
         internal bool IsFullyOpen => slide >= 1f;
+        internal bool IsFullyClosed => slide <= 0f;
 
         internal RobotNotebookView(VisualElement root, HudFrameElement hudFrame, bool reprogrammed,
             IReadOnlyList<string> notebookEntries)

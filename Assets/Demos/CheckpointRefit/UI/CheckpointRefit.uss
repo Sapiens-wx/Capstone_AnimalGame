@@ -102,7 +102,8 @@
     font-size: 36px;
 }
 
-.refit-screen .maintenance-tabs #refit-tab { border-left-width: 0; }
+.refit-screen .maintenance-tabs #refit-tab,
+.refit-screen .maintenance-tabs #fabricate-tab { border-left-width: 0; }
 .refit-screen .maintenance-tabs .maintenance-tab:focus { background-color: black; }
 .refit-screen .maintenance-tabs .active-tab { color: white; }
 .refit-screen .maintenance-tabs .maintenance-tab > Label { margin-left: 5px; margin-right: 5px; }
@@ -414,3 +415,48 @@
     -unity-font-definition: resource('UI/Font/Orbitron-Medium');
     -unity-font-style: normal;
 }
+
+.refit-screen #fabricate-tab { display: none; width: 282px; }
+.refit-screen .workbench-navigation,
+.refit-screen .workbench-content,
+.refit-screen #workbench-footer-actions,
+.refit-screen .workbench-page-hint { display: none; }
+.refit-screen .workbench-navigation .refit-slot { font-size: 22px; letter-spacing: 1px; height: 72px; }
+.refit-screen .refit-module-row.refit-three-columns .refit-module { width: 31.33%; margin-right: 3%; }
+.refit-screen .refit-module-row.refit-three-columns .refit-module-last { margin-right: 0; }
+.refit-screen .refit-module-row.refit-three-columns .refit-module-name { font-size: 18px; white-space: normal; }
+.refit-screen .workbench-unit { height: 553px; }
+.refit-screen .workbench-inspection { height: 324px; }
+.refit-screen .workbench-optical-damage { position: absolute; top: 23%; right: 30px; color: #D4B854; font-size: 15px; letter-spacing: 1px; }
+.refit-screen .workbench-library { top: 790px; height: 163px; }
+.refit-screen .workbench-card-slot { color: rgba(255, 255, 255, 0.62); font-size: 15px; margin-bottom: 5px; }
+.refit-screen .workbench-specs { margin-top: 21px; flex-direction: row; }
+.refit-screen .workbench-spec { width: 50%; padding-right: 22px; min-height: 95px; }
+.refit-screen .workbench-spec-right { padding-left: 23px; border-left-width: 1px; border-left-color: #3D3D3D; }
+.refit-screen .workbench-spec-value { font-size: 25px; margin-top: 5px; margin-bottom: 5px; }
+.refit-screen .workbench-accent { color: #D4B854; }
+.refit-screen .workbench-empty { padding-top: 166px; padding-bottom: 60px; border-bottom-width: 1px; border-bottom-color: #3D3D3D; }
+.refit-screen .workbench-empty .maintenance-body { margin-top: 15px; }
+.refit-screen .workbench-ledger { margin-top: 37px; }
+.refit-screen .workbench-ledger-row { flex-direction: row; align-items: center; height: 72px; border-bottom-width: 1px; border-bottom-color: #3D3D3D; }
+.refit-screen .workbench-ledger-header { height: 38px; }
+.refit-screen .workbench-material { flex-grow: 1; flex-direction: row; align-items: center; }
+.refit-screen .workbench-material-icon { width: 48px; height: 48px; margin-right: 13px; }
+.refit-screen .workbench-material-name { font-size: 25px; }
+.refit-screen .workbench-ledger-cell { width: 87px; padding-right: 8px; -unity-text-align: middle-right; }
+.refit-screen .workbench-amount { color: rgba(255, 255, 255, 0.795); font-size: 27px; }
+.refit-screen .workbench-amount.workbench-accent { color: #D4B854; }
+.refit-screen .workbench-amount.workbench-shortage { font-size: 17px; color: #D4B854; }
+.refit-screen .workbench-output { margin-top: 42px; padding-bottom: 20px; border-bottom-width: 1px; border-bottom-color: #3D3D3D; }
+.refit-screen .workbench-output-heading { flex-direction: row; justify-content: space-between; margin-bottom: 12px; }
+.refit-screen .workbench-message { margin-bottom: 12px; }
+.refit-screen .workbench-page-hint { position: absolute; left: 0; top: 24px; }
+
+.refit-screen.workbench-enabled .repair-gauge { width: 376px; height: 376px; }
+.refit-screen.workbench-enabled .repair-integrity-gauge,
+.refit-screen.workbench-enabled .repair-after-row { left: 380px; }
+.refit-screen.workbench-enabled .repair-power-gauge { left: 814px; }
+.refit-screen.workbench-enabled .repair-gauge-ring { left: 25px; top: 25px; width: 326px; height: 326px; }
+.refit-screen.workbench-enabled .repair-gauge-number { top: 115px; }
+.refit-screen.workbench-enabled .repair-gauge-caption { top: 208px; }
+.refit-screen.workbench-enabled .repair-after-row { width: 376px; }

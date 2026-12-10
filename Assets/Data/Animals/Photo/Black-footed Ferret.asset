@@ -16,4 +16,14 @@ MonoBehaviour:
   chineseName: "黑足鼬"
   scientificName: Mustela nigripes
   regionName: Great Plains
-  states: []
+  states:
+  - state: 0
+    photos:
+    - image: {fileID: 2800000, guid: 3ae3848ed9cc473ca2fb18eecafeded5, type: 3}
+      subjectRect:
+        serializedVersion: 2
+        x: 0.27
+        y: 0.09
+        width: 0.52
+        height: 0.82
+      saturation: 1

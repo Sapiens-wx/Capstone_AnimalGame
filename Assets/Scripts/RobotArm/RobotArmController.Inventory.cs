@@ -15,6 +15,7 @@ namespace AnimalGame.RobotArm
         private float inventoryArmPoseElapsed;
         private Vector2 inventoryArmStartTarget;
         private Vector2 inventoryArmGoal;
+        private Vector2 inventoryReturnTarget;
         private System.Random inventoryPoseRandom;
         private AnimalGame.MainUI.Inventory.InventoryController inventorySelectionController;
         public bool IsInventoryPresentationActive => inventoryPresentationActive;
@@ -43,10 +44,13 @@ namespace AnimalGame.RobotArm
             if (StationPlugActive || CaseSearchActive) return;
             EnsureVisuals();
             if (!initialized || !isActiveAndEnabled || !CanOperate) return;
+            bool keepArmsOpen = State == RobotArmState.Recycling ? recycleKeepArmsOpen : armToggleActive;
+            if (!inventoryPresentationActive)
+                inventoryReturnTarget = HandsDeployed && Upright && !IsTumbleArmLayoutActive && State != RobotArmState.Recycling
+                    ? NormalHandCentre : StandbyHandCentre;
             inventoryPresentationActive = inventoryPresentationOpen = true;
             inventoryArmPoseElapsed = 0f;
-            inventoryArmStartTarget = HandsDeployed ? NormalHandCentre
-                : Vector2.up * armLength * .8f;
+            inventoryArmStartTarget = HandsDeployed ? NormalHandCentre : StandbyHandCentre;
             inventoryArmGoal = Vector2.up * armLength * inventoryHandReachOfArmLength;
             inventoryPoseRandom ??= new System.Random(GetInstanceID());
             // Match photo-mode takeover: safely restore and release interrupted waste, without rewards.
@@ -58,7 +62,8 @@ namespace AnimalGame.RobotArm
                 if (this) CancelArmControl();
                 return;
             }
-            armToggleActive = false;
+            if (!inventoryPresentationActive) return;
+            armToggleActive = keepArmsOpen;
             armRequiresFreshPress = true;
             ResetNormalArmInput();
             ResetTumbleArmLayout();
@@ -73,7 +78,7 @@ namespace AnimalGame.RobotArm
                 : inventoryPoseRandom.NextDouble() < .5 ? -1f : 1f;
             inventoryArmStartTarget = targetLocal;
             inventoryArmGoal.x = direction * range * Mathf.Lerp(.35f, 1f, (float)inventoryPoseRandom.NextDouble());
-            if (!HandsDeployed) inventoryArmStartTarget = Vector2.up * armLength * .8f;
+            if (!HandsDeployed) inventoryArmStartTarget = StandbyHandCentre;
             inventoryArmPoseElapsed = 0f;
         }
 
@@ -118,35 +123,48 @@ namespace AnimalGame.RobotArm
             CurrentTargetLocal = Vector2.zero;
             CurrentInputMagnitude = 0f;
             IsRecycleReady = IsBlocked = false;
-            IsArmModeActive = inventoryPresentationOpen;
-            mover.SetArmInputCaptured(false);
-            // Finish the ordinary mirrored deployment before moving the right hand to the chest.
-            bool readyForInventoryPose = HandsDeployed;
-            bool bodyArmAligned = Mathf.Abs(Mathf.DeltaAngle(right.Pose.LowerAngle,
-                inventoryBodyArmAngleDegrees)) <= .01f;
-            if (inventoryPresentationOpen && readyForInventoryPose && bodyArmAligned)
+            bool returningToManual = !inventoryPresentationOpen && armToggleActive;
+            // The presentation consumes the closing frame so the same B press cannot retract the arms.
+            bool resumeManualInput = returningToManual && (inventoryHud == null || inventoryHud.InventoryProgress <= 0f);
+            IsArmModeActive = inventoryPresentationOpen || returningToManual;
+            mover.SetArmInputCaptured(resumeManualInput);
+            if (returningToManual)
             {
-                inventoryArmPoseElapsed = Mathf.Min(inventoryArmPoseDuration, inventoryArmPoseElapsed + stepDelta);
-                targetLocal = Vector2.Lerp(inventoryArmStartTarget,
-                    inventoryArmGoal,
-                    Mathf.SmoothStep(0f, 1f, inventoryArmPoseElapsed / inventoryArmPoseDuration));
+                targetLocal = inventoryReturnTarget;
+                State = HandsDeployed ? RobotArmState.OuterOperating : RobotArmState.Extending;
+                left.Pose = resumeManualInput ? DeploymentPose(left, deploymentTime, targetLocal) : DesiredPose(left, deploymentTime);
+                right.Pose = resumeManualInput ? DeploymentPose(right, deploymentTime, targetLocal) : DesiredPose(right, deploymentTime);
             }
-            else if (inventoryPresentationOpen)
-                targetLocal = Vector2.up * armLength * .8f;
-            deploymentTime = inventoryPresentationOpen
-                ? Mathf.Min(TotalDeploymentTime, deploymentTime + stepDelta * 2f)
-                : Mathf.Max(0f, deploymentTime - stepDelta * TotalDeploymentTime / retractDuration);
-            left.Pose = DesiredPose(left, deploymentTime, Vector2.up * armLength * .8f);
-            right.Pose = inventoryPresentationOpen && !readyForInventoryPose
-                ? DesiredPose(right, deploymentTime, Vector2.up * armLength * .8f)
-                : InventoryPose(right);
-            State = inventoryPresentationOpen ? HandsDeployed ? RobotArmState.OuterOperating : RobotArmState.Extending
-                : deploymentTime > 0f ? RobotArmState.Retracting : RobotArmState.Retracted;
+            else
+            {
+                // Finish the ordinary mirrored deployment before moving the right hand to the chest.
+                bool readyForInventoryPose = HandsDeployed;
+                bool bodyArmAligned = Mathf.Abs(Mathf.DeltaAngle(right.Pose.LowerAngle,
+                    inventoryBodyArmAngleDegrees)) <= .01f;
+                if (inventoryPresentationOpen && readyForInventoryPose && bodyArmAligned)
+                {
+                    inventoryArmPoseElapsed = Mathf.Min(inventoryArmPoseDuration, inventoryArmPoseElapsed + stepDelta);
+                    targetLocal = Vector2.Lerp(inventoryArmStartTarget,
+                        inventoryArmGoal,
+                        Mathf.SmoothStep(0f, 1f, inventoryArmPoseElapsed / inventoryArmPoseDuration));
+                }
+                else if (inventoryPresentationOpen)
+                    targetLocal = StandbyHandCentre;
+                deploymentTime = inventoryPresentationOpen
+                    ? Mathf.Min(TotalDeploymentTime, deploymentTime + stepDelta * 2f)
+                    : Mathf.Max(0f, deploymentTime - stepDelta * TotalDeploymentTime / retractDuration);
+                left.Pose = DesiredPose(left, deploymentTime, StandbyHandCentre);
+                right.Pose = inventoryPresentationOpen && !readyForInventoryPose
+                    ? DesiredPose(right, deploymentTime, StandbyHandCentre)
+                    : InventoryPose(right);
+                State = inventoryPresentationOpen ? HandsDeployed ? RobotArmState.OuterOperating : RobotArmState.Extending
+                    : deploymentTime > 0f ? RobotArmState.Retracting : RobotArmState.Retracted;
+            }
+            if (resumeManualInput || (!inventoryPresentationOpen && deploymentTime == 0f && marker.AreBodyHatchesClosed))
+                inventoryPresentationActive = false;
             SetHandGrip(false);
             ApplyVisuals(left); ApplyVisuals(right);
             framePosition = transform.position; frameRotation = transform.rotation;
-            if (!inventoryPresentationOpen && deploymentTime == 0f && marker.AreBodyHatchesClosed)
-                inventoryPresentationActive = false;
             return true;
         }
 

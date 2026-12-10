@@ -16,6 +16,7 @@ namespace Capstone.Audio
         private static Milestone1AudioRuntime instance;
         private Milestone1ScanAudio scanAudio;
         private Milestone1CameraAudio cameraAudio;
+        private Milestone1AudioVoices observationPostAudio;
         private MapAudioObserver mapAudio;
         private bool mapAudioPaused;
         private Transform listenerTransform;
@@ -82,6 +83,7 @@ namespace Capstone.Audio
 
             scanAudio = new Milestone1ScanAudio(settings);
             cameraAudio = new Milestone1CameraAudio(settings);
+            observationPostAudio = new Milestone1AudioVoices(settings);
             mapAudio = new MapAudioObserver(settings);
             var listenerObject = new GameObject("FMOD Listener");
             listenerTransform = listenerObject.transform;
@@ -111,6 +113,7 @@ namespace Capstone.Audio
             float deltaTime = Mathf.Max(0f, Time.unscaledDeltaTime);
             scanAudio.Tick(deltaTime);
             cameraAudio.Tick(deltaTime);
+            observationPostAudio.Tick(deltaTime);
             // The map deliberately pauses the world while its UI keeps updating.
             if (!mapAudioPaused) mapAudio.Tick(WorldMapUI.Instance, deltaTime);
 
@@ -189,8 +192,15 @@ namespace Capstone.Audio
             cameraAudio?.Bind(null);
             scanAudio?.StopAllImmediately();
             cameraAudio?.StopAllImmediately();
+            observationPostAudio?.StopAll(true);
             mapAudio?.Reset();
             listenerCamera = null;
+        }
+
+        internal static void PlayObservationPostShutter(float gain)
+        {
+            if (gain > 0f && instance != null && instance.isActiveAndEnabled && !instance.shuttingDown)
+                instance.observationPostAudio?.Play(Milestone1Cue.CameraShutter, gain);
         }
 
         private void OnApplicationPause(bool paused)

@@ -225,7 +225,8 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                 using (var file = new FileStream(path, FileMode.Open, FileAccess.Write))
                 using (var writer = new BinaryWriter(file))
                 {
-                    file.SetLength(file.Length - 1);
+                    // Remove the null camera ID, wildlife and expansion flags, and empty observation post visit list.
+                    file.SetLength(file.Length - 3 * sizeof(bool) - sizeof(int));
                     file.Position = sizeof(int);
                     writer.Write(30);
                 }

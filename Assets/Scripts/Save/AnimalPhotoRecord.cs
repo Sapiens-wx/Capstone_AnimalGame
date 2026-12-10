@@ -49,9 +49,19 @@ namespace AnimalGame.Save
                 crop = crop, saturation = saturation, sent = sent, hasCoordinates = geographic,
                 recognitionValue = RecognitionPerCapture
             };
+            if (species != AnimalSpecies.Unknown) record.IdentifyObservation(species);
             if (geographic) { record.longitude = location.x; record.latitude = location.y; }
             else record.mapPosition = location;
             return record;
+        }
+
+        internal void IdentifyObservation(AnimalSpecies animal)
+        {
+            var info = AnimalInfoLibrary.Active.GetPhotoLibrary(animal);
+            species = animal;
+            displayName = info.DisplayName;
+            scientificName = info.ScientificName;
+            regionName = info.RegionName;
         }
 
         public static AnimalPhotoRecord Capture(PhotoResultSnapshot result)

@@ -816,6 +816,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentCamera: {fileID: 11400000, guid: 4197a39da5c1459da8ae34670d152477, type: 2}
   alternateRefitCamera: {fileID: 11400000, guid: 59638854e8cb4d759d806e6d41931a9c, type: 2}
+  repairedRefitCamera: {fileID: 11400000, guid: 542512f4363d432eaea857e5926dd548, type: 2}
   keyboardToggleKey: 112
   keyboardFocusAndShutterKey: 32
   rightStickDeadZone: 0.2

@@ -1,5 +1,6 @@
 using System;
 using AnimalGame.Animals;
+using AnimalGame.MapTest;
 using AnimalGame.RobotArm;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace AnimalGame.RobotMap
         [SerializeField] private PhotoCameraDefinition currentCamera;
         [Tooltip("Additional refit camera this player can restore from a save.")]
         [SerializeField] private PhotoCameraDefinition alternateRefitCamera;
+        [SerializeField] private PhotoCameraDefinition repairedRefitCamera;
 
         public PhotoCameraDefinition CurrentCamera => currentCamera;
         public PhotoCaptureSettings LastCaptureSettings { get; private set; }
@@ -52,6 +54,8 @@ namespace AnimalGame.RobotMap
             else if (sceneCamera != null && sceneCamera.CameraId == savedCameraId) SetCamera(sceneCamera);
             else if (alternateRefitCamera != null && alternateRefitCamera.CameraId == savedCameraId)
                 SetCamera(alternateRefitCamera);
+            else if (repairedRefitCamera != null && repairedRefitCamera.CameraId == savedCameraId)
+                SetCamera(repairedRefitCamera);
             else throw new InvalidOperationException($"Cannot restore equipped camera '{savedCameraId}'.");
         }
 
@@ -450,7 +454,8 @@ namespace AnimalGame.RobotMap
         public void SetPhotoModeActive(bool active)
         {
             if (!this) return;
-            if (active && AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(gameObject)) return;
+            if (active && (!OpeningWildlifeTutorial.CameraUnlocked(gameObject.scene)
+                || AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(gameObject))) return;
             if (!active && entryInProgress) entryCancellationVersion++;
             if (active)
             {

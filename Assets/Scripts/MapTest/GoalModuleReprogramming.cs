@@ -15,7 +15,7 @@ namespace AnimalGame.MapTest
     [DisallowMultipleComponent]
     internal sealed class GoalModuleReprogramming : MonoBehaviour
     {
-        private enum Phase { LeavingStation, OpeningPanel, Connecting, SignalLead, Rewriting, Retracting }
+        private enum Phase { LeavingStation, OpeningPanel, Connecting, SignalLead, Rewriting, Retracting, ClosingPanel }
 
         private const string EarthNotebookEntry = "?EARTH?";
         private const string ElynNotebookEntry = "?ELYN?";
@@ -35,6 +35,7 @@ namespace AnimalGame.MapTest
         private float elapsed;
 
         internal static bool IsPlaying => active != null;
+        internal static bool IsClosingNotebook => active != null && active.phase == Phase.ClosingPanel;
         internal static bool LocksMovement(RobotMover player) => active != null && active.robot == player;
 
         internal void Bind(WeatherTower tower, CheckpointRefitTerminal station, StationLogConsole logs, RobotMover player,
@@ -118,17 +119,22 @@ namespace AnimalGame.MapTest
                     phase = Phase.Retracting;
                     break;
                 case Phase.Retracting:
-                    if (!arms.GoalReprogrammingPlugActive) Finish();
+                    if (!arms.GoalReprogrammingPlugActive) FinishWriting();
+                    break;
+                case Phase.ClosingPanel:
+                    if (!hud.GoalModuleReprogrammingPanelClosed) return;
+                    active = null;
+                    // Logs read before the first repair can add their note once the current panel has closed.
+                    if (appendedEntry == null) TryAppendEarthEntry();
                     break;
             }
         }
 
-        private void Finish()
+        private void FinishWriting()
         {
-            bool firstRewrite = appendedEntry == null;
             try
             {
-                if (firstRewrite) SaveSystem.CompleteGoalModuleReprogramming();
+                if (appendedEntry == null) SaveSystem.CompleteGoalModuleReprogramming();
                 else SaveSystem.AppendNotebookEntry(appendedEntry);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
@@ -139,9 +145,7 @@ namespace AnimalGame.MapTest
             }
 
             hud.EndGoalModuleReprogramming();
-            active = null;
-            // Log reading can happen before the first repair. Apply that note after the notebook exists.
-            if (firstRewrite) TryAppendEarthEntry();
+            phase = Phase.ClosingPanel;
         }
 
         private void TryAppendElynAtRoofLine()

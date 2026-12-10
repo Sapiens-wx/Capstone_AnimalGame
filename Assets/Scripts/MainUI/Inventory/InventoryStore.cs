@@ -3,6 +3,24 @@ using System.Collections.Generic;
 
 namespace AnimalGame.MainUI.Inventory
 {
+    internal enum InventoryExchangeStatus { Ready, MissingItems, CargoFull }
+
+    [Serializable]
+    internal struct InventoryCost
+    {
+        [UnityEngine.SerializeField] private InventoryItem item;
+        [UnityEngine.SerializeField, UnityEngine.Min(1)] private int quantity;
+
+        internal InventoryCost(InventoryItem item, int quantity)
+        {
+            this.item = item;
+            this.quantity = quantity;
+        }
+
+        internal InventoryItem Item => item;
+        internal int Quantity => quantity;
+    }
+
     /// <summary>Runtime inventory. Definitions never contain mutable stack or discovery state.</summary>
     public sealed class InventoryStore
     {
@@ -133,6 +151,58 @@ namespace AnimalGame.MainUI.Inventory
             return true;
         }
 
+        // Quote and settle the same exchange. Spending a whole stack can free the output slot.
+        internal InventoryExchangeStatus Exchange(ReadOnlySpan<InventoryCost> costs, InventoryItem output, bool commit)
+        {
+            if (costs.Length == 0 && output == null) return InventoryExchangeStatus.Ready;
+
+            int[] next = (int[])quantities.Clone();
+            foreach (var cost in costs)
+            {
+                int remaining = cost.Quantity;
+                for (int i = 0; i < Capacity && remaining > 0; i++)
+                {
+                    if (Items[i] != cost.Item) continue;
+                    int amount = Math.Min(next[i], remaining);
+                    next[i] -= amount;
+                    remaining -= amount;
+                }
+                if (remaining > 0) return InventoryExchangeStatus.MissingItems;
+            }
+
+            int outputSlot = -1;
+            if (output != null)
+            {
+                for (int i = 0; i < Capacity; i++)
+                {
+                    if (Items[i] != output || next[i] == 0 || next[i] >= output.MaxStack) continue;
+                    outputSlot = i;
+                    break;
+                }
+                if (outputSlot < 0) outputSlot = Array.IndexOf(next, 0);
+                if (outputSlot < 0) return InventoryExchangeStatus.CargoFull;
+                next[outputSlot]++;
+            }
+            if (!commit) return InventoryExchangeStatus.Ready;
+
+            var changed = new List<int>();
+            for (int i = 0; i < Capacity; i++)
+            {
+                var item = i == outputSlot ? output : next[i] > 0 ? Items[i] : null;
+                if (item == Items[i] && next[i] == quantities[i]) continue;
+                if (item != Items[i])
+                {
+                    ClearSlot(i);
+                    Items[i] = item;
+                    if (item != null) unread[i] = discovered.Add(item);
+                }
+                quantities[i] = next[i];
+                changed.Add(i);
+            }
+            foreach (int slot in changed) Changed?.Invoke(slot);
+            return InventoryExchangeStatus.Ready;
+        }
+
         public void Set(int index, InventoryItem item, int quantity = 1)
         {
             if (index < 0 || index >= Capacity) throw new ArgumentOutOfRangeException(nameof(index));
@@ -148,6 +218,17 @@ namespace AnimalGame.MainUI.Inventory
                 if (item.IsPortableCase) AttachCase(index, existing ?? CreateCase());
             }
             Changed?.Invoke(index);
+        }
+
+        internal bool CanFit(InventoryItem item, int quantity)
+        {
+            for (int i = 0; i < Capacity; i++)
+            {
+                if (Items[i] == null) quantity -= item.MaxStack;
+                else if (Items[i] == item) quantity -= item.MaxStack - quantities[i];
+                if (quantity <= 0) return true;
+            }
+            return false;
         }
 
         public AddResult Add(InventoryItem item, int quantity)

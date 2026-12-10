@@ -225,9 +225,11 @@ namespace AnimalGame.World
             return true;
         }
 
-        private bool InsideMap(InteractionShape shape)
+        private bool InsideMap(InteractionShape shape) =>
+            collisionRoot != null || map == null || !map.HasGeneratedMap || FitsMap(shape, map);
+
+        internal static bool FitsMap(InteractionShape shape, MapTestSceneController map)
         {
-            if (collisionRoot != null || map == null || !map.HasGeneratedMap) return true;
             if (shape.IsBox)
             {
                 for (int i = 0; i < 4; i++) if (!map.TrySampleMapPosition(shape.Vertex(i), out _)) return false;

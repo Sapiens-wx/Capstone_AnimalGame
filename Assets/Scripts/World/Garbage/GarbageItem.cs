@@ -34,6 +34,9 @@ namespace AnimalGame.Garbage
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetIdentityRegistry() => liveIds.Clear();
 
+        internal static GarbageItem FindLive(string id) =>
+            liveIds.TryGetValue(id, out GarbageItem item) ? item : null;
+
         private void Awake()
         {
             EnsureIdentity();

@@ -45,7 +45,10 @@ namespace AnimalGame.Save
         private const int ObservationPostPhotoVersion = 29;
         private const int ObservationPostStorageVersion = 30;
         private const int CameraEquipmentVersion = 31;
-        private const int FileVersion = CameraEquipmentVersion;
+        private const int OpeningWildlifeTutorialVersion = 32;
+        private const int OpeningExpansionTutorialVersion = 33;
+        private const int FileVersion = OpeningExpansionTutorialVersion;
+        private const string FerretTutorialPhotoSourceId = "3ae3848ed9cc473ca2fb18eecafeded5";
         private static readonly DateTime PreviousStoryStart = new DateTime(2660, 8, 4);
         public static GameSave Current { get; private set; }
         public static DateTime CurrentGameTime => Current?.gameTime ?? GameSave.InitialGameTime;
@@ -166,7 +169,49 @@ namespace AnimalGame.Save
                         if (message.kind == MessageKind.Text)
                             message.sentAt = MovePreviousStoryDate(message.sentAt);
             }
+            MigrateFerretTutorialPhotos(save);
             return save;
+        }
+
+        private static void MigrateFerretTutorialPhotos(GameSave save)
+        {
+            // Update this encounter's original full image and identify copies that predate the ferret catalog entry.
+            foreach (var photo in save.photos)
+            {
+                if (!UpdateFerretPhoto(photo)) continue;
+                CreditCapture(save, photo);
+                if (!photo.sent) continue;
+
+                save.Progress(photo.species).sentPhotos++;
+                var unknown = save.Progress(AnimalSpecies.Unknown);
+                if (unknown != null && unknown.sentPhotos > 0) unknown.sentPhotos--;
+            }
+
+            foreach (var (photo, _) in save.observationPosts.Values)
+                UpdateFerretPhoto(photo);
+
+            static bool UpdateFerretPhoto(AnimalPhotoRecord photo)
+            {
+                if (photo == null || !photo.IsObservationPost || photo.sourceId != FerretTutorialPhotoSourceId) return false;
+                if (photo.crop == new Rect(0f, 0f, 1f, 1f))
+                    photo.crop = FerretTutorialPhotoCrop(AnimalArchiveAssets.Active.Source(photo.sourceId));
+                if (photo.species != AnimalSpecies.Unknown) return false;
+
+                photo.IdentifyObservation(AnimalSpecies.BlackFootedFerret);
+                return true;
+            }
+        }
+
+        internal static Rect ScriptedObservationPostCrop(Texture2D photo) =>
+            AnimalArchiveAssets.Active.SourceId(photo) == FerretTutorialPhotoSourceId
+                ? FerretTutorialPhotoCrop(photo)
+                : new Rect(0f, 0f, 1f, 1f);
+
+        private static Rect FerretTutorialPhotoCrop(Texture2D photo)
+        {
+            const float height = .82f;
+            // Fit the ferret in a square so the album card has no letterboxing.
+            return new Rect(.12f, .09f, height * photo.height / photo.width, height);
         }
 
         private static DateTime MovePreviousStoryDate(DateTime date) => date >= PreviousStoryStart
@@ -378,6 +423,12 @@ namespace AnimalGame.Save
                 }
             }
             if (version >= CameraEquipmentVersion) save.equippedCameraId = ReadString(reader);
+            if (version >= OpeningWildlifeTutorialVersion)
+            {
+                save.completedOpeningWildlifeTutorial = reader.ReadBoolean();
+                ReadIds(reader, save.visitedObservationPostIds);
+            }
+            if (version >= OpeningExpansionTutorialVersion) save.completedOpeningExpansionTutorial = reader.ReadBoolean();
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing game save data.");
             return save;
         }
@@ -520,6 +571,9 @@ namespace AnimalGame.Save
                         if (post.Photo != null) WriteObservationPostPhoto(writer, post.Photo);
                     }
                     WriteString(writer, data.equippedCameraId);
+                    writer.Write(data.completedOpeningWildlifeTutorial);
+                    WriteIds(writer, data.visitedObservationPostIds);
+                    writer.Write(data.completedOpeningExpansionTutorial);
                 }
             });
         }
@@ -695,6 +749,25 @@ namespace AnimalGame.Save
         }
 
         internal static bool HasReprogrammedGoalModule => Current?.reprogrammedGoalModule == true;
+        internal static bool HasCompletedOpeningWildlifeTutorial => Current?.completedOpeningWildlifeTutorial == true;
+        internal static bool HasCompletedOpeningExpansionTutorial => Current?.completedOpeningExpansionTutorial == true;
+
+        internal static void CompleteOpeningExpansionTutorial()
+        {
+            if (HasCompletedOpeningExpansionTutorial) return;
+            Current.completedOpeningExpansionTutorial = true;
+            Changed?.Invoke();
+        }
+
+
+        internal static void CompleteOpeningWildlifeTutorial()
+        {
+            Initialize();
+            if (HasCompletedOpeningWildlifeTutorial) return;
+            Current.completedOpeningWildlifeTutorial = true;
+            Changed?.Invoke();
+        }
+
         internal static IReadOnlyList<string> NotebookEntries =>
             Current is { } save ? save.notebookEntries : Array.Empty<string>();
 
@@ -806,6 +879,18 @@ namespace AnimalGame.Save
             Initialize();
             return Current.observationPosts.ContainsKey(postId);
         }
+
+        internal static (bool Captured, bool Opened, bool Downloaded, bool CameraTaken) GetScriptedObservationPostProgress(string postId)
+        {
+            Initialize();
+            bool captured = Current.observationPosts.TryGetValue(postId, out var post);
+            // Scripted posts keep their entry when the photo leaves the device.
+            bool downloaded = captured && post.Photo == null;
+            bool opened = Current.visitedObservationPostIds.Contains(postId) || downloaded || post.CameraTaken;
+            return (captured, opened, downloaded, post.CameraTaken);
+        }
+
+        internal static void MarkScriptedObservationPostOpened(string postId) => RecordId(Current.visitedObservationPostIds, postId);
 
         internal static bool DownloadObservationPostPhoto(string postId, bool retainCapture = false)
         {

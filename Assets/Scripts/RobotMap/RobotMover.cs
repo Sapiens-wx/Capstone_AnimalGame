@@ -100,6 +100,12 @@ namespace AnimalGame.RobotMap
         {
             InteractionShape before = GetCollisionShapeAt(startWorld, transform.rotation, map, CollisionSkin);
             InteractionShape after = GetCollisionShapeAt(endWorld, transform.rotation, map, CollisionSkin);
+            return QueryCollisionSweep(before, after, map, results, ignoreHeld);
+        }
+
+        internal bool QueryCollisionSweep(InteractionShape before, InteractionShape after, MapTestSceneController map,
+            List<WorldInteraction> results = null, Transform ignoreHeld = null, bool skipGarbage = false)
+        {
             Rect a = WorldInteractionQuadTree.BoundsOf(before), b = WorldInteractionQuadTree.BoundsOf(after);
             Vector2 min = Vector2.Min(a.min, b.min), max = Vector2.Max(a.max, b.max);
             WorldInteractionQuery.Query(new InteractionShape { IsBox = true, A = min,
@@ -109,8 +115,15 @@ namespace AnimalGame.RobotMap
             results?.Clear();
             bool blocked = false;
             foreach (var item in bodySweepCandidates)
+            {
+                if (skipGarbage && item.GetComponentInParent<GarbageItem>() != null) continue;
                 if (bodySweepGeometry.Blocks(before, after, item.GetShape(map)))
-                { blocked = true; results?.Add(item); }
+                {
+                    if (results == null) return true;
+                    blocked = true;
+                    results.Add(item);
+                }
+            }
             return blocked;
         }
         [Header("Base Movement")]
@@ -359,11 +372,13 @@ namespace AnimalGame.RobotMap
             GetComponent<PlayerWorldBody>().MarkSpatialDirty();
         }
 
-        public void Teleport(Vector2 worldPosition)
+        public void Teleport(Vector2 worldPosition) => Teleport(worldPosition, transform.rotation);
+
+        internal void Teleport(Vector2 worldPosition, Quaternion rotation)
         {
             RecallRecoveryWinch();
             ClearMotionForExternalControl();
-            transform.position = new Vector3(worldPosition.x, worldPosition.y, transform.position.z);
+            transform.SetPositionAndRotation(new Vector3(worldPosition.x, worldPosition.y, transform.position.z), rotation);
             WorldInteraction.MarkHierarchySpatialDirty(transform);
         }
 

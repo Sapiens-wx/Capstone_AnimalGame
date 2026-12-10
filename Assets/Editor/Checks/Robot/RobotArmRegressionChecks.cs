@@ -193,6 +193,7 @@ namespace AnimalGame.Editor
             Check("Centred input holds waste; deliberate inward input reaches recycling", CheckDocking);
             Check("Production chest settings, raw input and manual recycling", CheckControllerDocking);
             Check("Picking up and releasing a stationary case preserves the grip position", CheckCaseGripPosition);
+            Check("Closing Cargo preserves player-deployed arms and folds presentation-only arms", CheckCargoArmReturn);
             Check("Case transfers keep full-sized arms and grasp the box inside the hatch", CheckCaseCarryGrip);
             Check("Chest-zone A release starts recycling immediately without docking or alignment", CheckInstantRecycle);
             Check("Medium garbage remains ready through the chest interior and recycles on close release", CheckMediumNearBodyRecycle);
@@ -844,6 +845,63 @@ namespace AnimalGame.Editor
             Until(() => arms.CaseCarryGripped, "deploying from folded into the hatch");
             Require(Vector2.Distance(arms.CaseCarryCenterWorld, dock) < .001f,
                 "A retrieval starting with folded arms must use the same hatch handover");
+        }
+
+        private static void CheckCargoArmReturn()
+        {
+            const float dt = 1f / 60f;
+            using var f = new Fixture(useProductionSettings: true);
+            RobotArmController arms = f.Arms;
+            RobotMover mover = f.Root.GetComponent<RobotMover>();
+            var hudObject = new GameObject("Closing Cargo animation");
+            SceneManager.MoveGameObjectToScene(hudObject, f.Scene);
+            var hud = hudObject.AddComponent<AnimalGame.MainUI.MainUI>();
+            Set(arms, "inventoryHud", hud);
+
+            f.Tick(90, Vector2.zero, false);
+            f.Tick(20, new Vector2(.65f, -.4f), false);
+            f.Tick(1, Vector2.zero, false);
+            Require(arms.State == RobotArmState.OuterOperating && mover.IsArmInputCaptured,
+                "The manual return fixture must start with the arms deployed by the player");
+            Vector2 leftBefore = arms.LeftHandWorld;
+            Vector2 rightBefore = arms.RightHandWorld;
+
+            Call(arms, "HandleInventoryOpenChanged", true);
+            Set(hud, "progress", 1f);
+            for (int i = 0; i < 120; i++) Call(arms, "StepInventoryPresentation", dt);
+            Require(arms.IsInventoryPresentationActive && !mover.IsArmInputCaptured,
+                "Open Cargo must own the deployed arms without taking the live controls");
+            Require(Vector2.Distance(arms.RightHandWorld, rightBefore) > .01f,
+                "Cargo must leave the manual pose for its hand presentation");
+
+            Call(arms, "HandleInventoryOpenChanged", false);
+            Set(hud, "progress", .4f);
+            Require((bool)Call(arms, "StepInventoryPresentation", dt)
+                && arms.VisibleDeployment01 == 1f && !mover.IsArmInputCaptured,
+                "Closing Cargo must leave the arms extended and consume input during the panel animation");
+
+            // Reopening before the first close finishes must not replace the return pose.
+            Call(arms, "HandleInventoryOpenChanged", true);
+            Call(arms, "StepInventoryPresentation", dt);
+            Call(arms, "HandleInventoryOpenChanged", false);
+            Set(hud, "progress", 0f);
+            Require((bool)Call(arms, "StepInventoryPresentation", dt) && !arms.IsInventoryPresentationActive
+                && arms.State == RobotArmState.OuterOperating && mover.IsArmInputCaptured,
+                "After Cargo finishes closing, the initial manual deployment must own the controls again");
+            Require(Vector2.Distance(arms.LeftHandWorld, leftBefore) < .001f
+                && Vector2.Distance(arms.RightHandWorld, rightBefore) < .001f,
+                "Closing Cargo did not return the arms to their original aim");
+
+            Call(arms, "StepInput", dt, Vector2.zero, false, false, true);
+            f.Tick(60, Vector2.zero, false, deploy: false);
+            Require(arms.State == RobotArmState.Retracted, "A separate retract press must still fold the arms");
+            Call(arms, "HandleInventoryOpenChanged", true);
+            for (int i = 0; i < 120; i++) Call(arms, "StepInventoryPresentation", dt);
+            Require(arms.VisibleDeployment01 == 1f, "Cargo must display the arms when starting folded");
+            Call(arms, "HandleInventoryOpenChanged", false);
+            for (int i = 0; i < 60; i++) Call(arms, "StepInventoryPresentation", dt);
+            Require(arms.State == RobotArmState.Retracted && !arms.IsInventoryPresentationActive
+                && !mover.IsArmInputCaptured, "Presentation-only arms must fold when Cargo closes");
         }
 
         private static void CheckInstantRecycle()
@@ -2013,11 +2071,14 @@ namespace AnimalGame.Editor
             target.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(target, value);
         private static object Get(object target, string name) =>
             target.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(target);
-        private static void Call(object target, string name, params object[] args)
+        private static object Call(object target, string name, params object[] args)
         {
             if (target is RobotArmController arms && name == "Step")
+            {
                 StepForDesiredDeployment(arms, (float)args[0], (Vector2)args[1], (bool)args[2], (bool)args[3]);
-            else target.GetType().GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(target, args);
+                return null;
+            }
+            return target.GetType().GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(target, args);
         }
 
         // Geometry/feedback fixtures express a desired deployment state. Convert changes to real

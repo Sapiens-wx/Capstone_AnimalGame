@@ -35,7 +35,7 @@ namespace AnimalGame.Animals
                 double nextCheckAt = Time.timeAsDouble + SpawnCheckInterval;
                 var level = HeightMapPlayerSceneBootstrap.inst;
                 if (level != null && level.robot != null && level.map != null && level.InitialViewRadiusMeters > 0f && level.map.HasGeneratedMap
-                    && level.map.LevelAsset.AnimalSpawnRegions != null)
+                    && level.map.LevelAsset.AnimalSpawnRegions != null && CanSpawnInLevel(level))
                     yield return Check(level);
                 yield return new WaitForSeconds(Mathf.Max(0f, (float)(nextCheckAt - Time.timeAsDouble)));
             }
@@ -141,8 +141,11 @@ namespace AnimalGame.Animals
 
         private bool CanContinueCheck(HeightMapPlayerSceneBootstrap level, MapTestSceneController map) =>
             level != null && level.robot != null && map != null && level.map == map
-            && map.HasGeneratedMap
+            && map.HasGeneratedMap && CanSpawnInLevel(level)
             && AnimalAgent.ActiveAgentCount < maximumAnimals;
+
+        private static bool CanSpawnInLevel(HeightMapPlayerSceneBootstrap level) =>
+            OpeningWildlifeTutorial.IsCompleteOrNotRequired(level.gameObject.scene);
 
         private static Vector2 ObservationPosition(HeightMapPlayerSceneBootstrap level) =>
             level.Drone?.HasDroneView == true ? level.Drone.Position : level.robot.MapPosition;
@@ -262,6 +265,8 @@ namespace AnimalGame.Animals
             if ((c.Info.MinimumAltitude > 0 || c.Info.MaximumAltitude < int.MaxValue)
                 && (altitude < c.Info.MinimumAltitude || altitude > c.Info.MaximumAltitude))
                 return;
+            if (AnimalIndoorArea.Blocks(InteractionShape.Circle(point, c.Info.Prefab.Config.BodyRadiusMeters),
+                    map, map.gameObject.scene)) return;
 
             var animal = Instantiate(c.Info.Prefab, map.MapPositionToWorld(point), c.Info.Prefab.transform.rotation, map.transform);
             if (vegetation != null && animal.Behaviour is TreeBirdBehaviour bird)

@@ -109,7 +109,8 @@ namespace AnimalGame.Animals.UI
                 number.AddToClassList("photo-tile-number");
                 picture.Add(number);
                 button.Add(picture);
-                var name = new Label(record.IsObservationPost ? record.CaptureLocation : record.displayName)
+                var name = new Label(record.IsObservationPost && record.species == AnimalSpecies.Unknown
+                    ? record.CaptureLocation : record.displayName)
                     { pickingMode = PickingMode.Ignore };
                 name.AddToClassList("photo-tile-name");
                 button.Add(name);
@@ -143,7 +144,8 @@ namespace AnimalGame.Animals.UI
             motionPhotoId = current?.id;
             bool observation = current?.IsObservationPost == true;
             StyleEnum<DisplayStyle> additionalDetails = observation ? DisplayStyle.None : StyleKeyword.Null;
-            heading.style.display = additionalDetails;
+            heading.style.display = observation && current.species == AnimalSpecies.Unknown
+                ? DisplayStyle.None : StyleKeyword.Null;
             root.Q("photo-delete").style.display = current != null ? DisplayStyle.Flex : DisplayStyle.None;
             root.Q<Label>("photo-name").text = current?.displayName ?? "No saved photographs";
             root.Q<Label>("photo-scientific").text = current?.scientificName ?? "";

@@ -9,8 +9,10 @@ namespace AnimalGame.Demos.CheckpointRefit
     {
         private static readonly Color Outline = new Color32(255, 255, 255, 197);
         private static readonly Color Detail = new Color32(255, 255, 255, 53);
+        private static readonly Color Accent = new Color32(212, 184, 84, 255);
         private readonly Image spritePreview;
         private string kind;
+        private bool blueprint;
         private float scale;
         private Vector2 offset;
 
@@ -46,16 +48,46 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         internal void SetModuleSprite(Sprite sprite) => spritePreview.sprite = sprite;
 
+        internal void SetWorkbenchDrawing(string module, bool blueprint)
+        {
+            this.blueprint = blueprint;
+            ModuleKind = module;
+        }
+
         private void Draw(MeshGenerationContext context)
         {
-            if (kind is not ("tracks" or "camera") || contentRect.width < 2 || contentRect.height < 2) return;
+            if (kind == null || contentRect.width < 2 || contentRect.height < 2) return;
             Painter2D painter = context.painter2D;
             painter.lineCap = LineCap.Butt;
             painter.lineJoin = LineJoin.Miter;
+            if (blueprint) DrawBlueprintGrid(painter);
             scale = Mathf.Min(contentRect.width / 600f, contentRect.height / 400f);
+            if (blueprint || kind == "damaged-camera") scale *= 1.35f;
             offset = contentRect.center - new Vector2(300f, 200f) * scale;
             if (kind == "tracks") DrawTracks(painter);
-            else DrawCamera(painter);
+            else if (kind is "camera" or "damaged-camera") DrawCamera(painter);
+            else if (kind == "winch-blueprint") DrawWinch(painter);
+            else if (kind == "spider-blueprint") DrawSpider(painter);
+        }
+
+        private void DrawBlueprintGrid(Painter2D painter)
+        {
+            var rect = contentRect;
+            const float step = 24f;
+            painter.strokeColor = new Color32(255, 255, 255, 13);
+            painter.lineWidth = 1f;
+            painter.BeginPath();
+            for (float x = rect.center.x % step; x < rect.xMax; x += step)
+            {
+                painter.MoveTo(new Vector2(x, rect.yMin));
+                painter.LineTo(new Vector2(x, rect.yMax));
+            }
+            for (float y = rect.center.y % step; y < rect.yMax; y += step)
+            {
+                painter.MoveTo(new Vector2(rect.xMin, y));
+                painter.LineTo(new Vector2(rect.xMax, y));
+            }
+            painter.Stroke();
         }
 
         private void DrawTracks(Painter2D painter)
@@ -102,6 +134,69 @@ namespace AnimalGame.Demos.CheckpointRefit
             Ellipse(painter, 309, 205, 43, 69);
             Line(painter, 350, 177, 379, 151);
             Line(painter, 367, 238, 396, 212);
+            if (kind == "damaged-camera")
+            {
+                Stroke(painter, Accent, 1.7f);
+                Polyline(painter, false, new(406, 167), new(389, 185), new(397, 197), new(381, 211), new(389, 226), new(375, 240));
+                Polyline(painter, false, new(389, 185), new(378, 180), new(375, 168));
+                Polyline(painter, false, new(381, 211), new(369, 205), new(360, 214));
+            }
+        }
+
+        private void DrawWinch(Painter2D painter)
+        {
+            Stroke(painter, Detail, 1.25f);
+            Line(painter, 102, 200, 498, 200);
+            Line(painter, 300, 77, 300, 323);
+            Polyline(painter, false, new(166, 133), new(209, 109), new(248, 109), new(264, 133));
+            Polyline(painter, false, new(353, 265), new(371, 289), new(419, 289), new(432, 262));
+            Stroke(painter, Outline, 2f);
+            Polyline(painter, true, new(142, 154), new(168, 133), new(431, 133), new(458, 156),
+                new(458, 244), new(432, 267), new(170, 267), new(142, 243));
+            Box(painter, 202, 155, 229, 245);
+            Box(painter, 371, 155, 398, 245);
+            Box(painter, 229, 169, 371, 231);
+            for (int x = 238; x < 359; x += 15) Line(painter, x, 230, x + 13, 170);
+            foreach (int x in new[] { 178, 421 })
+            {
+                Ellipse(painter, x, 163, 4, 4);
+                Ellipse(painter, x, 237, 4, 4);
+            }
+            Polyline(painter, false, new(309, 231), new(309, 247), new(327, 247), new(327, 269), new(340, 280));
+            Ellipse(painter, 344, 285, 6, 6);
+        }
+
+        private void DrawSpider(Painter2D painter)
+        {
+            Stroke(painter, Detail, 1.2f);
+            Line(painter, 107, 200, 493, 200);
+            Line(painter, 300, 86, 300, 314);
+            Stroke(painter, Outline, 2f);
+            Capsule(painter, 300, 200, 58, 53);
+            Ellipse(painter, 300, 200, 23, 23);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int index = -1; index <= 1; index++)
+                {
+                    int y = 200 + index * 33;
+                    var joint = new Vector2(300 + side * 105, y + index * 23);
+                    var foot = new Vector2(300 + side * 151, y + index * 45);
+                    Polyline(painter, false, new(300 + side * 51, y), joint, foot);
+                    Ellipse(painter, joint.x, joint.y, 7, 7);
+                }
+            }
+        }
+
+        private void Box(Painter2D painter, float x0, float y0, float x1, float y1) =>
+            Polyline(painter, true, new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1));
+
+        private void Polyline(Painter2D painter, bool closed, params Vector2[] points)
+        {
+            painter.BeginPath();
+            painter.MoveTo(Point(points[0].x, points[0].y));
+            for (int i = 1; i < points.Length; i++) painter.LineTo(Point(points[i].x, points[i].y));
+            if (closed) painter.ClosePath();
+            painter.Stroke();
         }
 
         private void Capsule(Painter2D painter, float cx, float cy, float rx, float ry)

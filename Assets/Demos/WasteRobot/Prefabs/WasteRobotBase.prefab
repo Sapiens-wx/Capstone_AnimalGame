@@ -9439,6 +9439,9 @@ GameObject:
   - component: {fileID: 1397676459415112842}
   - component: {fileID: 3963115624387684064}
   - component: {fileID: 660584971155651943}
+  - component: {fileID: 7845723164091162108}
+  - component: {fileID: 7845723164091162109}
+  - component: {fileID: 7845723164091162110}
   m_Layer: 0
   m_Name: WasteRobotBase
   m_TagString: Untagged
@@ -9482,6 +9485,77 @@ MonoBehaviour:
   entranceWidth: 2.4
   crossingHysteresis: 0.1
   bodyClearance: 0.38
+--- !u!114 &7845723164091162108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6392910255411339262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd50b41bc48044c0bee18d13ed4b8917, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  outline:
+  - {x: -3.002, y: 0}
+  - {x: 3.152, y: 0}
+  - {x: 3.276, y: -0.141}
+  - {x: 3.276, y: -3.978}
+  - {x: 3.185, y: -4.069}
+  - {x: 0.776, y: -4.069}
+  - {x: 0.61, y: -4.219}
+  - {x: -0.536, y: -4.219}
+  - {x: -0.718, y: -4.069}
+  - {x: -2.994, y: -4.069}
+  - {x: -3.309, y: -3.895}
+  - {x: -3.666, y: -3.471}
+  - {x: -3.666, y: -1.005}
+  - {x: -3.882, y: -1.005}
+  - {x: -3.882, y: -0.415}
+  - {x: -3.284, y: -0.166}
+--- !u!114 &7845723164091162109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6392910255411339262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd50b41bc48044c0bee18d13ed4b8917, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  outline:
+  - {x: 3.417, y: -0.1}
+  - {x: 6.299, y: -0.1}
+  - {x: 6.299, y: -2.093}
+  - {x: 3.417, y: -2.093}
+  - {x: 3.417, y: -1.661}
+  - {x: 3.276, y: -1.661}
+  - {x: 3.276, y: -0.59}
+  - {x: 3.417, y: -0.59}
+--- !u!114 &7845723164091162110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6392910255411339262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd50b41bc48044c0bee18d13ed4b8917, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  outline:
+  - {x: 3.417, y: -2.408}
+  - {x: 6.299, y: -2.408}
+  - {x: 6.299, y: -4.21}
+  - {x: 3.417, y: -4.21}
+  - {x: 3.417, y: -3.662}
+  - {x: 3.276, y: -3.662}
+  - {x: 3.276, y: -2.475}
+  - {x: 3.417, y: -2.475}
 --- !u!114 &7546702364110795201
 MonoBehaviour:
   m_ObjectHideFlags: 0

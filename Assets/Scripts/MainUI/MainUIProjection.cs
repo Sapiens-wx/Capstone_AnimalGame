@@ -28,6 +28,7 @@ namespace AnimalGame.MainUI
             }
             ApplyHudProjection(camera);
             hud.RefreshMapPinHints(camera, bootstrap);
+            if (hud.isActiveAndEnabled) hud.AdvanceOpeningArmHint(camera, Time.unscaledDeltaTime);
             hud.AdvanceOpeningRepairHint(camera, Time.unscaledDeltaTime);
         }
 

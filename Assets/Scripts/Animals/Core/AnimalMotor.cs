@@ -114,9 +114,7 @@ namespace AnimalGame.Animals
 
         /// <summary>
         /// Starts a free flight to a playable map
-        /// position. Unlike normal ground movement, this does not steer around
-        /// or collide with placed-object footprints. Map bounds are still
-        /// sampled on every step.
+        /// position, with map bounds and enclosed rooms checked at each step.
         /// </summary>
         public bool SetAerialTarget(
             Vector2 mapPositionMeters,
@@ -150,6 +148,8 @@ namespace AnimalGame.Animals
             if (map == null || config == null || !map.TrySampleMapPosition(start, out _)
                 || !map.TrySampleMapPosition(end, out _)) return false;
             float radius = config.BodyRadiusMeters;
+            var sweep = InteractionShape.Capsule(start, end, radius);
+            if (AnimalIndoorArea.Blocks(sweep, map, gameObject.scene)) return false;
             if (!map.TrySampleMapPosition(end + Vector2.right * radius, out _)
                 || !map.TrySampleMapPosition(end - Vector2.right * radius, out _)
                 || !map.TrySampleMapPosition(end + Vector2.up * radius, out _)
@@ -163,7 +163,7 @@ namespace AnimalGame.Animals
                     || (SegmentFilter != null && !SegmentFilter(previous, next))) return false;
                 previous = next;
             }
-            return !WorldInteractionQuery.Query(InteractionShape.Capsule(start, end, config.BodyRadiusMeters),
+            return !WorldInteractionQuery.Query(sweep,
                 WorldInteractionKind.Actor, map, gameObject.scene, ignore: transform,
                 previous: InteractionShape.Circle(start, config.BodyRadiusMeters));
         }
@@ -174,7 +174,7 @@ namespace AnimalGame.Animals
             bool aerialMovement,
             bool escapeTarget = false)
         {
-            if (map == null || !map.TrySampleMapPosition(mapPositionMeters, out _))
+            if (map == null || !map.TrySampleMapPosition(mapPositionMeters, out _) || IsIndoor(mapPositionMeters))
                 return false;
 
             TargetMapPosition = mapPositionMeters;
@@ -283,7 +283,7 @@ namespace AnimalGame.Animals
 
         public bool TeleportToMapPosition(Vector2 mapPositionMeters)
         {
-            if (map == null || !map.TrySampleMapPosition(mapPositionMeters, out _))
+            if (map == null || !map.TrySampleMapPosition(mapPositionMeters, out _) || IsIndoor(mapPositionMeters))
                 return false;
 
             ApplyMapPosition(mapPositionMeters);
@@ -302,7 +302,7 @@ namespace AnimalGame.Animals
         public bool CanOccupyMapPosition(Vector2 mapPositionMeters, bool ignoreGround = false)
         {
             if (map == null || config == null
-                || !map.TrySampleMapPosition(mapPositionMeters, out _))
+                || !map.TrySampleMapPosition(mapPositionMeters, out _) || IsIndoor(mapPositionMeters))
             {
                 return false;
             }
@@ -461,11 +461,15 @@ namespace AnimalGame.Animals
             Vector2 startMapPosition,
             Vector2 endMapPosition)
         {
-            return WorldInteractionQuery.Query(
-                InteractionShape.Capsule(startMapPosition, endMapPosition, config.BodyRadiusMeters),
-                WorldInteractionKind.Collision | WorldInteractionKind.BodyCollision, map, gameObject.scene,
-                ignore: transform, previous: InteractionShape.Capsule(startMapPosition, startMapPosition, config.BodyRadiusMeters));
+            var sweep = InteractionShape.Capsule(startMapPosition, endMapPosition, config.BodyRadiusMeters);
+            return AnimalIndoorArea.Blocks(sweep, map, gameObject.scene)
+                || WorldInteractionQuery.Query(sweep, WorldInteractionKind.Collision | WorldInteractionKind.BodyCollision,
+                    map, gameObject.scene, ignore: transform,
+                    previous: InteractionShape.Circle(startMapPosition, config.BodyRadiusMeters));
         }
+
+        private bool IsIndoor(Vector2 mapPosition) => AnimalIndoorArea.Blocks(
+            InteractionShape.Circle(mapPosition, config.BodyRadiusMeters), map, gameObject.scene);
 
         private bool CanWalkAt(Vector2 position)
         {

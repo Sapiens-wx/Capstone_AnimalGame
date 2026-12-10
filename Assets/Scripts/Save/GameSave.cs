@@ -40,6 +40,7 @@ namespace AnimalGame.Save
         public List<AnimalPhotoRecord> photos = new();
         internal readonly Dictionary<string, (AnimalPhotoRecord Photo, bool CameraTaken)> observationPosts =
             new(StringComparer.Ordinal);
+        internal readonly List<string> visitedObservationPostIds = new();
         public List<SpeciesProgress> speciesProgress = new();
         public List<ContactConversation> conversations = new();
         public List<string> syncedStationIds = new();
@@ -57,6 +58,8 @@ namespace AnimalGame.Save
         public bool playedFirstTowerRavenFlyover;
         public bool playedOfficialMapOpening;
         public bool completedOfficialMapTutorial;
+        public bool completedOpeningWildlifeTutorial;
+        public bool completedOpeningExpansionTutorial;
         public List<string> receivedStationSignalIds = new();
         public List<string> viewedStationCommunicationsIds = new();
         public List<(string stationId, string recordId)> readStationLogs = new();

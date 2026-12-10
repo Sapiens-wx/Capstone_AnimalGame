@@ -14,7 +14,7 @@ namespace AnimalGame.RobotArm
         private Pose caseLeftStart, caseRightStart;
         private Vector2 caseWorldPoint;
         private float caseDeployment, caseInsertion;
-        private bool caseWithdrawing, caseGrabRequiresRelease;
+        private bool caseWithdrawing;
         private bool caseInspecting;
         private Vector2 caseInspectTarget, caseInspectOffset;
         private CaseCarryMotion caseMotion;
@@ -432,7 +432,7 @@ namespace AnimalGame.RobotArm
         private void FinishCaseCarry(bool retractArms)
         {
             // Placement can end the session before this controller samples the confirming A press.
-            caseGrabRequiresRelease = Input.GetKey(keyboardGrabKey) || AdaptiveLegacyGamepadInput.IsSouthFaceButtonHeld();
+            grabRequiresRelease = Input.GetKey(keyboardGrabKey) || AdaptiveLegacyGamepadInput.IsSouthFaceButtonHeld();
             caseMotion = CaseCarryMotion.None;
             caseArm = null;
             caseEdgeGripCentre = null;

@@ -38,6 +38,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         [SerializeField] private PhotoCameraDefinition zoomLens300;
         [SerializeField] private PhotoCameraDefinition damagedPrime50;
         [SerializeField] private InventoryItem metalScrap;
+        [SerializeField] private EquipmentWorkbenchCatalog workbenchCatalog;
 
         private RobotMover player;
         private WeatherTower tower;
@@ -49,6 +50,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private RefitGameplayLease lease;
         private FacilityWindowTransition transition;
         private RefitCameraEquipment cameraEquipment;
+        private EquipmentWorkbench workbench;
         private readonly RefitPlayerPreview playerPreview = new RefitPlayerPreview();
         private bool inputArmed;
         private bool releasing;
@@ -132,8 +134,13 @@ namespace AnimalGame.Demos.CheckpointRefit
                 cameraEquipment = player.GetComponent<RefitCameraEquipment>();
                 if (cameraEquipment == null) cameraEquipment = player.gameObject.AddComponent<RefitCameraEquipment>();
                 cameraEquipment.Configure(controller, zoomLens300);
-                cameraEquipment.Unlock(damagedPrime50);
             }
+            workbench = workbenchCatalog != null
+                ? new EquipmentWorkbench(workbenchCatalog, repairReceiver.Hud.Inventory, player,
+                    cameraEquipment, zoomLens300, damagedPrime50)
+                : null;
+            if (workbench == null) cameraEquipment?.Unlock(damagedPrime50);
+            view.BindWorkbench(workbench);
             view.BindEquipment(player, cameraEquipment, zoomLens300, damagedPrime50);
         }
 
@@ -142,6 +149,11 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (!IsOpen || releasing || lease == null || !PlayerPresent || view == null
                 || view.IsInspectionOpen) return;
             bool unequip = view.IsSelectedModuleInstalled;
+            if (workbench != null && workbench.Refit(view.SelectedWorkbenchModule, true) != InventoryExchangeStatus.Ready)
+            {
+                view.RefreshEquipment();
+                return;
+            }
             switch (view.SelectedSlotIndex)
             {
                 case 0:
@@ -149,8 +161,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                     break;
                 case 1:
                     var camera = unequip ? null : view.SelectedCamera;
-                    if (!(unequip ? cameraEquipment.TryUnequip() : cameraEquipment.TryEquip(camera))) return;
-                    SaveSystem.SetEquippedCamera(camera);
+                    cameraEquipment.InstallAndSave(camera);
                     break;
                 case 2:
                     player.EquipBackModule(unequip ? RobotBackModule.None : RobotBackModule.RecoveryWinch);
@@ -279,24 +290,18 @@ namespace AnimalGame.Demos.CheckpointRefit
                     if (!view.CloseInspection()) Close();
                     return;
                 }
-                bool pageRequested = repairPagePressed != refitPagePressed && view.RequestPage(repairPagePressed);
+                bool pageRequested = repairPagePressed != refitPagePressed && view.StepPage(repairPagePressed ? -1 : 1);
                 if (pageRequested || view.IsPageSwitchPending)
                 {
                     repairRequiresRelease = interact;
                     ResetRepairHold();
                     return;
                 }
-                if (view.IsRepairPage)
-                {
-                    UpdateRepair(interact);
-                    return;
-                }
                 if (inspectionPressed) view.OpenInspection();
-                if (!view.IsInspectionOpen)
-                {
-                    Navigate();
-                    if (interactPressed && !(TutorialSubmitHandler?.Invoke() ?? false)) view.RequestEquipmentChange();
-                }
+                if (view.IsInspectionOpen) return;
+                Navigate();
+                if (view.IsRepairPage || view.IsFabricatePage) UpdateRepair(interact);
+                else if (interactPressed && !(TutorialSubmitHandler?.Invoke() ?? false)) view.RequestEquipmentChange();
                 return;
             }
 
@@ -392,10 +397,12 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (repairRequiresRelease) return;
 
             bool reprogramming = view.IsGoalReprogrammingRequired;
-            if (!reprogramming && ReadRepairStatus().message != null)
+            bool servicingEquipment = view.IsWorkbenchPage;
+            bool canRepair = reprogramming || (servicingEquipment ? view.CanHoldWorkbench : ReadRepairStatus().message == null);
+            if (!canRepair)
             {
                 ResetRepairHold();
-                RefreshRepairStatus();
+                if (!servicingEquipment) RefreshRepairStatus();
                 repairRequiresRelease = true;
                 return;
             }
@@ -416,6 +423,14 @@ namespace AnimalGame.Demos.CheckpointRefit
             {
                 reprogramAfterClose = true;
                 reprogramBarFadeElapsed = 0f;
+                return;
+            }
+            if (servicingEquipment)
+            {
+                repairHoldElapsed = 0f;
+                view.SetRepairHoldProgress(0f);
+                view.CommitWorkbench();
+                RefreshRepairStatus();
                 return;
             }
             if (repairReceiver.TryRepairIntegrity(metalScrap, RepairCost, RepairAmount) && HasPendingInteraction)
@@ -467,6 +482,11 @@ namespace AnimalGame.Demos.CheckpointRefit
             if (reprogramAfterClose) return;
             repairRequiresRelease = true;
             ResetRepairHold();
+        }
+
+        private void OnHoldTargetChanged()
+        {
+            if (previousInteract || view.IsRepairPointerHeld || repairHoldElapsed > 0f) CancelRepairHold();
         }
 
         public void Close()
@@ -542,6 +562,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
             view.CloseRequested += Close;
             view.EquipmentChangeRequested += ChangeSelectedEquipment;
+            view.HoldTargetChanged += OnHoldTargetChanged;
             view.Hide();
             return true;
         }
@@ -552,6 +573,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             {
                 view.CloseRequested -= Close;
                 view.EquipmentChangeRequested -= ChangeSelectedEquipment;
+                view.HoldTargetChanged -= OnHoldTargetChanged;
             }
             view = null;
             if (uiInstance == null) return;
