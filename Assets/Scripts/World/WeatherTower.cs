@@ -29,6 +29,7 @@ namespace AnimalGame.World
         [SerializeField] private GameObject liftPrompt;
         [Tooltip("Optional second lift between the east exterior dock and the upper floor.")]
         [SerializeField] private Transform exitLift;
+        [SerializeField] private bool exitLiftStartsUpper;
         [SerializeField] private GameObject exitLiftPrompt;
 
         [Header("Lift and Camera")]
@@ -298,7 +299,7 @@ namespace AnimalGame.World
             if (HasOpenGround)
             {
                 mainParking.Dock(onRoof);
-                eastParking.Dock(onRoof);
+                eastParking.Dock(onRoof || exitLiftStartsUpper);
             }
             RefreshViews();
             if (HasOpenGround) UpdateLandingDoors(1f);

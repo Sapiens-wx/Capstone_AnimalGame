@@ -70,6 +70,7 @@ MonoBehaviour:
   travelSeconds: 2.4
   outdoorZoomMultiplier: 2.25
   exitLift: {fileID: 1000516}
+  exitLiftStartsUpper: 1
   exitLiftPrompt: {fileID: 1000521}
   groundRoofArt: {fileID: 1000007}
   siteLineMaterial: {fileID: 2100000, guid: 77c3501791a241c785d03029ca4f318b, type: 2}

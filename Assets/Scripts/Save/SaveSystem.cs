@@ -55,8 +55,18 @@ namespace AnimalGame.Save
         private static SaveSlotStore slots;
         private static bool gameplaySaveInitialized;
         internal static bool GameplaySaveInitialized => gameplaySaveInitialized;
-        public static SaveSlotStore Slots => slots ??= new SaveSlotStore(Application.persistentDataPath);
+        public static SaveSlotStore Slots => slots ??= OpenPlayerSlots();
         public static event Action Changed;
+
+        private static SaveSlotStore OpenPlayerSlots()
+        {
+            var store = new SaveSlotStore(Application.persistentDataPath);
+#if !UNITY_EDITOR
+            var includedOpening = Resources.Load<TextAsset>("Save/CompletedOpening");
+            if (includedOpening != null) store.InstallIncludedOpening(includedOpening.bytes);
+#endif
+            return store;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -452,7 +462,7 @@ namespace AnimalGame.Save
             foreach (string id in ids) writer.Write(id);
         }
 
-        internal static void WriteAtomically(string path, Action<FileStream> write)
+        internal static void WriteAtomically(string path, Action<FileStream> write, bool overwrite = true)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -463,8 +473,14 @@ namespace AnimalGame.Save
                     write(stream);
                     stream.Flush(true);
                 }
-                if (File.Exists(path)) File.Replace(temporary, path, null);
-                else File.Move(temporary, path);
+                if (overwrite && File.Exists(path))
+                {
+                    File.Replace(temporary, path, null);
+                    return;
+                }
+
+                try { File.Move(temporary, path); }
+                catch (IOException) when (!overwrite && File.Exists(path)) { }
             }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
         }

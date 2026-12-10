@@ -38,7 +38,7 @@ namespace AnimalGame.MapTest
         internal static bool IsClosingNotebook => active != null && active.phase == Phase.ClosingPanel;
         internal static bool LocksMovement(RobotMover player) => active != null && active.robot == player;
 
-        internal void Bind(WeatherTower tower, CheckpointRefitTerminal station, StationLogConsole logs, RobotMover player,
+        internal void Bind(WeatherTower tower, CheckpointRefitTerminal fallbackStation, RobotMover player,
             RobotArmController armController, GameHud gameHud, RobotCameraShake shake)
         {
             robot = player;
@@ -46,10 +46,13 @@ namespace AnimalGame.MapTest
             hud = gameHud;
             cameraShake = shake;
             firstTower = tower;
-            firstTowerLogs = logs;
-            station.ConfigureGoalReprogramming(() => SaveSystem.HasReprogrammedGoalModule, () => Begin(null));
+            firstTowerLogs = tower.GetComponentInChildren<StationLogConsole>(true);
+            tower.GetComponentInChildren<CheckpointRefitTerminal>(true).ConfigureGoalReprogramming(BeginAfterRepair);
+            fallbackStation.ConfigureGoalReprogramming(BeginAfterRepair);
             StationLogUI.Closed += OnStationLogsClosed;
         }
+
+        private void BeginAfterRepair() => Begin(null);
 
         private void OnStationLogsClosed(StationLogConsole station)
         {

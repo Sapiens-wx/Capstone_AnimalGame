@@ -27,6 +27,9 @@ namespace AnimalGame.MapTest
         [Header("Map tutorial signal source")]
         [SerializeField] private Transform signalTower;
 
+        [Header("Alternate repair station")]
+        [SerializeField] private Transform fallbackRepairTower;
+
         [Header("Goal Module tutorial area (map meters)")]
         [SerializeField] private Rect goalHintArea;
 
@@ -424,8 +427,7 @@ namespace AnimalGame.MapTest
             hud.EnableOpeningRecoveryTutorial(bootstrap);
             hud.EnableRobotGoalModule(goalLessonArea);
             gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
-                firstTower.GetComponentInChildren<CheckpointRefitTerminal>(true),
-                firstTower.GetComponentInChildren<StationLogConsole>(true), robot, arms, hud, cameraShake);
+                fallbackRepairTower.GetComponentInChildren<CheckpointRefitTerminal>(true), robot, arms, hud, cameraShake);
 
             var post = Instantiate(ferretObservationPost, map.MapPositionToWorld(ferretPostPosition),
                 Quaternion.identity, transform);

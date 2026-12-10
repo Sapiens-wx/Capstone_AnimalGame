@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using AnimalGame.Animals;
+using AnimalGame.Animals.UI;
 using AnimalGame.RobotMap;
 using AnimalGame.Save;
 using UnityEditor;
@@ -123,6 +124,22 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
                     "Locked refit must open Repair with the Refit tab hidden.");
                 Check(!view.RequestPage(false) && view.IsRepairPage && !view.IsPageSwitchPending,
                     "A page request must not queue a switch to locked refit.");
+
+                view.Hide();
+                view.Show("Weather Tower", "WX-05"); fixture.Layout();
+                var reprogramButton = fixture.Root.Q<Button>("goal-reprogram-confirm");
+                Check(!view.IsRepairPage && reprogramButton.resolvedStyle.display == DisplayStyle.None,
+                    "WX-05 opens Refit before reprogramming is required.");
+                view.SetRepairStatus(.62f, 1f, .92f, 3, null, 3, null, true, null, requireGoalReprogramming: true);
+                fixture.Layout();
+                Check(view.IsRepairPage && fixture.Root.Q("repair-content").resolvedStyle.display == DisplayStyle.Flex
+                    && fixture.Root.Q("goal-fault-alert").resolvedStyle.display == DisplayStyle.Flex
+                    && reprogramButton.resolvedStyle.display == DisplayStyle.Flex && reprogramButton.enabledInHierarchy
+                    && !view.RequestPage(false),
+                    "A pending WX-05 rewrite exposes the required action on the chassis repair page.");
+                view.SetRepairHoldProgress(1f);
+                Check(Mathf.Approximately(reprogramButton.Q<ArchiveHoldCircleElement>("goal-reprogram-hold").Progress, 1f),
+                    "The pending WX-05 rewrite hold receives full action progress.");
 
                 view.Hide();
                 view.Show("ORDER CHECK", "ORDER-01"); fixture.Layout();

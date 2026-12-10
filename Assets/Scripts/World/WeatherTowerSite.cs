@@ -46,7 +46,11 @@ namespace AnimalGame.World
             private float callTime;
 
             public void Call(float duration) => callTime = duration;
-            public void Dock(bool upstairs) => AtUpper = upstairs;
+            public void Dock(bool upstairs)
+            {
+                AtUpper = upstairs;
+                callTime = 0f;
+            }
 
             public void Tick(float deltaTime)
             {
@@ -58,6 +62,7 @@ namespace AnimalGame.World
 
         private void InitializeSite()
         {
+            eastParking.Dock(exitLiftStartsUpper);
             var properties = new MaterialPropertyBlock();
             foreach (SpriteRenderer part in GetComponentsInChildren<SpriteRenderer>(true))
             {

@@ -57,7 +57,6 @@ namespace AnimalGame.Demos.CheckpointRefit
         private bool previousInteract, previousCancel, previousInspection;
         private bool previousShoulderLeft, previousShoulderRight;
         private bool repairRequiresRelease;
-        private Func<bool> isGoalModuleReprogrammed;
         private Action beginGoalReprogramming;
         private bool reprogramAfterClose;
         private float reprogramBarFadeElapsed;
@@ -74,6 +73,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         public CheckpointRefitView View => view;
         public bool IsOpen { get; private set; }
         internal bool HasPendingInteraction => repairTutorial && !SaveSystem.IsRepairTutorialComplete(checkpointId);
+        private bool NeedsGoalReprogramming => beginGoalReprogramming != null && !SaveSystem.HasReprogrammedGoalModule;
         internal bool CanGuideRepair(RobotMover target) => isActiveAndEnabled && player == target
             && tower.Player == target && tower.Phase == WeatherTowerPhase.Ground
             && !IsOpen && repairReceiver != null && repairReceiver.Integrity < 1f && HasPendingInteraction;
@@ -119,11 +119,7 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         public void ConfigureRepairMaterial(InventoryItem item) => metalScrap = item;
 
-        internal void ConfigureGoalReprogramming(Func<bool> isComplete, Action begin)
-        {
-            isGoalModuleReprogrammed = isComplete;
-            beginGoalReprogramming = begin;
-        }
+        internal void ConfigureGoalReprogramming(Action begin) => beginGoalReprogramming = begin;
 
         private void BindEquipment()
         {
@@ -381,8 +377,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             view.SetRepairStatus(integrity, power, after, cargo, null, RepairCost,
                 metalScrap != null ? metalScrap.Image : null, message == null, message,
                 metalScrap != null && repairReceiver != null && HasPendingInteraction,
-                isGoalModuleReprogrammed != null && SaveSystem.IsRepairTutorialComplete(checkpointId)
-                    && !isGoalModuleReprogrammed());
+                NeedsGoalReprogramming && SaveSystem.IsRepairTutorialComplete(checkpointId));
         }
 
         private void UpdateRepair(bool interact)
@@ -433,7 +428,8 @@ namespace AnimalGame.Demos.CheckpointRefit
                 RefreshRepairStatus();
                 return;
             }
-            if (repairReceiver.TryRepairIntegrity(metalScrap, RepairCost, RepairAmount) && HasPendingInteraction)
+            if (repairReceiver.TryRepairIntegrity(metalScrap, RepairCost, RepairAmount)
+                && (repairTutorial || NeedsGoalReprogramming) && !SaveSystem.IsRepairTutorialComplete(checkpointId))
             {
                 try { SaveSystem.CompleteRepairTutorial(checkpointId); }
                 catch (Exception error) when (error is System.IO.IOException || error is UnauthorizedAccessException)
