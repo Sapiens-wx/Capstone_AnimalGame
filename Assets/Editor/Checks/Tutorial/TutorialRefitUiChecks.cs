@@ -175,8 +175,13 @@ namespace AnimalGame.Editor
             Require(fixture.View.SelectedCamera == fixture.Zoom, "The native menu selects the real available replacement lens.");
             Set(fixture.Terminal, "<IsOpen>k__BackingField", true);
             var originals = new Dictionary<string, string>();
+            string PromptText(string name)
+            {
+                var button = root.Q<TextElement>(name);
+                return button.Q<Label>(className: "controller-prompt-caption")?.text ?? button.text;
+            }
             foreach (string name in new[] { "refit-equip-footer", "refit-inspect-footer", "refit-close", "refit-inspection-close" })
-                originals.Add(name, root.Q<TextElement>(name).text);
+                originals.Add(name, PromptText(name));
             Func<bool> submit = () => false;
             fixture.Terminal.TutorialSubmitHandler = submit;
             Invoke(fixture.Lesson, "HookTerminal");
@@ -191,7 +196,7 @@ namespace AnimalGame.Editor
                 Require(root.Q("TutorialRefitGuide") == null,
                     "The native paused assembly interface has no tutorial overlay at " + size + ".");
                 foreach (var original in originals)
-                    Require(root.Q<TextElement>(original.Key).text == original.Value,
+                    Require(PromptText(original.Key) == original.Value,
                         "The outside-only tutorial preserves native " + original.Key + ".");
                 if (size == Sizes[0]) Capture(root, fixture.MenuTexture, "refit-native-menu-no-tutorial.png");
             }

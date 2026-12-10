@@ -84,6 +84,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private Button inspectFooterButton;
         private Button equipButton;
         private Button equipFooterButton;
+        private Label equipFooterCaption;
         private Button inspectionCloseButton;
         private RefitCameraEquipment cameraEquipment;
         private RobotMover player;
@@ -445,7 +446,6 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void RefreshPage()
         {
-            screen.EnableInClassList("repair-page", IsRepairPage);
             content.style.display = IsRepairPage ? DisplayStyle.None : DisplayStyle.Flex;
             repairContent.style.display = IsRepairPage ? DisplayStyle.Flex : DisplayStyle.None;
             refitFooterActions.style.display = IsRepairPage ? DisplayStyle.None : DisplayStyle.Flex;
@@ -591,6 +591,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             inspectFooterButton = root.Q<Button>("refit-inspect-footer");
             equipButton = root.Q<Button>("refit-equip");
             equipFooterButton = root.Q<Button>("refit-equip-footer");
+            equipFooterCaption = root.Q<Label>("refit-equip-footer-caption");
             inspectionCloseButton = root.Q<Button>("refit-inspection-close");
             for (int i = 0; i < slotButtons.Length; i++)
             {
@@ -703,10 +704,8 @@ namespace AnimalGame.Demos.CheckpointRefit
                 bool available = IsModuleAvailable(SelectedSlotIndex, i);
                 bool installed = IsModuleInstalled(SelectedSlotIndex, i);
                 string name = GetModuleName(i);
-                bool longName = available && name != null && name.Length > 22;
                 button.EnableInClassList("refit-selected", i == SelectedModuleIndex);
                 button.EnableInClassList("refit-module-unavailable", !available);
-                button.EnableInClassList("refit-module-long-name", longName);
                 button.tooltip = available ? name + (installed ? " / Installed" : " / Available") : "Module unavailable";
                 SetCardLabel(button, "refit-module-code", (i + 1).ToString("00") + " / " + SlotNames[SelectedSlotIndex], available);
                 SetCardLabel(button, "refit-module-name", name, available);
@@ -747,16 +746,8 @@ namespace AnimalGame.Demos.CheckpointRefit
             string code = SlotNames[SelectedSlotIndex] + (selectedAvailable ? (selectedInstalled ? " / INSTALLED" : " / AVAILABLE") : " / \u2014");
             if (moduleId != null) moduleId.text = code;
             if (modalCode != null) modalCode.text = code;
-            if (detailTitle != null)
-            {
-                detailTitle.text = title;
-                detailTitle.EnableInClassList("refit-detail-title-long", title.Length > 22);
-            }
-            if (modalTitle != null)
-            {
-                modalTitle.text = title;
-                modalTitle.EnableInClassList("refit-modal-title-long", title.Length > 22);
-            }
+            if (detailTitle != null) detailTitle.text = title;
+            if (modalTitle != null) modalTitle.text = title;
             if (descriptionText != null) descriptionText.text = description;
             if (modalCaption != null) modalCaption.text = description;
             if (equipHint != null) equipHint.text = kind switch
@@ -768,7 +759,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 "drone" => $"FLIGHT RADIUS / {RobotDroneController.FlightRadiusMeters:0} M",
                 _ => "\u2014"
             };
-            string equipControl = remove ? "A / ENTER   REMOVE" : "A / ENTER   EQUIP";
+            string equipControl = remove ? "A   REMOVE" : "A   EQUIP";
             if (equipButton != null)
             {
                 equipButton.text = selectedAvailable ? (selectedInstalled ? "INSTALLED" : equipControl) : "/";
@@ -778,7 +769,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             }
             if (equipFooterButton != null)
             {
-                equipFooterButton.text = equipControl;
+                equipFooterCaption.text = remove ? "Remove" : "Equip";
                 equipFooterButton.SetEnabled(CanEquipSelection);
                 equipFooterButton.style.display = CanEquipSelection ? DisplayStyle.Flex : DisplayStyle.None;
             }
