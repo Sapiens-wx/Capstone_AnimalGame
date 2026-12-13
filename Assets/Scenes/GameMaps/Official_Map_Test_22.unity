@@ -7838,6 +7838,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b2e464d1986551eb81424a7da0a925a2, type: 3}
+--- !u!4 &728808621 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1000001, guid: b2e464d1986551eb81424a7da0a925a2, type: 3}
+  m_PrefabInstance: {fileID: 728808620}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &743276625
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22440,6 +22445,7 @@ MonoBehaviour:
   drivingHintLineSouth: {x: 695.35, y: 839}
   drivingHintLineNorth: {x: 694.73, y: 960.72}
   signalTower: {fileID: 251645218}
+  fallbackRepairTower: {fileID: 728808621}
   goalHintArea:
     serializedVersion: 2
     x: 758.5

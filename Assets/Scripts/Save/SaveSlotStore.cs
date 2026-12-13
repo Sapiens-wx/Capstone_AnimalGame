@@ -10,6 +10,7 @@ namespace AnimalGame.Save
     {
         public const int Count = 12;
         private const string IndexFileName = "animal-save-index.txt";
+        private const string IncludedOpeningMarker = "animal-included-opening.installed";
         private readonly string directory;
         private readonly string[] paths;
 
@@ -75,6 +76,23 @@ namespace AnimalGame.Save
             SaveSystem.WriteTo(PathFor(slot), game);
         }
 
+        internal void InstallIncludedOpening(byte[] save)
+        {
+            string markerPath = Path.Combine(directory, IncludedOpeningMarker);
+            if (File.Exists(markerPath)) return;
+
+            // Menu slots 10 through 12 start with identical progress and then save independently.
+            for (int slot = 9; slot < 12; slot++)
+            {
+                string path = PathFor(slot);
+                if (File.Exists(path)) continue;
+                EnsureIndexExists();
+                SaveSystem.WriteAtomically(path, stream => stream.Write(save, 0, save.Length), overwrite: false);
+            }
+
+            SaveSystem.WriteAtomically(markerPath, _ => { }, overwrite: false);
+        }
+
         private void EnsureIndexExists()
         {
             string indexPath = Path.Combine(directory, IndexFileName);
@@ -83,7 +101,7 @@ namespace AnimalGame.Save
             {
                 using var writer = new StreamWriter(stream, Encoding.UTF8, 1024, leaveOpen: true);
                 foreach (string path in paths) writer.WriteLine(path);
-            });
+            }, overwrite: false);
         }
 
         public void Delete(int slot) => File.Delete(PathFor(slot));

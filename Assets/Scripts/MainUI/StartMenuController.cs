@@ -5,6 +5,7 @@ using System.IO;
 using AnimalGame.Save;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Cursor = UnityEngine.Cursor;
 
 namespace AnimalGame.MainUI
 {
@@ -45,12 +46,15 @@ namespace AnimalGame.MainUI
         private GameMenuNavigation navigation;
         private int selection;
         private bool satelliteInFront;
+        private bool cursorWasVisible;
         private bool enterGameRequested;
         private AsyncOperation gameSceneLoad;
         private bool SlotsFocused => panel is LeftPanel.Continue or LeftPanel.Replace;
 
         private void OnEnable()
         {
+            cursorWasVisible = Cursor.visible;
+            Cursor.visible = false;
             navigation = default;
             selection = 0;
             root = GetComponent<UIDocument>().rootVisualElement;
@@ -114,10 +118,16 @@ namespace AnimalGame.MainUI
 
         private void OnDisable()
         {
+            Cursor.visible = cursorWasVisible;
             root.UnregisterCallback<GeometryChangedEvent>(FitStage);
             options.UnregisterCallback<GeometryChangedEvent>(PositionRows);
             credits.UnregisterCallback<GeometryChangedEvent>(PositionCredits);
             creditsOption.UnregisterCallback<ClickEvent>(OnCreditsClicked);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (focused && isActiveAndEnabled) Cursor.visible = false;
         }
 
         private void Update()

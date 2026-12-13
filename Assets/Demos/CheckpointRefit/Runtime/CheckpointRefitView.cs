@@ -341,6 +341,12 @@ namespace AnimalGame.Demos.CheckpointRefit
             footer.SetEnabled(!required);
             if (required)
             {
+                if (!IsRepairPage || equipmentRepair)
+                {
+                    page = MaintenancePage.Repair;
+                    equipmentRepair = false;
+                    RefreshPage();
+                }
                 goalFaultIntro = 0f;
                 ApplyGoalFaultIntro();
                 FocusGoalReprogramming();
