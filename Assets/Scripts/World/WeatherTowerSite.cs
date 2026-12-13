@@ -218,6 +218,7 @@ namespace AnimalGame.World
 
         private void PositionLiftPrompt(GameObject prompt, Transform anchor, Landing? call)
         {
+            prompt.GetComponent<WorldInteractionHint>().SetLiftAction(call.HasValue);
             Vector3 position = anchor == lift ? mainPromptHome : exitPromptHome;
             if (call.HasValue)
             {

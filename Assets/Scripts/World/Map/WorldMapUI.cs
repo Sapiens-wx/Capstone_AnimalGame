@@ -78,6 +78,9 @@ namespace AnimalGame.World.Map
         private bool unknownSignalIsMapPoint;
         private Vector2? unknownSignalWorldPosition;
         private bool frameUnknownSignalOnOpen;
+        private float signalReminderUntil;
+        internal bool RemindOpenMap => unknownSignalWorldPosition.HasValue && Time.time < signalReminderUntil
+            && !IsSignalSynced(unknownSignalId, unknownSignalIsMapPoint);
         private Label mapDataNotice;
         private Label northLabel;
         private float mapDataNoticeStartsAt = -1f;
@@ -96,7 +99,7 @@ namespace AnimalGame.World.Map
         private float centeringElapsed;
         private Vector2 centeringStart, centeringCursorStart, centeringTarget;
         private VisualElement controls;
-        private Label moveKey, zoomKey, pinKey, centerKey, closeKey;
+        private Label moveKey, zoomKey, pinKey, pinCaption, centerKey, closeKey;
         private readonly Dictionary<Label, ControlFeedback> controlFeedback = new();
         private Label coordinateText;
         private VisualElement coordinateMask;
@@ -198,6 +201,7 @@ namespace AnimalGame.World.Map
             moveKey = controls.Q<Label>("map-move-key");
             zoomKey = controls.Q<Label>("map-zoom-key");
             pinKey = controls.Q<Label>("map-pin-key");
+            pinCaption = controls.Q<Label>("map-pin-caption");
             centerKey = controls.Q<Label>("map-center-key");
             closeKey = controls.Q<Label>("map-close-key");
             previousPinKey = panel.Q<Label>("map-pin-previous-key");
@@ -717,6 +721,8 @@ namespace AnimalGame.World.Map
             moveKey.text = gamepad ? "LS" : "WASD";
             zoomKey.text = gamepad ? "RS" : "Wheel";
             pinKey.text = gamepad ? "A" : "Space";
+            pinCaption.text = View.SelectedPin >= 0 ? "Remove Pin"
+                : View.HasPinShape(View.SelectedPinShape) ? "Move Pin" : "Place Pin";
             centerKey.text = "Y";
             closeKey.text = gamepad ? "B" : "Esc";
             previousPinKey.text = gamepad ? "LB" : "Q";
@@ -737,14 +743,17 @@ namespace AnimalGame.World.Map
             if (receiver.gameObject.scene != gameObject.scene || point.Visited) return;
             TryRevealUnknownSignal(point.MapPointId, point.transform.position, isMapPoint: true);
             // The existing save field stores broadcast history. Scope point IDs to keep them distinct from tower IDs.
-            ShowUnknownSignalPrompt("map-point:" + point.MapPointId);
+            ShowUnknownSignalPrompt(point.MapPointId, isMapPoint: true);
         }
 
-        private void ShowUnknownSignalPrompt(string signalId)
+        private void ShowUnknownSignalPrompt(string signalId, bool isMapPoint = false)
         {
             var hud = GameplayHud.Active;
-            if (hud != null && hud.gameObject.scene == gameObject.scene && SaveSystem.MarkUnknownSignalReceived(signalId))
+            if (hud == null || hud.gameObject.scene != gameObject.scene) return;
+            if (SaveSystem.MarkUnknownSignalReceived(isMapPoint ? "map-point:" + signalId : signalId))
                 hud.ShowStationSignalPrompt(this);
+            else if (!IsOpen && signalId == unknownSignalId && isMapPoint == unknownSignalIsMapPoint)
+                signalReminderUntil = Time.time + GameplayHud.HintDuration;
         }
 
         internal bool RevealUnknownSignal(string stationId, Vector2 worldPosition)
@@ -773,6 +782,7 @@ namespace AnimalGame.World.Map
 
         internal void ClearUnknownSignal()
         {
+            signalReminderUntil = 0f;
             unknownSignalWorldPosition = null;
             unknownSignalId = null;
             unknownSignalIsMapPoint = false;
@@ -901,6 +911,7 @@ namespace AnimalGame.World.Map
             UnityEngine.Cursor.visible = false;
             active = this;
             IsOpen = true;
+            signalReminderUntil = 0f;
             closing = false;
             openingElapsed = 0f;
             closingRemaining = 1f;

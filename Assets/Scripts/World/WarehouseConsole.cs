@@ -18,6 +18,8 @@ namespace AnimalGame.World
         {
             tower = GetComponentInParent<WeatherTower>();
             interactionTrigger = GetComponent<BoxCollider2D>();
+            if (interactionPrompt.TryGetComponent<Interaction.WorldInteractionHint>(out var hint))
+                hint.SetActionLabel("OPEN WAREHOUSE");
         }
 
         private void OnEnable() => interactWasHeld = WorldStationInteraction.IsInteractHeld();
@@ -28,7 +30,9 @@ namespace AnimalGame.World
             bool pressed = held && !interactWasHeld;
             interactWasHeld = held;
 
-            bool available = CanInteract && (!tower.UsesStationPlugs || tower.CanPlug(WeatherTowerSocket.Cargo, tower.Player));
+            bool inRange = CanInteract;
+            bool available = inRange && (!tower.UsesStationPlugs || tower.CanPlug(WeatherTowerSocket.Cargo, tower.Player));
+            if (inRange && !available) tower.IndicateSocketSide(WeatherTowerSocket.Cargo);
             if (available && pressed)
                 available = !(tower.UsesStationPlugs
                     ? tower.TryPlug(WeatherTowerSocket.Cargo, tower.Player, this, TryOpen, () => WarehouseUI.IsOpenFor(this))

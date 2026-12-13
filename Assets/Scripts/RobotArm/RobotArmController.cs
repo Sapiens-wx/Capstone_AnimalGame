@@ -125,10 +125,11 @@ namespace AnimalGame.RobotArm
         public bool IsBlocked { get; private set; }
         public WorldInteraction HeldObject => heldObject;
         internal event System.Action<WorldInteraction> ObjectGrabbed;
-        internal bool ClawsCanContactWorld => initialized && HandsReady && Upright && CanOperate
-            && State != RobotArmState.Recycling && !IsTumbleArmLayoutActive && !mover.IgnoreCollisionAndTerrain
-            && !StationPlugActive && !GoalReprogrammingPlugActive && !CaseSearchActive
-            && !openingArmPresentation && !inventoryPresentationActive
+        internal bool CanControlArms => initialized && Upright && CanOperate
+            && !inventoryPresentationActive && !openingArmPresentation && !StationPlugActive
+            && !GoalReprogrammingPlugActive && !CaseSearchActive && State != RobotArmState.Recycling;
+        internal bool ClawsCanContactWorld => CanControlArms && HandsReady
+            && !IsTumbleArmLayoutActive && !mover.IgnoreCollisionAndTerrain
             && !AnimalGame.MainUI.MainUI.BlocksGameplay
             && !AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(gameObject);
         /// <summary>Read-only native inlet geometry for optional scene-local teaching cues, in MarkerVisualRoot coordinates.</summary>
@@ -779,10 +780,14 @@ namespace AnimalGame.RobotArm
             AddHeldMotion(plan, left.Pose, right.Pose, FrameAt(position, rotation), rotation, heldOffset);
         }
 
-        private void TryGrab()
+        // Use the same two hand contacts and tie-break as TryGrab. A single contact
+        // only matters when neither hand could already grab another object.
+        internal WorldInteraction FindGrip(out int mask, out int missingHand)
         {
             QueryHand(left, leftHits); QueryHand(right, rightHits);
-            WorldInteraction best = null; int mask = 0; float bestDistance = float.PositiveInfinity;
+            mask = missingHand = 0;
+            WorldInteraction best = null;
+            float bestDistance = float.PositiveInfinity;
             for (int pass = 0; pass < 2; pass++)
             {
                 List<WorldInteraction> hits = pass == 0 ? leftHits : rightHits;
@@ -790,7 +795,11 @@ namespace AnimalGame.RobotArm
                 {
                     if (item.Owner != null) continue;
                     int hands = (leftHits.Contains(item) ? 1 : 0) | (rightHits.Contains(item) ? 2 : 0);
-                    if (item.RequiredHands == 2 && hands != 3) continue;
+                    if (item.RequiredHands == 2 && hands != 3)
+                    {
+                        if (missingHand == 0) missingHand = hands == 1 ? 2 : 1;
+                        continue;
+                    }
                     if (item.RequiredHands == 1) hands = (hands & 1) != 0 ? 1 : 2;
                     Vector2 anchor = hands == 3 ? (HandWorld(left) + HandWorld(right)) * .5f
                         : HandWorld(hands == 1 ? left : right);
@@ -800,6 +809,40 @@ namespace AnimalGame.RobotArm
                     { best = item; mask = hands; bestDistance = distance; }
                 }
             }
+            if (best != null) missingHand = 0;
+            return best;
+        }
+
+        internal WorldInteraction WasteInFront()
+        {
+            float reach = MaximumCommonReach();
+            float near = diameter * .5f;
+            var area = InteractionShape.Box(marker.MarkerVisualRoot, Vector2.up * ((near + reach) * .5f),
+                new Vector2(handSpacing + diameter, reach - near), map);
+            if (!WorldInteractionQuery.Query(area, WorldInteractionKind.Grabbable, map,
+                    gameObject.scene, leftHits, transform, restrictTo: mover.TowerCollisionRoot)) return null;
+
+            Vector2 origin = InteractionShape.ToQuery(transform.position, map);
+            WorldInteraction best = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var item in leftHits)
+            {
+                if (item.Owner != null || !item.TryGetComponent<GarbageItem>(out _)
+                    || (!item.Recyclable && !item.TryGetComponent<HeavyGarbagePull>(out _))) continue;
+                Vector2 center = item.GetShape(map).Center;
+                float distance = (center - origin).sqrMagnitude;
+                if (distance >= nearest || WorldInteractionQuery.Query(InteractionShape.Capsule(origin, center, 0f),
+                        WorldInteractionKind.Collision | WorldInteractionKind.SightBlocking, map, gameObject.scene,
+                        ignore: transform, ignoreHeld: item.MotionRoot, restrictTo: mover.TowerCollisionRoot)) continue;
+                best = item;
+                nearest = distance;
+            }
+            return best;
+        }
+
+        private void TryGrab()
+        {
+            WorldInteraction best = FindGrip(out int mask, out _);
             if (best == null || !best.TryGrab(this)) return;
             if (!this || !isActiveAndEnabled || best == null || !best.Available || best.Owner != this)
             {

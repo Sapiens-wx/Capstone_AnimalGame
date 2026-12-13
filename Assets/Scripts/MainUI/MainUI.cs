@@ -93,7 +93,8 @@ namespace AnimalGame.MainUI
         internal void GrantRecycleRewards(GarbageItem garbage)
         {
             if (IsOpeningArmWaste(garbage)) AddItem(openingArmScrap, OpeningArmScrapQuantity);
-            else InventoryController.GrantRecycleRewards(garbage.Size);
+            else if (InventoryController.GrantRecycleRewards(garbage.Size).Remaining > 0)
+                cargoOverflowUntil = Time.time + HintDuration;
             if (IsCargoLocked && !OpeningCargoSliding) openingCargoSlide = 0f;
         }
         public void SetItem(int index, InventoryItem item) => InventoryController.SetItem(index, item);
@@ -247,6 +248,7 @@ namespace AnimalGame.MainUI
             time = root.Q("Time");
             sound = root.Q("Sound");
             inventory = root.Q("Inventory");
+            cargoTabTitle = inventory.Q<Label>("Label-Cargo");
             grid = root.Q("InventoryGrid");
             frame = root.Q<HudFrameElement>("Frame");
             compass = root.Q<CompassElement>("Compass");
@@ -261,13 +263,6 @@ namespace AnimalGame.MainUI
             openingWildlifeScan = root.Q("OpeningWildlifeScan");
             openingWildlifePhotos = root.Q("OpeningWildlifePhotos");
             openingWildlifeCamera = root.Q("OpeningWildlifeCamera");
-            openingWildlifeShot = root.Q("OpeningWildlifeShot");
-            openingArmHint = root.Q("OpeningArmHint");
-            openingArmMotionHint = root.Q("OpeningArmMotionHint");
-            openingArmMotionAction = root.Q<Label>("OpeningArmMotionAction");
-            openingGrabHint = root.Q("OpeningGrabHint");
-            openingGrabAction = root.Q<Label>("OpeningGrabAction");
-            openingHeavyGarbageHint = root.Q("OpeningHeavyGarbageHint");
             openingRepairHint = root.Q("OpeningRepairHint");
             openingCargoHint = root.Q("OpeningCargoHint");
             timeOrbit = root.Q<TimeOrbitElement>("TimeOrbit");
@@ -465,7 +460,6 @@ namespace AnimalGame.MainUI
             AdvanceStationSignalPrompt(Time.unscaledDeltaTime);
             AdvanceOpeningTraversalHint(Time.unscaledDeltaTime);
             AdvanceOpeningInterestScanHint(Time.unscaledDeltaTime);
-            AdvanceOpeningHeavyGarbageHint(Time.unscaledDeltaTime);
             AdvanceOpeningCargoHint(Time.unscaledDeltaTime);
             UpdateDriveDamageWarning();
             RefreshRobotNotebook(Time.unscaledDeltaTime);
@@ -859,8 +853,7 @@ namespace AnimalGame.MainUI
             EndOpeningPresentation();
             HideDriveDamageWarning();
             if (openingWasteWaypoint != null) openingWasteWaypoint.ClearTarget();
-            openingInletOutline?.Hide();
-            TrackOpeningHeavyGarbage(null);
+            ResetContextHints();
             robotNotebookOpen = false;
             robotNotebookView?.Tick(false, false, 0f, tabDamaged: false);
             RefreshOpeningGoalHint(false, 0f);

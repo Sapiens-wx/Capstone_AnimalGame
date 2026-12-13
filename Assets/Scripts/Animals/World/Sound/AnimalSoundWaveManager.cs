@@ -80,6 +80,20 @@ namespace AnimalGame.Animals
                 opening);
         }
 
+        // A cue comes from a rendered ripple inside the HUD, never from a hidden animal's position.
+        internal static bool HasVisibleCue(Camera camera, Vector2 center, float radius)
+        {
+            if (instance == null) return false;
+            foreach (var wave in instance.waves)
+            {
+                if (!wave.Active || wave.Opening || wave.Renderer.forceRenderingOff || !wave.Renderer.isVisible
+                    || wave.Properties.GetFloat(OpacityProperty) * wave.Color.a < .05f) continue;
+                Vector3 point = camera.WorldToScreenPoint(wave.Transform.position);
+                if (point.z > 0f && ((Vector2)point - center).sqrMagnitude < radius * radius) return true;
+            }
+            return false;
+        }
+
         internal static void ClearOpeningWaves()
         {
             if (instance == null) return;

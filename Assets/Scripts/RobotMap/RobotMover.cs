@@ -376,6 +376,8 @@ namespace AnimalGame.RobotMap
 
         internal void Teleport(Vector2 worldPosition, Quaternion rotation)
         {
+            var player = HeightMapPlayerSceneBootstrap.inst;
+            if (player != null && player.robot == this) AnimalGame.MainUI.MainUI.Active?.ResetContextHints();
             RecallRecoveryWinch();
             ClearMotionForExternalControl();
             transform.SetPositionAndRotation(new Vector3(worldPosition.x, worldPosition.y, transform.position.z), rotation);

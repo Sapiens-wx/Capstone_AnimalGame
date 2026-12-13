@@ -176,12 +176,11 @@ namespace AnimalGame.RobotMap
             contourCapture.Dispose();
             pendingResult = null;
             pendingSubject = null;
-            if (!TrySelectMainSubject(
-                    out AnimalPhotoSubject subject,
-                    out float frameCoverage))
-            {
-                return;
-            }
+            var markers = controller.GetComponent<BioScanAnimalMarkerUI>();
+            bool selected = EvaluateFrame(out AnimalPhotoSubject subject, out float frameCoverage,
+                out FrameIssue issue, markers);
+            AnimalGame.MainUI.MainUI.Active?.ReportFramingResult(this, selected ? FrameIssue.None : issue);
+            if (!selected) return;
 
             AnimalPhoto selectedPhoto = TutorialWolf != null ? TutorialWolf.GetPhoto(subject) : null;
             bool isTutorialPhoto = selectedPhoto != null;
@@ -217,10 +216,16 @@ namespace AnimalGame.RobotMap
                 photographedAnimal.NotifyPhotographed(controller.transform);
         }
 
-        private bool TrySelectMainSubject(
+        internal enum FrameIssue { None, OutsideFrame, TooSmall }
+
+        private bool TrySelectMainSubject(out AnimalPhotoSubject selectedSubject, out float selectedCoverage)
+            => EvaluateFrame(out selectedSubject, out selectedCoverage, out _, null);
+
+        private bool EvaluateFrame(
             out AnimalPhotoSubject selectedSubject,
-            out float selectedCoverage)
+            out float selectedCoverage, out FrameIssue issue, BioScanAnimalMarkerUI markers)
         {
+            issue = FrameIssue.None;
             selectedSubject = null;
             selectedCoverage = 0f;
             if (mapCamera == null
@@ -277,12 +282,9 @@ namespace AnimalGame.RobotMap
                 float subjectLongestSide = Mathf.Max(
                     subjectScreenRect.width,
                     subjectScreenRect.height);
-                if (subjectArea < minimumSubjectAreaPixels
-                    || subjectLongestSide
-                    < minimumSubjectLongestSidePixels)
-                {
-                    continue;
-                }
+                bool tooSmall = subjectArea < minimumSubjectAreaPixels
+                    || subjectLongestSide < minimumSubjectLongestSidePixels;
+                if (tooSmall && markers == null) continue;
 
                 float intersectionArea = CalculateRectFrameIntersectionArea(
                     subjectScreenRect,
@@ -290,8 +292,13 @@ namespace AnimalGame.RobotMap
                 float coverage = subjectArea > 0.0001f
                     ? intersectionArea / subjectArea
                     : 0f;
-                if (coverage < minimumSubjectCoverage)
+                if (tooSmall || coverage < minimumSubjectCoverage)
+                {
+                    // Only diagnose an actual shutter release on a known, visible subject.
+                    if (markers != null && issue != FrameIssue.TooSmall && markers.HasVisibleScannedAnimal(subject))
+                        issue = coverage < minimumSubjectCoverage ? FrameIssue.OutsideFrame : FrameIssue.TooSmall;
                     continue;
+                }
 
                 float centeredness = 1f - Mathf.Clamp01(
                     Vector2.Distance(

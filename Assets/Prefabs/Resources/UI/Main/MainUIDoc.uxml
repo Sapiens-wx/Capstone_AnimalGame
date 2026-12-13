@@ -112,45 +112,11 @@
                 <ui:Label text="RB" class="driving-control-key" />
                 <ui:Label text="OPEN CAMERA" class="driving-control-action" />
             </ui:VisualElement>
-            <ui:VisualElement name="OpeningWildlifeShot">
-                <ui:VisualElement class="driving-control">
-                    <ui:Label text="R" class="driving-control-key driving-control-stick" />
-                    <ui:Label text="MOVE PHOTO AIM" class="driving-control-action" />
-                </ui:VisualElement>
-                <ui:VisualElement class="driving-control">
-                    <ui:Label text="RB" class="driving-control-key" />
-                    <ui:Label text="HOLD TO TAKE PHOTO" class="driving-control-action" />
-                </ui:VisualElement>
-            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="OpeningGoalModuleHint" picking-mode="Ignore" class="opening-control-hint opening-control-hint-large">
             <ui:VisualElement class="driving-control">
                 <hud:DpadGlyphElement direction="-1,0" class="driving-control-dpad" />
                 <ui:Label text="OPEN GOAL MODULE" class="driving-control-action" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="OpeningArmHint" picking-mode="Ignore" class="opening-control-hint">
-            <ui:VisualElement class="driving-control">
-                <ui:Label text="L" class="driving-control-key driving-control-stick" />
-                <ui:Label text="PRESS TO EXTEND / RETRACT ARMS" class="driving-control-action" />
-            </ui:VisualElement>
-            <ui:VisualElement name="OpeningArmMotionHint" class="driving-control">
-                <ui:Label text="L" class="driving-control-key driving-control-stick" />
-                <ui:Label name="OpeningArmMotionAction" class="driving-control-action" />
-            </ui:VisualElement>
-            <ui:VisualElement name="OpeningGrabHint" class="driving-control">
-                <ui:Label text="A" class="driving-control-key driving-control-stick" />
-                <ui:Label name="OpeningGrabAction" class="driving-control-action" />
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="OpeningHeavyGarbageHint" picking-mode="Ignore" class="opening-control-hint">
-            <ui:VisualElement class="driving-control">
-                <ui:Label text="A" class="driving-control-key driving-control-stick" />
-                <ui:Label text="KEEP HOLDING" class="driving-control-action" />
-            </ui:VisualElement>
-            <ui:VisualElement class="driving-control">
-                <ui:Label text="LT" class="driving-control-key" />
-                <ui:Label text="HOLD TO REVERSE AND BREAK APART" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="OpeningRepairHint" picking-mode="Ignore" class="opening-control-hint">
@@ -195,6 +161,10 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="EquipmentHints" picking-mode="Ignore" class="equipment-hints">
+            <ui:VisualElement name="ContextHelpKey" class="driving-control">
+                <hud:DpadGlyphElement direction="0,-1" class="driving-control-dpad" />
+                <ui:Label text="CONTROLS" class="driving-control-action" />
+            </ui:VisualElement>
             <ui:VisualElement name="DroneLaunchHint" class="driving-control">
                 <ui:Label text="X" class="driving-control-key driving-control-key-wide" />
                 <ui:Label text="LAUNCH DRONE" class="driving-control-action" />

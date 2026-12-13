@@ -118,6 +118,23 @@ namespace AnimalGame.RobotMap
             && IsBodyInPlayerView(entity.GetComponent<AnimalPhotoSubject>(),
                 scanInput.GetUiCenterScreenPoint(), scanInput.GetUiRingScreenRadiusPixels());
 
+        // Only scanned animals count. The star may already have faded, or be
+        // visible at the edge of the screen while the actual body is outside.
+        internal bool HasVisibleScannedAnimal(AnimalPhotoSubject subject = null)
+        {
+            if (markers.Count == 0 || !isActiveAndEnabled || !worldCamera.isActiveAndEnabled
+                || !scanInput.isActiveAndEnabled) return false;
+            Vector2 center = scanInput.GetUiCenterScreenPoint();
+            float radius = scanInput.GetUiRingScreenRadiusPixels();
+            foreach (var marker in markers.Values)
+            {
+                if (marker.Entity == null || !marker.Entity.IsScannable || marker.Subject == null
+                    || (subject != null && marker.Subject != subject)) continue;
+                if (IsBodyInPlayerView(marker.Subject, center, radius)) return true;
+            }
+            return false;
+        }
+
         public void ShowScannedAnimal(DiscoverableEntity entity)
         {
             if (entity == null || entity.Kind != DiscoverableKind.Animal

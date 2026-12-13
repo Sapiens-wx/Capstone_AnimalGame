@@ -264,6 +264,15 @@ namespace AnimalGame.MainUI
             expansion.style.unityTextAlign = TextAnchor.MiddleLeft;
             artwork.Add(expansion);
 
+            var fieldControls = new Label("D-PAD DOWN    CONTROLS        U    UNSTUCK (KEYBOARD)")
+                { pickingMode = PickingMode.Ignore };
+            fieldControls.style.position = Position.Absolute;
+            fieldControls.style.top = Length.Percent(100f);
+            fieldControls.style.width = Length.Percent(100f);
+            fieldControls.style.unityTextAlign = TextAnchor.MiddleCenter;
+            fieldControls.style.color = HudDrawing.Yellow;
+            artwork.Add(fieldControls);
+
             pauseControlsGuide.RegisterCallback<GeometryChangedEvent>(evt =>
             {
                 Vector2 area = evt.newRect.size;
@@ -274,6 +283,7 @@ namespace AnimalGame.MainUI
                 artwork.style.left = (area.x - width) * .5f;
                 artwork.style.top = (area.y - height) * .5f;
                 expansion.style.fontSize = width * .029f;
+                fieldControls.style.fontSize = width * .019f;
             });
         }
 

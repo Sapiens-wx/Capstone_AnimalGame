@@ -189,6 +189,10 @@ namespace AnimalGame.RobotMap
         public bool IsExiting => state == PhotoModeState.Exiting;
         public bool IsFocusing => captureState == PhotoCaptureState.Focusing;
         public bool IsFocused => captureState == PhotoCaptureState.Focused;
+        internal bool AwaitingShutterPress => IsFocused && shutterArmed;
+        internal bool HoldTakesPhoto => UsesFixedPrimeHandling || UsesZoomHoldShutter;
+        internal bool CanOfferCamera => isActiveAndEnabled && !IsActive && CanEnterPhotoMode()
+            && OpeningWildlifeTutorial.CameraUnlocked(gameObject.scene);
         public bool IsFocusComplete =>
             captureState == PhotoCaptureState.Focused
             || captureState == PhotoCaptureState.Capturing

@@ -398,7 +398,7 @@ namespace AnimalGame.MapTest
             var bootstrap = GetComponent<HeightMapPlayerSceneBootstrap>();
             var wasteWaypoint = hud.gameObject.AddComponent<TutorialWaypointIndicator>();
             wasteWaypoint.Configure(bootstrap, tutorialWaypointSprite);
-            hud.ShowOpeningArmHints(arms, marker, map.MapPositionToWorld(armHintLineSouth),
+            hud.ShowOpeningArmHints(map.MapPositionToWorld(armHintLineSouth),
                 map.MapPositionToWorld(armHintLineNorth),
                 map.MapMetersToWorldDistance(Vector2.right, ArmTutorialApproachDepthMeters), wasteWaypoint);
             gameObject.AddComponent<OpeningInterestScanLesson>().Bind(firstTower,
@@ -424,7 +424,7 @@ namespace AnimalGame.MapTest
         private void EnableGameplay(WeatherTower firstTower, Rect? goalLessonArea)
         {
             var bootstrap = GetComponent<HeightMapPlayerSceneBootstrap>();
-            hud.EnableOpeningRecoveryTutorial(bootstrap);
+            hud.EnableGameplayHints(bootstrap);
             hud.EnableRobotGoalModule(goalLessonArea);
             gameObject.AddComponent<GoalModuleReprogramming>().Bind(firstTower,
                 fallbackRepairTower.GetComponentInChildren<CheckpointRefitTerminal>(true), robot, arms, hud, cameraShake);

@@ -63,6 +63,7 @@ namespace AnimalGame.MainUI
             openingGoalHintPending = false;
             openingGoalHintArea = null;
             robotNotebookView.SetReprogrammed(true, SaveSystem.NotebookEntries);
+            robotNotebookView.PulseTab();
         }
 
         internal void CancelGoalModuleReprogramming()

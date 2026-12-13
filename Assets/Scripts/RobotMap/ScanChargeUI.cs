@@ -202,6 +202,8 @@ namespace AnimalGame.RobotMap
                                   || state == ScanVisualState.Charged;
         public bool IsGestureHeld => rawScanHeldLastFrame;
         public bool IsTapPending => shortTapWaiting;
+        internal enum GestureResult { None, SingleTap, EarlyRelease, Fired }
+        internal GestureResult LastGesture { get; private set; }
         public float GestureHold01 => Mathf.Clamp01(rawScanHoldElapsed
             / (biologicalScanMinimumHoldDuration + maximumChargeDuration));
         public event Action ScanHoldReleased;
@@ -388,6 +390,7 @@ namespace AnimalGame.RobotMap
 
         private void Update()
         {
+            LastGesture = GestureResult.None;
             float deltaTime = Time.unscaledDeltaTime;
 
             if (!showScanRing && ringPhase != ScanRingPhase.Hidden)
@@ -429,6 +432,7 @@ namespace AnimalGame.RobotMap
                     if (!scanHeld)
                     {
                         // Releasing before maximum charge cancels the scan.
+                        if (inputAvailable && !droneScan) LastGesture = GestureResult.EarlyRelease;
                         CancelCharge();
                         break;
                     }
@@ -481,6 +485,7 @@ namespace AnimalGame.RobotMap
                 shortTapWindowRemaining -= Mathf.Max(0f, deltaTime);
                 if (shortTapWindowRemaining <= 0f)
                 {
+                    LastGesture = GestureResult.SingleTap;
                     shortTapWaiting = false;
                     shortTapWindowRemaining = 0f;
                 }
@@ -601,6 +606,7 @@ namespace AnimalGame.RobotMap
 
         private void BeginRelease()
         {
+            LastGesture = GestureResult.Fired;
             ClearFullyChargedCameraShake();
             state = ScanVisualState.Releasing;
             releaseElapsed = 0f;
@@ -614,6 +620,7 @@ namespace AnimalGame.RobotMap
 
         private void BeginTerrainScan()
         {
+            LastGesture = GestureResult.Fired;
             releaseRingElapsed = 0f;
             ringPhase = ScanRingPhase.Expanding;
             ShowRingAt(robotRingRadiusPixels, releaseRingColor);

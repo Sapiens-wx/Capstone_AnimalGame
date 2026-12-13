@@ -10,7 +10,7 @@ namespace AnimalGame.MainUI
         private const float RecoveryStableSeconds = .8f;
         private const float RecoverySafeBalance = .9f;
 
-        private HeightMapPlayerSceneBootstrap recoveryPlayer;
+        private HeightMapPlayerSceneBootstrap hintPlayer;
         private VisualElement recoveryHint, recoveryBrace, recoveryBraceArrow, recoveryActionRow, recoveryActionArrow;
         private VisualElement recoveryEffort, recoveryEffortFill;
         private Label recoveryTitle, recoveryKey, recoveryAction, recoveryCadence;
@@ -18,7 +18,7 @@ namespace AnimalGame.MainUI
         private float recoveryStableTime, recoveryOpacity;
         private bool RecoveryHintVisible => recoveryOpacity > 0f;
 
-        internal void EnableOpeningRecoveryTutorial(HeightMapPlayerSceneBootstrap player) => recoveryPlayer = player;
+        internal void EnableGameplayHints(HeightMapPlayerSceneBootstrap player) => hintPlayer = player;
 
         private void BindOpeningRecoveryHint()
         {
@@ -48,18 +48,18 @@ namespace AnimalGame.MainUI
 
         private void AdvanceOpeningRecoveryTutorial(float deltaTime)
         {
-            if (recoveryPlayer == null || recoveryHint == null) return;
+            if (hintPlayer == null || recoveryHint == null) return;
             if (OpeningHudPresentationBlocked || IsInventoryOpen || InventoryProgress > .001f
-                || recoveryPlayer.photoMode.IsActive || recoveryPlayer.photoMode.IsInputLocked
-                || recoveryPlayer.photoResultView?.IsShowing == true)
+                || hintPlayer.photoMode.IsActive || hintPlayer.photoMode.IsInputLocked
+                || hintPlayer.photoResultView?.IsShowing == true)
             {
                 recoveryOpacity = 0f;
                 recoveryHint.style.display = DisplayStyle.None;
                 return;
             }
 
-            var tumble = recoveryPlayer.tumble;
-            var balance = recoveryPlayer.balance;
+            var tumble = hintPlayer.tumble;
+            var balance = hintPlayer.balance;
             var counter = balance.SelfRightingCounterDirectionLocal;
             if (tumble.State != RobotTumbleState.Upright || tumble.IsBalanceRecoveryActive || counter != Vector2.zero)
             {
@@ -68,7 +68,7 @@ namespace AnimalGame.MainUI
             }
             else if (recoveryActive)
             {
-                var robot = recoveryPlayer.robot;
+                var robot = hintPlayer.robot;
                 bool stable = !balance.IsTippedOver && balance.CurrentState.Magnitude <= RecoverySafeBalance
                     && !robot.IsLevelThreeUnstable && !robot.IsAutoAligningDownhill;
                 recoveryStableTime = stable ? recoveryStableTime + Mathf.Min(Time.deltaTime, .1f) : 0f;
@@ -93,8 +93,8 @@ namespace AnimalGame.MainUI
 
         private void ShowRecoveryAction(RobotTumbleController tumble, Vector2 counter)
         {
-            var righting = recoveryPlayer.selfRightingController;
-            var arms = recoveryPlayer.armController;
+            var righting = hintPlayer.selfRightingController;
+            var arms = hintPlayer.armController;
             if (tumble.State is RobotTumbleState.Tumbling or RobotTumbleState.FinalRocking)
                 SetRecoveryAction("WAIT FOR CHASSIS TO SETTLE");
             else if (tumble.IsSelfRightingVisualActive)

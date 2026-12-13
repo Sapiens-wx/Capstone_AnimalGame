@@ -16,6 +16,7 @@ namespace AnimalGame.MainUI
         private void BindEquipmentHints()
         {
             equipmentHints = stage.Q("EquipmentHints");
+            contextHelpKey = equipmentHints.Q("ContextHelpKey");
             droneLaunchHint = equipmentHints?.Q("DroneLaunchHint");
             winchPlacementHint = equipmentHints?.Q("WinchPlacementHint");
             openingExpansionHint = stage.Q("OpeningExpansionHint");
@@ -39,7 +40,7 @@ namespace AnimalGame.MainUI
                 openingExpansionHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
             }
             winchPlacementHint.style.display = mover != null && mover.EquippedBackModule == RobotBackModule.RecoveryWinch
-                && !mover.RecoveryWinchAnchorWorld.HasValue && mover.CanUseRecoveryWinch()
+                && !mover.RecoveryWinchAnchorWorld.HasValue && mover.CanUseRecoveryWinch() && mover.CanPlantRecoveryWinch
                 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 

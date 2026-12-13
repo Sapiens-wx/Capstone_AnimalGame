@@ -75,6 +75,8 @@ namespace AnimalGame.RobotMap
                 && (!TryGetComponent(out RobotHeightMotionDetector heightMotion) || !heightMotion.IsAirborne);
         }
 
+        internal bool CanPlantRecoveryWinch => traversalEvaluator.CanPlantRecoveryWinch(transform.position, Forward);
+
         internal bool CanPickUpRecoveryWinch(Vector2 anchor)
         {
             Vector2 offset = anchor - (Vector2)transform.position;
@@ -129,9 +131,7 @@ namespace AnimalGame.RobotMap
 
             if (RecoveryWinchAnchorWorld is not Vector2 anchor)
             {
-                if (!pressed) return;
-                Vector2 position = transform.position;
-                if (traversalEvaluator.CanPlantRecoveryWinch(position, Forward)) RecoveryWinchAnchorWorld = position;
+                if (pressed && CanPlantRecoveryWinch) RecoveryWinchAnchorWorld = transform.position;
                 return;
             }
 

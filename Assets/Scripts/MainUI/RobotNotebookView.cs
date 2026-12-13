@@ -210,6 +210,9 @@ namespace AnimalGame.MainUI
             tabFault.style.display = clean ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
+        private float tabPulseUntil;
+        internal void PulseTab() => tabPulseUntil = Time.unscaledTime + MainUI.HintDuration;
+
         internal void Tick(bool open, bool visible, float unscaledDeltaTime, bool tabDamaged)
         {
             slide = visible ? Mathf.MoveTowards(slide, open ? 1f : 0f, unscaledDeltaTime / SlideDuration) : 0f;
@@ -225,6 +228,7 @@ namespace AnimalGame.MainUI
             bool visible = showTab && openness < 1f;
             tab.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible || !(fit > 0f)) return;
+            tabWord.style.opacity = MainUI.TabPulse(tabPulseUntil - Time.unscaledTime);
 
             PositionTab(tab, size, fit, retractProgress: openness);
             tabClip.style.right = size.x - PanelLeft(size, fit, openness);

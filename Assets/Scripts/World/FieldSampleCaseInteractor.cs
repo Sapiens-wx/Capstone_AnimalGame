@@ -33,6 +33,8 @@ namespace AnimalGame.World
         private Stage stage;
         private float lid, previousTimeScale;
         private bool wasHeld, nearbyShowsCarry;
+        private float nearbyTime;
+        private bool showingStow;
         private Pose pickupPose;
         private Transform pickupParent;
         private bool pickupScoped;
@@ -64,7 +66,7 @@ namespace AnimalGame.World
             wasHeld = interactHeld;
             if (stage == Stage.Idle)
             {
-                SetNearby(FindNearby());
+                SetNearby(FindNearby(), dt);
                 if (nearby == null || !pressed || cancelPressed || Tutorial.TutorialContinueInput.BlocksWorldSouth(gameObject.scene)) return;
                 Vector2 point = nearby.ReachPoint(transform.position);
                 // Only a press begun with both arms fully out can become a whole-case pickup.
@@ -141,7 +143,16 @@ namespace AnimalGame.World
                     if (released && arms.CaseCarryAtInlet) BeginStow();
                     else TrySetDown(retractArms: cancelPressed);
                 }
-                else if (pressed && target.PromptVisible) target.ShowPrompt(null);
+                else if (interactHeld && arms.CaseCarryReady)
+                {
+                    bool stow = arms.CaseCarryAtInlet;
+                    if (pressed || !target.PromptVisible || showingStow != stow)
+                    {
+                        showingStow = stow;
+                        target.ShowPrompt(stow ? "RELEASE TO STOW" : "RELEASE TO PLACE",
+                            stow ? null : "L", stow ? null : "MOVE TO INLET TO STOW", ownsInput: true);
+                    }
+                }
                 return;
             }
 
@@ -215,15 +226,26 @@ namespace AnimalGame.World
             return closest;
         }
 
-        private void SetNearby(FieldSampleCase next)
+        private void SetNearby(FieldSampleCase next, float dt = 0f)
         {
             bool showCarry = next != null && arms.CanCarryGroundCase;
-            if (nearby == next && nearbyShowsCarry == showCarry) return;
+            if (nearby == next && nearbyShowsCarry == showCarry)
+            {
+                if (nearby == null || showCarry) return;
+                float before = nearbyTime;
+                nearbyTime += dt;
+                if (before < Hud.HintDelay && nearbyTime >= Hud.HintDelay)
+                    nearby.ShowPrompt("OPEN", "L3", "EXTEND ARMS TO CARRY");
+                else if (before < Hud.HintDelay + Hud.HintDuration && nearbyTime >= Hud.HintDelay + Hud.HintDuration)
+                    nearby.ShowPrompt("OPEN");
+                return;
+            }
             if (nearby != null && nearby != next) nearby.ShowPrompt(null);
+            nearbyTime = 0f;
             nearby = next;
             nearbyShowsCarry = showCarry;
             if (nearby != null)
-                nearby.ShowPrompt("OPEN", showCarry ? "A" : null, showCarry ? "HOLD TO CARRY" : null);
+                nearby.ShowPrompt(showCarry ? "TAP TO OPEN" : "OPEN", showCarry ? "A" : null, showCarry ? "HOLD TO CARRY" : null);
         }
 
         public bool TryPlaceFromCargo(InventoryStore cargo, int slot)

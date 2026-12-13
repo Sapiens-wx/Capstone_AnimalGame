@@ -186,6 +186,7 @@ namespace AnimalGame.World
                 Landing landing = call ?? (platform == lift ? MainLanding : EastLanding);
                 if (!TryFindLiftSocket(landing, out WeatherTowerSocket socket))
                 {
+                    if (LiftInputAvailable()) IndicateSocketSide(socket);
                     SetLiftPrompt(null);
                     return;
                 }

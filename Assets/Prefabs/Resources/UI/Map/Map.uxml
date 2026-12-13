@@ -53,7 +53,7 @@
             <ui:VisualElement class="map-action">
                 <ui:VisualElement class="map-action-underline" />
                 <ui:Label name="map-pin-key" text="A" class="map-action-key" />
-                <ui:Label text="Place / Remove Pin" class="map-action-caption" />
+                <ui:Label name="map-pin-caption" text="Place Pin" class="map-action-caption" />
             </ui:VisualElement>
             <ui:VisualElement class="map-action">
                 <ui:VisualElement class="map-action-underline" />

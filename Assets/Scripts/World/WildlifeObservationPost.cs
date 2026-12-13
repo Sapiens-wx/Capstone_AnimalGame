@@ -77,6 +77,7 @@ namespace AnimalGame.World
         private bool scanned, interactWasHeld, playerInView;
 
         internal bool IsUnderground => state == State.Hidden;
+        internal bool NeedsDiscoveryScan => IsUnderground && !scanned;
 
         internal (bool Captured, bool Opened, bool Downloaded, bool CameraTaken) ScriptedTutorialProgress
         {
@@ -482,8 +483,8 @@ namespace AnimalGame.World
             Time.timeScale = 0f;
             state = State.Browsing;
             ShowPrompt(Prompt.None);
-            RefreshPanel();
             if (scriptedPhoto != null) SaveSystem.MarkScriptedObservationPostOpened(storageKey);
+            RefreshPanel();
         }
 
         private void DownloadPhoto()
@@ -495,15 +496,25 @@ namespace AnimalGame.World
         private void TakeCamera()
         {
             bool taken = SaveSystem.TakeObservationPostCamera(storageKey, Hud.Active.Inventory, cameraItem);
-            RefreshPanel(taken ? "CAMERA MOVED TO CARGO" : "CARGO FULL");
+            RefreshPanel(taken ? "CAMERA MOVED TO CARGO" : "CARGO FULL", blocked: !taken);
         }
 
-        private void RefreshPanel(string message = null)
+        private string TutorialNextAction()
+        {
+            if (scriptedPhoto == null) return null;
+            var progress = ScriptedTutorialProgress;
+            if (!progress.Captured || !progress.Opened) return null;
+            if (!progress.Downloaded) return "DOWNLOAD PHOTO";
+            return !progress.CameraTaken ? "TAKE CAMERA" : null;
+        }
+
+        private void RefreshPanel(string message = null, bool blocked = false)
         {
             var stored = SaveSystem.GetObservationPost(storageKey);
             bool cameraAvailable = !stored.CameraTaken
                 && (scriptedPhoto == null || SaveSystem.HasScriptedObservationPostCapture(storageKey));
-            panel.Refresh(stored.Photo, cameraAvailable ? cameraItem : null, message);
+            panel.Refresh(stored.Photo, cameraAvailable ? cameraItem : null,
+                blocked ? message : TutorialNextAction() ?? message);
         }
 
         private void ClosePanel()
@@ -665,8 +676,8 @@ namespace AnimalGame.World
             prompt = next;
             switch (next)
             {
-                case Prompt.Activate: interactionHint.SetPrompt("A", "ACTIVATE POST"); break;
-                case Prompt.PlugIn: interactionHint.SetPrompt("A", "ACCESS POST"); break;
+                case Prompt.Activate: interactionHint.SetPrompt("A", "ACTIVATE POST", null, TutorialNextAction()); break;
+                case Prompt.PlugIn: interactionHint.SetPrompt("A", "ACCESS POST", null, TutorialNextAction()); break;
                 case Prompt.Connecting: interactionHint.SetActionLabel("CONNECTING", ownsInput: true, showKey: false); break;
             }
             interactionHint.enabled = next != Prompt.None;

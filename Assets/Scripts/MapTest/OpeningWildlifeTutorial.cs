@@ -82,10 +82,11 @@ namespace AnimalGame.MapTest
                 var progress = post.ScriptedTutorialProgress;
                 if (!progress.Captured || !progress.Downloaded || !progress.CameraTaken)
                 {
-                    bool guideToPost = progress.Captured && !progress.Opened && inGame && !bootstrap.photoMode.IsActive;
+                    // Both items are required, even if the player closed the panel midway.
+                    bool guideToPost = progress.Captured && inGame && !bootstrap.photoMode.IsActive;
                     if (guideToPost) waypoint.SetTarget(postMapPosition);
                     else waypoint.ClearTarget();
-                    hud.ShowOpeningWildlifePrompt(guideToPost && post.IsUnderground ? Prompt.Scan : Prompt.None);
+                    hud.ShowOpeningWildlifePrompt(guideToPost && post.NeedsDiscoveryScan ? Prompt.Scan : Prompt.None);
                     return;
                 }
 

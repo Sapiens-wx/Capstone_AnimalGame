@@ -96,8 +96,13 @@ namespace AnimalGame.World
 
         private void Awake()
         {
-            if (useTutorialInteractionHint) WorldInteractionHint.ReplaceLegacyPrompt(interactionPrompt);
             InitializeSignal(GetComponentInParent<WeatherTower>());
+            if (useTutorialInteractionHint)
+            {
+                WorldInteractionHint.ReplaceLegacyPrompt(interactionPrompt);
+                interactionPrompt.GetComponent<WorldInteractionHint>().SetActionLabel(
+                    stationLog != null ? "OPEN STATION LOG" : "OPEN EARTHLINE");
+            }
         }
 
         internal CommunicationsSignalWave InitializeSignal(WeatherTower owner)
@@ -141,7 +146,9 @@ namespace AnimalGame.World
             bool pressed = held && !interactWasHeld;
             interactWasHeld = held;
             bool usesPlug = tower != null && tower.UsesStationPlugs;
-            bool available = CanInteract && (!usesPlug || tower.CanPlug(WeatherTowerSocket.Log, player));
+            bool inRange = CanInteract;
+            bool available = inRange && (!usesPlug || tower.CanPlug(WeatherTowerSocket.Log, player));
+            if (inRange && !available) tower.IndicateSocketSide(WeatherTowerSocket.Log);
             if (available && pressed)
                 available = !(usesPlug
                     ? tower.TryPlug(WeatherTowerSocket.Log, player, this, TryOpen, IsPanelOpen)

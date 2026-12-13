@@ -51,6 +51,12 @@ namespace AnimalGame.Interaction
             holdKey = null;
         }
 
+        internal void SetLiftAction(bool call)
+        {
+            string action = call ? "CALL LIFT" : "RIDE LIFT";
+            if (actionLabel != action) SetActionLabel(action);
+        }
+
         public static void ReplaceLegacyPrompt(GameObject anchor)
         {
             if (anchor.TryGetComponent(out TextMesh text))
@@ -67,7 +73,8 @@ namespace AnimalGame.Interaction
                 if (bootstrap != null && bootstrap.gameObject.scene == gameObject.scene && bootstrap.mapCamera != null)
                 {
                     Vector3 screenPoint = bootstrap.mapCamera.WorldToScreenPoint(transform.position);
-                    if (hud.TryPlaceInteractionHint(prompt ??= CreatePrompt(), screenPoint, ownsGameplayInput)) return;
+                    if (hud.TryPlaceInteractionHint(prompt ??= CreatePrompt(), screenPoint, ownsGameplayInput)
+                        && hud.AllowInteractionPrompt(ownsGameplayInput)) return;
                 }
             }
 

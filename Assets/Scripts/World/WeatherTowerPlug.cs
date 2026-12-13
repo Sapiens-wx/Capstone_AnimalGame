@@ -29,6 +29,12 @@ namespace AnimalGame.World
         public bool UsesStationPlugs => HasOpenGround;
         internal Vector3 SocketWorldPosition(WeatherTowerSocket socket) => transform.TransformPoint(SocketPosition(socket));
 
+        internal void IndicateSocketSide(WeatherTowerSocket socket)
+        {
+            if (plugPhase != PlugPhase.Idle || arm == null || !arm.CanStartStationPlug) return;
+            GameHud.Active?.IndicateSocketSide(SocketWorldPosition(socket), transform.TransformVector(InsertionAxis(socket)));
+        }
+
         private Vector2 SocketPosition(WeatherTowerSocket socket) => socket switch
         {
             WeatherTowerSocket.Log => logContact,
@@ -119,8 +125,10 @@ namespace AnimalGame.World
             socket = north ? top : bottom;
             if (!LiftInputAvailable()) return false;
             if (CanPlug(socket, player)) return true;
-            socket = north ? bottom : top;
-            return CanPlug(socket, player);
+            var alternate = north ? bottom : top;
+            if (!CanPlug(alternate, player)) return false;
+            socket = alternate;
+            return true;
         }
 
         private void BeginLiftPlug(WeatherTowerSocket socket, Landing landing, bool call)

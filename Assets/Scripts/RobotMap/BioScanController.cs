@@ -103,6 +103,7 @@ namespace AnimalGame.RobotMap
 
         private RobotMarkerView markerView;
         private BioScanAnimalMarkerUI animalMarkers;
+        internal BioScanAnimalMarkerUI AnimalMarkers => animalMarkers;
         private BioScanStaticAreaUI staticAreaMarkers;
         private ScanChargeUI scanInput;
         private bool detectsAnimals = true;

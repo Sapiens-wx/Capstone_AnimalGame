@@ -142,6 +142,7 @@ namespace AnimalGame.RobotMap
         [SerializeField, Min(0f)] private float cameraFollowOffsetAtRing = 1.25f;
 
         public RobotBalanceState CurrentState { get; private set; }
+        internal bool NeedsCounterbalance => Vector2.Dot(currentBalanceLocal, balanceVelocityLocal) >= 0f;
         internal Vector2 SelfRightingCounterDirectionLocal =>
             selfRightingInertiaMagnitude > 0f ? -selfRightingInertiaDirectionLocal : Vector2.zero;
         internal Camera ProjectionCamera => balanceCamera != null ? balanceCamera.ProjectionCamera : null;
