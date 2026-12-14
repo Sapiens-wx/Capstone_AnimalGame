@@ -15,7 +15,7 @@ namespace AnimalGame.MainUI
             private sealed class Row : VisualElement
             {
                 private readonly Label key = new(), action = new();
-                private readonly VisualElement arrow = new();
+                private readonly VisualElement arrow = new(), stickBase = new();
                 private readonly DpadGlyphElement pad = new();
                 private HintKeyMotion motion;
                 private float motionStart;
@@ -24,6 +24,10 @@ namespace AnimalGame.MainUI
                 {
                     AddToClassList("driving-control");
                     key.AddToClassList("driving-control-key");
+                    key.usageHints = UsageHints.DynamicTransform;
+                    stickBase.AddToClassList("driving-control-key");
+                    stickBase.AddToClassList("driving-control-stick");
+                    stickBase.AddToClassList("stick-hint-base");
                     action.AddToClassList("driving-control-action");
                     pad.AddToClassList("driving-control-dpad");
                     arrow.AddToClassList("recovery-stick-direction");
@@ -32,7 +36,7 @@ namespace AnimalGame.MainUI
                     Add(pad);
                     Add(arrow);
                     Add(action);
-                    pickingMode = key.pickingMode = pad.pickingMode = arrow.pickingMode =
+                    pickingMode = key.pickingMode = stickBase.pickingMode = pad.pickingMode = arrow.pickingMode =
                         action.pickingMode = PickingMode.Ignore;
                 }
 
@@ -45,7 +49,18 @@ namespace AnimalGame.MainUI
                         motionStart = Time.unscaledTime;
                         key.style.scale = StyleKeyword.Null;
                         key.style.translate = StyleKeyword.Null;
-                        EnableInClassList("orbit-control", motion == HintKeyMotion.Orbit);
+                        bool orbit = motion == HintKeyMotion.Orbit;
+                        EnableInClassList("orbit-control", orbit);
+                        if (orbit && key.parent != stickBase)
+                        {
+                            Insert(0, stickBase);
+                            stickBase.Add(key);
+                        }
+                        else if (!orbit && key.parent == stickBase)
+                        {
+                            Insert(0, key);
+                            stickBase.RemoveFromHierarchy();
+                        }
                     }
                     style.display = DisplayStyle.Flex;
                     key.style.display = input != null ? DisplayStyle.Flex : DisplayStyle.None;

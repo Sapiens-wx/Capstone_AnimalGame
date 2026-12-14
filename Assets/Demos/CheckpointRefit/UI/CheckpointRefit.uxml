@@ -1,7 +1,11 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:refit="AnimalGame.Demos.CheckpointRefit" xmlns:hud="AnimalGame.MainUI" xmlns:archive="AnimalGame.Animals.UI" editor-extension-mode="False">
     <Style src="CheckpointRefit.uss" />
     <ui:VisualElement name="refit-host" class="refit-host" picking-mode="Ignore">
-    <ui:Label name="refit-interaction-prompt" class="refit-interaction-prompt" picking-mode="Ignore" />
+    <ui:VisualElement name="refit-interaction-prompt" class="refit-interaction-prompt controller-prompt" picking-mode="Ignore">
+        <ui:Label text="A" class="controller-prompt-key" picking-mode="Ignore" />
+        <ui:Label text="[Enter]" class="refit-interaction-enter" picking-mode="Ignore" />
+        <ui:Label text="Maintenance" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:VisualElement name="refit-screen" class="refit-screen">
         <ui:VisualElement name="refit-stage" class="refit-stage">
             <ui:VisualElement class="maintenance-frame" picking-mode="Ignore" />

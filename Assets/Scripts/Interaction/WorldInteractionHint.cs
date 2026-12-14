@@ -103,7 +103,7 @@ namespace AnimalGame.Interaction
                     : new Label(key);
                 input.pickingMode = PickingMode.Ignore;
                 input.AddToClassList("driving-control-key");
-                input.AddToClassList("driving-control-key-wide");
+                input.AddToClassList(key == "A" ? "driving-control-stick" : "driving-control-key-wide");
                 row.Add(input);
             }
             var action = new Label(label) { pickingMode = PickingMode.Ignore };

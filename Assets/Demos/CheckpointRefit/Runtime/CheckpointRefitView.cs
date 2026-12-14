@@ -65,7 +65,7 @@ namespace AnimalGame.Demos.CheckpointRefit
         private float goalFaultIntro;
         private bool repairTutorialPending;
         private int repairPointerId = -1;
-        private Label prompt;
+        private VisualElement prompt;
         private Label checkpoint;
         private Label libraryLabel;
         private Label moduleId;
@@ -238,7 +238,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             screen.style.display = DisplayStyle.Flex;
             inspectionModal.style.display = DisplayStyle.None;
             SetInspectionControlsEnabled(true);
-            SetPrompt(string.Empty, false);
+            SetPrompt(false);
             RefreshPage();
             RefreshSelection();
             FitStage();
@@ -428,10 +428,10 @@ namespace AnimalGame.Demos.CheckpointRefit
         private static string FormatPercent(float value) =>
             float.IsNaN(value) ? "\u2014" : Mathf.RoundToInt(value * 100f) + "%";
 
-        public void SetPrompt(string text, bool visible)
+        public void SetPrompt(bool visible, bool gamepad = false)
         {
             if (!EnsureBound() || prompt == null) return;
-            prompt.text = text ?? string.Empty;
+            prompt.EnableInClassList("gamepad", gamepad);
             prompt.style.display = visible && !IsVisible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
@@ -626,7 +626,7 @@ namespace AnimalGame.Demos.CheckpointRefit
             refitTab.RegisterCallback<GeometryChangedEvent>(OnTabGeometryChanged);
             RegisterRepairPointerCallbacks(repairConfirm);
             RegisterRepairPointerCallbacks(goalReprogramConfirm);
-            prompt = root.Q<Label>("refit-interaction-prompt");
+            prompt = root.Q("refit-interaction-prompt");
             inspectionModal = root.Q<VisualElement>("refit-inspection-modal");
             checkpoint = root.Q<Label>("refit-checkpoint");
             libraryLabel = root.Q<Label>("refit-library-label");

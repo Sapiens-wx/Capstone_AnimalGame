@@ -494,7 +494,7 @@ namespace AnimalGame.Demos.CheckpointRefit.Editor
         }
         private void CheckPrompt(bool visible)
         {
-            Label prompt = terminal.View?.Document?.rootVisualElement.Q<Label>("refit-interaction-prompt");
+            VisualElement prompt = terminal.View?.Document?.rootVisualElement.Q("refit-interaction-prompt");
             Require(prompt != null && prompt.style.display.value == (visible ? DisplayStyle.Flex : DisplayStyle.None),
                 "The maintenance prompt must be " + (visible ? "visible" : "hidden") + " during " + phase + ".");
         }

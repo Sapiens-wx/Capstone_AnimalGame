@@ -87,6 +87,7 @@ namespace AnimalGame.Tutorial
             {
                 ReleasePresentation();
                 boundRoot = nextRoot; stage = nextStage;
+                if (stage != null) boundRoot.AddToClassList("refit-tutorial-gamepad");
             }
             if (stage == null) return;
 
@@ -144,7 +145,6 @@ namespace AnimalGame.Tutorial
             // These overrides belong to the active tutorial's UI clone.
             Override(boundRoot.Q<Button>("refit-close"), "B / ESC   BACK", "B   BACK");
             Override(boundRoot.Q<Button>("refit-inspection-close"), "B / ESC   CLOSE", "B   CLOSE");
-            Override(boundRoot.Q<Label>("refit-interaction-prompt"), "[Enter]  Maintenance", "[A]  Maintenance");
         }
 
         private void Override(TextElement element, string expected, string replacement)
@@ -162,6 +162,7 @@ namespace AnimalGame.Tutorial
 
         private void ReleasePresentation()
         {
+            boundRoot?.RemoveFromClassList("refit-tutorial-gamepad");
             foreach (TextOverride saved in textOverrides)
                 if (saved.Element != null && saved.Element.text == saved.Written) saved.Element.text = saved.Original;
             textOverrides.Clear();

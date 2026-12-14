@@ -602,8 +602,7 @@ namespace AnimalGame.Demos.CheckpointRefit
                 return;
             }
 
-            string label = visible ? (HasGamepad() ? "[A]  Maintenance" : "[Enter]  Maintenance") : string.Empty;
-            view?.SetPrompt(label, visible);
+            view?.SetPrompt(visible, visible && HasGamepad());
         }
 
         private float DistanceToPlayer()

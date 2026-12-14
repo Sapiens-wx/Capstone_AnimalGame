@@ -10,6 +10,7 @@
     height: 57px;
     padding-left: 16px;
     padding-right: 16px;
+    justify-content: center;
     background-color: rgba(5, 5, 5, 0.93);
     border-bottom-width: 1px;
     border-bottom-color: rgb(212, 184, 84);
@@ -19,6 +20,21 @@
     -unity-text-align: middle-center;
     white-space: nowrap;
 }
+.refit-interaction-prompt > .controller-prompt-key {
+    display: none;
+    width: 36px;
+    height: 36px;
+    border-width: 1px;
+    background-color: transparent;
+    color: #D4B854;
+    font-size: 22px;
+    -unity-font-definition: resource('UI/Font/Orbitron-Medium');
+}
+.refit-interaction-prompt > .refit-interaction-enter { margin-right: 12px; }
+.refit-interaction-prompt.gamepad > .controller-prompt-key,
+.refit-tutorial-gamepad .refit-interaction-prompt > .controller-prompt-key { display: flex; }
+.refit-interaction-prompt.gamepad > .refit-interaction-enter,
+.refit-tutorial-gamepad .refit-interaction-prompt > .refit-interaction-enter { display: none; }
 
 .refit-screen {
     position: absolute;

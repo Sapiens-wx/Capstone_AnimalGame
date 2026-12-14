@@ -188,7 +188,7 @@ namespace AnimalGame.MainUI
             }
             if (lesson)
             {
-                contextHints.Line("L3", "EXTEND ARMS", motion: HintKeyMotion.Tap);
+                ShowArmToggleHint();
                 return;
             }
             if (scan.IsFullyCharged)
@@ -242,7 +242,7 @@ namespace AnimalGame.MainUI
             var waste = arms.WasteInFront();
             if (waste != null)
             {
-                if (dwell.Show(Suggestion.Deploy, waste.GetInstanceID())) contextHints.Line("L3", "EXTEND ARMS");
+                if (dwell.Show(Suggestion.Deploy, waste.GetInstanceID())) ShowArmToggleHint();
             }
             else if (hintPlayer.bioScan.AnimalMarkers.HasVisibleScannedAnimal())
             {
@@ -284,12 +284,15 @@ namespace AnimalGame.MainUI
             scanRetryUntil = Time.time + (scanAdvice == Gesture.None ? RetryWindow : HintDuration);
         }
 
+        private void ShowArmToggleHint() =>
+            contextHints.Line("L", "Press Left Joystick to Extend Arm", motion: HintKeyMotion.Tap);
+
         private void ShowDrivingControls()
         {
             contextHints.Line("RT / LT", "FORWARD / REVERSE");
             contextHints.Line("L", "STEER");
             contextHints.Line("R", "SHIFT WEIGHT");
-            contextHints.Line("L3", "EXTEND ARMS");
+            ShowArmToggleHint();
             contextHints.Line("LBx2", "LANDSCAPE SCAN");
             contextHints.Line("LB", "HOLD & RELEASE FOR INTEREST SCAN");
             if (hintPlayer.photoMode.CanOfferCamera) contextHints.Line("RB", "OPEN CAMERA");
@@ -318,13 +321,13 @@ namespace AnimalGame.MainUI
                 if (ManualHelp) contextHints.Line("R", "STEER LEFT / RIGHT");
                 contextHints.Line("A", "HOLD TO GRAB / RELEASE TO DROP",
                     motion: lesson ? HintKeyMotion.Hold : HintKeyMotion.None);
-                contextHints.Line("B", "RETRACT ARMS");
+                contextHints.Line("B", "RETRACT ARMS", motion: HintKeyMotion.Tap);
             }
             else if (grip != null && !arms.IsGripClosed) contextHints.Line("A", "HOLD TO GRAB");
             else if (arms.VisualControlInput == Vector2.zero && dwell.Show(Suggestion.MoveArms))
             {
                 contextHints.Line("L", "MOVE ARMS");
-                contextHints.Line("B", "RETRACT ARMS");
+                contextHints.Line("B", "RETRACT ARMS", motion: HintKeyMotion.Tap);
             }
         }
 
