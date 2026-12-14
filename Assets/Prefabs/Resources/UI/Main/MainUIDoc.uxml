@@ -25,7 +25,7 @@
                 <hud:CircularProgressElement name="PowerRing" outside="true" line-width="7" length="16" class="power-ring" style="position: absolute; left: 0; top: 0;" />
                 <hud:CircularProgressElement name="IntegrityRing" notch-depth="10" line-width="3" class="integrity-ring" style="position: absolute; left: 27px; top: 27px;" />
                 <ui:Label name="PowerPercent" text="100%" class="power-percent" style="position: absolute; left: 130px; top: 11px;" />
-                <ui:Label text="Power" class="power-name" style="position: absolute; left: 125px; top: 42px;" />
+                <ui:Label text="Power" class="power-name" style="position: absolute; left: 130px; top: 42px;" />
                 <ui:Label name="IntegrityPercent" text="100%" class="integrity-percent" style="position: absolute; left: 27px; top: 27px;" />
                 <ui:Label name="DriveDamageWarning" text="FAULT: BODY BADLY DAMAGED" picking-mode="Ignore" class="drive-damage-warning" />
             </ui:VisualElement>
@@ -62,7 +62,9 @@
         <hud:LevelIndicatorElement name="LevelIndicator" width="3.5" length="157.4" height="61.5" center-margin="39.6" degree="0" class="level-indicator" style="position: absolute; left: 50%; top: auto; width: 164px; height: 66px; bottom: 0; right: auto; translate: -50% 2px;" />
         <ui:VisualElement name="OpeningDrivingHint" picking-mode="Ignore" class="opening-control-hint">
             <ui:VisualElement class="driving-control">
-                <ui:Label text="L" class="driving-control-key driving-control-stick" />
+                <ui:VisualElement class="driving-control-key driving-control-stick stick-hint-base" picking-mode="Ignore">
+                    <ui:Label name="OpeningSteerStick" text="L" class="driving-control-key driving-control-stick" picking-mode="Ignore" usage-hints="DynamicTransform" />
+                </ui:VisualElement>
                 <ui:Label text="STEER" class="driving-control-action" />
             </ui:VisualElement>
             <ui:VisualElement class="driving-control">
@@ -79,29 +81,35 @@
                 <ui:Label text="UNKNOWN SIGNAL RECEIVED" class="driving-control-action opening-signal-title" />
             </ui:VisualElement>
             <ui:VisualElement class="driving-control">
-                <ui:Label name="StationSignalMapKey" class="driving-control-key driving-control-key-wide" />
+                <ui:Label name="StationSignalMapKey" text="C" class="driving-control-key driving-control-key-wide" />
+                <ui:VisualElement name="StationSignalViewKey" class="driving-control-key" picking-mode="Ignore">
+                    <ui:VisualElement class="view-key-window" picking-mode="Ignore" style="right: 8px; bottom: 5px;" />
+                    <ui:VisualElement class="view-key-window" picking-mode="Ignore" style="left: 8px; top: 5px;" />
+                </ui:VisualElement>
                 <ui:Label text="OPEN MAP" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="OpeningTraversalHint" picking-mode="Ignore" class="opening-control-hint">
             <ui:VisualElement class="driving-control">
-                <ui:Label text="LBx2" class="driving-control-key driving-control-key-wide" />
+                <ui:Label name="OpeningDoubleTapKey" text="LBx2" class="driving-control-key driving-control-key-wide" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 <ui:Label text="LANDSCAPE SCAN" class="driving-control-action" />
             </ui:VisualElement>
-            <ui:VisualElement class="driving-control">
-                <ui:Label text="R" class="driving-control-key driving-control-stick" />
+            <ui:VisualElement class="driving-control orbit-control">
+                <ui:VisualElement class="driving-control-key driving-control-stick stick-hint-base" picking-mode="Ignore">
+                    <ui:Label name="OpeningWeightStick" text="R" class="driving-control-key driving-control-stick" picking-mode="Ignore" usage-hints="DynamicTransform" />
+                </ui:VisualElement>
                 <ui:Label text="CONTROL WEIGHT" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="OpeningInterestScanHint" picking-mode="Ignore" class="opening-control-hint">
             <ui:VisualElement class="driving-control">
-                <ui:Label text="LB" class="driving-control-key" />
+                <ui:Label name="OpeningInterestScanKey" text="LB" class="driving-control-key" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 <ui:Label text="HOLD, THEN RELEASE FOR INTEREST SCAN" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="OpeningWildlifeHint" picking-mode="Ignore" class="opening-control-hint">
             <ui:VisualElement name="OpeningWildlifeScan" class="driving-control">
-                <ui:Label text="LB" class="driving-control-key" />
+                <ui:Label name="OpeningWildlifeScanKey" text="LB" class="driving-control-key" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 <ui:Label text="HOLD, THEN RELEASE FOR INTEREST SCAN" class="driving-control-action" />
             </ui:VisualElement>
             <ui:VisualElement name="OpeningWildlifePhotos" class="driving-control">
@@ -131,15 +139,17 @@
         </ui:VisualElement>
         <ui:VisualElement name="OpeningArmHint" picking-mode="Ignore" class="opening-control-hint">
             <ui:VisualElement class="driving-control">
-                <ui:Label text="L" class="driving-control-key driving-control-stick" />
-                <ui:Label text="PRESS TO EXTEND / RETRACT ARMS" class="driving-control-action" />
+                <ui:Label name="OpeningArmToggleKey" text="L" class="driving-control-key driving-control-stick" picking-mode="Ignore" usage-hints="DynamicTransform" />
+                <ui:Label text="Press Left Joystick to&#10;Extend/Retract Arm" class="driving-control-action" />
             </ui:VisualElement>
-            <ui:VisualElement name="OpeningArmMotionHint" class="driving-control">
-                <ui:Label text="L" class="driving-control-key driving-control-stick" />
+            <ui:VisualElement name="OpeningArmMotionHint" class="driving-control orbit-control">
+                <ui:VisualElement class="driving-control-key driving-control-stick stick-hint-base" picking-mode="Ignore">
+                    <ui:Label name="OpeningArmMotionStick" text="L" class="driving-control-key driving-control-stick" picking-mode="Ignore" usage-hints="DynamicTransform" />
+                </ui:VisualElement>
                 <ui:Label name="OpeningArmMotionAction" class="driving-control-action" />
             </ui:VisualElement>
             <ui:VisualElement name="OpeningGrabHint" class="driving-control">
-                <ui:Label text="A" class="driving-control-key driving-control-stick" />
+                <ui:Label name="OpeningGrabKey" text="A" class="driving-control-key driving-control-stick" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 <ui:Label name="OpeningGrabAction" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>

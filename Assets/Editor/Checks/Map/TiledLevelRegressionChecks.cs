@@ -337,8 +337,16 @@ namespace AnimalGame.Editor
                 Require(!runtime.HasPendingLoads && !runtime.TrySample(new Vector2(45, 15), out _),
                     "Revisiting a loaded tile should keep existing heights without loading distant tiles.");
                 if (missingFileCache)
+                {
                     Require(runtime.Tiles.Where(t => t.Field != null).All(t => !t.UsesPrebake),
                         "A missing height cache should use the source height textures.");
+                    for (int channel = 0; channel < 3; channel++)
+                    {
+                        Require(runtime.TrySample(spawn, out float direct, channel)
+                            && runtime.TrySample(nextColumn, out float streamed, channel)
+                            && direct == streamed, $"Background baking changed height channel {channel}.");
+                    }
+                }
             }
             finally
             {
@@ -350,7 +358,13 @@ namespace AnimalGame.Editor
         private static int CompleteTileLoads(TiledMapRuntime runtime)
         {
             int count = 0;
-            while (runtime.TryCompleteNextLoad(out _)) count++;
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            while (runtime.HasPendingLoads)
+            {
+                Require(timer.Elapsed < TimeSpan.FromSeconds(10), "Height streaming timed out.");
+                if (runtime.TryCompleteNextLoad(out _)) count++;
+                else System.Threading.Thread.Sleep(1);
+            }
             return count;
         }
 

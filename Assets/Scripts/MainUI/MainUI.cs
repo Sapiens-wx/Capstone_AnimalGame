@@ -133,7 +133,7 @@ namespace AnimalGame.MainUI
         public InventoryItem[] Items => InventoryController.Items;
 
         private VisualElement root, stage, view, ring, status, time, sound, inventory, grid, compassHost, coordinates;
-        private VisualElement openingDrivingHint;
+        private VisualElement openingDrivingHint, openingSteerStick;
         private ViewRingElement innerRing, outerRing;
         private CircularProgressElement powerRing, integrityRing;
         private CompassElement compass;
@@ -253,19 +253,26 @@ namespace AnimalGame.MainUI
             levelIndicator = root.Q<LevelIndicatorElement>("LevelIndicator");
             compassHost = root.Q("CompassHost");
             openingDrivingHint = root.Q("OpeningDrivingHint");
+            openingSteerStick = root.Q("OpeningSteerStick");
             stationSignalPrompt = root.Q("StationSignalPrompt");
-            stationSignalMapKey = root.Q<Label>("StationSignalMapKey");
             openingTraversalHint = root.Q("OpeningTraversalHint");
+            openingDoubleTapKey = root.Q("OpeningDoubleTapKey");
+            openingWeightStick = root.Q("OpeningWeightStick");
             openingInterestScanHint = root.Q("OpeningInterestScanHint");
+            openingInterestScanKey = root.Q("OpeningInterestScanKey");
             openingWildlifeHint = root.Q("OpeningWildlifeHint");
             openingWildlifeScan = root.Q("OpeningWildlifeScan");
+            openingWildlifeScanKey = root.Q("OpeningWildlifeScanKey");
             openingWildlifePhotos = root.Q("OpeningWildlifePhotos");
             openingWildlifeCamera = root.Q("OpeningWildlifeCamera");
             openingWildlifeShot = root.Q("OpeningWildlifeShot");
             openingArmHint = root.Q("OpeningArmHint");
+            openingArmToggleKey = root.Q("OpeningArmToggleKey");
             openingArmMotionHint = root.Q("OpeningArmMotionHint");
+            openingArmMotionStick = root.Q("OpeningArmMotionStick");
             openingArmMotionAction = root.Q<Label>("OpeningArmMotionAction");
             openingGrabHint = root.Q("OpeningGrabHint");
+            openingGrabKey = root.Q("OpeningGrabKey");
             openingGrabAction = root.Q<Label>("OpeningGrabAction");
             openingHeavyGarbageHint = root.Q("OpeningHeavyGarbageHint");
             openingRepairHint = root.Q("OpeningRepairHint");

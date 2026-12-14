@@ -58,7 +58,6 @@ namespace AnimalGame.World.Map
         private static WorldMapUI active;
         private static int closedFrame = -1;
         public static bool BlocksGameplay => active != null || closedFrame == Time.frameCount;
-        internal static string OpenControlLabel => Gamepad.current != null ? "View" : "C";
         public bool IsOpen { get; private set; }
         internal bool IsClosing => closing;
         public float MinimumZoom { get; private set; }

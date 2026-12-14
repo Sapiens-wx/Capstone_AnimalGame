@@ -12,7 +12,7 @@
 .carried-case-preview { position: absolute; width: 432px; height: 182px; }
 .case-move-hint {
     position: absolute; top: 100%; left: 2px; background-color: black; padding: 3px 8px;
-    color: #D4B854; font-size: 14px;
+    color: #D4B854; font-size: 20px;
 }
 .case-shell { position: relative; height: 746px; }
 .case-outline { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
