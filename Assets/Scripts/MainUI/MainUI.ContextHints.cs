@@ -188,7 +188,7 @@ namespace AnimalGame.MainUI
             }
             if (lesson)
             {
-                contextHints.Line("L3", "EXTEND ARMS");
+                contextHints.Line("L3", "EXTEND ARMS", motion: HintKeyMotion.Tap);
                 return;
             }
             if (scan.IsFullyCharged)
@@ -314,9 +314,10 @@ namespace AnimalGame.MainUI
             if (ManualHelp || lesson)
             {
                 contextOwnsInput = ManualHelp;
-                contextHints.Line("L", "MOVE ARMS");
+                contextHints.Line("L", "MOVE ARMS", motion: lesson ? HintKeyMotion.Orbit : HintKeyMotion.None);
                 if (ManualHelp) contextHints.Line("R", "STEER LEFT / RIGHT");
-                contextHints.Line("A", "HOLD TO GRAB / RELEASE TO DROP");
+                contextHints.Line("A", "HOLD TO GRAB / RELEASE TO DROP",
+                    motion: lesson ? HintKeyMotion.Hold : HintKeyMotion.None);
                 contextHints.Line("B", "RETRACT ARMS");
             }
             else if (grip != null && !arms.IsGripClosed) contextHints.Line("A", "HOLD TO GRAB");

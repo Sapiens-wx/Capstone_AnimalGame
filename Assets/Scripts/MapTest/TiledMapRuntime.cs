@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Profiling;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ namespace AnimalGame.MapTest
     {
         private static readonly ProfilerMarker QueueFilesMarker = new("TerrainTile.HeightFiles.Queue");
         private static readonly ProfilerMarker IntegrateFilesMarker = new("TerrainTile.HeightFiles.Integrate");
+        private static readonly ProfilerMarker CaptureBakeMarker = new("TerrainTile.HeightBake.Capture");
+        private static readonly ProfilerMarker IntegrateBakeMarker = new("TerrainTile.HeightBake.Integrate");
         private readonly HeightFileLoader fileLoader;
 
         private struct PendingLoad
@@ -18,6 +21,7 @@ namespace AnimalGame.MapTest
             internal ResourceRequest Resource;
 #endif
             internal HeightFileLoader.Request Files;
+            internal Task<BakedHeightField.PreparedHeight> Bake;
         }
 
         public sealed class Tile
@@ -96,11 +100,14 @@ namespace AnimalGame.MapTest
                 if (!resident.TryGetValue(center + new Vector2Int(x, y), out Tile tile)
                     || tile.Field != null || pending.ContainsKey(tile)) continue;
 
-                if (UsesHeightFiles(tile))
+                if (fileLoader != null)
                 {
-                    HeightFileLoader.Request files;
-                    using (QueueFilesMarker.Auto())
-                        files = fileLoader.Enqueue(tile.Level);
+                    HeightFileLoader.Request files = null;
+                    if (UsesHeightFiles(tile))
+                    {
+                        using (QueueFilesMarker.Auto())
+                            files = fileLoader.Enqueue(tile.Level);
+                    }
                     // A cache path can remain serialized even when the local prebake is missing.
                     pending.Add(tile, new PendingLoad { Files = files });
                     if (files != null)
@@ -121,67 +128,89 @@ namespace AnimalGame.MapTest
 
         public bool TryCompleteNextLoad(out Tile loaded)
         {
+            loaded = null;
             foreach (var (tile, load) in pending)
             {
-                if (load.Files != null)
+                if (load.Files?.IsDone == false || load.Bake?.IsCompleted == false) continue;
+#if UNITY_EDITOR
+                if (load.Resource != null && !load.Resource.isDone) continue;
+#endif
+                try
                 {
-                    if (!load.Files.IsDone) continue;
-                    pending.Remove(tile);
-                    try
+                    if (load.Bake != null)
                     {
-                        CompleteFileLoad(tile, load.Files);
+                        CompleteSourceBake(tile, load.Bake);
                     }
-                    catch (Exception error)
+                    else if (load.Files == null || !TryCompleteFileLoad(tile, load.Files))
                     {
-                        Debug.LogException(error);
-                        loaded = null;
-                        return false;
+                        if (fileLoader != null)
+                        {
+                            pending[tile] = new PendingLoad { Bake = QueueSourceBake(tile) };
+                            // Start at most one source snapshot or upload per frame.
+                            return false;
+                        }
+#if UNITY_EDITOR
+                        var cache = load.Resource?.asset as HeightMapPrebakedData;
+                        BuildField(tile, cache);
+                        tile.Level.AssignLoadedPrebake(tile.UsesPrebake ? cache : null);
+#else
+                        BuildField(tile, null);
+#endif
                     }
+                    FinishPendingLoad(tile);
                     loaded = tile;
                     return true;
                 }
-#if UNITY_EDITOR
-                if (load.Resource != null && !load.Resource.isDone) continue;
-                var cache = load.Resource?.asset as HeightMapPrebakedData;
-                BuildField(tile, cache);
-                tile.Level.AssignLoadedPrebake(tile.UsesPrebake ? cache : null);
-#else
-                BuildField(tile, null);
-#endif
-                FinishPendingLoad(tile);
-                loaded = tile;
-                return true;
+                catch (Exception error)
+                {
+                    pending.Remove(tile);
+                    Debug.LogException(error);
+                    return false;
+                }
             }
-            loaded = null;
             return false;
         }
 
         internal Tile LoadDestinationTile(Vector2 position)
         {
             if (!TryLocate(position, out Tile tile, out _) || tile.Field != null) return null;
-            if (pending.TryGetValue(tile, out var load) && load.Files?.IsDone == true)
+            if (pending.TryGetValue(tile, out var load) && load.Bake?.IsCompleted == true)
+                CompleteSourceBake(tile, load.Bake);
+            else if (load.Files?.IsDone == true)
             {
-                pending.Remove(tile);
-                CompleteFileLoad(tile, load.Files);
-                return tile;
+                if (!TryCompleteFileLoad(tile, load.Files)) BuildField(tile, null);
             }
-            LoadFieldImmediately(tile);
+            else
+                LoadFieldImmediately(tile);
             FinishPendingLoad(tile);
             return tile;
         }
 
-        private void CompleteFileLoad(Tile tile, HeightFileLoader.Request request)
+        private bool TryCompleteFileLoad(Tile tile, HeightFileLoader.Request request)
         {
             BakedHeightField field;
             using (IntegrateFilesMarker.Auto())
                 field = request.CreateField();
-            if (field == null)
-            {
-                BuildField(tile, null);
-                return;
-            }
+            if (field == null) return false;
             tile.SetHeightField(field, true);
             Debug.Log($"[{DateTime.Now:HH:mm:ss.fff}] Finished loading height tile from files: ({tile.Coordinate.x}, {tile.Coordinate.y}), worker {request.ReadMilliseconds:F1} ms");
+            return true;
+        }
+
+        private Task<BakedHeightField.PreparedHeight> QueueSourceBake(Tile tile)
+        {
+            using var marker = CaptureBakeMarker.Auto();
+            var level = tile.Level;
+            return fileLoader.EnqueueBake(BakedHeightField.CaptureBake(level.HeightMap,
+                Mathf.Min(level.BakedHeightResolution, resolutionLimit), level.MapSizeMeters,
+                level.MinimumHeightMeters, level.MaximumHeightMeters, level.NormalizeSourceRange,
+                level.SurfaceSmoothingSigmaMeters, level.DetailSmoothingSigmaMeters));
+        }
+
+        private static void CompleteSourceBake(Tile tile, Task<BakedHeightField.PreparedHeight> bake)
+        {
+            using var marker = IntegrateBakeMarker.Auto();
+            tile.SetHeightField(bake.GetAwaiter().GetResult().CreateField(), false);
         }
 
         private void FinishPendingLoad(Tile tile)

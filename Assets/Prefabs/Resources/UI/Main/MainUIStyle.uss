@@ -231,38 +231,61 @@ Label {
 }
 
 .driving-control-key {
-    width: 36px;
-    height: 28px;
+    width: 44px;
+    height: 36px;
     margin-right: 7px;
     flex-shrink: 0;
     border-width: 1px;
     border-color: rgb(212, 184, 84);
     border-radius: 5px;
     color: rgb(212, 184, 84);
-    font-size: 16px;
+    font-size: 22px;
     -unity-text-align: middle-center;
 }
 
 .driving-control-stick {
-    width: 28px;
+    width: 36px;
     margin-right: 15px;
     border-radius: 50%;
 }
 
+/* Extend the backdrop to the left without moving the keys or captions. */
+#OpeningDrivingHint > .driving-control,
+#OpeningTraversalHint > .driving-control {
+    margin-left: -8px;
+    padding-left: 11px;
+}
+
+.orbit-control {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.stick-hint-base {
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+}
+
+.stick-hint-base > .driving-control-stick {
+    margin-right: 0;
+    background-color: black;
+}
+
 .driving-control-dpad {
-    width: 36px;
+    width: 44px;
     height: 28px;
     margin-right: 7px;
     flex-shrink: 0;
 }
 
 .driving-control-action {
-    font-size: 18px;
+    font-size: 24px;
     white-space: nowrap;
 }
 
 .opening-control-hint-large .driving-control-action {
-    font-size: 23px;
+    font-size: 29px;
 }
 
 .opening-control-hint-large .driving-control-dpad {
@@ -284,6 +307,31 @@ Label {
     color: rgb(212, 184, 84);
 }
 
+#StationSignalViewKey {
+    display: none;
+    width: 38px;
+    height: 28px;
+    border-radius: 14px;
+}
+
+.opening-signal-prompt.gamepad #StationSignalMapKey {
+    display: none;
+}
+
+.opening-signal-prompt.gamepad #StationSignalViewKey {
+    display: flex;
+}
+
+.view-key-window {
+    position: absolute;
+    width: 14px;
+    height: 12px;
+    border-width: 2px;
+    border-color: #D4B854;
+    border-radius: 1px;
+    background-color: black;
+}
+
 .recovery-stick-direction {
     width: 20px;
     height: 20px;
@@ -292,7 +340,7 @@ Label {
 }
 
 .recovery-effort .driving-control-action {
-    font-size: 14px;
+    font-size: 20px;
 }
 
 .recovery-effort-track {
@@ -311,7 +359,7 @@ Label {
 
 .driving-control-key-wide {
     width: auto;
-    min-width: 36px;
+    min-width: 44px;
     padding-left: 6px;
     padding-right: 6px;
     white-space: nowrap;

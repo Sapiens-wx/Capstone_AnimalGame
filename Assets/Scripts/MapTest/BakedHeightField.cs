@@ -103,25 +103,74 @@ namespace AnimalGame.MapTest
             float smoothingSigmaMeters,
             float detailSmoothingSigmaMeters = 0f)
         {
+            return CaptureBake(source, requestedResolution, mapSizeMeters, minimumHeightMeters, maximumHeightMeters,
+                normalizeSourceRange, smoothingSigmaMeters, detailSmoothingSigmaMeters)().CreateField();
+        }
+
+        internal static Func<PreparedHeight> CaptureBake(
+            Texture2D source,
+            int requestedResolution,
+            Vector2 mapSizeMeters,
+            float minimumHeightMeters,
+            float maximumHeightMeters,
+            bool normalizeSourceRange,
+            float smoothingSigmaMeters,
+            float detailSmoothingSigmaMeters)
+        {
             if (source == null)
                 throw new ArgumentNullException(nameof(source));
 
             int resolution = Mathf.Clamp(requestedResolution, 64, 4096);
-            float[] sourcePixels = ReadSourceGrayscale(source);
-            float sourceMinimum = 1f;
-            float sourceMaximum = 0f;
+            int width = source.width;
+            int height = source.height;
+            // Copy the texture data on the main thread. The worker only sees managed samples and settings.
+            var readGrayscale = CaptureSourceGrayscale(source, width * height);
+            return () => PrepareHeight(readGrayscale(), width, height, resolution, mapSizeMeters,
+                minimumHeightMeters, maximumHeightMeters, normalizeSourceRange, smoothingSigmaMeters, detailSmoothingSigmaMeters);
+        }
 
-            for (int index = 0; index < sourcePixels.Length; index++)
+        internal readonly struct PreparedHeight
+        {
+            private readonly BakedHeightField field;
+            private readonly float[] surfacePixels;
+
+            internal PreparedHeight(BakedHeightField field, float[] surfacePixels)
             {
-                float gray = sourcePixels[index];
-                sourceMinimum = Mathf.Min(sourceMinimum, gray);
-                sourceMaximum = Mathf.Max(sourceMaximum, gray);
+                this.field = field;
+                this.surfacePixels = surfacePixels;
             }
 
-            if (!normalizeSourceRange)
+            internal BakedHeightField CreateField()
             {
-                sourceMinimum = 0f;
-                sourceMaximum = 1f;
+                field.SurfaceTexture = CreateHeightTexture(surfacePixels, field.Width, field.Height, "Baked Physical Height Field", true);
+                return field;
+            }
+        }
+
+        private static PreparedHeight PrepareHeight(
+            float[] sourcePixels,
+            int sourceWidth,
+            int sourceHeight,
+            int resolution,
+            Vector2 mapSizeMeters,
+            float minimumHeightMeters,
+            float maximumHeightMeters,
+            bool normalizeSourceRange,
+            float smoothingSigmaMeters,
+            float detailSmoothingSigmaMeters)
+        {
+            float sourceMinimum = 0f;
+            float sourceMaximum = 1f;
+            if (normalizeSourceRange)
+            {
+                sourceMinimum = 1f;
+                sourceMaximum = 0f;
+                for (int index = 0; index < sourcePixels.Length; index++)
+                {
+                    float gray = sourcePixels[index];
+                    sourceMinimum = Mathf.Min(sourceMinimum, gray);
+                    sourceMaximum = Mathf.Max(sourceMaximum, gray);
+                }
             }
 
             float[] rawDetailHeights = new float[resolution * resolution];
@@ -133,8 +182,8 @@ namespace AnimalGame.MapTest
                     float u = x / (float)Mathf.Max(1, resolution - 1);
                     float sourceGray = SampleSource(
                         sourcePixels,
-                        source.width,
-                        source.height,
+                        sourceWidth,
+                        sourceHeight,
                         u,
                         v);
                     float normalized = Mathf.InverseLerp(
@@ -173,13 +222,7 @@ namespace AnimalGame.MapTest
                 sigmaPixelsX,
                 sigmaPixelsY);
 
-            Texture2D surfaceTexture = CreateSurfaceTexture(
-                surfaceHeights,
-                resolution,
-                resolution,
-                minimumHeightMeters,
-                maximumHeightMeters);
-            return new BakedHeightField(
+            var field = new BakedHeightField(
                 resolution,
                 resolution,
                 mapSizeMeters,
@@ -190,7 +233,8 @@ namespace AnimalGame.MapTest
                 rawDetailHeights,
                 detailHeights,
                 surfaceHeights,
-                surfaceTexture);
+                null);
+            return new PreparedHeight(field, NormalizeHeights(surfaceHeights, minimumHeightMeters, maximumHeightMeters));
         }
 
         public bool TrySample(Vector2 position, out float height, int channel = 0)
@@ -292,11 +336,8 @@ namespace AnimalGame.MapTest
             return (color.r * 0.299f + color.g * 0.587f + color.b * 0.114f) / 255f;
         }
 
-        private static float[] ReadSourceGrayscale(Texture2D source)
+        private static Func<float[]> CaptureSourceGrayscale(Texture2D source, int pixelCount)
         {
-            int pixelCount = source.width * source.height;
-            float[] samples = new float[pixelCount];
-
             // Unity imports an uncompressed 16-bit grayscale PNG as R16. Reading
             // its ushort payload directly avoids reducing the reconstructed DEM
             // back to the 256 levels exposed by GetPixels32().
@@ -305,10 +346,15 @@ namespace AnimalGame.MapTest
                 var pixels = source.GetPixelData<ushort>(0);
                 if (pixels.Length >= pixelCount)
                 {
-                    const float inverseUShort = 1f / ushort.MaxValue;
-                    for (int index = 0; index < pixelCount; index++)
-                        samples[index] = pixels[index] * inverseUShort;
-                    return samples;
+                    var copy = pixels.GetSubArray(0, pixelCount).ToArray();
+                    return () =>
+                    {
+                        var samples = new float[pixelCount];
+                        const float inverseUShort = 1f / ushort.MaxValue;
+                        for (int index = 0; index < pixelCount; index++)
+                            samples[index] = copy[index] * inverseUShort;
+                        return samples;
+                    };
                 }
             }
 
@@ -318,17 +364,26 @@ namespace AnimalGame.MapTest
                 var pixels = source.GetPixelData<byte>(0);
                 if (pixels.Length >= pixelCount)
                 {
-                    const float inverseByte = 1f / byte.MaxValue;
-                    for (int index = 0; index < pixelCount; index++)
-                        samples[index] = pixels[index] * inverseByte;
-                    return samples;
+                    var copy = pixels.GetSubArray(0, pixelCount).ToArray();
+                    return () =>
+                    {
+                        var samples = new float[pixelCount];
+                        const float inverseByte = 1f / byte.MaxValue;
+                        for (int index = 0; index < pixelCount; index++)
+                            samples[index] = copy[index] * inverseByte;
+                        return samples;
+                    };
                 }
             }
 
             Color32[] colors = source.GetPixels32();
-            for (int index = 0; index < pixelCount; index++)
-                samples[index] = GetGrayscale(colors[index]);
-            return samples;
+            return () =>
+            {
+                var samples = new float[pixelCount];
+                for (int index = 0; index < pixelCount; index++)
+                    samples[index] = GetGrayscale(colors[index]);
+                return samples;
+            };
         }
 
 #if UNITY_EDITOR
@@ -342,8 +397,8 @@ namespace AnimalGame.MapTest
 
         public Texture2D CreateSurfaceTextureCopy()
         {
-            return CreateHeightTexture(surfaceHeightsMeters, Width, Height, MinimumHeightMeters,
-                MaximumHeightMeters, "Pre-Baked Surface Height Field");
+            return CreateHeightTexture(NormalizeHeights(surfaceHeightsMeters, MinimumHeightMeters, MaximumHeightMeters),
+                Width, Height, "Pre-Baked Surface Height Field", true);
         }
 #endif
         private static float SampleSource(
@@ -381,7 +436,7 @@ namespace AnimalGame.MapTest
             float sigmaPixelsY)
         {
             if (sigmaPixelsX <= 0.01f && sigmaPixelsY <= 0.01f)
-                return (float[])source.Clone();
+                return source; // Height samples are immutable once the field is prepared.
 
             float[] horizontalKernel = BuildGaussianKernel(sigmaPixelsX);
             float[] verticalKernel = BuildGaussianKernel(sigmaPixelsY);
@@ -457,30 +512,10 @@ namespace AnimalGame.MapTest
             return kernel;
         }
 
-        private static Texture2D CreateSurfaceTexture(
+        private static float[] NormalizeHeights(
             HeightSamples heightsMeters,
-            int width,
-            int height,
             float minimumHeightMeters,
             float maximumHeightMeters)
-        {
-            return CreateHeightTexture(
-                heightsMeters,
-                width,
-                height,
-                minimumHeightMeters,
-                maximumHeightMeters,
-                "Baked Physical Height Field");
-        }
-
-        private static Texture2D CreateHeightTexture(
-            HeightSamples heightsMeters,
-            int width,
-            int height,
-            float minimumHeightMeters,
-            float maximumHeightMeters,
-            string textureName,
-            bool makeNoLongerReadable = true)
         {
             float[] normalizedHeights = new float[heightsMeters.Length];
             for (int index = 0; index < heightsMeters.Length; index++)
@@ -491,7 +526,7 @@ namespace AnimalGame.MapTest
                     heightsMeters[index]);
             }
 
-            return CreateHeightTexture(normalizedHeights, width, height, textureName, makeNoLongerReadable);
+            return normalizedHeights;
         }
 
         private static Texture2D CreateHeightTexture(float[] normalizedHeights, int width, int height,

@@ -15,7 +15,7 @@
     border-bottom-color: rgb(212, 184, 84);
     color: rgb(237, 237, 237);
     -unity-font-definition: resource('UI/Photo/GeosansLightStatic');
-    font-size: 25px;
+    font-size: 31px;
     -unity-text-align: middle-center;
     white-space: nowrap;
 }

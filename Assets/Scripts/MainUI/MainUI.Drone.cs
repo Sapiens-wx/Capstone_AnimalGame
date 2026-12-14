@@ -44,28 +44,13 @@ namespace AnimalGame.MainUI
 
             droneControls = new VisualElement { name = "DroneControls", pickingMode = PickingMode.Ignore };
             droneControls.style.position = Position.Absolute;
-            droneControls.style.left = Length.Percent(85.5f);
-            droneControls.style.right = Length.Percent(3.75f);
+            droneControls.style.left = Length.Percent(84f);
             droneControls.style.top = Length.Percent(34f);
+            droneControls.style.transformOrigin = new TransformOrigin(0f, 0f);
             AddDroneControl("L", "FORWARD / BACK\nLEFT / RIGHT", round: true);
             AddDroneControl("R", "UP / DOWN", round: true);
             AddDroneControl("LB", "HOLD & RELEASE\nTO SCAN");
             AddDroneControl("B", "HOLD TO RETURN", round: true);
-            droneControls.RegisterCallback<GeometryChangedEvent>(evt =>
-            {
-                float width = evt.newRect.width;
-                foreach (var row in ((VisualElement)evt.currentTarget).Children())
-                {
-                    row.style.height = width * .182f;
-                    VisualElement slot = row.ElementAt(0);
-                    VisualElement glyph = slot.ElementAt(0);
-                    slot.style.width = width * .28f;
-                    glyph.style.width = width * (glyph.ClassListContains("driving-control-stick") ? .138f : .192f);
-                    glyph.style.height = width * .138f;
-                    glyph.style.fontSize = width * .074f;
-                    row.ElementAt(1).style.fontSize = width * .071f;
-                }
-            });
             stage.Add(droneControls);
 
             droneRangeLimit = new Label("MAXIMUM LINK RANGE REACHED")
@@ -107,17 +92,22 @@ namespace AnimalGame.MainUI
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
+            row.style.minHeight = 60f;
             var slot = new VisualElement { pickingMode = PickingMode.Ignore };
+            slot.style.width = 52f;
             slot.style.flexShrink = 0f;
             slot.style.alignItems = Align.Center;
             var key = new Label(button) { name = "DroneControlGlyph", pickingMode = PickingMode.Ignore };
             key.AddToClassList("driving-control-key");
             if (round) key.AddToClassList("driving-control-stick");
             key.style.marginRight = 0f;
+            key.style.fontSize = 21.27f;
             slot.Add(key);
             row.Add(slot);
             var instruction = new Label(action) { name = "DroneControlAction", pickingMode = PickingMode.Ignore };
             instruction.style.color = new Color(.85f, .85f, .85f);
+            instruction.style.fontSize = 20.65f;
+            instruction.style.flexShrink = 0f;
             instruction.style.whiteSpace = WhiteSpace.NoWrap;
             row.Add(instruction);
             droneControls.Add(row);
@@ -145,6 +135,7 @@ namespace AnimalGame.MainUI
         {
             if (droneCoordinates == null) return;
             float scale = Mathf.Max(.35f, fit);
+            droneControls.style.scale = new Scale(new Vector3(scale, scale, 1f));
             droneCoordinates.style.top = 58f * scale;
             droneCoordinates.style.fontSize = 17f * scale;
             droneAltitude.style.fontSize = 23f * scale;

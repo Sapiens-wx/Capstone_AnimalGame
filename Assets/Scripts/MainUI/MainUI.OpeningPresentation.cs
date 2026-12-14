@@ -12,6 +12,7 @@ using AnimalGame.Tutorial;
 using AnimalGame.World;
 using AnimalGame.World.Map;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 using static AnimalGame.MainUI.OpeningHudTimeline;
 
@@ -22,6 +23,10 @@ namespace AnimalGame.MainUI
         private const float OpeningControlHintFadeOut = .6f;
         private const float OpeningControlHintFadeIn = .24f;
         private const float OpeningHintSideOffset = 150f;
+        private const float StickHintTravel = 8f;
+        private const float StickHintAngularSpeed = 2f * Mathf.PI / 1.2f;
+        private const float HintTapInterval = 1f;
+        private const float HintHoldSeconds = .6f;
         private const float OpeningTraversalHintDuration = 8f;
         private const float OpeningCargoSlideDuration = .55f;
         private const int OpeningArmScrapQuantity = 3;
@@ -32,17 +37,19 @@ namespace AnimalGame.MainUI
         private RobotMover openingHintRobot;
         private Vector2 openingDrivingHintLinePoint, openingDrivingHintEastNormal;
         private float openingDrivingHintOpacity;
+        private float openingSteerStartTime;
         private bool openingDrivingHintDismissed;
-        private VisualElement openingTraversalHint;
+        private VisualElement openingTraversalHint, openingDoubleTapKey, openingWeightStick;
         private Vector2? openingTraversalHintLinePoint;
         private Vector2 openingTraversalHintEastNormal;
         private float openingTraversalHintRemaining;
-        private VisualElement openingInterestScanHint;
+        private VisualElement openingInterestScanHint, openingInterestScanKey, openingWildlifeScanKey;
         private VisualElement openingWildlifeHint, openingWildlifeScan, openingWildlifePhotos, openingWildlifeCamera;
         internal enum OpeningWildlifePrompt { None, Scan, Photos, Camera, Shot }
         private OpeningWildlifePrompt openingWildlifePrompt;
         private bool openingInterestScanHintPending;
-        private float openingInterestScanHintOpacity;
+        private float openingInterestScanHintOpacity, openingInterestScanHintElapsed;
+        private float openingWildlifeScanStartTime = -1f;
         private Vector2 openingArmHintLineSouth, openingArmHintNorthDirection;
         private float openingArmHintLineLength, openingArmHintDepth;
         private string openingArmWasteId;
@@ -52,7 +59,6 @@ namespace AnimalGame.MainUI
         private VisualElement openingRepairHint;
         private float openingRepairHintOpacity;
         private VisualElement stationSignalPrompt;
-        private Label stationSignalMapKey;
         private WorldMapUI stationSignalMap;
         private float stationSignalPromptOpacity;
         private VisualElement openingCargoHint;
@@ -102,6 +108,7 @@ namespace AnimalGame.MainUI
             openingDrivingHintLinePoint = drivingSouth;
             openingDrivingHintEastNormal = new Vector2(drivingLine.y, -drivingLine.x);
             openingDrivingHintOpacity = 1f;
+            openingSteerStartTime = Time.time;
             openingDrivingHintDismissed = false;
             openingTraversalHintLinePoint = traversalSouth;
             openingTraversalHintEastNormal = new Vector2(traversalLine.y, -traversalLine.x);
@@ -129,9 +136,16 @@ namespace AnimalGame.MainUI
             openingDrivingHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
             openingDrivingHint.style.opacity = openingDrivingHintOpacity;
-            openingDrivingHint.style.marginLeft = OpeningHintSideOffset * fit;
-            openingDrivingHint.style.marginTop = -132f * fit;
-            openingDrivingHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            PositionAtDrivingHint(openingDrivingHint);
+            float phase = (Time.time - openingSteerStartTime) * StickHintAngularSpeed;
+            openingSteerStick.style.translate = new Translate(StickHintTravel * Mathf.Sin(phase), 0f);
+        }
+
+        private void PositionAtDrivingHint(VisualElement hint)
+        {
+            hint.style.marginLeft = OpeningHintSideOffset * fit;
+            hint.style.marginTop = -132f * fit;
+            hint.style.scale = new Scale(new Vector3(fit, fit, 1f));
         }
 
         private void AdvanceOpeningTraversalHint(float deltaTime)
@@ -153,12 +167,37 @@ namespace AnimalGame.MainUI
             bool visible = !blocked && openingTraversalHintRemaining > 0f;
             openingTraversalHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             if (!visible) return;
-            float fadeIn = (OpeningTraversalHintDuration - openingTraversalHintRemaining) / OpeningControlHintFadeIn;
+            float elapsed = OpeningTraversalHintDuration - openingTraversalHintRemaining;
+            float fadeIn = elapsed / OpeningControlHintFadeIn;
             float fadeOut = openingTraversalHintRemaining / OpeningControlHintFadeOut;
             openingTraversalHint.style.opacity = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
-            openingTraversalHint.style.marginLeft = 125f * fit;
-            openingTraversalHint.style.marginTop = 54f * fit;
-            openingTraversalHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            PositionAtDrivingHint(openingTraversalHint);
+
+            // Start after the fade-in so the first tap is visible.
+            const float pressDuration = PhotoUnlockPulse.PressSeconds + PhotoUnlockPulse.ReboundSeconds
+                + PhotoUnlockPulse.SettleSeconds;
+            float cycle = Mathf.Max(0f, elapsed - OpeningControlHintFadeIn) % (2f * pressDuration + 1f);
+            AnimateHintPress(openingDoubleTapKey, cycle < 2f * pressDuration ? cycle % pressDuration : pressDuration);
+
+            AnimateHintStickOrbit(openingWeightStick, elapsed);
+        }
+
+        private static void AnimateHintPress(VisualElement key, float elapsed, float holdSeconds = 0f)
+        {
+            // Hold at the end of the shrink phase before playing the release.
+            elapsed -= Mathf.Clamp(elapsed - PhotoUnlockPulse.PressSeconds, 0f, holdSeconds);
+            PhotoUnlockPulse.EvaluatePress(elapsed, out float scale, out _);
+            key.style.scale = new Scale(new Vector3(scale, scale, 1f));
+        }
+
+        private static void AnimateHintHold(VisualElement key, float elapsed) =>
+            AnimateHintPress(key, elapsed % (HintTapInterval + HintHoldSeconds), HintHoldSeconds);
+
+        private static void AnimateHintStickOrbit(VisualElement stick, float elapsed)
+        {
+            float phase = elapsed * StickHintAngularSpeed;
+            stick.style.translate = new Translate(
+                StickHintTravel * Mathf.Sin(phase), -StickHintTravel * Mathf.Cos(phase));
         }
 
         internal void ShowOpeningInterestScanHint() => openingInterestScanHintPending = true;
@@ -177,11 +216,17 @@ namespace AnimalGame.MainUI
 
             bool visible = openingInterestScanHintOpacity > 0f;
             openingInterestScanHint.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!visible) return;
+            if (!visible)
+            {
+                openingInterestScanHintElapsed = 0f;
+                return;
+            }
             openingInterestScanHint.style.opacity = openingInterestScanHintOpacity;
             openingInterestScanHint.style.marginLeft = 125f * fit;
             openingInterestScanHint.style.marginTop = 54f * fit;
             openingInterestScanHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
+            AnimateHintHold(openingInterestScanKey, Mathf.Max(0f, openingInterestScanHintElapsed - OpeningControlHintFadeIn));
+            openingInterestScanHintElapsed += deltaTime;
         }
 
         internal void ShowOpeningWildlifePrompt(OpeningWildlifePrompt prompt)
@@ -192,6 +237,14 @@ namespace AnimalGame.MainUI
             if (prompt == OpeningWildlifePrompt.Shot || OpeningControlHintsBlocked || contextOwnsInput || robotNotebookOpen
                 || (hintPlayer != null && hintPlayer.armController.IsArmModeActive))
                 prompt = OpeningWildlifePrompt.None;
+
+            if (prompt == OpeningWildlifePrompt.Scan)
+            {
+                float now = Time.unscaledTime;
+                if (openingWildlifeScanStartTime < 0f) openingWildlifeScanStartTime = now;
+                AnimateHintHold(openingWildlifeScanKey, now - openingWildlifeScanStartTime);
+            }
+            else openingWildlifeScanStartTime = -1f;
             openingWildlifeHint.style.display = prompt == OpeningWildlifePrompt.None ? DisplayStyle.None : DisplayStyle.Flex;
             if (prompt == OpeningWildlifePrompt.None) return;
             openingInterestScanHint.style.display = DisplayStyle.None;
@@ -320,7 +373,7 @@ namespace AnimalGame.MainUI
             stationSignalPrompt.style.marginLeft = 112f * fit;
             stationSignalPrompt.style.marginTop = 196f * fit;
             stationSignalPrompt.style.scale = new Scale(new Vector3(fit, fit, 1f));
-            stationSignalMapKey.text = WorldMapUI.OpenControlLabel;
+            stationSignalPrompt.EnableInClassList("gamepad", Gamepad.current != null);
         }
 
         public void UpdateOpeningPresentation(float elapsed, float testPromptTime) =>
@@ -370,6 +423,7 @@ namespace AnimalGame.MainUI
         {
             private const float TerminalLeft = 272f;
             private const float StandbyPromptTop = 148f;
+            private const float PromptFontSize = 26f;
             private const string Amber = "<color=#D4B854>";
             private const string PromptButton = "A";
             private const string HighlightedPromptButton = Amber + PromptButton + "</color>";
@@ -503,10 +557,10 @@ namespace AnimalGame.MainUI
                     terminal.Add(label);
                     logLabels[i] = label;
                 }
-                nextTestLabel = MakeLabel(string.Empty, 20f, Color.white);
+                nextTestLabel = MakeLabel(string.Empty, PromptFontSize, Color.white);
                 nextTestLabel.enableRichText = true;
                 nextTestLabel.name = "OpeningNextTest";
-                nextTestPrompt = MakePrompt(nextTestLabel, 20f, out nextTestEllipsis);
+                nextTestPrompt = MakePrompt(nextTestLabel, out nextTestEllipsis);
                 nextTestPrompt.style.marginTop = 10f;
                 terminal.Add(nextTestPrompt);
 
@@ -514,10 +568,10 @@ namespace AnimalGame.MainUI
                 standby.style.position = Position.Absolute;
                 standby.style.left = standby.style.top = standby.style.right = standby.style.bottom = 0f;
                 standby.style.backgroundColor = Color.black;
-                standbyLabel = MakeLabel(ContinueText, 20f, Color.white);
+                standbyLabel = MakeLabel(ContinueText, PromptFontSize, Color.white);
                 standbyLabel.name = "OpeningStandbyPrompt";
                 standbyLabel.enableRichText = true;
-                standbyPrompt = MakePrompt(standbyLabel, 20f, out standbyEllipsis);
+                standbyPrompt = MakePrompt(standbyLabel, out standbyEllipsis);
                 standbyPrompt.style.position = Position.Absolute;
                 standbyPrompt.style.transformOrigin = new TransformOrigin(0f, 0f);
                 standby.Add(standbyPrompt);
@@ -548,12 +602,12 @@ namespace AnimalGame.MainUI
                 return label;
             }
 
-            private static VisualElement MakePrompt(Label text, float size, out Label ellipsis)
+            private static VisualElement MakePrompt(Label text, out Label ellipsis)
             {
                 var row = new VisualElement { pickingMode = PickingMode.Ignore };
                 row.style.flexDirection = FlexDirection.Row;
                 row.style.alignItems = Align.Center;
-                ellipsis = MakeLabel("...", size, text.style.color.value);
+                ellipsis = MakeLabel("...", PromptFontSize, text.style.color.value);
                 row.Add(text);
                 row.Add(ellipsis);
                 return row;

@@ -6,6 +6,8 @@ namespace AnimalGame.MainUI
 {
     public sealed partial class MainUI
     {
+        private enum HintKeyMotion { None, Tap, Hold, Orbit }
+
         // Use the same rows and stick arrows as the opening and recovery lessons.
         // The list only grows to the longest page of controls that has been shown.
         private sealed class ContextHintView : VisualElement
@@ -15,6 +17,8 @@ namespace AnimalGame.MainUI
                 private readonly Label key = new(), action = new();
                 private readonly VisualElement arrow = new();
                 private readonly DpadGlyphElement pad = new();
+                private HintKeyMotion motion;
+                private float motionStart;
 
                 internal Row()
                 {
@@ -32,8 +36,17 @@ namespace AnimalGame.MainUI
                         action.pickingMode = PickingMode.Ignore;
                 }
 
-                internal void Set(string input, string text, Vector2 direction, Vector2 dpad)
+                internal void Set(string input, string text, Vector2 direction, Vector2 dpad,
+                    HintKeyMotion nextMotion, bool appearing)
                 {
+                    if (appearing || style.display.value == DisplayStyle.None || motion != nextMotion)
+                    {
+                        motion = nextMotion;
+                        motionStart = Time.unscaledTime;
+                        key.style.scale = StyleKeyword.Null;
+                        key.style.translate = StyleKeyword.Null;
+                        EnableInClassList("orbit-control", motion == HintKeyMotion.Orbit);
+                    }
                     style.display = DisplayStyle.Flex;
                     key.style.display = input != null ? DisplayStyle.Flex : DisplayStyle.None;
                     if (input != null && key.text != input)
@@ -46,6 +59,14 @@ namespace AnimalGame.MainUI
                     pad.Direction = dpad;
                     SetRecoveryArrow(arrow, direction);
                     action.text = text;
+
+                    float elapsed = Time.unscaledTime - motionStart;
+                    switch (motion)
+                    {
+                        case HintKeyMotion.Tap: AnimateHintPress(key, elapsed % HintTapInterval); break;
+                        case HintKeyMotion.Hold: AnimateHintHold(key, elapsed); break;
+                        case HintKeyMotion.Orbit: AnimateHintStickOrbit(key, elapsed); break;
+                    }
                 }
             }
 
@@ -67,7 +88,8 @@ namespace AnimalGame.MainUI
                 if (pullFill != null) pullFill.parent.style.display = DisplayStyle.None;
             }
 
-            internal void Line(string input, string text, Vector2 direction = default, Vector2 dpad = default)
+            internal void Line(string input, string text, Vector2 direction = default, Vector2 dpad = default,
+                HintKeyMotion motion = HintKeyMotion.None)
             {
                 if (count == rows.Count)
                 {
@@ -75,7 +97,7 @@ namespace AnimalGame.MainUI
                     rows.Add(row);
                     Add(row);
                 }
-                rows[count++].Set(input, text, direction, dpad);
+                rows[count++].Set(input, text, direction, dpad, motion, style.display.value == DisplayStyle.None);
             }
 
             internal void PullProgress(float progress)

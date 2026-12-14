@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -16,14 +17,14 @@ namespace AnimalGame.MapTest
 {
     internal sealed class HeightFileLoader : IDisposable
     {
-        private readonly Queue<Request> queue = new();
+        private readonly Queue<Action> queue = new();
         private readonly string streamingAssetsPath;
         private bool stopped;
 
         internal HeightFileLoader(string streamingAssetsPath = null)
         {
             this.streamingAssetsPath = streamingAssetsPath;
-            var thread = new Thread(ReadQueuedFiles) { IsBackground = true, Name = "Terrain height files" };
+            var thread = new Thread(ProcessQueue) { IsBackground = true, Name = "Terrain height loading" };
             thread.Start();
         }
 
@@ -31,12 +32,28 @@ namespace AnimalGame.MapTest
         {
             var request = CreateRequest(level);
             if (request == null) return null;
+            Enqueue(request.Read);
+            return request;
+        }
+
+        internal Task<BakedHeightField.PreparedHeight> EnqueueBake(Func<BakedHeightField.PreparedHeight> bake)
+        {
+            var completion = new TaskCompletionSource<BakedHeightField.PreparedHeight>();
+            Enqueue(() =>
+            {
+                try { completion.SetResult(bake()); }
+                catch (Exception error) { completion.SetException(error); }
+            });
+            return completion.Task;
+        }
+
+        private void Enqueue(Action work)
+        {
             lock (queue)
             {
-                queue.Enqueue(request);
+                queue.Enqueue(work);
                 Monitor.Pulse(queue);
             }
-            return request;
         }
 
         internal BakedHeightField ReadImmediately(HeightMapLevelAsset level)
@@ -61,24 +78,24 @@ namespace AnimalGame.MapTest
 
         private static bool IsMissingFile(Exception exception) => exception is FileNotFoundException or DirectoryNotFoundException;
 
-        private void ReadQueuedFiles()
+        private void ProcessQueue()
         {
             while (true)
             {
-                Request request;
+                Action work;
                 lock (queue)
                 {
                     while (queue.Count == 0 && !stopped) Monitor.Wait(queue);
                     if (stopped) return;
-                    request = queue.Dequeue();
+                    work = queue.Dequeue();
                 }
-                request.Read();
+                work();
             }
         }
 
         public void Dispose()
         {
-            // Drop queued work and let any file already being read finish off the main thread.
+            // Drop queued work and let the active load finish off the main thread.
             lock (queue)
             {
                 stopped = true;
