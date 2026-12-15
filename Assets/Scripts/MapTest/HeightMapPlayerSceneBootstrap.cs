@@ -13,7 +13,8 @@ namespace AnimalGame.MapTest
 {
     public sealed class HeightMapPlayerSceneBootstrap : Singleton<HeightMapPlayerSceneBootstrap>
     {
-        internal static bool StationPlugOwnsInput => inst != null && inst.armController != null && inst.armController.StationPlugActive;
+        internal static bool StationPlugOwnsInput => inst != null
+            && (inst.robot?.MovementMode == RobotMovementMode.StationDocking || inst.armController?.StationPlugActive == true);
 
         private const string MapResourcePath = "MapTest/MapTestController";
         private const string RobotResourcePath = "Robot/RobotMarker";

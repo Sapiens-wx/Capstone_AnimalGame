@@ -14,7 +14,8 @@ namespace AnimalGame.RobotMap
         Driven,
         ExternalTumble,
         Fallen,
-        TowerLift
+        TowerLift,
+        StationDocking
     }
 
     public enum LevelThreeClimbFailurePhase
@@ -358,6 +359,30 @@ namespace AnimalGame.RobotMap
                 ClearSurfaceMotion();
             MarkBodyDirty();
         }
+
+        internal bool TryBeginStationDocking()
+        {
+            if (MovementMode != RobotMovementMode.Driven || IsSpiderAnchored || IgnoreCollisionAndTerrain)
+                return false;
+            MovementMode = RobotMovementMode.StationDocking;
+            ClearMotionForExternalControl();
+            return true;
+        }
+
+        internal bool TryStepStationDocking(Quaternion rotation, Vector2 displacement)
+        {
+            ConstrainCollisionPose(transform.position, rotation);
+            // Keep the same swept collision and wall sliding as driving through the station entrance.
+            return Quaternion.Angle(transform.rotation, rotation) <= .1f && TryMoveSafely(displacement, null);
+        }
+
+        internal void EndStationDocking()
+        {
+            if (MovementMode != RobotMovementMode.StationDocking) return;
+            MovementMode = RobotMovementMode.Driven;
+            ClearMotionForExternalControl();
+        }
+
         public float? DebugMoveSpeed { get; set; }
         public float DefaultMoveSpeed => ScaleMotion(forwardSpeed);
         private float DriveSpeed(float configuredSpeed) => DebugMoveSpeed.HasValue
@@ -562,6 +587,7 @@ namespace AnimalGame.RobotMap
             ClimbableResistanceVelocityLossThisFrame = Vector2.zero;
             climbableNormalSpeedLimit = float.PositiveInfinity;
             HeavyPullMovementBlocked = false;
+            if (MovementMode == RobotMovementMode.StationDocking) return;
             bool driveBlocked = GoalModuleReprogramming.LocksMovement(this) || !IgnoreCollisionAndTerrain && (MovementMode != RobotMovementMode.Driven
                 || (armController != null && (armController.StationPlugActive
                     || (armController.CaseSearchActive && !armController.CaseCarryReady)))

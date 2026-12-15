@@ -235,7 +235,7 @@ namespace AnimalGame.Tutorial
             group.blocksRaycasts = false;
             canvasRect = canvasObject.GetComponent<RectTransform>();
             var imageObject = new GameObject("Destination Triangle", typeof(RectTransform),
-                typeof(CanvasRenderer), typeof(Image));
+                typeof(CanvasRenderer), typeof(HollowWaypointImage));
             imageObject.layer = canvasObject.layer;
             imageObject.transform.SetParent(canvasRect, false);
             icon = imageObject.GetComponent<Image>();
@@ -262,6 +262,62 @@ namespace AnimalGame.Tutorial
             if (canvasObject == null) return;
             if (Application.isPlaying) Destroy(canvasObject);
             else DestroyImmediate(canvasObject);
+        }
+    }
+
+    internal sealed class HollowWaypointImage : Image
+    {
+        // Cutout in the cropped Target_0 sprite's normalized coordinates, with Y pointing up.
+        private static readonly Vector2[] Cutout =
+        {
+            new(.113f, .918f), new(.879f, .918f), new(.492f, .173f)
+        };
+        private static readonly Vector2 CutoutCenter = new(.494f, .726f);
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            base.OnPopulateMesh(mesh);
+            UIVertex bottomLeft = default, topLeft = default, topRight = default, bottomRight = default;
+            mesh.PopulateUIVertex(ref bottomLeft, 0);
+            mesh.PopulateUIVertex(ref topLeft, 1);
+            mesh.PopulateUIVertex(ref topRight, 2);
+            mesh.PopulateUIVertex(ref bottomRight, 3);
+            mesh.Clear();
+            mesh.AddVert(bottomLeft);
+            mesh.AddVert(topLeft);
+            mesh.AddVert(topRight);
+            mesh.AddVert(bottomRight);
+
+            foreach (Vector2 point in Cutout)
+                AddCutoutVertex(mesh, bottomLeft, topRight, point, 1f);
+            // Fade the inner edge across a narrow strip for subpixel antialiasing.
+            foreach (Vector2 point in Cutout)
+                AddCutoutVertex(mesh, bottomLeft, topRight, Vector2.Lerp(point, CutoutCenter, .09f), 0f);
+
+            AddQuad(mesh, 0, 1, 4, 6);
+            AddQuad(mesh, 1, 2, 5, 4);
+            AddQuad(mesh, 2, 3, 6, 5);
+            mesh.AddTriangle(3, 0, 6);
+            AddQuad(mesh, 4, 5, 8, 7);
+            AddQuad(mesh, 5, 6, 9, 8);
+            AddQuad(mesh, 6, 4, 7, 9);
+        }
+
+        private static void AddCutoutVertex(VertexHelper mesh, UIVertex min, UIVertex max, Vector2 point, float opacity)
+        {
+            var vertex = min;
+            vertex.position.x = Mathf.Lerp(min.position.x, max.position.x, point.x);
+            vertex.position.y = Mathf.Lerp(min.position.y, max.position.y, point.y);
+            vertex.uv0.x = Mathf.Lerp(min.uv0.x, max.uv0.x, point.x);
+            vertex.uv0.y = Mathf.Lerp(min.uv0.y, max.uv0.y, point.y);
+            vertex.color.a = (byte)(min.color.a * opacity);
+            mesh.AddVert(vertex);
+        }
+
+        private static void AddQuad(VertexHelper mesh, int a, int b, int c, int d)
+        {
+            mesh.AddTriangle(a, b, c);
+            mesh.AddTriangle(a, c, d);
         }
     }
 }

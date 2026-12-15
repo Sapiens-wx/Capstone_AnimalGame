@@ -44,12 +44,13 @@ namespace AnimalGame.MainUI
         private Vector2 openingTraversalHintEastNormal;
         private float openingTraversalHintRemaining;
         private VisualElement openingInterestScanHint, openingInterestScanKey, openingWildlifeScanKey;
-        private VisualElement openingWildlifeHint, openingWildlifeScan, openingWildlifePhotos, openingWildlifeCamera;
+        private VisualElement openingWildlifeHint, openingWildlifeScan, openingWildlifePhotos, openingWildlifeCamera,
+            openingWildlifeCameraKey;
         internal enum OpeningWildlifePrompt { None, Scan, Photos, Camera, Shot }
-        private OpeningWildlifePrompt openingWildlifePrompt;
+        private OpeningWildlifePrompt openingWildlifePrompt, displayedWildlifePrompt;
         private bool openingInterestScanHintPending;
         private float openingInterestScanHintOpacity, openingInterestScanHintElapsed;
-        private float openingWildlifeScanStartTime = -1f;
+        private float openingWildlifePromptStartTime;
         private Vector2 openingArmHintLineSouth, openingArmHintNorthDirection;
         private float openingArmHintLineLength, openingArmHintDepth;
         private string openingArmWasteId;
@@ -238,13 +239,17 @@ namespace AnimalGame.MainUI
                 || (hintPlayer != null && hintPlayer.armController.IsArmModeActive))
                 prompt = OpeningWildlifePrompt.None;
 
-            if (prompt == OpeningWildlifePrompt.Scan)
+            float now = Time.unscaledTime;
+            if (prompt != displayedWildlifePrompt)
             {
-                float now = Time.unscaledTime;
-                if (openingWildlifeScanStartTime < 0f) openingWildlifeScanStartTime = now;
-                AnimateHintHold(openingWildlifeScanKey, now - openingWildlifeScanStartTime);
+                displayedWildlifePrompt = prompt;
+                openingWildlifePromptStartTime = now;
             }
-            else openingWildlifeScanStartTime = -1f;
+            float elapsed = now - openingWildlifePromptStartTime;
+            if (prompt == OpeningWildlifePrompt.Scan) AnimateHintHold(openingWildlifeScanKey, elapsed);
+            else if (prompt == OpeningWildlifePrompt.Camera)
+                AnimateHintPress(openingWildlifeCameraKey, elapsed % HintTapInterval);
+
             openingWildlifeHint.style.display = prompt == OpeningWildlifePrompt.None ? DisplayStyle.None : DisplayStyle.Flex;
             if (prompt == OpeningWildlifePrompt.None) return;
             openingInterestScanHint.style.display = DisplayStyle.None;

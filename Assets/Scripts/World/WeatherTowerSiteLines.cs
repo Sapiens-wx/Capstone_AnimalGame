@@ -79,6 +79,60 @@ namespace AnimalGame.World
             Strip(center - half, center + half, .098f, Color.Lerp(accent, Color.black, dim));
         }
 
+        public void RefitIndicator(Vector2 printed, bool betweenRails, Vector2 contact, Vector2 axis, float dim, float opacity)
+        {
+            Color cover = new Color(0f, 0f, 0f, opacity);
+            Color rail = new Color(1f, 1f, 1f, opacity);
+            if (betweenRails)
+                RestoreDoubleRail(printed, cover, rail);
+            else
+            {
+                // The first station has a single uninterrupted white edge under the printed strip.
+                Vector2 half = Vector2.up * .325f;
+                Strip(printed - half, printed + half, .19f, cover);
+                Strip(printed - half, printed + half, .06f, rail);
+            }
+
+            Color light = Color.Lerp(accent, Color.black, dim);
+            light.a = opacity;
+            float scale = betweenRails ? 1.2f : 1f;
+            BevelledStrip(contact, Vector2.Perpendicular(axis), .08f * scale, .22f * scale, light);
+        }
+
+        private void RestoreDoubleRail(Vector2 printed, Color cover, Color rail)
+        {
+            BevelledStrip(printed, Vector2.up, .12f, .264f, cover);
+            Vector2 front = printed + Vector2.right * .096f;
+            Vector2 back = printed - Vector2.right * .12f;
+            Vector2 top = front + Vector2.up * .24f;
+            Vector2 bottom = front - Vector2.up * .25f;
+            Strip(bottom - Vector2.up * .015f, top + Vector2.up * .015f, .072f, rail);
+            Strip(top - new Vector2(.011f, .011f), top + new Vector2(.10f, .10f), .072f, rail);
+            Strip(bottom - new Vector2(.011f, -.011f), bottom + new Vector2(.10f, -.10f), .072f, rail);
+            Strip(back - Vector2.up * .34f, back + Vector2.up * .34f, .048f, rail);
+        }
+
+        private void BevelledStrip(Vector2 center, Vector2 along, float halfWidth, float halfStraight, Color color)
+        {
+            Vector2 side = Vector2.Perpendicular(along) * halfWidth;
+            Vector2 shoulder = along * halfStraight;
+            Vector2 tip = along * (halfStraight + halfWidth);
+            int first = vertices.Count;
+            vertices.Add(center - tip);
+            vertices.Add(center - shoulder + side);
+            vertices.Add(center + shoulder + side);
+            vertices.Add(center + tip);
+            vertices.Add(center + shoulder - side);
+            vertices.Add(center - shoulder - side);
+            for (int i = 0; i < 6; i++) colors.Add(color);
+            for (int i = 1; i < 5; i++)
+            {
+                triangles.Add(first);
+                triangles.Add(first + i);
+                triangles.Add(first + i + 1);
+            }
+        }
+
         public void ReminderRing(Vector2 center, float radius, float width, float opacity)
         {
             const int segments = 40;

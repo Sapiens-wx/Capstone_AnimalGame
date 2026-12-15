@@ -49,7 +49,7 @@ namespace AnimalGame.World.Map
         [SerializeField, Min(.01f)] private float defaultZoom = 2;
         [SerializeField, Min(.01f)] private float zoomSpeed = 1.4f;
         [SerializeField, Min(.01f)] private float wheelZoomSpeed = .18f;
-        [Header("Cursor (screen pixels)")]
+        [Header("Cursor (1920 × 1080 reference pixels)")]
         [SerializeField, Min(1)] private float cursorSpeed = 500;
         [SerializeField, Min(1)] private float circleRadius = 7;
         [SerializeField, Range(0, .9f)] private float stickDeadZone = .16f;
@@ -72,6 +72,7 @@ namespace AnimalGame.World.Map
         private HudFrameElement sharedFrame;
         private int gameplayFrameIndex;
         private Vector2 mapPanelSize;
+        private float PixelsPerUnit => Screen.height / mapPanelSize.y;
         private VisualElement mapDataNoticeLayer;
         private VisualElement unknownSignal;
         private string unknownSignalId;
@@ -467,16 +468,16 @@ namespace AnimalGame.World.Map
                 || keyboard.aKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame);
             if (moving && directionPressed) controlFeedback[moveKey].Play(now);
             if (moving) centeringMapView = false;
+            Vector2 uiSize = root.contentRect.size;
             if (!centeringMapView)
             {
                 Vector2 beforePan = View.Center;
-                View.Move(Vector2.ClampMagnitude(movement, 1) * (cursorSpeed * Time.unscaledDeltaTime), size, map.MapSizeMeters);
+                View.Move(Vector2.ClampMagnitude(movement, 1) * (cursorSpeed * Time.unscaledDeltaTime), uiSize, map.MapSizeMeters);
                 // Accumulate only manual pan translation, before any zoom/centering
                 // changes the view origin. Zoom never writes the grid offset.
                 if (moving)
                 {
                     Vector2 shift = View.Center - beforePan;
-                    Vector2 uiSize = root.contentRect.size;
                     Vector2 offset = mapGrid.offset + new Vector2(
                         -shift.x * uiSize.x / View.ViewSize.x,
                         shift.y * uiSize.y / View.ViewSize.y);
@@ -512,7 +513,7 @@ namespace AnimalGame.World.Map
             else
             {
                 cursorOnSignal = unknownSignalWorldPosition is Vector2 source && View.Cursor == WorldToMap(source);
-                View.Snap(size, cursorOnSignal ? 0f : circleRadius * 1.4f);
+                View.Snap(uiSize, cursorOnSignal ? 0f : circleRadius * 1.4f);
                 if ((keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
                     || (pad != null && pad.buttonSouth.wasPressedThisFrame))
                 {
@@ -841,8 +842,7 @@ namespace AnimalGame.World.Map
             CurrentZoom = Mathf.Clamp(defaultZoom, MinimumZoom, MaximumZoom);
             // Water uses the normal map scale even when a station or signal opens a wider view.
             Vector2 defaultViewSize = baseViewSize * CurrentZoom;
-            var waterPatternMetresPerPixel = new Vector2(
-                defaultViewSize.x / (int)viewportSize.x, defaultViewSize.y / (int)viewportSize.y);
+            Vector2 waterPatternMetresPerPixel = defaultViewSize / viewportSize * PixelsPerUnit;
             Vector3 playerWorld = bootstrap.robotObject.transform.position;
             Vector2 player = WorldToMap(playerWorld);
             ClearSyncedUnknownSignal();
@@ -1100,8 +1100,7 @@ namespace AnimalGame.World.Map
             panel.EnableInClassList("revealing", aperture.HasValue);
             if (aperture is WorldMapAperture opening)
             {
-                float appliedHeight = root.contentRect.height;
-                float pixelsPerUnit = appliedHeight > 0 ? viewport.height / appliedHeight : 1f;
+                float pixelsPerUnit = PixelsPerUnit;
                 Vector2 gridOffset = mapGrid.offset * pixelsPerUnit;
                 var grid = new Vector4(gridOffset.x, gridOffset.y,
                     mapGrid.gridLength * pixelsPerUnit, mapGrid.width * pixelsPerUnit);
@@ -1135,7 +1134,7 @@ namespace AnimalGame.World.Map
             if (dirty || projectedCenter != lastRenderedCenter || projectedSize != lastRenderedSize
                 || View.Bearing != lastRenderedBearing || lastFogRevision != fogRevision || lastRenderedTileCount != loadedTileCount)
             {
-                mapRenderer.Render(map, View, (int)screenSize.x, (int)screenSize.y, fog);
+                mapRenderer.Render(map, View, screenSize, PixelsPerUnit, fog);
                 lastRenderedCenter = projectedCenter;
                 lastRenderedSize = projectedSize;
                 lastRenderedBearing = View.Bearing;
@@ -1179,7 +1178,7 @@ namespace AnimalGame.World.Map
                 }
             }
             RefreshSyncedLocations(uiSize);
-            float radius = circleRadius * uiSize.y / screenSize.y;
+            float radius = circleRadius;
             for (int i = 0; i < pinElements.Length; i++)
             {
                 bool visible = i < View.Pins.Count;

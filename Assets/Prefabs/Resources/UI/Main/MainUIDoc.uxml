@@ -6,6 +6,7 @@
             <hud:ViewRingGroupElement name="ViewRing" line-width="5" picking-mode="Ignore" class="view-ring" style="position: absolute; left: 480px; top: 60px;">
                 <hud:ViewRingElement name="OuterRing" ticks="true" radius-inset="12" tick-length="28" fill-inset="17" class="outer-ring" style="position: absolute; left: 0; top: 0;" />
                 <hud:ViewRingElement name="InnerRing" class="inner-ring" style="position: absolute; left: 29px; top: 29px;" />
+                <hud:ViewRingPinsElement name="ViewRingPins" picking-mode="Ignore" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0;" />
                 <ui:VisualElement name="PauseControlsGuide" picking-mode="Ignore" class="pause-controls-guide" />
                 <ui:VisualElement name="PauseSaveSlots" class="save-slot-panel" picking-mode="Ignore" />
             </hud:ViewRingGroupElement>
@@ -117,7 +118,7 @@
                 <ui:Label text="OPEN PHOTOS" class="driving-control-action" />
             </ui:VisualElement>
             <ui:VisualElement name="OpeningWildlifeCamera" class="driving-control">
-                <ui:Label text="RB" class="driving-control-key" />
+                <ui:Label name="OpeningWildlifeCameraKey" text="RB" class="driving-control-key" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 <ui:Label text="OPEN CAMERA" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -164,7 +165,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="OpeningExpansionHint" picking-mode="Ignore" class="opening-control-hint">
             <ui:VisualElement class="driving-control">
-                <ui:Label text="X" class="driving-control-key driving-control-key-wide" />
+                <ui:Label name="OpeningExpansionKey" text="X" class="driving-control-key driving-control-stick" picking-mode="Ignore" usage-hints="DynamicTransform" />
                 <ui:Label text="ACTIVATE EXPANSION MODULE" class="driving-control-action" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -174,7 +175,7 @@
                 <ui:Label text="CONTROLS" class="driving-control-action" />
             </ui:VisualElement>
             <ui:VisualElement name="DroneLaunchHint" class="driving-control">
-                <ui:Label text="X" class="driving-control-key driving-control-key-wide" />
+                <ui:Label text="X" class="driving-control-key driving-control-stick" />
                 <ui:Label text="LAUNCH DRONE" class="driving-control-action" />
             </ui:VisualElement>
             <ui:VisualElement name="WinchPlacementHint" class="driving-control">

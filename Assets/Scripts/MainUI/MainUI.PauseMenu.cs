@@ -415,6 +415,7 @@ namespace AnimalGame.MainUI
             foreach (VisualElement child in root.Children())
                 if (child != stage && !child.Contains(stage)) CapturePauseHud(child);
             CapturePauseHud(inventory);
+            CapturePauseHud(ringPins);
             pauseWorldShade.style.opacity = 0f;
             pauseWorldShade.style.display = DisplayStyle.Flex;
             foreach (var option in pauseOptions) option.Element.style.opacity = 0f;

@@ -136,6 +136,7 @@ namespace AnimalGame.MainUI
         private VisualElement root, stage, view, ring, status, time, sound, inventory, grid, compassHost, coordinates;
         private VisualElement openingDrivingHint, openingSteerStick;
         private ViewRingElement innerRing, outerRing;
+        private ViewRingPinsElement ringPins;
         private CircularProgressElement powerRing, integrityRing;
         private CompassElement compass;
         private LevelIndicatorElement levelIndicator;
@@ -244,6 +245,7 @@ namespace AnimalGame.MainUI
             ring = root.Q("ViewRing");
             innerRing = root.Q<ViewRingElement>("InnerRing");
             outerRing = root.Q<ViewRingElement>("OuterRing");
+            ringPins = root.Q<ViewRingPinsElement>("ViewRingPins");
             status = root.Q("Status");
             time = root.Q("Time");
             sound = root.Q("Sound");
@@ -267,6 +269,7 @@ namespace AnimalGame.MainUI
             openingWildlifeScanKey = root.Q("OpeningWildlifeScanKey");
             openingWildlifePhotos = root.Q("OpeningWildlifePhotos");
             openingWildlifeCamera = root.Q("OpeningWildlifeCamera");
+            openingWildlifeCameraKey = root.Q("OpeningWildlifeCameraKey");
             openingRepairHint = root.Q("OpeningRepairHint");
             openingCargoHint = root.Q("OpeningCargoHint");
             timeOrbit = root.Q<TimeOrbitElement>("TimeOrbit");
@@ -645,15 +648,20 @@ namespace AnimalGame.MainUI
                 lastIntegrity = integrity;
             }
             HeightMapPlayerSceneBootstrap bootstrap = HeightMapPlayerSceneBootstrap.inst;
+            var worldMap = AnimalGame.World.Map.WorldMapUI.Instance;
+            Vector2 playerWorld = default;
             if (bootstrap != null && bootstrap.robot != null)
             {
                 bool droneView = bootstrap.Drone?.HasDroneView == true;
                 Vector2 forward = droneView ? bootstrap.Drone.Forward : bootstrap.robot.Forward;
                 SetHeading(Mathf.Atan2(forward.x, forward.y) * Mathf.Rad2Deg);
-                var worldMap = AnimalGame.World.Map.WorldMapUI.Instance;
-                compass?.SetPins(!droneView && worldMap != null && worldMap.gameObject.scene == bootstrap.gameObject.scene ? worldMap : null,
-                    bootstrap.robot.transform.position);
+                playerWorld = bootstrap.robot.transform.position;
+                if (droneView || (worldMap != null && worldMap.gameObject.scene != bootstrap.gameObject.scene))
+                    worldMap = null;
             }
+            else worldMap = null;
+            ringPins.SetPins(worldMap, playerWorld, headingDegrees,
+                outerRing.layout.position + outerRing.contentRect.center, outerRing.Radius);
         }
 
         public void RefreshLatePresentation()

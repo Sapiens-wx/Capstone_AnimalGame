@@ -9,8 +9,13 @@ namespace AnimalGame.World
         [Header("Open Ground Under Elevated Deck")]
         [SerializeField] private SpriteRenderer groundRoofArt;
         [SerializeField] private Material siteLineMaterial;
+        [Tooltip("Centre of the original vertical refit strip in the ground art.")]
+        [SerializeField] private Vector2 printedRefitStrip;
+        [SerializeField] private bool refitStripBetweenRails;
         [SerializeField] private Vector2[] upperOutline;
         [SerializeField] private Vector2[] upperInset;
+        [Tooltip("Full cabin footprint relative to each lift anchor, including the side bays beyond the boarding platform.")]
+        [SerializeField] private Rect liftCabinBounds;
         [Tooltip("In order: main lift lower, main lift upper, east lift upper, east lift lower.")]
         [SerializeField] private Vector2[] liftDoorCenters;
         [Tooltip("Clear opening at each landing, in the same order as the door centers. Zero uses the platform span.")]
@@ -23,13 +28,15 @@ namespace AnimalGame.World
         private const float BlinkOnSeconds = 1.1f;
         private const float DoorThickness = .16f;
         private const float DoorSlideSeconds = .36f;
-        private const float CallReach = 1.2f;
+        private const float CallReach = 2.4f;
+        private const float CallStandOff = .60f;
         private const float ReminderInterval = 2.2f;
         private const float ReminderDuration = .9f;
         private const float RoofViewReach = .30f;
         private const float RoofViewCornerBlend = .12f;
         private readonly LiftParking mainParking = new();
         private readonly LiftParking eastParking = new();
+        private Landing? arrivalLanding;
         private readonly GameObject[] landingBarriers = new GameObject[4];
         private readonly float[] landingDoorProgress = new float[4];
         private WeatherTowerSiteLines doorLines;
@@ -174,13 +181,42 @@ namespace AnimalGame.World
         private Landing MainLanding => OnUpperView ? Landing.MainUpper : Landing.MainLower;
         private Landing EastLanding => OnUpperView ? Landing.EastUpper : Landing.EastLower;
 
-        private Landing? AvailableLiftCall()
+        private Landing? AvailableLiftAction(out bool call)
         {
-            if (!HasOpenGround || !CanUseLiftControls()) return null;
+            call = false;
+            if (plugPhase != PlugPhase.Idle || !CanUseLiftControls(approaching: true)
+                || arm == null || arm.HeldObject != null || !arm.CanStartStationPlug || !DockingInputAvailable()) return null;
+            if (Phase != WeatherTowerPhase.Exterior && CanApproachLift(MainLanding, out call)) return MainLanding;
+            return Phase != WeatherTowerPhase.Ground && CanApproachLift(EastLanding, out call) ? EastLanding : null;
+        }
+
+        private bool CanApproachLift(Landing landing, out bool call)
+        {
+            call = Parking(landing).AtUpper != IsUpper(landing);
+            if (arrivalLanding == landing) return false;
+            return call ? CanCall(landing, transform.InverseTransformPoint(player.transform.position))
+                : !landingBarriers[(int)landing].activeSelf && InBoardingRange(landing);
+        }
+
+        private bool InBoardingRange(Landing landing)
+        {
             Vector2 local = transform.InverseTransformPoint(player.transform.position);
-            if (Phase != WeatherTowerPhase.Exterior && CanCall(MainLanding, local))
-                return MainLanding;
-            return Phase != WeatherTowerPhase.Ground && CanCall(EastLanding, local) ? EastLanding : null;
+            Vector2 offset = local - (Vector2)LiftAt(landing).localPosition;
+            // A starts auto-centering. Only the final boarding check needs full body clearance.
+            if (liftCabinBounds.Contains(offset)) return true;
+
+            // Double the usable centre-to-edge distance through the open face only.
+            Vector2 normal = DoorNormal(landing);
+            float depth = Mathf.Abs(Vector2.Dot(liftSize, normal)) * .5f - Clearance(transform, normal);
+            float along = Vector2.Dot(offset, normal);
+            return along >= 0f && along <= 2f * depth && InDoorLane(landing, local);
+        }
+
+        private bool InDoorLane(Landing landing, Vector2 local)
+        {
+            Vector2 tangent = DoorTangent(landing);
+            Vector2 delta = local - liftDoorCenters[(int)landing];
+            return Mathf.Abs(Vector2.Dot(delta, tangent)) + Clearance(transform, tangent) < DoorWidth(landing) * .5f;
         }
 
         private bool CanCall(Landing landing, Vector2 local)
@@ -188,10 +224,8 @@ namespace AnimalGame.World
             LiftParking parking = Parking(landing);
             if (parking.IsCalling || parking.AtUpper == IsUpper(landing)) return false;
             Vector2 delta = local - liftDoorCenters[(int)landing];
-            Vector2 tangent = DoorTangent(landing);
             float approachDistance = Vector2.Dot(delta, DoorNormal(landing));
-            return approachDistance >= 0f && approachDistance <= CallReach
-                && Mathf.Abs(Vector2.Dot(delta, tangent)) + Clearance(transform, tangent) < DoorWidth(landing) * .5f;
+            return approachDistance >= 0f && approachDistance <= CallReach && InDoorLane(landing, local);
         }
 
         private void StartLiftCall(Landing landing)
@@ -313,6 +347,9 @@ namespace AnimalGame.World
                     Mathf.SmoothStep(0f, 1f, landingDoorProgress[index]), offset);
             DrawLiftControls(WeatherTowerSocket.MainNorth, WeatherTowerSocket.MainSouth, dim);
             DrawLiftControls(WeatherTowerSocket.EastNorth, WeatherTowerSocket.EastSouth, dim);
+            if (groundArt.enabled)
+                doorLines.RefitIndicator(printedRefitStrip, refitStripBetweenRails, refitContact, InsertionAxis(WeatherTowerSocket.Refit),
+                    SocketIsLit(WeatherTowerSocket.Refit) ? 0f : dim, groundArt.color.a);
             DrawEquipmentReminders();
             doorLines.Draw();
         }
@@ -322,13 +359,13 @@ namespace AnimalGame.World
             if (Phase == WeatherTowerPhase.Ground)
             {
                 if (repairTerminal != null && repairTerminal.isActiveAndEnabled && repairTerminal.HasPendingInteraction)
-                    DrawEquipmentReminder(WeatherTowerSocket.Refit, .33f);
+                    DrawEquipmentReminder(transform.InverseTransformPoint(repairTerminal.Marker.transform.position), .33f);
             }
             else if (Phase == WeatherTowerPhase.Outdoor && upperTerminal.isActiveAndEnabled && upperTerminal.HasPendingInteraction)
-                DrawEquipmentReminder(WeatherTowerSocket.Log, 0f);
+                DrawEquipmentReminder(logContact, 0f);
         }
 
-        private void DrawEquipmentReminder(WeatherTowerSocket socket, float offset)
+        private void DrawEquipmentReminder(Vector2 center, float offset)
         {
             float elapsed = Mathf.Repeat(Time.time - offset, ReminderInterval);
             if (elapsed >= ReminderDuration) return;
@@ -336,7 +373,7 @@ namespace AnimalGame.World
             float progress = elapsed / ReminderDuration;
             float radius = Mathf.Lerp(.28f, 1.22f, 1f - (1f - progress) * (1f - progress));
             float fade = Mathf.SmoothStep(0f, 1f, progress / .12f) * (1f - progress);
-            doorLines.ReminderRing(SocketPosition(socket), radius, .035f, fade * .82f);
+            doorLines.ReminderRing(center, radius, .035f, fade * .82f);
         }
 
         private void DrawLiftControls(WeatherTowerSocket north, WeatherTowerSocket south, float dim)

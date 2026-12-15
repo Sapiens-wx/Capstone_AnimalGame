@@ -409,9 +409,12 @@ namespace AnimalGame.MainUI
             if (!ManualHelp && openingWildlifePrompt != OpeningWildlifePrompt.Shot
                 && !dwell.Show(Suggestion.Camera, delay: .25f)) return;
             if (!aimed || ManualHelp)
-                contextHints.Line(fixedLens ? "L" : "R", fixedLens ? "TURN TO FRAME" : "AIM");
+            {
+                if (fixedLens) contextHints.Line("L", "TURN TO FRAME");
+                else contextHints.Line("R", "AIM", motion: HintKeyMotion.Orbit);
+            }
             if (fixedLens && ManualHelp) contextHints.Line("RT / LT", "MOVE TO FRAME");
-            contextHints.Line("RB", photo.HoldTakesPhoto ? "HOLD TO TAKE PHOTO" : "HOLD TO FOCUS");
+            contextHints.Line("RB", photo.HoldTakesPhoto ? "HOLD TO TAKE PHOTO" : "HOLD TO FOCUS", motion: HintKeyMotion.Hold);
             if (ManualHelp) contextHints.Line("B", "CLOSE CAMERA");
         }
     }

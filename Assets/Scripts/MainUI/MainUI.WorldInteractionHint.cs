@@ -11,7 +11,8 @@ namespace AnimalGame.MainUI
         private const float MapPinDisplayScale = 1.7f;
         private const float MapPinHopPeriodSeconds = .85f;
         private readonly VisualElement[] mapPinHints = new VisualElement[MapViewState.PinLimit];
-        private VisualElement equipmentHints, droneLaunchHint, winchPlacementHint, openingExpansionHint;
+        private VisualElement equipmentHints, droneLaunchHint, winchPlacementHint, openingExpansionHint, openingExpansionKey;
+        private float openingExpansionHintShownAt;
 
         private void BindEquipmentHints()
         {
@@ -20,6 +21,8 @@ namespace AnimalGame.MainUI
             droneLaunchHint = equipmentHints?.Q("DroneLaunchHint");
             winchPlacementHint = equipmentHints?.Q("WinchPlacementHint");
             openingExpansionHint = stage.Q("OpeningExpansionHint");
+            openingExpansionHint.style.display = DisplayStyle.None;
+            openingExpansionKey = openingExpansionHint.Q("OpeningExpansionKey");
         }
 
         private void RefreshEquipmentHints()
@@ -32,13 +35,17 @@ namespace AnimalGame.MainUI
             droneLaunchHint.style.display = canLaunchDrone ? DisplayStyle.Flex : DisplayStyle.None;
             bool teachExpansion = canLaunchDrone && !IsInventoryOpen
                 && OpeningWildlifeTutorial.ShouldTeachExpansion(player.gameObject.scene);
-            openingExpansionHint.style.display = teachExpansion ? DisplayStyle.Flex : DisplayStyle.None;
             if (teachExpansion)
             {
+                float now = Time.unscaledTime;
+                if (openingExpansionHint.style.display.value == DisplayStyle.None)
+                    openingExpansionHintShownAt = now;
+                AnimateHintPress(openingExpansionKey, (now - openingExpansionHintShownAt) % HintTapInterval);
                 openingExpansionHint.style.marginLeft = 125f * fit;
                 openingExpansionHint.style.marginTop = 54f * fit;
                 openingExpansionHint.style.scale = new Scale(new Vector3(fit, fit, 1f));
             }
+            openingExpansionHint.style.display = teachExpansion ? DisplayStyle.Flex : DisplayStyle.None;
             winchPlacementHint.style.display = mover != null && mover.EquippedBackModule == RobotBackModule.RecoveryWinch
                 && !mover.RecoveryWinchAnchorWorld.HasValue && mover.CanUseRecoveryWinch() && mover.CanPlantRecoveryWinch
                 ? DisplayStyle.Flex : DisplayStyle.None;

@@ -78,7 +78,8 @@ namespace AnimalGame.Demos.CheckpointRefit
             && tower.Player == target && tower.Phase == WeatherTowerPhase.Ground
             && !IsOpen && repairReceiver != null && repairReceiver.Integrity < 1f && HasPendingInteraction;
         internal Vector3 RepairHintAnchor => tower.SocketWorldPosition(WeatherTowerSocket.Refit);
-        public bool IsNearby => PlayerPresent && DistanceToPlayer() <= interactionRadiusMeters;
+        private bool UsesAutoRefit => tower != null && tower.UsesStationPlugs;
+        public bool IsNearby => PlayerPresent && DistanceToPlayer() <= InteractionRadiusMeters;
         public float InteractionRadiusMeters => interactionRadiusMeters;
         public InteractionMarker Marker => interactionMarker;
         public RefitCameraEquipment CameraEquipment => cameraEquipment;
@@ -301,11 +302,19 @@ namespace AnimalGame.Demos.CheckpointRefit
                 return;
             }
 
+            if (cancelPressed && UsesAutoRefit)
+            {
+                tower.CancelRefitApproach(this);
+                UpdatePrompt(true);
+                return;
+            }
+
             UpdatePrompt(true);
             if (!interactPressed) return;
-            if (tower != null && tower.UsesStationPlugs)
+            if (UsesAutoRefit)
             {
-                if (CanOpen(allowStationPlug: true) && tower.TryPlug(WeatherTowerSocket.Refit, player, this, OpenRefit, () => lease != null))
+                if (CanOpen(allowStationPlug: true)
+                    && tower.TryApproachRefit(player, this, OpenRefit, () => lease != null))
                     SetPrompt(false);
             }
             else TryOpen();
@@ -515,6 +524,7 @@ namespace AnimalGame.Demos.CheckpointRefit
 
         private void ForceClose()
         {
+            if (UsesAutoRefit) tower.CancelRefitApproach(this);
             reprogramAfterClose = false;
             ResetRepairHold();
             transition?.Dispose();
@@ -582,9 +592,8 @@ namespace AnimalGame.Demos.CheckpointRefit
         private void UpdatePrompt(bool allow)
         {
             if (!EnsureUi()) return;
-            bool usesPlug = tower != null && tower.UsesStationPlugs;
-            bool nearby = allow && IsNearby
-                && (!usesPlug || tower.CanPlug(WeatherTowerSocket.Refit, player));
+            bool usesPlug = UsesAutoRefit;
+            bool nearby = allow && IsNearby && (!usesPlug || tower.CanApproachRefit(player));
             if (nearby && Time.unscaledTime >= nextPromptCheck)
             {
                 nextPromptCheck = Time.unscaledTime + .15f;
@@ -776,7 +785,10 @@ namespace AnimalGame.Demos.CheckpointRefit
         private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(.83f, .72f, .33f, .65f);
-            Gizmos.DrawWireSphere(transform.position, interactionRadiusMeters);
+            float radius = map != null && map.HasGeneratedMap
+                ? map.MapMetersToWorldDistance(Vector2.right, InteractionRadiusMeters)
+                : InteractionRadiusMeters;
+            Gizmos.DrawWireSphere(transform.position, radius);
         }
     }
 }

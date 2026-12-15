@@ -49,7 +49,7 @@ MonoBehaviour:
   uiPrefab: {fileID: 3841789526708154637, guid: ddae1bb1a82b1be4e902ac1d382cbea6, type: 3}
   checkpointName: Weather Tower
   checkpointId: WX-03
-  interactionRadiusMeters: 0.89
+  interactionRadiusMeters: 5.6
   playerOverride: {fileID: 0}
   interactionMarker: {fileID: 4208451481846643789}
   zoomLens300: {fileID: 11400000, guid: 4197a39da5c1459da8ae34670d152477, type: 2}

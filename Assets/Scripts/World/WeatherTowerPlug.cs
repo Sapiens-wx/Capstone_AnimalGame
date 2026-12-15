@@ -1,4 +1,5 @@
 using System;
+using AnimalGame.RobotArm;
 using AnimalGame.RobotMap;
 using UnityEngine;
 using GameHud = AnimalGame.MainUI.MainUI;
@@ -16,7 +17,9 @@ namespace AnimalGame.World
         [Tooltip("Unit vectors pointing into the cargo, refit and upper log contacts, in station-local space.")]
         [SerializeField] private Vector2[] equipmentInsertionAxes = { Vector2.up, Vector2.left, Vector2.up };
 
-        private enum PlugPhase { Idle, Approaching, Seated, Withdrawing }
+        private const float DockingSpeed = 1.25f;
+        private const float DockingTurnSpeed = 90f;
+        private enum PlugPhase { Idle, Parking, Approaching, Seated, Withdrawing }
         private PlugPhase plugPhase;
         private WeatherTowerSocket plugSocket;
         private MonoBehaviour plugTarget;
@@ -77,14 +80,46 @@ namespace AnimalGame.World
             HasOpenGround && isActiveAndEnabled && plugPhase == PlugPhase.Idle
             && requestor == player && IsScenePlayer(player) && arm != null && !arm.StationPlugActive && CanReach(socket);
 
+        internal bool CanApproachRefit(RobotMover requestor) =>
+            HasOpenGround && isActiveAndEnabled && Phase == WeatherTowerPhase.Ground && plugPhase == PlugPhase.Idle
+            && requestor == player && IsScenePlayer(player) && player.SupportingWeatherTower == this
+            && !player.IsSpiderAnchored && arm != null && arm.HeldObject == null && arm.CanStartStationPlug
+            && WorldStationInteraction.CanUsePlayerInput(player);
+
+        internal bool TryApproachRefit(RobotMover requestor, MonoBehaviour device,
+            Func<Vector3?, bool> activate, Func<bool> isInUse)
+        {
+            if (!CanApproachRefit(requestor) || !BeginParking()) return false;
+
+            plugSocket = WeatherTowerSocket.Refit;
+            plugTarget = device;
+            activatePlug = () => activate(SocketWorldPosition(WeatherTowerSocket.Refit));
+            plugInUse = isInUse;
+            return true;
+        }
+
+        private bool BeginParking()
+        {
+            if (!player.TryBeginStationDocking()) return false;
+            plugPhase = PlugPhase.Parking;
+            if (arm.State != RobotArmState.Retracted) arm.CancelArmControl();
+            return true;
+        }
+
+        internal void CancelRefitApproach(MonoBehaviour device)
+        {
+            if (plugTarget == device && plugSocket == WeatherTowerSocket.Refit
+                && plugPhase is PlugPhase.Parking or PlugPhase.Approaching)
+                CancelPlugInteraction();
+        }
+
         internal static bool CanClaimExteriorPlugPress(RobotMover requestor)
         {
             foreach (WeatherTower tower in FindObjectsByType<WeatherTower>(FindObjectsSortMode.None))
             {
                 if (tower.player != requestor || tower.Phase != WeatherTowerPhase.Exterior || !tower.UsesStationPlugs)
                     continue;
-                if ((tower.AvailableLift() != null || tower.AvailableLiftCall().HasValue)
-                    && tower.TryFindLiftSocket(tower.EastLanding, out _)) return true;
+                if (tower.AvailableLiftAction(out _).HasValue) return true;
             }
             return false;
         }
@@ -108,7 +143,7 @@ namespace AnimalGame.World
             return true;
         }
 
-        private bool LiftInputAvailable()
+        private bool DockingInputAvailable()
         {
             var hud = GameHud.Active;
             return !GameHud.BlocksGameplay && (hud == null || (!hud.IsInventoryOpen && hud.InventoryProgress <= .001f))
@@ -116,31 +151,22 @@ namespace AnimalGame.World
                 && !AnimalGame.Tutorial.TutorialTipOverLesson.BlocksGameplayForReading(player.gameObject);
         }
 
-        private bool TryFindLiftSocket(Landing landing, out WeatherTowerSocket socket)
+        private bool TryApproachLift(Landing landing, bool call)
         {
+            if (!BeginParking()) return false;
             Vector2 delta = (Vector2)transform.InverseTransformPoint(player.transform.position) - liftDoorCenters[(int)landing];
             bool north = Vector2.Dot(delta, DoorTangent(landing)) >= 0f;
             var top = IsEast(landing) ? WeatherTowerSocket.EastNorth : WeatherTowerSocket.MainNorth;
             var bottom = IsEast(landing) ? WeatherTowerSocket.EastSouth : WeatherTowerSocket.MainSouth;
-            socket = north ? top : bottom;
-            if (!LiftInputAvailable()) return false;
-            if (CanPlug(socket, player)) return true;
-            var alternate = north ? bottom : top;
-            if (!CanPlug(alternate, player)) return false;
-            socket = alternate;
-            return true;
-        }
-
-        private void BeginLiftPlug(WeatherTowerSocket socket, Landing landing, bool call)
-        {
-            if (!BeginPlug(socket, out _)) return;
+            plugSocket = north ? top : bottom;
             plugLanding = landing;
             callingWithPlug = call;
+            return true;
         }
 
         private bool LiftRequestStillValid(Landing landing, bool call)
         {
-            if (!CanUseLiftControls() || !LiftInputAvailable()) return false;
+            if (!CanUseLiftControls() || !DockingInputAvailable()) return false;
             if (IsUpper(landing) != (Phase == WeatherTowerPhase.Outdoor)) return false;
             if (!IsUpper(landing) && IsEast(landing) != (Phase == WeatherTowerPhase.Exterior)) return false;
             return call ? CanCall(landing, transform.InverseTransformPoint(player.transform.position))
@@ -154,6 +180,17 @@ namespace AnimalGame.World
                 && (plugTarget == null || !plugTarget.isActiveAndEnabled)))
             {
                 CancelPlugInteraction();
+                return;
+            }
+            if (plugLanding.HasValue && (plugPhase is PlugPhase.Parking or PlugPhase.Approaching)
+                && AdaptiveLegacyGamepadInput.WasEastFaceButtonPressedThisFrame())
+            {
+                CancelPlugInteraction();
+                return;
+            }
+            if (plugPhase == PlugPhase.Parking)
+            {
+                TickParking();
                 return;
             }
             if (!arm.StationPlugActive)
@@ -195,6 +232,70 @@ namespace AnimalGame.World
             SetSocketLight(true);
         }
 
+        private void TickParking()
+        {
+            if (!IsScenePlayer(player) || player.MovementMode != RobotMovementMode.StationDocking
+                || (Phase == WeatherTowerPhase.Exterior ? player.HasTowerSupport : player.SupportingWeatherTower != this)
+                || player.IgnoreCollisionAndTerrain || !arm.isActiveAndEnabled
+                || (combat != null && combat.IsDisplaced) || (heightMotion != null && heightMotion.IsAirborne))
+            {
+                CancelPlugInteraction();
+                return;
+            }
+
+            float deltaTime = Time.deltaTime;
+            if (deltaTime <= 0f || Time.timeScale <= 0f) return;
+            if (!DockingInputAvailable() || player.IsPhotoModeInputLocked)
+            {
+                CancelPlugInteraction();
+                return;
+            }
+
+            Transform body = player.transform;
+            Vector2 target, facing;
+            if (plugLanding is Landing landing)
+            {
+                Vector2 outward = DoorNormal(landing);
+                target = callingWithPlug
+                    ? transform.TransformPoint(liftDoorCenters[(int)landing] + CallStandOff * outward)
+                    : LiftAt(landing).position;
+                facing = transform.TransformVector(-outward);
+            }
+            else
+            {
+                Vector2 axis = InsertionAxis(WeatherTowerSocket.Refit);
+                facing = transform.TransformVector(axis);
+                // The socket is on a 45-degree bevel. Round the near jamb from the side aisle.
+                Vector2 aisle = (-axis - Vector2.Perpendicular(axis)).normalized;
+                Vector2 park = transform.InverseTransformPoint(plugTarget.transform.position);
+                Vector2 offset = (Vector2)transform.InverseTransformPoint(body.position) - park;
+                const float jambClearance = .30f;
+                if (Vector2.Dot(offset, -Vector2.Perpendicular(aisle)) > jambClearance)
+                    park += aisle * (2f * jambClearance);
+                target = transform.TransformPoint(park);
+            }
+
+            Vector2 toParking = target - (Vector2)body.position;
+            bool driving = toParking.sqrMagnitude > .00000001f;
+            Vector2 direction = driving ? toParking : facing;
+            float targetAngle = Vector2.SignedAngle(Vector2.up, direction);
+            float angle = Mathf.MoveTowardsAngle(body.eulerAngles.z, targetAngle, DockingTurnSpeed * deltaTime);
+            bool aligned = Mathf.Abs(Mathf.DeltaAngle(angle, targetAngle)) < .01f;
+            Vector2 step = driving && aligned
+                ? Vector2.ClampMagnitude(toParking, DockingSpeed * deltaTime) : Vector2.zero;
+            if (!player.TryStepStationDocking(Quaternion.Euler(0f, 0f, angle), step))
+            {
+                CancelPlugInteraction();
+                return;
+            }
+            if (driving || !aligned) return;
+
+            player.EndStationDocking();
+            if ((plugLanding.HasValue && !LiftRequestStillValid(plugLanding.Value, callingWithPlug))
+                || !CanReach(plugSocket) || !BeginPlug(plugSocket, out _))
+                CancelPlugInteraction();
+        }
+
         private void WithdrawPlug()
         {
             if (plugPhase == PlugPhase.Seated) SetSocketLight(false);
@@ -206,7 +307,7 @@ namespace AnimalGame.World
 
         private void SetSocketLight(bool on)
         {
-            if (plugSocket >= WeatherTowerSocket.MainNorth) return;
+            if (plugSocket == WeatherTowerSocket.Refit || plugSocket >= WeatherTowerSocket.MainNorth) return;
             SpriteRenderer art = plugSocket == WeatherTowerSocket.Log ? roofArt : groundArt;
             Sprite sprite = art.sprite;
             Vector2 local = art.transform.InverseTransformPoint(transform.TransformPoint(SocketPosition(plugSocket)));
@@ -214,7 +315,7 @@ namespace AnimalGame.World
             Vector2 direction = InsertionAxis(plugSocket);
             Vector2 normal = new Vector2(Mathf.Abs(direction.x), Mathf.Abs(direction.y));
             Vector2 tangent = new Vector2(normal.y, normal.x);
-            Vector2 half = normal * .13f + tangent * (plugSocket == WeatherTowerSocket.Refit ? .40f : .72f);
+            Vector2 half = normal * .13f + tangent * .72f;
             half *= sprite.pixelsPerUnit;
             float w = sprite.texture.width, h = sprite.texture.height;
             socketProperties ??= new MaterialPropertyBlock();
@@ -237,7 +338,11 @@ namespace AnimalGame.World
         private void CancelPlugInteraction()
         {
             if (plugPhase == PlugPhase.Idle) return;
-            if (arm != null) arm.CancelStationPlug();
+            if (plugPhase == PlugPhase.Parking)
+            {
+                if (player != null) player.EndStationDocking();
+            }
+            else if (arm != null) arm.CancelStationPlug();
             ClearPlugInteraction();
         }
     }

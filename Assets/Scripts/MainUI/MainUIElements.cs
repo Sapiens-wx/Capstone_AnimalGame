@@ -381,25 +381,63 @@ namespace AnimalGame.MainUI
         }
     }
 
+    // Keep the symbols upright while the OuterRing sibling rotates its tick marks.
+    [UxmlElement]
+    public partial class ViewRingPinsElement : VisualElement
+    {
+        private const float IconRadius = 7f;
+        private const float MaskRadius = IconRadius + 2f;
+
+        public ViewRingPinsElement()
+        {
+            pickingMode = PickingMode.Ignore;
+            for (int i = 0; i < AnimalGame.World.Map.MapViewState.PinLimit; i++)
+            {
+                int shape = i;
+                var pin = new VisualElement { pickingMode = PickingMode.Ignore };
+                pin.style.position = Position.Absolute;
+                pin.style.left = pin.style.top = -MaskRadius;
+                pin.style.width = pin.style.height = MaskRadius * 2f;
+                pin.style.scale = new Scale(new Vector3(2f, 2f, 1f));
+                pin.style.display = DisplayStyle.None;
+                pin.generateVisualContent += context =>
+                {
+                    // Mask the white rim and ticks underneath the hollow icon.
+                    Painter2D p = context.painter2D;
+                    Vector2 center = pin.contentRect.center;
+                    p.fillColor = Color.black;
+                    p.BeginPath();
+                    p.Arc(center, MaskRadius, Angle.Degrees(0f), Angle.Degrees(360f));
+                    p.ClosePath();
+                    p.Fill();
+                    AnimalGame.World.Map.WorldMapUI.DrawPinShape(p, center, IconRadius, shape);
+                };
+                Add(pin);
+            }
+        }
+
+        public void SetPins(AnimalGame.World.Map.WorldMapUI map, Vector2 playerWorld, float heading,
+            Vector2 center, float radius)
+        {
+            var state = map != null && radius > 0f ? map.View : null;
+            for (int shape = 0; shape < childCount; shape++)
+                this[shape].style.display = state != null && state.HasPinShape(shape)
+                    ? DisplayStyle.Flex : DisplayStyle.None;
+            if (state == null) return;
+            for (int i = 0; i < state.Pins.Count; i++)
+            {
+                float relative = Mathf.DeltaAngle(heading, map.PinBearing(i, playerWorld));
+                Vector2 point = center + HudDrawing.Radial(relative - 90f) * radius;
+                this[state.GetPinShape(i)].style.translate = new Translate(point.x, point.y);
+            }
+        }
+    }
+
     [UxmlElement]
     public partial class CompassElement : VisualElement
     {
         private readonly Label[] labels = new Label[15];
         private float heading;
-        private readonly float[] pinBearings = new float[AnimalGame.World.Map.MapViewState.PinLimit];
-        private readonly int[] pinShapes = new int[AnimalGame.World.Map.MapViewState.PinLimit];
-        private int pinCount;
-
-        public void SetPins(AnimalGame.World.Map.WorldMapUI map, Vector2 playerWorld)
-        {
-            pinCount = map != null ? map.View.Pins.Count : 0;
-            for (int i = 0; i < pinCount; i++)
-            {
-                pinBearings[i] = map.PinBearing(i, playerWorld);
-                pinShapes[i] = map.View.GetPinShape(i);
-            }
-            MarkDirtyRepaint();
-        }
         private float lineWidthValue = 2;
         private float degreeFontSizeValue = 17;
         private float directionFontSizeValue = 20;
@@ -619,14 +657,6 @@ namespace AnimalGame.MainUI
                 float top = y - (degree % 30 == 0 ? 20 : 10);
                 float bottom = Mathf.Min(y, NotchBottom(x, lineWidth * .5f));
                 if (bottom > top) HudDrawing.Line(p, new Vector2(x, top), new Vector2(x, bottom));
-            }
-            for (int i = 0; i < pinCount; i++)
-            {
-                float delta = Mathf.DeltaAngle(heading, pinBearings[i]);
-                if (Mathf.Abs(delta) > halfRange) continue;
-                float x = X(heading + delta);
-                if (x - 8f < 0f || x + 8f > contentRect.width || y - 11f > NotchBottom(x, 8f)) continue;
-                AnimalGame.World.Map.WorldMapUI.DrawPinShape(p, new Vector2(x, y - 19), 7, pinShapes[i]);
             }
         }
     }

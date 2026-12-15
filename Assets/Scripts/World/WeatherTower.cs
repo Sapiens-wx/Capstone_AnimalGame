@@ -178,27 +178,22 @@ namespace AnimalGame.World
 
         private void UpdateLiftInteraction(bool pressed)
         {
-            if (plugPhase != PlugPhase.Idle) { SetLiftPrompt(null); return; }
-            Transform platform = AvailableLift();
-            Landing? call = platform == null ? AvailableLiftCall() : null;
-            if (HasOpenGround && (platform != null || call.HasValue))
+            if (!HasOpenGround)
             {
-                Landing landing = call ?? (platform == lift ? MainLanding : EastLanding);
-                if (!TryFindLiftSocket(landing, out WeatherTowerSocket socket))
-                {
-                    if (LiftInputAvailable()) IndicateSocketSide(socket);
-                    SetLiftPrompt(null);
-                    return;
-                }
-                if (pressed)
-                {
-                    BeginLiftPlug(socket, landing, call.HasValue);
-                    SetLiftPrompt(null);
-                    return;
-                }
+                Transform platform = AvailableLift();
+                SetLiftPrompt(platform);
+                if (pressed && platform != null) TryStartLift(platform);
+                return;
             }
-            SetLiftPrompt(platform, call);
-            if (!HasOpenGround && pressed && platform != null) TryStartLift(platform);
+
+            // Only physical departure re-arms this landing. Closed doors and input locks don't count.
+            if (arrivalLanding is Landing arrival && !InBoardingRange(arrival))
+                arrivalLanding = null;
+            Landing? action = AvailableLiftAction(out bool call);
+            if (action is not Landing landing || (pressed && TryApproachLift(landing, call)))
+                SetLiftPrompt(null);
+            else
+                SetLiftPrompt(call ? null : LiftAt(landing), call ? landing : null);
         }
 
         public bool TryStartLift()
@@ -248,16 +243,19 @@ namespace AnimalGame.World
                 if (ridingExitLift)
                 {
                     ResetTower();
+                    if (HasOpenGround) arrivalLanding = Landing.EastLower;
                     PlayerArrivedAtExitLift?.Invoke();
                     return;
                 }
                 Phase = WeatherTowerPhase.Ground;
+                if (HasOpenGround) arrivalLanding = Landing.MainLower;
                 towerCamera.Release();
             }
             if (goingUp && liftProgress >= 1f)
             {
                 if (HasOpenGround) DockRiddenLift(true);
                 Phase = WeatherTowerPhase.Outdoor;
+                if (HasOpenGround) arrivalLanding = ridingExitLift ? Landing.EastUpper : Landing.MainUpper;
             }
 
             RefreshViews();
@@ -287,6 +285,7 @@ namespace AnimalGame.World
 
         internal void RestorePlayerFloor(SavedPlayerFloor floor)
         {
+            arrivalLanding = null;
             ResolvePlayer();
             bool onRoof = floor == SavedPlayerFloor.Roof;
             groundHeight = SampleGround(lift);
@@ -333,10 +332,10 @@ namespace AnimalGame.World
                 ? exitLift : null;
         }
 
-        private bool CanUseLiftControls() =>
+        private bool CanUseLiftControls(bool approaching = false) =>
             !IsRiding && IsScenePlayer(player) && !player.IgnoreCollisionAndTerrain
             && !player.IsMovementLocked && !player.IsPhotoModeInputLocked && !player.IsSpiderAnchored
-            && Mathf.Abs(player.CurrentSpeed) <= MaxBoardingSpeed
+            && (approaching || Mathf.Abs(player.CurrentSpeed) <= MaxBoardingSpeed)
             && (arm == null || arm.State == RobotArmState.Retracted
                 || (UsesStationPlugs && (arm.CanStartStationPlug || arm.StationPlugSeated)))
             && (photo == null || !photo.IsActive)
@@ -344,7 +343,8 @@ namespace AnimalGame.World
             && (combat == null || !combat.IsDisplaced);
 
         private bool CanBoard(Transform anchor, Landing landing) =>
-            (!HasOpenGround || (!landingBarriers[(int)landing].activeSelf && ClearOfLiftDoors(anchor))) && OnLift(anchor);
+            (!HasOpenGround || (arrivalLanding != landing && !landingBarriers[(int)landing].activeSelf
+                && ClearOfLiftDoors(anchor))) && OnLift(anchor);
 
         private bool OnLift(Transform anchor)
         {
@@ -458,6 +458,7 @@ namespace AnimalGame.World
         internal void ResetTower()
         {
             CancelPlugInteraction();
+            arrivalLanding = null;
             if (player != null) player.ClearTowerSupport(this);
             towerCamera.Release();
             Phase = WeatherTowerPhase.Exterior;

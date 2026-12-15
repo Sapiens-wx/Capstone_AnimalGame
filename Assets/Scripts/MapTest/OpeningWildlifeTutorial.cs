@@ -138,8 +138,7 @@ namespace AnimalGame.MapTest
             }
 
             Prompt prompt = Prompt.None;
-            bool needsDirection = !wolf.IsDiscovered || !wolf.IsVisible;
-            if (inGame && !bootstrap.photoMode.IsActive && needsDirection)
+            if (inGame && !bootstrap.photoMode.IsActive)
                 waypoint.SetTarget(wolf.MapPosition, restartBounceOnMove: false);
             else waypoint.ClearTarget();
 

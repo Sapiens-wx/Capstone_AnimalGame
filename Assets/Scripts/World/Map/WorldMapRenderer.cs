@@ -58,8 +58,9 @@ namespace AnimalGame.World.Map
             quad.triangles = new[] { 0, 1, 2, 0, 2, 3 };
         }
 
-        public void Render(MapTestSceneController map, MapViewState state, int width, int height, Texture fog = null)
+        public void Render(MapTestSceneController map, MapViewState state, Vector2 viewportPixels, float pixelsPerUnit, Texture fog = null)
         {
+            int width = (int)viewportPixels.x, height = (int)viewportPixels.y;
             if (Texture == null || Texture.width != width || Texture.height != height)
             {
                 ReleaseTexture(Texture);
@@ -87,12 +88,13 @@ namespace AnimalGame.World.Map
             visibleMap = new Rect(visibleMin, visibleMax - visibleMin);
             FindVisibleRange(map, viewBounds, out float minimum, out float maximum);
             var presentation = map.Presentation;
-            material.SetFloat("_MinimumLineWidth", presentation.MinimumContourWidth);
-            material.SetFloat("_MaximumLineWidth", presentation.MaximumContourWidth);
+            // Contour derivatives measure native pixels. Water and survey patterns use panel units.
+            material.SetFloat("_MinimumLineWidth", presentation.MinimumContourWidth * pixelsPerUnit);
+            material.SetFloat("_MaximumLineWidth", presentation.MaximumContourWidth * pixelsPerUnit);
             material.SetFloat("_MinimumOpacity", presentation.MinimumContourOpacity);
             material.SetFloat("_MaximumOpacity", presentation.MaximumContourOpacity);
             material.SetFloat("_MaximumCoverage", presentation.MaximumContourCoverage);
-            material.SetFloat("_EdgeSoftness", presentation.ContourEdgeSoftness);
+            material.SetFloat("_EdgeSoftness", presentation.ContourEdgeSoftness * pixelsPerUnit);
             material.SetFloat("_DashSubmergedContours", map.DashSubmergedContours ? 1f : 0f);
             material.SetMatrix("_MapToClip", clipFromMap);
             material.SetMatrix("_MapFromViewport", mapFromViewport);
@@ -101,7 +103,7 @@ namespace AnimalGame.World.Map
             material.SetTexture("_CheckpointFogTex", fog != null ? fog : Texture2D.blackTexture);
             material.SetFloat("_VisibleMinimumHeight", minimum);
             material.SetFloat("_VisibleMaximumHeight", maximum);
-            metresPerPixel = new Vector2(viewSize.x / width, viewSize.y / height);
+            metresPerPixel = viewSize / viewportPixels * pixelsPerUnit;
             material.SetVector("_MapMetresPerPixel", metresPerPixel);
             DrawTiles(map);
         }

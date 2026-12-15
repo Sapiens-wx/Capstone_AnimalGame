@@ -78,7 +78,9 @@ MonoBehaviour:
   siteLineMaterial: {fileID: 2100000, guid: 77c3501791a241c785d03029ca4f318b, type: 2}
   logContact: {x: 1.2778124, y: -4.1752663}
   cargoContact: {x: -2.661, y: 6.2615}
-  refitContact: {x: -13.336, y: -2.85}
+  refitContact: {x: -12.928, y: -2.298}
+  printedRefitStrip: {x: -13.336, y: -2.85}
+  refitStripBetweenRails: 1
   upperOutline:
   - {x: 8.66505, y: -3.19685}
   - {x: 9.11775, y: -3.18105}
@@ -119,6 +121,12 @@ MonoBehaviour:
   - {x: 9.0366, y: -8.01685}
   - {x: 8.73955, y: -7.24675}
   - {x: 7.72015, y: -7.2823}
+  liftCabinBounds:
+    serializedVersion: 2
+    x: -1.45
+    y: -1.35
+    width: 2.9
+    height: 2.7
   liftDoorCenters:
   - {x: 3.6, y: 4.675}
   - {x: 5.05, y: 3.3}
@@ -127,7 +135,7 @@ MonoBehaviour:
   liftDoorWidths: {x: 1.25, y: 1.4, z: 1.4, w: 1.4}
   equipmentInsertionAxes:
   - {x: 0, y: 1}
-  - {x: -1, y: 0}
+  - {x: -0.70710678, y: 0.70710678}
   - {x: 0.99939083, y: 0.034899497}
 --- !u!114 &1000597
 MonoBehaviour:
@@ -1301,11 +1309,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 8637752686558655013, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -12.136
+      value: -12.079472
       objectReference: {fileID: 0}
     - target: {fileID: 8637752686558655013, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.85
+      value: -3.146528
       objectReference: {fileID: 0}
     - target: {fileID: 8637752686558655013, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1330,6 +1338,14 @@ PrefabInstance:
     - target: {fileID: 5811128519476595728, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
       propertyPath: checkpointId
       value: WX-05
+      objectReference: {fileID: 0}
+    - target: {fileID: 2780270310267530320, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.07896249
+      objectReference: {fileID: 0}
+    - target: {fileID: 2780270310267530320, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.20368305
       objectReference: {fileID: 0}
     - target: {fileID: 4208451481846643789, guid: 6a5fec9dc42e230419d6d6b3c6b702eb, type: 3}
       propertyPath: diameter

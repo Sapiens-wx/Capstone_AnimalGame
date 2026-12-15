@@ -119,6 +119,7 @@ Label {
 }
 
 .map-frame-active > #CompassHost,
+.map-frame-active > #HudView > #ViewRing > #ViewRingPins,
 .map-frame-active > #LevelIndicator {
     visibility: hidden;
 }

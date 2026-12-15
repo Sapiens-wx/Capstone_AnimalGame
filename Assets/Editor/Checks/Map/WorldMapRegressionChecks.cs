@@ -142,6 +142,11 @@ namespace AnimalGame.Editor
                 "Official_Map_Test_22 is missing its world-map prefab for the signal tutorial.");
             var doc = prefab.GetComponent<UIDocument>();
             Require(doc.panelSettings != null && doc.visualTreeAsset != null, "UIDocument references are missing.");
+            var panel = doc.panelSettings;
+            Require(panel.scaleMode == PanelScaleMode.ScaleWithScreenSize
+                && panel.referenceResolution == new Vector2Int(1920, 1080)
+                && panel.screenMatchMode == PanelScreenMatchMode.MatchWidthOrHeight && panel.match == .5f,
+                "World map must use the same 1080p reference scale as Photo/Catalog.");
             var tree = doc.visualTreeAsset.CloneTree();
             Require(tree.Q("world-map") != null && tree.Q("map-cursor") != null
                 && tree.Q("pin-2") != null, "Map UXML is incomplete.");
@@ -188,6 +193,13 @@ namespace AnimalGame.Editor
                     Require(high > low * 1.5f, "Higher contours were not thicker/brighter.");
                     // The 70m contour has the same relative height in both views.
                     float widthFull = Width(full, 250, 264);
+                    const float qhdScale = 1440f / 1080f;
+                    Color[] qhd = Render(type, renderer, controller, state, pixelsPerUnit: qhdScale);
+                    int side = (int)(512 * qhdScale);
+                    Require(qhd.Length == side * side, "Map texture did not follow native resolution.");
+                    float relativeCoverage = qhd.Average(p => p.r) / full.Average(p => p.r);
+                    Require(Mathf.Abs(relativeCoverage - 1f) < .12f,
+                        $"Contour coverage changed between 1080p and 1440p ({relativeCoverage}).");
                     state.Resize(Vector2.one * 70);
                     Color[] zoom = Render(type, renderer, controller, state);
                     float widthZoom = Width(zoom, 250, 264);
@@ -258,27 +270,39 @@ namespace AnimalGame.Editor
                 typeof(WorldMapUI).GetField("map", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(ui, map);
                 Vector2 center = map.MapSizeMeters * .5f;
                 var screen = Vector2.one * 1000;
-                var compass = new AnimalGame.MainUI.CompassElement();
+                var pins = new AnimalGame.MainUI.ViewRingPinsElement();
+                var ringCenter = new Vector2(483, 471);
+                const float radius = 465.5f;
                 float[] bearings = { 0, 90, 180, 270 };
-                foreach (float expected in bearings)
+                Vector2[] directions = { Vector2.down, Vector2.right, Vector2.up, Vector2.left };
+                for (int i = 0; i < bearings.Length; i++)
                 {
                     var state = ui.View;
                     if (state.Pins.Count > 0) state.Submit();
                     state.Open(center, map.MapSizeMeters, map.MapSizeMeters);
+                    int shape = i % MapViewState.PinLimit;
+                    state.CyclePinShape(shape);
+                    float expected = bearings[i];
                     float radians = expected * Mathf.Deg2Rad;
                     state.Move(new Vector2(Mathf.Sin(radians), Mathf.Cos(radians)) * 100, screen, map.MapSizeMeters);
                     state.Submit();
                     float actual = ui.PinBearing(0, map.WorldBounds.center);
                     Require(Mathf.Abs(Mathf.DeltaAngle(actual, expected)) < .01f,
-                        "Pin compass bearing differs from cardinal direction: " + expected);
-                    compass.SetPins(ui, map.WorldBounds.center);
-                    var field = typeof(AnimalGame.MainUI.CompassElement).GetField("pinBearings", BindingFlags.Instance | BindingFlags.NonPublic);
-                    Require(Mathf.Abs(Mathf.DeltaAngle(((float[])field.GetValue(compass))[0], expected)) < .01f,
-                        "Compass did not receive pin bearing.");
+                        "Map pin bearing differs from cardinal direction: " + expected);
+                    for (int h = 0; h < bearings.Length; h++)
+                    {
+                        pins.SetPins(ui, map.WorldBounds.center, bearings[h], ringCenter, radius);
+                        var pin = pins[shape];
+                        var offset = pin.style.translate.value;
+                        Vector2 target = ringCenter + directions[(i - h + 4) % 4] * radius;
+                        Require(pin.style.display.value == DisplayStyle.Flex
+                            && Vector2.Distance(new Vector2(offset.x.value, offset.y.value), target) < .1f,
+                            $"Wrong ring pin position for bearing {expected} and heading {bearings[h]}.");
+                        Require(pin.style.scale.value.value == new Vector3(2f, 2f, 1f), "Ring pin must be double size.");
+                    }
                 }
-                compass.SetPins(null, Vector2.zero);
-                Require((int)typeof(AnimalGame.MainUI.CompassElement).GetField("pinCount",
-                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(compass) == 0, "Compass retained absent pins.");
+                pins.SetPins(null, Vector2.zero, 0f, ringCenter, radius);
+                Require(pins.Children().All(pin => pin.style.display.value == DisplayStyle.None), "Ring retained absent pins.");
             }
             finally { Object.DestroyImmediate(go); }
         }
@@ -448,9 +472,11 @@ namespace AnimalGame.Editor
             Require(bands >= 3 * 64 && bands <= 5 * 64, "The water hatches don't match the 24-pixel spacing.");
         }
 
-        private static Color[] Render(Type type, IDisposable renderer, MapTestSceneController map, MapViewState state, Texture fog = null)
+        private static Color[] Render(Type type, IDisposable renderer, MapTestSceneController map, MapViewState state,
+            Texture fog = null, float pixelsPerUnit = 1f)
         {
-            type.GetMethod("Render").Invoke(renderer, new object[] { map, state, 512, 512, fog });
+            Vector2 pixels = Vector2.one * (512 * pixelsPerUnit);
+            type.GetMethod("Render").Invoke(renderer, new object[] { map, state, pixels, pixelsPerUnit, fog });
             return ReadFrame(type, renderer);
         }
 
@@ -458,11 +484,11 @@ namespace AnimalGame.Editor
         {
             var texture = (RenderTexture)type.GetProperty("Texture").GetValue(renderer);
             RenderTexture previous = RenderTexture.active;
-            var readback = new Texture2D(512, 512, TextureFormat.RGBA32, false, true);
+            var readback = new Texture2D(texture.width, texture.height, TextureFormat.RGBA32, false, true);
             try
             {
                 RenderTexture.active = texture;
-                readback.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+                readback.ReadPixels(new Rect(0, 0, texture.width, texture.height), 0, 0);
                 Color[] pixels = readback.GetPixels();
                 foreach (Color pixel in pixels)
                     Require(pixel.r == pixel.g && pixel.g == pixel.b, "Map terrain or water rendered outside grayscale.");
